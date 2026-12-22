@@ -404,3 +404,14 @@
 
 ---
 
+
+## L-022 · Jelaskan akibat pilihan sebelum menanyakan urusan dokumen
+
+**22 Desember 2026**
+
+- **Kapan dipakai:** Saat aku meminta Bos memilih cara merapikan aturan, catatan, atau berkas kerja.
+- **Salah:** Aku langsung menyodorkan pilihan soal `AGENTS.md`, `CHECKPOINTS.md`, dan `STATUS.md` tanpa menjelaskan kegunaannya dan bagian Tazk yang tidak ikut berubah.
+- **Bukti:** Bos menjawab, "maksudnya?? upgrade tazk nya??"
+- **Dampak:** Bos mengira app Tazk akan di-upgrade dan perlu satu putaran tanya jawab tambahan.
+- **Aturan baru:** Sebelum bertanya, aku jelaskan dengan bahasa sehari-hari apa yang berubah, apa yang tetap, dan mengapa Bos perlu memilih. Nama berkas cukup menjadi keterangan.
+- **Verifikasi:** Setelah kujelaskan ulang, Bos memilih melihat draf dan memberi koreksi isi. Penerapan pada pertanyaan dokumen berikutnya belum diuji. Cara mengujinya: periksa apakah Bos bisa memilih tanpa menanyakan maksudnya.

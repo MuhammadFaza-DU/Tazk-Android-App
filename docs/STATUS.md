@@ -1,5 +1,7 @@
 # Tazk — Posisi Sekarang
 
+> **Arsip sampai 17 November 2026.** Posisi terbaru ada di [`CHECKPOINTS.md`](../CHECKPOINTS.md).
+
 Dokumen penanda posisi kerja. Baca ini dulu sebelum melanjutkan, supaya tidak
 mengulang keputusan yang sudah diambil atau mengerjakan hal yang sudah selesai.
 
