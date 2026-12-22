@@ -415,3 +415,14 @@
 - **Dampak:** Bos mengira app Tazk akan di-upgrade dan perlu satu putaran tanya jawab tambahan.
 - **Aturan baru:** Sebelum bertanya, aku jelaskan dengan bahasa sehari-hari apa yang berubah, apa yang tetap, dan mengapa Bos perlu memilih. Nama berkas cukup menjadi keterangan.
 - **Verifikasi:** Setelah kujelaskan ulang, Bos memilih melihat draf dan memberi koreksi isi. Penerapan pada pertanyaan dokumen berikutnya belum diuji. Cara mengujinya: periksa apakah Bos bisa memilih tanpa menanyakan maksudnya.
+
+## L-023 · Pastikan penjelasan terlihat sebelum meminta keputusan
+
+**22 Desember 2026**
+
+- **Kapan dipakai:** Saat Bos perlu membaca penjelasan, rencana, atau draf sebelum menjawab pertanyaanku.
+- **Salah:** Aku menulis penjelasan panjang tepat sebelum pop-up dan menganggap Bos sudah bisa membacanya, lalu bertanya "Sudah jelas, Bos?"
+- **Bukti:** Tangkapan layar Bos hanya menampilkan pop-up tanpa penjelasan perbaikan web. Sebelumnya Bos juga bertanya, "apa yang akan kamu lakukan untuk ini??"
+- **Dampak:** Bos diminta menyetujui hal yang belum terlihat. Draf dan rencana pada pop-up sebelumnya mungkin juga tidak terlihat.
+- **Aturan baru:** Aku kirim penjelasan sebagai pesan penutup giliran dan menunggu tanggapan Bos. Pop-up baru dipakai setelah itu, dengan isi yang bisa dipahami tanpa teks di luarnya.
+- **Verifikasi:** Belum diuji. Cara mengujinya: pastikan Bos bisa menanggapi isi penjelasan sebelum pop-up berikutnya muncul.

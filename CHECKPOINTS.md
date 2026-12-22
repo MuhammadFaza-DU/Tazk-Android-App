@@ -4,29 +4,39 @@
 
 **Diperbarui:** 22 Desember 2026
 
-**Fokus:** membereskan deploy web dan menyiapkan jalur kerja di laptop.
+**Fokus:** menyiapkan jalur kerja app di laptop.
 
-- **Sudah terbukti:** kode app dan web sama dengan commit `89800f8`.
-  Web, `version.json`, dan APK v2.0.1 bisa diakses. CI commit tersebut
-  lulus.
-- **Belum pasti:** tes app belum dijalankan ulang di laptop ini.
-  Notifikasi streak putus belum terpicu pada hari bolong nyata.
+- **Sudah terbukti:** push ke `main` memperbarui web secara otomatis.
+  Web live, tombol unduh, dan hash APK v2.0.1 sudah diperiksa. CI
+  pada commit `a42f112` lulus.
+- **Belum pasti:** tes app belum dijalankan di laptop ini. Unduhan
+  lewat tombol di app belum dicoba lagi di HP. Notifikasi streak putus
+  belum terpicu pada hari bolong nyata.
 - **Keputusan terbaru:** Jack boleh commit, tag, dan push pekerjaan
-  yang disetujui dan lulus uji. Web demo berarti halaman unduhan.
-  Deploy web akan otomatis dari `main` dengan APK di GitHub Releases.
-  Setelah aktif, push boleh langsung memperbarui web.
-- **Batas izin:** arah perbaikan web sudah dipilih, tetapi rinciannya
-  masih menunggu persetujuan Bos. Deploy manual, rilis APK, dan setelan
-  Vercel juga memerlukan izin.
+  yang disetujui dan lulus uji, termasuk perubahan web. Web demo
+  berarti halaman unduhan.
+- **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
+  memerlukan izin Bos.
 - **Hambatan:** Flutter dan Android SDK belum terpasang. Bos akan
   memasangnya. Kunci penanda tangan APK sudah hilang.
-- **Langkah berikutnya:** minta persetujuan atas rincian perbaikan web.
-  Setelah Flutter siap, jalankan `dart analyze` dan `flutter test`.
+- **Langkah berikutnya:** setelah Flutter siap, jalankan `dart analyze`
+  dan `flutter test`, lalu periksa isu yang masih terbuka.
 - **Ditunda:** kunci baru dan panduan pindah pengguna, dibahas sebelum
   rilis berikutnya. PR #1 mengubah `PRD.md` yang sudah tidak ada
   dan perlu diputuskan.
 
 ## Riwayat penting
+
+### 22 Desember 2026 · Pembaruan otomatis web berfungsi
+
+- **Perubahan:** Root Directory Vercel menjadi `landing`. APK v2.0.1
+  disimpan di GitHub Releases, dan alamat unduhan lama dialihkan ke sana.
+  Tombol serta checksum membaca `version.json`.
+- **Hasil dan bukti:** commit `956e0a3` tayang dari push GitHub.
+  Pemeriksaan tombol gagal pada kode lama dan lulus pada kode baru.
+  Unduhan pratinjau dalam dua bahasa dan unduhan web live cocok dengan
+  SHA-256 di `version.json`.
+- **Dampak:** langkah rilis berubah. Ikuti `landing/README.md`.
 
 ### 22 Desember 2026 · Catatan proyek diperbarui dan sisa alat dihapus
 

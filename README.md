@@ -24,7 +24,7 @@
 <p align="center">
   <a href="https://tazk-manager-mfdu.vercel.app">Website</a> ·
   <a href="https://tazk-manager-mfdu.vercel.app/privasi/">Privacy</a> ·
-  <a href="docs/STATUS.md">Status</a> ·
+  <a href="CHECKPOINTS.md">Status</a> ·
   <a href="DESIGN.md">Design system</a> ·
   <a href="docs/LESSONS.md">Lessons</a>
 </p>
@@ -178,7 +178,8 @@ python tool/readme_screens.py    # cropped, compressed screenshots
 
 | File | Contents |
 |---|---|
-| [`docs/STATUS.md`](docs/STATUS.md) | Current position, open issues, what is verified and what is not |
+| [`CHECKPOINTS.md`](CHECKPOINTS.md) | Current position, decisions, and next steps |
+| [`docs/STATUS.md`](docs/STATUS.md) | Archive up to 17 November 2026, including open issues and verification history |
 | [`docs/LESSONS.md`](docs/LESSONS.md) | Failure ledger: each bug, its evidence, and the rule that prevents it |
 | [`DESIGN.md`](DESIGN.md) | Design tokens and component rules (Sage and Sand, Dusk Forest) |
 | [`PRD-v2.md`](PRD-v2.md) | Scope and requirements for v2 |

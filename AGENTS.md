@@ -43,9 +43,9 @@ app serta web Tazk.
   Bos setujui dan lulus uji.
 - **Perlu izin khusus:** deploy manual, rilis APK, perubahan setelan
   Vercel, merge, penghapusan, biaya, dan pembuatan kunci APK.
-- **Push dan web:** setelah deploy otomatis aktif, izin push juga
-  mencakup perubahan web yang langsung tayang, selama pekerjaannya
-  sudah Bos setujui dan lulus uji. Periksa web live setelah push.
+- **Push dan web:** push ke `main` langsung memperbarui web. Izin push
+  mencakup perubahan web, selama pekerjaannya sudah Bos setujui dan
+  lulus uji. Periksa web live setelah push.
 - **Rahasia:** jangan commit atau tampilkan `key.properties`, `.jks`,
   kata sandi, dan token.
 
@@ -93,7 +93,8 @@ Daftar tanggung jawab dan catatan progres tidak memberikan izin baru.
 - Perubahan yang terlihat: dicoba di HP pada tema terang dan gelap.
 - Web: `npm run check:i18n`, build, dan `npm run check:gates` lulus.
 - Rilis: versionCode naik, hash unduhan cocok, dan update diuji.
-  Tawarkan pemeriksaan keamanan sebelum rilis.
+  Tawarkan pemeriksaan keamanan sebelum rilis. Ikuti langkah di
+  `landing/README.md` karena APK disimpan di GitHub Releases.
 - Laporkan hasil, bagian yang belum diuji, serta skill yang dipakai.
 
 Sesi utama memperbarui `CHECKPOINTS.md` saat ada perubahan penting.
