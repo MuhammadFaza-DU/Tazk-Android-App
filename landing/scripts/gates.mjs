@@ -8,7 +8,7 @@
 //      CHROME (default the Windows Chrome path).
 // Exit 0 = every gate passed. Exit 1 = at least one failed (details printed + JSON written).
 import { chromium } from "playwright-core";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -204,6 +204,26 @@ const FORCE =
     await page.addStyleTag({ content: FORCE });
     await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(ART, `landing-dark-${w}.png`), fullPage: true });
+    await page.close();
+  }
+  await ctx.close();
+}
+
+// 8. Download button and checksum match version.json in both languages
+{
+  const release = JSON.parse(
+    readFileSync(path.join(here, "..", "public", "version.json"), "utf8"),
+  );
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  result.download = {};
+  for (const route of ["/", "/en/"]) {
+    const page = await ctx.newPage();
+    await page.goto(BASE + route, { waitUntil: "load" });
+    const links = await page.locator('#unduh a[href="/downloads/tazk.apk"]').count();
+    const hash = (await page.locator("#unduh code").allTextContents()).join("").trim();
+    if (links !== 1) failures.push(`download button missing on ${route}`);
+    if (hash !== release.sha256) failures.push(`checksum on ${route} differs from version.json`);
+    result.download[route] = { links, checksumMatches: hash === release.sha256 };
     await page.close();
   }
   await ctx.close();

@@ -1,6 +1,5 @@
 ---
-import { existsSync, readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Lang } from "../i18n";
 import { dict } from "../i18n";
@@ -18,12 +17,10 @@ interface Props {
 const { lang } = Astro.props;
 const t = dict[lang];
 
-const apkPath = path.join(process.cwd(), "public", "downloads", "tazk.apk");
-const apkReady = existsSync(apkPath);
-let sha256 = "";
-if (apkReady) {
-  sha256 = createHash("sha256").update(readFileSync(apkPath)).digest("hex");
-}
+// The APK lives in GitHub Releases, so version.json is the source of truth here.
+const releasePath = path.join(process.cwd(), "public", "version.json");
+const { sha256 = "" } = JSON.parse(readFileSync(releasePath, "utf8"));
+const apkReady = /^[0-9a-f]{64}$/.test(sha256);
 ---
 
 <Header lang={lang} />

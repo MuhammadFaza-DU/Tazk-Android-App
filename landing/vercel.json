@@ -2,6 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/downloads/tazk.apk",
+      "destination": "https://github.com/MuhammadFaza-DU/Tazk-Android-App/releases/download/stable-2026-11-14-v1/tazk.apk",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/fonts/(.*)",
