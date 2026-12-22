@@ -14,6 +14,7 @@
 - **Keputusan terbaru:** Jack boleh commit, tag, dan push pekerjaan
   yang disetujui dan lulus uji. Web demo berarti halaman unduhan.
   Deploy web akan otomatis dari `main` dengan APK di GitHub Releases.
+  Setelah aktif, push boleh langsung memperbarui web.
 - **Batas izin:** arah perbaikan web sudah dipilih, tetapi rinciannya
   masih menunggu persetujuan Bos. Deploy manual, rilis APK, dan setelan
   Vercel juga memerlukan izin.

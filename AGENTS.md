@@ -43,8 +43,9 @@ app serta web Tazk.
   Bos setujui dan lulus uji.
 - **Perlu izin khusus:** deploy manual, rilis APK, perubahan setelan
   Vercel, merge, penghapusan, biaya, dan pembuatan kunci APK.
-- **Batas push:** tinjau izin ini bersama Bos sebelum deploy otomatis
-  diaktifkan kembali, karena push akan langsung mengubah web.
+- **Push dan web:** setelah deploy otomatis aktif, izin push juga
+  mencakup perubahan web yang langsung tayang, selama pekerjaannya
+  sudah Bos setujui dan lulus uji. Periksa web live setelah push.
 - **Rahasia:** jangan commit atau tampilkan `key.properties`, `.jks`,
   kata sandi, dan token.
 
