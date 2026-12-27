@@ -4,7 +4,7 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** upgrade web, setelah app pindah ke Flutter 3.50.4.
+**Fokus:** fitur pencatatan uang di app, lalu upgrade web.
 
 - **Sudah terbukti:** Tazk bisa dijadikan APK di laptop dengan Flutter
   3.50.4. Analyze bersih, 635 tes lulus, dan Tazk Dev lulus uji di
@@ -12,26 +12,38 @@
 - **Belum pasti:** file ekspor yang diterima app lain belum diperiksa.
   Tiga ketukan pertama di baris widget pernah tidak direspons dan tidak
   terulang lagi. Unduhan lewat tombol di app belum dicoba lagi di HP.
-  Notifikasi streak putus belum terpicu pada hari bolong nyata.
-- **Keputusan terbaru:** Jack mengerjakan upgrade sampai selesai dan Bos
-  membantu saat pengujian. Tambahan `Cache` untuk upgrade ini maksimal
-  5 GB dan Android SDK tidak boleh bertambah. Jack boleh commit, tag,
-  dan push pekerjaan yang disetujui dan lulus uji.
+  Notifikasi streak putus belum terpicu pada hari bolong nyata. Geser
+  urutan subtugas, buka Maps, dan pencarian belum punya catatan uji HP.
+- **Keputusan terbaru:** Bos mendahulukan fitur pencatatan uang sebelum
+  upgrade web. Cakupan dan rancangannya belum disepakati. Jack boleh
+  commit, tag, dan push pekerjaan yang disetujui dan lulus uji.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
   memerlukan izin Bos.
 - **Hambatan:** kunci penanda tangan APK sudah hilang, jadi pembaruan di
   atas Tazk lama tidak bisa diuji.
-- **Langkah berikutnya:** bahas upgrade web bersama Bos, lalu perbaikan
-  bug tanggal bergabung.
+- **Langkah berikutnya:** sepakati cakupan fitur pencatatan uang bersama
+  Bos, susun rancangannya, lalu bangun di branch terpisah.
 - **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
-  upgrade. Tulisan pada lencana streak di tema gelap sulit dibaca. App
-  menampilkan "File backup dibagikan" walau pengguna membatalkannya.
-  Maskot belum ada di widget, padahal tercatat sebagai keputusan.
-- **Ditunda:** fitur rekap keuangan sederhana. Kunci baru dan panduan
-  pindah pengguna, dibahas sebelum rilis berikutnya. PR #1 mengubah
-  `PRD.md` yang sudah tidak ada dan perlu diputuskan.
+  upgrade. Bug tanggal bergabung bisa diperbaiki bersama migrasi
+  database berikutnya. Tulisan pada lencana streak di tema gelap sulit
+  dibaca. App menampilkan "File backup dibagikan" walau pengguna
+  membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
+  di widget. Daftarnya di `PRD-v2.md` bagian 3.14.
+- **Ditunda:** upgrade web, sampai fitur pencatatan uang selesai. Kunci
+  baru dan panduan pindah pengguna, dibahas sebelum rilis berikutnya.
+  PR #1 mengubah `PRD.md` yang sudah tidak ada dan perlu diputuskan.
+  Branch `chore/flutter-3-50` sudah masuk `main` dan belum dihapus.
 
 ## Riwayat penting
+
+### 27 Desember 2026 · Dokumen dicocokkan dengan kondisi app
+
+- **Perubahan:** README memuat Flutter 3.50, 635 tes, dan cara pasang
+  Tazk Dev yang benar. Tautan ke folder rancangan yang tidak ada di
+  GitHub dihapus. `PRD-v2.md` menunjuk ke catatan ini dan mendaftar
+  fitur yang belum dibangun.
+- **Hasil dan bukti:** klaim fitur diperiksa lewat pencarian di kode.
+  Perubahan pada kode hanya satu komentar di widget Android.
 
 ### 27 Desember 2026 · Tazk Dev lulus uji di HP
 
@@ -54,9 +66,9 @@
   (`com.tazk.tazk.dev`) menjadi hasil build bawaan dan bisa dipasang
   berdampingan dengan Tazk biasa.
 - **Hasil dan bukti:** APK release Tazk Dev jadi di setiap tahap sejak
-  alat build dinaikkan. CI di GitHub juga lulus. Build `prod` ditolak dengan pesan jelas saat
-  `key.properties` tidak ada. `Cache` bertambah 1,2 GB dan ukuran
-  Android SDK tetap.
+  alat build dinaikkan. CI di GitHub juga lulus. Build `prod` ditolak
+  dengan pesan jelas saat `key.properties` tidak ada. `Cache` bertambah
+  1,2 GB dan ukuran Android SDK tetap.
 - **AGP 9.3.3, bukan 9.3.1:** lint di 9.3.1 berhenti di JDK 17. Google
   memperbaikinya di 9.3.2.
 - **Peringatan yang tersisa:** Flutter masih menyebut `home_widget`

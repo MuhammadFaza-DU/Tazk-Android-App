@@ -17,7 +17,7 @@
   <a href="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Version" src="https://img.shields.io/badge/version-2.0.1-4A5A44?style=flat-square">
   <img alt="Min SDK" src="https://img.shields.io/badge/Android-10%2B-4A5A44?style=flat-square&logo=android&logoColor=white">
-  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.44-02569B?style=flat-square&logo=flutter&logoColor=white">
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-C97B5A?style=flat-square">
 </p>
 
@@ -53,7 +53,7 @@ Tazk covers the short daily check-in: see what matters today, tick it off, keep 
 
 | Area | What you get |
 |---|---|
-| **Tasks** | Priority (high 15 / medium 10 / low 5 XP), date, time, location, subtasks that can auto-complete the parent, drag reordering |
+| **Tasks** | Priority (high 15 / medium 10 / low 5 XP), date, time, location, subtasks you can drag into order and that can auto-complete the parent |
 | **Habits** | Daily, weekly, monthly, or custom schedules with per-date logs, so the calendar and today view never disagree |
 | **Pomodoro** | 15/25/45/60 minute presets, editable durations (1 to 180 minutes), optional habit link |
 | **Calendar** | Tasks and habits in one view, with a per-day detail panel |
@@ -82,7 +82,7 @@ The app is distributed as a signed APK, not through the Play Store.
 
 **[Download from the website](https://tazk-manager-mfdu.vercel.app)** and check the SHA-256 shown on that page against the file you received.
 
-On the phone: open the APK, and allow install from the browser or file manager when asked. If a debug build is already installed, uninstall it first, because debug and release use different signing keys and cannot replace each other.
+On the phone: open the APK, and allow install from the browser or file manager when asked. Tazk Dev builds install next to it. Only an older debug build that still uses the `com.tazk.tazk` package has to be uninstalled first, because its signing key is different.
 
 ---
 
@@ -184,8 +184,7 @@ python tool/readme_screens.py    # cropped, compressed screenshots
 | [`docs/STATUS.md`](docs/STATUS.md) | Archive up to 17 November 2026, including open issues and verification history |
 | [`docs/LESSONS.md`](docs/LESSONS.md) | Failure ledger: each bug, its evidence, and the rule that prevents it |
 | [`DESIGN.md`](DESIGN.md) | Design tokens and component rules (Sage and Sand, Dusk Forest) |
-| [`PRD-v2.md`](PRD-v2.md) | Scope and requirements for v2 |
-| [`docs/superpowers/specs/`](docs/superpowers/specs/) | The 16-stage upgrade design |
+| [`PRD-v2.md`](PRD-v2.md) | Scope, requirements, and the 16-stage roadmap for v2 |
 
 ---
 
@@ -196,14 +195,14 @@ Claims in this README match what has been measured, not what was intended.
 | Check | Result |
 |---|---|
 | `dart analyze` | 0 issues |
-| `flutter test` | 602 tests, all green |
+| `flutter test` | 635 tests, all green |
 | CI (GitHub Actions) | passing on `main` |
 | Landing gates | contrast AA light and dark, 0 horizontal overflow 320 to 1440, reduced motion honored, page under budget |
-| Device run | v2.0 installed on a Galaxy A52 (Android 14); update check, profile, level-up celebration, widget taps, and the delete-task XP refund exercised by hand |
+| Device run | v2.0 installed on a Galaxy A52 (Android 14); update check, profile, level-up celebration, widget taps, and the delete-task XP refund exercised by hand. The Flutter 3.50.4 build was tested on the same phone as Tazk Dev, including all five widgets, reminders, and a reboot |
 | APK integrity | published SHA-256 matches the uploaded artifact |
 | Security review | Strix pentest, findings closed: non-exported widget receiver, 10 MB backup import cap, download host allowlist |
 
-Known gaps are listed in [`docs/STATUS.md`](docs/STATUS.md) rather than hidden here.
+Known gaps are listed in [`CHECKPOINTS.md`](CHECKPOINTS.md) rather than hidden here.
 
 ---
 

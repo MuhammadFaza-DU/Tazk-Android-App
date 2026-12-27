@@ -1,10 +1,10 @@
 # PRD v2 — Tazk
 
 > Upgrade v1 → v2.0. Dokumen requirement ini **sumber kebenaran scope** untuk build.
-> Design system kanonik: [`DESIGN.md`](./DESIGN.md). Posisi kerja terkini: [`docs/STATUS.md`](./docs/STATUS.md).
+> Design system kanonik: [`DESIGN.md`](./DESIGN.md). Posisi kerja terkini: [`CHECKPOINTS.md`](./CHECKPOINTS.md).
 > PRD v1 diarsipkan di `archive/v1/PRD-v1.md`.
 
-Tanggal: 2026-10-30 · Status: **draft untuk review owner**
+Tanggal: 2026-10-30 · Status: **v2.0.1 tayang 2026-11-14**. Bagian yang belum ada di app tercatat di §3.14.
 
 ---
 
@@ -188,6 +188,15 @@ Lihat §9 (KPI). Ringkas: semua angka performa T1 tercapai + widget centang inst
 - **→ Ikon app persegi + adaptive icon** (untuk launcher; wordmark horizontal saat ini terpotong).
 - Gaya wajib **sama: otter 3D clay glossy**. Standar builder: hanya boleh generate bila kualitas ≥ aset milik owner; jika tidak, builder cukup menyediakan **prompt** dari `docs/design/ikon-logo-prompts.md`.
 
+### 3.14 Belum ada di app
+Dicocokkan dengan kode pada 2026-12-27. Setiap butir menunggu keputusan owner: dibangun atau dikeluarkan dari scope.
+- Geser untuk selesai atau hapus (US-A1, §3.12). Drag reorder baru tersedia untuk subtask.
+- Pengingat cadangan berkala (US-B1, §3.10, §8.2).
+- Pilihan tema "Sistem" (US-U1, §3.0). App baru menyediakan terang dan gelap.
+- Maskot di widget (§3.7, §4). Kelima widget belum memuat maskot.
+
+Cek update (US-U2) berjalan manual dari Pengaturan, sehingga tidak ada pilihan untuk mematikannya.
+
 ---
 
 ## 4. Design & Tema (v2)
@@ -317,7 +326,7 @@ Perubahan besar: `core/theme/*` diganti ke token `DESIGN.md`; widget kit baru; g
 
 ## 10. Keputusan final (jangan ditanya ulang saat build)
 
-Palet Sage&Sand/Dusk Forest · font Fredoka+Plus Jakarta Sans · maskot otter · tab bar 5 + sheet "Lainnya" (tanpa ☰) · widget solid ikut tema (maskot di semua kecuali Calendar) · backup JSON manual tanpa cloud (Drive tidak masuk v2.0) · distribusi APK landing page (bukan Play Store) · satu rilis v2.0 · verifikasi HP via USB · anti-slop DURING · push hanya izin eksplisit · XP 15/10/5 (task) & 15 (habit, builder) · subtask auto-selesai default ON (bisa dimatikan) · lokasi teks/maps tanpa GPS · onboarding nama+tema+bahasa · bahasa id&en · statistik TETAP masuk · reduced-motion dihormati · toggle centang dua arah tanpa dialog.
+Palet Sage&Sand/Dusk Forest · font Fredoka+Plus Jakarta Sans · maskot otter · tab bar 5 + sheet "Lainnya" (tanpa ☰) · widget solid ikut tema (maskot di semua kecuali Calendar) · backup JSON manual tanpa cloud (Drive tidak masuk v2.0) · distribusi APK landing page (bukan Play Store) · satu rilis v2.0 · verifikasi HP via USB · anti-slop DURING · izin push mengikuti `AGENTS.md` · XP 15/10/5 (task) & 15 (habit, builder) · subtask auto-selesai default ON (bisa dimatikan) · lokasi teks/maps tanpa GPS · onboarding nama+tema+bahasa · bahasa id&en · statistik TETAP masuk · reduced-motion dihormati · toggle centang dua arah tanpa dialog.
 
 ---
 
