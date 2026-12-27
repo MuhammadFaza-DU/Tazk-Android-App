@@ -26,7 +26,7 @@ class TazkRemoteViewsFactory(
   private val prefix =
       if (source == TazkRemoteViewsService.SOURCE_CALENDAR) "tazk_calendar_" else "tazk_"
 
-  // home_widget 0.7.0 stores everything here; HomeWidgetPlugin.PREFERENCES is internal.
+  // home_widget stores everything here; HomeWidgetPlugin.PREFERENCES is internal.
   private val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
   private var count = 0
