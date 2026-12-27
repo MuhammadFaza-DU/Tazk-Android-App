@@ -73,10 +73,13 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       // Penyunting teks atau sinkronisasi cloud bisa menyisipkan BOM UTF-8, dan
       // `jsonDecode` menolaknya sebagai JSON tidak valid.
       final text = picked.startsWith('\uFEFF') ? picked.substring(1) : picked;
-      final confirmed = await _confirmOverwrite();
+      final backup = ref.read(backupRepositoryProvider);
+      final dropsMoney = await backup.importWouldDropMoney(text);
+      if (!mounted) return;
+      final confirmed = await _confirmOverwrite(dropsMoney: dropsMoney);
       if (confirmed != true || !mounted) return;
 
-      await ref.read(backupRepositoryProvider).importBackupJson(text);
+      await backup.importBackupJson(text);
       await _refreshAfterRestore();
       if (!mounted) return;
       showAppSnackbar(context, l10n.backupImportDone);
@@ -98,12 +101,16 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
   }
 
-  Future<bool?> _confirmOverwrite() {
+  Future<bool?> _confirmOverwrite({required bool dropsMoney}) {
     final l10n = AppLocalizations.of(context)!;
     return showAppDialog<bool>(
       context,
       title: l10n.backupConfirmTitle,
-      content: Text(l10n.backupConfirmBody),
+      content: Text(
+        dropsMoney
+            ? '${l10n.backupConfirmBody}\n\n${l10n.backupConfirmDropsMoney}'
+            : l10n.backupConfirmBody,
+      ),
       actions: [
         AppButton.ghost(
           label: l10n.cancelButton,

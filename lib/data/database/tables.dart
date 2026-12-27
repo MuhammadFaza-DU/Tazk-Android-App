@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../models/enums.dart';
+import '../models/money.dart';
 
 class Categories extends Table {
   IntColumn get id => integer().autoIncrement()();
@@ -148,4 +149,38 @@ class XpEvents extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   IntColumn get amount => integer()();
   IntColumn get source => intEnum<XpSource>()();
+}
+
+/// One expense or income, in whole rupiah.
+///
+/// [category] is a `MoneyCategoryInfo.key`. [isIncome] repeats the category's
+/// kind so balances can be summed in SQL; only `MoneyRepository` writes it.
+@DataClassName('MoneyEntry')
+@TableIndex(name: 'idx_money_entries_occurred_at', columns: {#occurredAt})
+class MoneyEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get category => text()();
+  BoolColumn get isIncome => boolean()();
+  IntColumn get amount => integer()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Money categories the user made. Built-ins live in code.
+@DataClassName('MoneyCategory')
+class MoneyCategories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get kind => intEnum<MoneyKind>()();
+  TextColumn get name => text()();
+  TextColumn get icon => text()();
+  IntColumn get color => intEnum<CategoryColor>()();
+  BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+}
+
+/// Single row, like `AppSettings`.
+@DataClassName('MoneySetting')
+class MoneySettings extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get startingBalance => integer().withDefault(const Constant(0))();
 }

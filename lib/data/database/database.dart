@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../models/enums.dart';
+import '../models/money.dart';
 import 'database_recovery.dart';
 import 'tables.dart';
 
@@ -30,6 +31,9 @@ final databaseRecoveredFromCorruption = ValueNotifier<bool>(false);
   AppSettings,
   FocusSessions,
   XpEvents,
+  MoneyEntries,
+  MoneyCategories,
+  MoneySettings,
 ])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -37,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,6 +104,20 @@ class AppDatabase extends _$AppDatabase {
                 m, appSettings, appSettings.skippedUpdateVersion);
             await _addCreatedAtIfNeeded(m);
           }
+          if (from < 9) {
+            // v9: money tracking. Nothing here touches tasks or habits.
+            await _createTableIfMissing(m, moneyEntries);
+            await _createTableIfMissing(m, moneyCategories);
+            await _createTableIfMissing(m, moneySettings);
+            await customStatement(
+                'CREATE INDEX IF NOT EXISTS idx_money_entries_occurred_at ON money_entries(occurred_at);');
+            // v8 seeded the join date in milliseconds while Drift reads
+            // seconds, so it showed up as the year 58000. 1e11 seconds is the
+            // year 5138, which no real join date reaches.
+            await customStatement(
+                'UPDATE user_profile SET created_at = created_at / 1000 '
+                'WHERE created_at > 100000000000;');
+          }
         },
       );
 
@@ -161,7 +179,7 @@ class AppDatabase extends _$AppDatabase {
     );
     await customStatement(
       'UPDATE user_profile SET created_at = '
-      "(CAST(strftime('%s', 'now') AS INTEGER) * 1000) "
+      "CAST(strftime('%s', 'now') AS INTEGER) "
       'WHERE created_at IS NULL;',
     );
   }

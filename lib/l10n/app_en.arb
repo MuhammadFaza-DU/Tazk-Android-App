@@ -463,5 +463,116 @@
   "widgetMarkDone": "Mark done",
   "widgetMarkUndone": "Mark not done",
   "tileLockedLabel": "Locked",
-  "tileUnlockedLabel": "Unlocked"
+  "tileUnlockedLabel": "Unlocked",
+  "navMoney": "Money",
+  "moneyBalanceNow": "Money left",
+  "moneyBalanceEndOf": "Left at the end of {month}",
+  "@moneyBalanceEndOf": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneyIncome": "Money in",
+  "moneyExpense": "Money out",
+  "moneyKindIn": "In",
+  "moneyKindOut": "Out",
+  "moneyTabEntries": "Entries",
+  "moneyTabRecap": "Recap",
+  "moneyPreviousMonth": "Previous month",
+  "moneyNextMonth": "Next month",
+  "moneyAdd": "Add",
+  "moneyEntryTitle": "Add money entry",
+  "moneyEntryEditTitle": "Edit entry",
+  "moneyToday": "Today",
+  "moneyYesterday": "Yesterday",
+  "moneyDateTitle": "Date",
+  "moneyDateOther": "Pick another date",
+  "moneyEmptyTitle": "No entries in {month}",
+  "@moneyEmptyTitle": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneyEmptyBody": "Start with the last thing you bought. A category and an amount is enough.",
+  "moneyStartingAction": "Set starting money",
+  "moneyStartingTitle": "Starting money",
+  "moneyStartingBody": "The money you had before you started tracking. It is used to work out what you have left.",
+  "moneyRecapOutTitle": "Where your money goes",
+  "moneyRecapInTitle": "Where your money comes from",
+  "moneyRecapTotal": "{month} total",
+  "@moneyRecapTotal": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneyRecapEmptyOut": "No money out in {month}.",
+  "@moneyRecapEmptyOut": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneyRecapEmptyIn": "No money in during {month}.",
+  "@moneyRecapEmptyIn": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneySixMonths": "Last six months",
+  "moneyMonthSummary": "{month}: in {income}, out {expense}",
+  "@moneyMonthSummary": {
+    "placeholders": {
+      "month": { "type": "String" },
+      "income": { "type": "String" },
+      "expense": { "type": "String" }
+    }
+  },
+  "moneyPickCategory": "Pick a category",
+  "moneyFillAmount": "Enter an amount",
+  "moneySave": "Save",
+  "moneyDelete": "Delete",
+  "moneyUndo": "Undo",
+  "moneyNoteHint": "Note (optional)",
+  "moneyDeleteDigit": "Delete one digit",
+  "moneySaved": "{category} {amount} saved",
+  "@moneySaved": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "moneyUpdated": "Changes saved",
+  "moneyDeleted": "Entry deleted",
+  "moneySaveFailed": "Not saved yet. Try again.",
+  "moneyCategoryAddTile": "Add",
+  "moneyCategoryOwnTitle": "Your categories",
+  "moneyCategoryNew": "New category",
+  "moneyCategoryEdit": "Edit category",
+  "moneyCategoryIcon": "Icon",
+  "moneyCategoryNameHint": "For example Bike repair",
+  "moneyCategoryDeleteTitle": "Delete this category?",
+  "moneyCategoryDeleteBody": "Old entries keep its name and icon. The category only disappears from the choices.",
+  "moneyCatMakan": "Food",
+  "moneyCatJajan": "Snacks",
+  "moneyCatTransport": "Transport",
+  "moneyCatKos": "Rent",
+  "moneyCatBelanja": "Shopping",
+  "moneyCatKuliah": "Study",
+  "moneyCatHiburan": "Fun",
+  "moneyCatSehat": "Health",
+  "moneyCatTagihan": "Bills",
+  "moneyCatLain": "Other",
+  "moneyCatKiriman": "Allowance",
+  "moneyCatGaji": "Salary",
+  "moneyCatSampingan": "Side job",
+  "moneyCatHadiah": "Gift",
+  "moneyIconServis": "Repair",
+  "moneyIconPulsa": "Phone",
+  "moneyIconBaju": "Clothes",
+  "moneyIconOlahraga": "Sports",
+  "moneyIconHewan": "Pet",
+  "moneyIconTabungan": "Savings",
+  "moneyIconPerjalanan": "Travel",
+  "moneyIconCantik": "Care",
+  "moneyIconDonasi": "Donation",
+  "backupConfirmDropsMoney": "This file was made before Tazk had money entries, so every money entry on this phone will be lost."
 }

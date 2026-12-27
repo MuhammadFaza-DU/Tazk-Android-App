@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../database/database.dart';
 import '../models/backup_file.dart';
 import '../models/enums.dart';
+import '../models/money.dart';
 
 /// Offline JSON export and restore of the whole local database.
 ///
@@ -70,6 +71,18 @@ class BackupRepository {
         for (final row in await _db.select(_db.xpEvents).get())
           _xpEventJson(row),
       ],
+      'moneyCategories': [
+        for (final row in await _db.select(_db.moneyCategories).get())
+          _moneyCategoryJson(row),
+      ],
+      'moneyEntries': [
+        for (final row in await _db.select(_db.moneyEntries).get())
+          _moneyEntryJson(row),
+      ],
+      'moneySettings': [
+        for (final row in await _db.select(_db.moneySettings).get())
+          _moneySettingJson(row),
+      ],
     };
 
     return jsonEncode({
@@ -101,6 +114,29 @@ class BackupRepository {
       // caller does not have to know which row type went bad.
       throw BackupException('Restore failed: $error');
     }
+  }
+
+  /// Whether restoring [json] would erase money records that exist now.
+  ///
+  /// Backups written before v9 have no money tables at all, so restoring one
+  /// empties them without the file saying so. An unreadable file answers false:
+  /// [importBackupJson] rejects it before touching anything.
+  Future<bool> importWouldDropMoney(String json) async {
+    final Map<String, dynamic> data;
+    try {
+      data = _verifiedData(json);
+    } on BackupException {
+      return false;
+    }
+    if (data.containsKey('moneyEntries')) return false;
+    final row = await _db
+        .customSelect(
+          'SELECT EXISTS(SELECT 1 FROM money_entries) '
+          'OR EXISTS(SELECT 1 FROM money_categories) '
+          'OR EXISTS(SELECT 1 FROM money_settings) AS has_money',
+        )
+        .getSingle();
+    return row.read<bool>('has_money');
   }
 
   /// Canonical SHA-256 (lowercase hex) of a backup `data` map.
@@ -164,7 +200,12 @@ class BackupRepository {
   /// them with `getSingleOrNull()`, so a second row would import cleanly and
   /// then make those reads throw `StateError`.
   void _requireSingleRowTables(Map<String, dynamic> data) {
-    for (final table in const ['appSettings', 'userProfile', 'streakState']) {
+    for (final table in const [
+      'appSettings',
+      'userProfile',
+      'streakState',
+      'moneySettings',
+    ]) {
       final rows = data[table];
       if (rows is List && rows.length > 1) {
         throw BackupException(
@@ -190,6 +231,9 @@ class BackupRepository {
     await _db.delete(_db.userProfile).go();
     await _db.delete(_db.appSettings).go();
     await _db.delete(_db.streakState).go();
+    await _db.delete(_db.moneyEntries).go();
+    await _db.delete(_db.moneyCategories).go();
+    await _db.delete(_db.moneySettings).go();
   }
 
   Future<void> _restore(Map<String, dynamic> data) async {
@@ -230,6 +274,15 @@ class BackupRepository {
     ]);
     await _insertAll(_db.xpEvents, [
       for (final row in _rows(data, 'xpEvents')) _xpEventFrom(row),
+    ]);
+    await _insertAll(_db.moneyCategories, [
+      for (final row in _rows(data, 'moneyCategories')) _moneyCategoryFrom(row),
+    ]);
+    await _insertAll(_db.moneyEntries, [
+      for (final row in _rows(data, 'moneyEntries')) _moneyEntryFrom(row),
+    ]);
+    await _insertAll(_db.moneySettings, [
+      for (final row in _rows(data, 'moneySettings')) _moneySettingFrom(row),
     ]);
   }
 
@@ -365,6 +418,30 @@ class BackupRepository {
         'source': row.source.index,
       };
 
+  Map<String, dynamic> _moneyCategoryJson(MoneyCategory row) => {
+        'id': row.id,
+        'kind': row.kind.index,
+        'name': row.name,
+        'icon': row.icon,
+        'color': row.color.index,
+        'isArchived': row.isArchived,
+      };
+
+  Map<String, dynamic> _moneyEntryJson(MoneyEntry row) => {
+        'id': row.id,
+        'category': row.category,
+        'isIncome': row.isIncome,
+        'amount': row.amount,
+        'occurredAt': row.occurredAt.toIso8601String(),
+        'note': row.note,
+        'createdAt': row.createdAt.toIso8601String(),
+      };
+
+  Map<String, dynamic> _moneySettingJson(MoneySetting row) => {
+        'id': row.id,
+        'startingBalance': row.startingBalance,
+      };
+
   // Fallbacks below mirror the column defaults in `tables.dart`, so a backup
   // written before a column existed restores the same value a fresh row gets.
   CategoriesCompanion _categoryFrom(_Row row) => CategoriesCompanion(
@@ -439,8 +516,18 @@ class BackupRepository {
         avatarId: Value(row.stringOrNull('avatarId') ?? 'default'),
         xp: Value(row.intOr('xp', 0)),
         level: Value(row.intOr('level', 1)),
-        createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
+        createdAt: Value(_joinedAt(row.dateOrNull('createdAt'))),
       );
+
+  /// Backups made while the join date was stored in milliseconds carry a year
+  /// in the 58000s; undo the same factor of 1000 that migration v9 does.
+  static DateTime _joinedAt(DateTime? value) {
+    if (value == null) return DateTime.now();
+    if (value.year < 5138) return value;
+    return DateTime.fromMillisecondsSinceEpoch(
+      value.millisecondsSinceEpoch ~/ 1000,
+    );
+  }
 
   CosmeticUnlocksCompanion _cosmeticUnlockFrom(_Row row) =>
       CosmeticUnlocksCompanion(
@@ -475,6 +562,31 @@ class BackupRepository {
         createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
         amount: Value(row.intValue('amount')),
         source: Value(XpSource.values[row.intValue('source')]),
+      );
+
+  MoneyCategoriesCompanion _moneyCategoryFrom(_Row row) =>
+      MoneyCategoriesCompanion(
+        id: Value(row.intValue('id')),
+        kind: Value(MoneyKind.values[row.intValue('kind')]),
+        name: Value(row.string('name')),
+        icon: Value(row.string('icon')),
+        color: Value(CategoryColor.values[row.intValue('color')]),
+        isArchived: Value(row.boolOr('isArchived', false)),
+      );
+
+  MoneyEntriesCompanion _moneyEntryFrom(_Row row) => MoneyEntriesCompanion(
+        id: Value(row.intValue('id')),
+        category: Value(row.string('category')),
+        isIncome: Value(row.boolOr('isIncome', false)),
+        amount: Value(row.intValue('amount')),
+        occurredAt: Value(row.date('occurredAt')),
+        note: Value(row.stringOrNull('note')),
+        createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
+      );
+
+  MoneySettingsCompanion _moneySettingFrom(_Row row) => MoneySettingsCompanion(
+        id: Value(row.intValue('id')),
+        startingBalance: Value(row.intOr('startingBalance', 0)),
       );
 }
 

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/backup_file.dart';
 import 'package:tazk/data/models/enums.dart';
+import 'package:tazk/data/models/money.dart';
 import 'package:tazk/data/repositories/backup_repository.dart';
 
 /// Fixed table order shared by [_dump] and [_expectSameData].
@@ -22,6 +23,9 @@ const _tableNames = <String>[
   'appSettings',
   'focusSessions',
   'xpEvents',
+  'moneyCategories',
+  'moneyEntries',
+  'moneySettings',
 ];
 
 AppDatabase _newDb() {
@@ -45,6 +49,9 @@ Future<List<List<Object>>> _dump(AppDatabase db) async => <List<Object>>[
       await db.select(db.appSettings).get(),
       await db.select(db.focusSessions).get(),
       await db.select(db.xpEvents).get(),
+      await db.select(db.moneyCategories).get(),
+      await db.select(db.moneyEntries).get(),
+      await db.select(db.moneySettings).get(),
     ];
 
 void _expectSameData(
@@ -148,6 +155,25 @@ Future<void> _seedRich(AppDatabase db) async {
         amount: 15,
         source: XpSource.task,
       ));
+  final moneyCategoryId =
+      await db.into(db.moneyCategories).insert(MoneyCategoriesCompanion.insert(
+            kind: MoneyKind.income,
+            name: 'Jual stiker',
+            icon: 'donasi',
+            color: CategoryColor.plum,
+            isArchived: const Value(true),
+          ));
+  await db.into(db.moneyEntries).insert(MoneyEntriesCompanion.insert(
+        category: moneyCustomKey(moneyCategoryId),
+        isIncome: true,
+        amount: kMoneyMaxAmount,
+        occurredAt: DateTime(2026, 11, 1, 9, 5),
+        note: const Value('Pesanan "A" & B'),
+        createdAt: Value(DateTime(2026, 11, 2, 9)),
+      ));
+  await db.into(db.moneySettings).insert(
+        const MoneySettingsCompanion(startingBalance: Value(350000)),
+      );
 }
 
 /// Small pre-existing state so "unchanged" means "not wiped", not "still empty".
@@ -367,7 +393,12 @@ void main() {
       await _seedRich(source);
       final envelope = _decode(await BackupRepository(source).exportBackupJson());
 
-      for (final table in const ['appSettings', 'userProfile', 'streakState']) {
+      for (final table in const [
+        'appSettings',
+        'userProfile',
+        'streakState',
+        'moneySettings',
+      ]) {
         final target = _newDb();
         await _seedSentinel(target);
         final before = await _dump(target);
@@ -435,6 +466,56 @@ void main() {
       expect(settingsRow.notifyFocusSession, isTrue);
       expect(task.title, 'Laporan bulanan');
       expect(task.categoryId, isNotNull);
+    });
+
+    test('restores a backup made before money tracking and repairs its join '
+        'date', () async {
+      final source = _newDb();
+      final target = _newDb();
+      await _seedRich(source);
+      await _seedRich(target);
+
+      final envelope = _decode(await BackupRepository(source).exportBackupJson());
+      final data = _dataOf(envelope)
+        ..remove('moneyCategories')
+        ..remove('moneyEntries')
+        ..remove('moneySettings');
+      data['userProfile'] = _rowsOf(data, 'userProfile')
+        ..first['createdAt'] = DateTime.fromMillisecondsSinceEpoch(
+          DateTime(2026, 7, 12).millisecondsSinceEpoch * 1000,
+        ).toIso8601String();
+
+      await BackupRepository(target).importBackupJson(_encode(envelope, data));
+
+      expect(await target.select(target.tasks).get(), hasLength(1));
+      expect(await target.select(target.moneyEntries).get(), isEmpty);
+      expect(await target.select(target.moneyCategories).get(), isEmpty);
+      expect(await target.select(target.moneySettings).get(), isEmpty);
+      final profile = (await target.select(target.userProfile).get()).single;
+      expect(profile.createdAt, DateTime(2026, 7, 12));
+    });
+
+    test('importWouldDropMoney only warns when money would really be lost',
+        () async {
+      final source = _newDb();
+      final empty = _newDb();
+      final filled = _newDb();
+      await _seedRich(source);
+      await _seedRich(filled);
+      final json = await BackupRepository(source).exportBackupJson();
+      final envelope = _decode(json);
+      final old = _encode(
+        envelope,
+        _dataOf(envelope)
+          ..remove('moneyCategories')
+          ..remove('moneyEntries')
+          ..remove('moneySettings'),
+      );
+
+      expect(await BackupRepository(filled).importWouldDropMoney(old), isTrue);
+      expect(await BackupRepository(filled).importWouldDropMoney(json), isFalse);
+      expect(await BackupRepository(empty).importWouldDropMoney(old), isFalse);
+      expect(await BackupRepository(filled).importWouldDropMoney('x'), isFalse);
     });
 
     test('rejects malformed envelopes without touching the database', () async {

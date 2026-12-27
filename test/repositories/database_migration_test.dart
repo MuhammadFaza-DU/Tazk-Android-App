@@ -443,7 +443,7 @@ void main() {
       expect(taskCategoryKey.read<String>('on_delete'), 'SET NULL');
 
       final versionRow = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 8);
+      expect(versionRow.read<int>('user_version'), 9);
 
       // The enum order is the stored contract: pin the raw ints, not the symbols.
       const expectedColorInts = <String, int>{
@@ -639,7 +639,7 @@ void main() {
       expect(settings.notifyFreezeUsed, isTrue);
 
       final versionRow = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 8);
+      expect(versionRow.read<int>('user_version'), 9);
     } finally {
       await db.close();
       await tempDir.delete(recursive: true);
@@ -721,13 +721,81 @@ void main() {
       expect(profile.avatarId, 'otter');
       expect(profile.xp, 120);
       expect(profile.level, 3);
-      expect(profile.createdAt, isNotNull);
+      // Detik, bukan milidetik: nilai lama terbaca sebagai tahun 50.000-an.
+      expect(
+        profile.createdAt.difference(DateTime.now()).inMinutes.abs(),
+        lessThan(5),
+      );
 
       final versionRow =
           await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 8);
+      expect(versionRow.read<int>('user_version'), 9);
     } finally {
       await db.close();
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  test('opens a version 8 database: adds money tables, repairs the join date, '
+      'and leaves other rows alone (schema v9)', () async {
+    final tempDir = await Directory.systemTemp.createTemp('tazk_db_migration_');
+    final dbFile = File('${tempDir.path}${Platform.pathSeparator}tazk.sqlite');
+    try {
+      // Bangun file v8 dari skema sekarang, lalu buang bagian v9.
+      final seed = AppDatabase.forTesting(NativeDatabase(dbFile));
+      await seed.into(seed.tasks).insert(TasksCompanion.insert(
+            title: 'Belanja bulanan',
+            date: DateTime(2026, 12, 1),
+            priority: TaskPriority.high,
+          ));
+      await seed.into(seed.userProfile).insert(
+            UserProfileCompanion.insert(name: const Value('Rusak')),
+          );
+      await seed.into(seed.userProfile).insert(
+            UserProfileCompanion.insert(
+              name: const Value('Sehat'),
+              createdAt: Value(DateTime(2026, 7, 12)),
+            ),
+          );
+      final tasksBefore = await seed.select(seed.tasks).get();
+      await seed.customStatement(
+        "UPDATE user_profile SET created_at = 1783814400000 WHERE name = 'Rusak'",
+      );
+      for (final table in ['money_entries', 'money_categories', 'money_settings']) {
+        await seed.customStatement('DROP TABLE $table');
+      }
+      await seed.customStatement('PRAGMA user_version = 8');
+      await seed.close();
+
+      final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+      try {
+        expect(await db.select(db.tasks).get(), tasksBefore);
+        final profiles = {
+          for (final p in await db.select(db.userProfile).get())
+            p.name: p.createdAt,
+        };
+        expect(
+          profiles['Rusak'],
+          DateTime.fromMillisecondsSinceEpoch(1783814400000),
+        );
+        expect(profiles['Sehat'], DateTime(2026, 7, 12));
+
+        expect(await db.select(db.moneyEntries).get(), isEmpty);
+        expect(await db.select(db.moneyCategories).get(), isEmpty);
+        expect(await db.select(db.moneySettings).get(), isEmpty);
+        final indexes = await db
+            .customSelect("PRAGMA index_list('money_entries')")
+            .get();
+        expect(
+          indexes.map((row) => row.read<String>('name')),
+          contains('idx_money_entries_occurred_at'),
+        );
+        final version = await db.customSelect('PRAGMA user_version').getSingle();
+        expect(version.read<int>('user_version'), 9);
+      } finally {
+        await db.close();
+      }
+    } finally {
       await tempDir.delete(recursive: true);
     }
   });

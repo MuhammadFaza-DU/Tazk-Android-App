@@ -595,5 +595,116 @@
   "widgetMarkDone": "Tandai selesai",
   "widgetMarkUndone": "Tandai belum selesai",
   "tileLockedLabel": "Terkunci",
-  "tileUnlockedLabel": "Terbuka"
+  "tileUnlockedLabel": "Terbuka",
+  "navMoney": "Uang",
+  "moneyBalanceNow": "Sisa uang",
+  "moneyBalanceEndOf": "Sisa uang akhir {month}",
+  "@moneyBalanceEndOf": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneyIncome": "Uang masuk",
+  "moneyExpense": "Uang keluar",
+  "moneyKindIn": "Masuk",
+  "moneyKindOut": "Keluar",
+  "moneyTabEntries": "Catatan",
+  "moneyTabRecap": "Rekap",
+  "moneyPreviousMonth": "Bulan sebelumnya",
+  "moneyNextMonth": "Bulan berikutnya",
+  "moneyAdd": "Catat",
+  "moneyEntryTitle": "Catat uang",
+  "moneyEntryEditTitle": "Ubah catatan",
+  "moneyToday": "Hari ini",
+  "moneyYesterday": "Kemarin",
+  "moneyDateTitle": "Tanggal",
+  "moneyDateOther": "Pilih tanggal lain",
+  "moneyEmptyTitle": "Belum ada catatan di {month}",
+  "@moneyEmptyTitle": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneyEmptyBody": "Mulai dari yang terakhir kamu beli. Cukup kategori dan nominal.",
+  "moneyStartingAction": "Isi uang awal",
+  "moneyStartingTitle": "Uang awal",
+  "moneyStartingBody": "Uang yang kamu punya sebelum mulai mencatat. Dipakai untuk menghitung sisa uang.",
+  "moneyRecapOutTitle": "Uang habis ke mana",
+  "moneyRecapInTitle": "Uang datang dari mana",
+  "moneyRecapTotal": "Total {month}",
+  "@moneyRecapTotal": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneyRecapEmptyOut": "Belum ada uang keluar di {month}.",
+  "@moneyRecapEmptyOut": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneyRecapEmptyIn": "Belum ada uang masuk di {month}.",
+  "@moneyRecapEmptyIn": {
+    "placeholders": {
+      "month": { "type": "String" }
+    }
+  },
+  "moneySixMonths": "Enam bulan terakhir",
+  "moneyMonthSummary": "{month}: masuk {income}, keluar {expense}",
+  "@moneyMonthSummary": {
+    "placeholders": {
+      "month": { "type": "String" },
+      "income": { "type": "String" },
+      "expense": { "type": "String" }
+    }
+  },
+  "moneyPickCategory": "Pilih kategori",
+  "moneyFillAmount": "Isi nominal",
+  "moneySave": "Simpan",
+  "moneyDelete": "Hapus",
+  "moneyUndo": "Urungkan",
+  "moneyNoteHint": "Catatan (opsional)",
+  "moneyDeleteDigit": "Hapus satu angka",
+  "moneySaved": "{category} {amount} tercatat",
+  "@moneySaved": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "amount": { "type": "String" }
+    }
+  },
+  "moneyUpdated": "Perubahan tersimpan",
+  "moneyDeleted": "Catatan dihapus",
+  "moneySaveFailed": "Belum tersimpan. Coba lagi.",
+  "moneyCategoryAddTile": "Tambah",
+  "moneyCategoryOwnTitle": "Kategori buatanmu",
+  "moneyCategoryNew": "Kategori baru",
+  "moneyCategoryEdit": "Ubah kategori",
+  "moneyCategoryIcon": "Ikon",
+  "moneyCategoryNameHint": "Misalnya Servis motor",
+  "moneyCategoryDeleteTitle": "Hapus kategori ini?",
+  "moneyCategoryDeleteBody": "Catatan lama tetap menyimpan nama dan ikonnya. Kategori ini hanya hilang dari pilihan.",
+  "moneyCatMakan": "Makan",
+  "moneyCatJajan": "Jajan",
+  "moneyCatTransport": "Transport",
+  "moneyCatKos": "Kos",
+  "moneyCatBelanja": "Belanja",
+  "moneyCatKuliah": "Kuliah",
+  "moneyCatHiburan": "Hiburan",
+  "moneyCatSehat": "Kesehatan",
+  "moneyCatTagihan": "Tagihan",
+  "moneyCatLain": "Lainnya",
+  "moneyCatKiriman": "Kiriman",
+  "moneyCatGaji": "Gaji",
+  "moneyCatSampingan": "Sampingan",
+  "moneyCatHadiah": "Hadiah",
+  "moneyIconServis": "Servis",
+  "moneyIconPulsa": "Ponsel",
+  "moneyIconBaju": "Baju",
+  "moneyIconOlahraga": "Olahraga",
+  "moneyIconHewan": "Hewan",
+  "moneyIconTabungan": "Tabungan",
+  "moneyIconPerjalanan": "Perjalanan",
+  "moneyIconCantik": "Perawatan",
+  "moneyIconDonasi": "Donasi",
+  "backupConfirmDropsMoney": "File ini dibuat sebelum Tazk punya catatan uang, jadi semua catatan uang di HP ini akan hilang."
 }

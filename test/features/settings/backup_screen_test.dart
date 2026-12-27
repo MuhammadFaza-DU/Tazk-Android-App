@@ -226,6 +226,40 @@ void main() {
   });
 
   group('BackupScreen — impor', () {
+    testWidgets('cadangan lama memperingatkan bahwa catatan uang akan hilang', (
+      tester,
+    ) async {
+      const data = {'tasks': <Object>[]};
+      final io = _FakeBackupIo()
+        ..pickResult = jsonEncode({
+          'version': 1,
+          'checksum': BackupRepository.checksumOf(data),
+          'data': data,
+        });
+      final screen = await _pumpScreen(tester, io);
+      await screen.db.into(screen.db.moneyEntries).insert(
+            MoneyEntriesCompanion.insert(
+              category: 'makan',
+              isIncome: false,
+              amount: 15000,
+              occurredAt: DateTime(2026, 12, 27),
+            ),
+          );
+
+      await tester.tap(find.byKey(backupImportButtonKey));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('semua catatan uang'), findsOneWidget);
+
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+      expect(
+        await screen.db.select(screen.db.moneyEntries).get(),
+        hasLength(1),
+      );
+
+      await _disposeScreen(tester);
+    });
+
     testWidgets('konfirmasi memulihkan isi file dan menyegarkan data', (
       tester,
     ) async {
