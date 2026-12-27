@@ -503,3 +503,14 @@
 - **Dampak:** Satu commit lokal di `feat/money` tidak bisa dibangun. Belum di-push dan belum sampai ke APK.
 - **Aturan baru:** Aku menjalankan commit hanya setelah membaca `dart analyze` tanpa masalah dan baris "All tests passed". Setelah mengubah ARB, aku menjalankan `flutter gen-l10n` sebelum tes.
 - **Verifikasi:** Setelah `flutter gen-l10n`, `dart analyze` bersih dan 660 tes lulus sebelum commit perbaikan dibuat.
+
+## Cocokkan syarat PRD sebelum menulis kode baru di fitur lama
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Saat fitur baru menumpang pada bagian yang sudah punya syarat sendiri, misalnya pengiriman data ke widget.
+- **Salah:** Aku membuat data widget uang selalu dikirim, juga saat widgetnya tidak terpasang. Syaratnya baru kubaca di `PRD-v2.md` ketika hendak memperbarui dokumen.
+- **Bukti:** Syarat US-W2 menyebut data hanya dikirim ke widget yang benar-benar terpasang. Versi pertamaku di `home_widget_service.dart` melewati pemeriksaan itu dan sempat lulus 699 tes.
+- **Dampak:** Satu build APK harus diulang. Kesalahannya belum masuk commit.
+- **Aturan baru:** Sebelum mengubah bagian yang sudah ada, aku mencari syaratnya di `PRD-v2.md` dan menulis tes untuk syarat yang ikut terkena.
+- **Verifikasi:** Tes "tidak ada kiriman jika widget uang tidak terpasang" lulus bersama 701 tes. Penerapan pada fitur berikutnya belum diuji. Cara mengujinya: periksa apakah rencana fitur menyebut syarat PRD yang terkena.

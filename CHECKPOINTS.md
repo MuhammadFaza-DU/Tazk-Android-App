@@ -6,10 +6,15 @@
 
 **Fokus:** fitur pencatatan uang di app, lalu upgrade web.
 
-- **Sudah terbukti:** Tazk bisa dijadikan APK di laptop dengan Flutter
-  3.50.4. Analyze bersih, 635 tes lulus, dan Tazk Dev lulus uji di
-  Galaxy A52 (Android 14). Push ke `main` memperbarui web otomatis.
-- **Belum pasti:** file ekspor yang diterima app lain belum diperiksa.
+- **Sudah terbukti:** fitur uang jadi di branch `feat/money`: tab Uang,
+  mencatat, rekap, kategori sendiri, uang awal, cadangan, dan widget catat
+  cepat. Analyze bersih, 701 tes lulus, dan APK Tazk Dev berhasil dibuat.
+  Versi sebelum fitur uang lulus uji di Galaxy A52 (Android 14). Push ke
+  `main` memperbarui web otomatis.
+- **Belum pasti:** fitur uang dan widgetnya belum pernah dicoba di HP.
+  Tampilan layarnya diperiksa dari gambar hasil render Flutter, sedangkan
+  widget Android belum pernah terlihat. File ekspor yang diterima app
+  lain belum diperiksa.
   Tiga ketukan pertama di baris widget pernah tidak direspons dan tidak
   terulang lagi. Unduhan lewat tombol di app belum dicoba lagi di HP.
   Notifikasi streak putus belum terpicu pada hari bolong nyata. Geser
@@ -24,28 +29,44 @@
   Lainnya. Tambahannya widget catat cepat. Acuan rasa: aplikasi Meow
   (kartu berwarna, ikon kategori, mencatat di satu layar, rekap donat
   dan batang, maskot), dengan warna dan font Tazk serta ikon buatan
-  sendiri. Rancangan layar yang bisa diklik, 15 ikon SVG, dan dokumen
-  rancangan sudah jadi di folder lokal `docs/superpowers/` dan menunggu
-  penilaian Bos. Kode app belum berubah.
+  sendiri. Pengguna bisa menambah kategori sendiri. Bos menyetujui
+  rancangannya. Rinciannya di `PRD-v2.md` bagian 3.15.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
   memerlukan izin Bos.
 - **Hambatan:** kunci penanda tangan APK sudah hilang, jadi pembaruan di
   atas Tazk lama tidak bisa diuji.
-- **Langkah berikutnya:** Bos menilai rancangan fitur uang, lalu fitur
-  dibangun di branch terpisah. Pakai HP Bos hanya setelah Bos
-  mengizinkannya lagi.
+- **Langkah berikutnya:** uji Tazk Dev di HP setelah Bos mengizinkan:
+  widget saat app hidup, mati, dan setelah HP nyala ulang, serta migrasi
+  database dari versi sebelumnya. Ekspor cadangan Tazk Dev lebih dulu.
+  Setelah itu gabungkan `feat/money` ke `main` dengan izin Bos.
 - **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
-  upgrade. Bug tanggal bergabung bisa diperbaiki bersama migrasi
-  database berikutnya. Tulisan pada lencana streak di tema gelap sulit
-  dibaca. App menampilkan "File backup dibagikan" walau pengguna
+  upgrade. Lima widget lama baru berganti bahasa setelah app dibuka lagi,
+  bukan langsung saat bahasa diganti (dari pembacaan kode). Tulisan pada
+  lencana streak di tema gelap sulit dibaca. App menampilkan "File backup dibagikan" walau pengguna
   membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
-  di widget. Daftarnya di `PRD-v2.md` bagian 3.14.
+  di lima widget lama. Daftarnya di `PRD-v2.md` bagian 3.14.
 - **Ditunda:** upgrade web, sampai fitur pencatatan uang selesai. Kunci
   baru dan panduan pindah pengguna, dibahas sebelum rilis berikutnya.
   PR #1 mengubah `PRD.md` yang sudah tidak ada dan perlu diputuskan.
   Branch `chore/flutter-3-50` sudah masuk `main` dan belum dihapus.
 
 ## Riwayat penting
+
+### 27 Desember 2026 — Fitur uang selesai dibangun
+
+- **Perubahan:** skema database v9 dengan tiga tabel baru, tab Uang
+  menggantikan Kalender, dan Kalender menjadi urutan pertama di Lainnya.
+  Bug tanggal bergabung diperbaiki dalam migrasi yang sama, termasuk data
+  yang telanjur salah dan cadangan lama.
+- **Hasil dan bukti:** 701 tes lulus, termasuk migrasi dari v8, simpan
+  ganda, gagal simpan, urungkan, dan ketukan widget saat app mati. 42
+  gambar layar diperiksa di dua tema, dua bahasa, lebar 320, dan teks
+  200%.
+- **Ditemukan saat pengujian:** ketukan ganda pada Simpan sempat membuka
+  form baru karena menembus layar yang sedang menutup. Sudah diperbaiki
+  dan dijaga oleh tes.
+- **Pemulihan:** `stable-2026-12-27-v2`. App dengan skema v8 tidak
+  dirancang membuka database v9.
 
 ### 27 Desember 2026 · Dokumen dicocokkan dengan kondisi app
 

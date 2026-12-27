@@ -196,6 +196,12 @@ Radius is a hierarchy tool, not a default. `sm` is for compact cells inside a ca
 
 `sheet-handle` marks a draggable bottom sheet. It is centered on the sheet's full width, not inside the content padding, so its visual center matches the sheet's center.
 
+### Money
+
+Category cards, tiles, and widget buttons take a tint from `MoneyPalette` (`lib/core/theme/money_palette.dart`), one per category color and theme. Tints carry `ink` text; the matching solid colors are for dots, bars, and the donut only. Income and expense always show a sign or an arrow, so color is never the only cue. Amounts use tabular figures and shrink to fit instead of wrapping.
+
+Category icons are clay-style WebP files in `assets/money/`, shared by the app and the widget.
+
 ## Do's and Don'ts
 
 - Do verify every text pairing with a contrast calculation before shipping it. Small text needs 4.5:1 and large text 3:1.
@@ -231,8 +237,8 @@ The mascot appears in empty states, celebration, onboarding, profile, and in-app
 ## Navigation
 
 ```
-Tab bar (5)  →  Home · Tasks · Habits · Kalender · Lainnya
-Sheet        →  Statistik · Profil · Pengaturan · Tentang
+Tab bar (5)  →  Home · Tasks · Habits · Uang · Lainnya
+Sheet        →  Kalender · Statistik · Profil · Pengaturan · Tentang
 Pushed       →  Pomodoro (Home CTA) · Task Form · Habit Form · Habit Detail
 ```
 

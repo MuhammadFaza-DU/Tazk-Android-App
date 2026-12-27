@@ -157,7 +157,7 @@ Lihat §9 (KPI). Ringkas: semua angka performa T1 tercapai + widget centang inst
 - **→ Polish konsistensi:** tidak ada XP ganda; refund benar saat batal; pesan streak/freeze jelas; koleksi badge & kosmetik tampil locked/unlocked jelas + animasi unlock.
 
 ### 3.7 Widget (homescreen)
-- **5 varian (solid ikut tema):** Tasks&Habits (4×2) · Tasks Only (4×2) · Habits Only (4×2) · Streak (2×2) · Calendar+Tasks+Habits (4×2). + 2 empty state.
+- **6 varian (solid ikut tema):** catat cepat uang ada di §3.15. Lima lainnya: Tasks&Habits (4×2) · Tasks Only (4×2) · Habits Only (4×2) · Streak (2×2) · Calendar+Tasks+Habits (4×2). + 2 empty state.
 - **→ Sinkron dua arah & centang tanpa buka app** (US-W1), termasuk Calendar+Tasks+Habits.
 - **→ Scroll** widget butuh `RemoteViewsService` + `RemoteViewsFactory` (Kotlin) — implementasi di T8.
 - **→ Feedback visual** widget = ganti ikon/teks/warna (RemoteViews tidak bisa animasi Flutter); gaya "mirip, bukan identik" dengan app; satu font ter-bundle bila aman.
@@ -193,9 +193,20 @@ Dicocokkan dengan kode pada 2026-12-27. Setiap butir menunggu keputusan owner: d
 - Geser untuk selesai atau hapus (US-A1, §3.12). Drag reorder baru tersedia untuk subtask.
 - Pengingat cadangan berkala (US-B1, §3.10, §8.2).
 - Pilihan tema "Sistem" (US-U1, §3.0). App baru menyediakan terang dan gelap.
-- Maskot di widget (§3.7, §4). Kelima widget belum memuat maskot.
+- Maskot di lima widget lama (§3.7, §4). Widget uang sudah memuatnya.
 
 Cek update (US-U2) berjalan manual dari Pengaturan, sehingga tidak ada pilihan untuk mematikannya.
+
+### 3.15 Catatan uang
+Disetujui owner pada 2026-12-27, setelah v2.0.
+- **Isi:** sisa uang, uang masuk, uang keluar, dan catatan per hari untuk bulan yang dipilih. Satu catatan tanpa dompet, rupiah bulat, tanpa XP.
+- **Uang awal** diisi sekali. Sisa uang terbawa ke bulan berikutnya dan boleh minus.
+- **Mencatat** di satu layar: jenis, kategori, nominal, tanggal, dan catatan singkat. Simpan, ubah, dan hapus bisa diurungkan.
+- **Kategori:** 10 bawaan untuk uang keluar, 5 untuk uang masuk, dan kategori buatan pengguna dengan ikon serta warna pilihan. Kategori yang dihapus hilang dari pilihan, tetapi catatan lamanya tetap bernama.
+- **Rekap:** donat dan daftar per kategori, lalu batang masuk dan keluar enam bulan terakhir.
+- **Widget catat cepat (4×2):** tombol Catat dan tiga kategori keluar yang paling sering dipakai dalam 30 hari. Ketukan membuka layar mencatat, jadi widget ini tidak menulis ke database.
+- **Cadangan JSON** memuat catatan uang, kategori buatan pengguna, dan uang awal. Cadangan lama tetap bisa dipulihkan.
+- **Di luar cakupan:** anggaran, analisis belanja, dompet, catatan rutin otomatis, utang, dan mata uang lain.
 
 ---
 
@@ -205,7 +216,7 @@ Sumber kanonik: [`DESIGN.md`](./DESIGN.md). Ringkas:
 - **Palet:** Sage & Sand (light) / Dusk Forest (dark) — 19 token warna.
 - **Font:** Fredoka (display/title/headline) + Plus Jakarta Sans (body/label/caption/angka).
 - **Maskot:** otter 3D clay dengan tunas; muncul di empty state, celebration, onboarding, profil, banner, dan widget (kecuali Calendar).
-- **Navigasi:** tab bar 5 (Home · Tasks · Habits · Kalender · Lainnya) + sheet "Lainnya" (Statistik · Profil · Pengaturan · Tentang). **Tanpa ☰.**
+- **Navigasi:** tab bar 5 (Home · Tasks · Habits · Uang · Lainnya) + sheet "Lainnya" (Kalender · Statistik · Profil · Pengaturan · Tentang). **Tanpa ☰.**
 - **Bentuk/jarak:** radius sm10/md14/lg18/xl24/pill; spacing 4/8/12/16/24/32/40; elevasi dari border & warna permukaan (bukan shadow berat); tap target ≥48dp.
 - **Aksesibilitas:** kontras AA (4.5:1 body / 3:1 large) light+dark, `Semantics` label, dukung text scale 130%, status selesai tidak hanya dibedakan warna.
 

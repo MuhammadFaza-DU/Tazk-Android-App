@@ -57,10 +57,11 @@ Tazk covers the short daily check-in: see what matters today, tick it off, keep 
 | **Habits** | Daily, weekly, monthly, or custom schedules with per-date logs, so the calendar and today view never disagree |
 | **Pomodoro** | 15/25/45/60 minute presets, editable durations (1 to 180 minutes), optional habit link |
 | **Calendar** | Tasks and habits in one view, with a per-day detail panel |
+| **Money** | Income, expenses, and what is left, with your own categories, a monthly recap, and a six-month chart. Whole rupiah, one ledger |
 | **Statistics** | Completion rate, focus minutes, XP per period, a 13×7 habit heatmap, and one insight line. A metric with no data shows a dash, never a fake zero |
 | **Gamification** | XP, levels, streaks, freezes, badges, cosmetic unlocks |
 | **Reminders** | Tasks, habits, streak warnings, and finished focus sessions |
-| **Widgets** | Five home screen variants that follow the app theme, with scrollable lists |
+| **Widgets** | Five home screen variants with scrollable lists, plus a quick-add button for money. All follow the app theme |
 | **Backup** | JSON export and import with a SHA-256 checksum |
 | **Languages** | Indonesian and English, chosen during onboarding |
 | **Update check** | Manual, from Settings. No background polling |
@@ -113,7 +114,7 @@ Full text: [privacy page](https://tazk-manager-mfdu.vercel.app/privasi/).
 |---|---|
 | Framework | Flutter 3.50.4 / Dart 3.14.4 |
 | State | Riverpod 2.6 |
-| Storage | Drift + SQLite, schema v8, every migration covered by a test |
+| Storage | Drift + SQLite, schema v9, every migration covered by a test |
 | Notifications | flutter_local_notifications + timezone, exact alarms |
 | Widgets | home_widget + Kotlin RemoteViewsService, own broadcast receiver for taps |
 | Calendar | table_calendar |
@@ -128,7 +129,7 @@ Full text: [privacy page](https://tazk-manager-mfdu.vercel.app/privasi/).
 lib/
   core/           theme tokens, shared widgets, motion, update service
   data/           Drift database, tables, repositories, models
-  features/       home, tasks, habits, calendar, pomodoro, stats, profile, settings
+  features/       home, tasks, habits, money, calendar, pomodoro, stats, profile, settings
   providers/      Riverpod wiring
   notifications/  scheduling and channels
   background/     midnight day rollover
@@ -195,10 +196,10 @@ Claims in this README match what has been measured, not what was intended.
 | Check | Result |
 |---|---|
 | `dart analyze` | 0 issues |
-| `flutter test` | 635 tests, all green |
+| `flutter test` | 701 tests, all green |
 | CI (GitHub Actions) | passing on `main` |
 | Landing gates | contrast AA light and dark, 0 horizontal overflow 320 to 1440, reduced motion honored, page under budget |
-| Device run | v2.0 installed on a Galaxy A52 (Android 14); update check, profile, level-up celebration, widget taps, and the delete-task XP refund exercised by hand. The Flutter 3.50.4 build was tested on the same phone as Tazk Dev, including all five widgets, reminders, and a reboot |
+| Device run | v2.0 installed on a Galaxy A52 (Android 14); update check, profile, level-up celebration, widget taps, and the delete-task XP refund exercised by hand. The Flutter 3.50.4 build was tested on the same phone as Tazk Dev, including five widgets, reminders, and a reboot. Money tracking and its widget have not been tried on a phone yet |
 | APK integrity | published SHA-256 matches the uploaded artifact |
 | Security review | Strix pentest, findings closed: non-exported widget receiver, 10 MB backup import cap, download host allowlist |
 
