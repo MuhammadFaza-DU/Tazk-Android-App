@@ -4,7 +4,7 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** menggabungkan upgrade Flutter 3.50.4 ke `main`.
+**Fokus:** upgrade web, setelah app pindah ke Flutter 3.50.4.
 
 - **Sudah terbukti:** Tazk bisa dijadikan APK di laptop dengan Flutter
   3.50.4. Analyze bersih, 635 tes lulus, dan Tazk Dev lulus uji di
@@ -21,9 +21,8 @@
   memerlukan izin Bos.
 - **Hambatan:** kunci penanda tangan APK sudah hilang, jadi pembaruan di
   atas Tazk lama tidak bisa diuji.
-- **Langkah berikutnya:** minta izin Bos untuk menggabungkan ke `main`,
-  lalu beri tag stabil dan periksa web live. Setelah itu upgrade web dan
-  perbaikan bug tanggal bergabung.
+- **Langkah berikutnya:** bahas upgrade web bersama Bos, lalu perbaikan
+  bug tanggal bergabung.
 - **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
   upgrade. Tulisan pada lencana streak di tema gelap sulit dibaca. App
   menampilkan "File backup dibagikan" walau pengguna membatalkannya.
@@ -134,6 +133,15 @@
 - **Dampak:** jangan deploy web sebelum penyediaan APK dibereskan.
 
 ## Titik stabil
+
+### 27 Desember 2026 · Flutter 3.50.4
+
+- **Kondisi:** app dibangun dengan Flutter 3.50.4 dan plugin baru.
+  Versi app tetap 2.0.1 dan APK untuk pengguna belum berubah.
+- **Bukti:** 635 tes dan CI lulus. Tazk Dev lulus uji di Galaxy A52.
+- **Acuan:** tag `stable-2026-12-27-v2`.
+- **Pemulihan:** kembali ke `stable-2026-12-27-v1` untuk kondisi
+  sebelum upgrade.
 
 ### 14 November 2026 · Tazk v2.0.1
 
