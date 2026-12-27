@@ -42,8 +42,12 @@
   memerlukan izin Bos.
 - **Hambatan:** kunci penanda tangan APK sudah hilang, jadi pembaruan di
   atas Tazk lama tidak bisa diuji.
-- **Langkah berikutnya untuk web:** sepakati susunan halaman, terima
-  gambar dari Bos, lalu buat rancangan yang bisa diklik.
+- **Susunan web yang disetujui:** pembuka lembah, satu HP yang layarnya
+  berganti saat digulir, widget yang bisa dicoba, data tetap di HP, lalu
+  unduh, cara pasang, dan FAQ. Pergantian tema mengubah lembah dari pagi
+  ke malam. Fitur uang baru tampil di web saat APK 2.5.1 dirilis.
+- **Langkah berikutnya untuk web:** buat rancangan yang bisa dicoba di
+  laptop, pasang gambar dari Bos, lalu minta penilaian Bos.
 - **Langkah berikutnya untuk app:** uji Tazk Dev di HP setelah Bos mengizinkan:
   widget saat app hidup, mati, dan setelah HP nyala ulang, serta migrasi
   database dari versi sebelumnya. Ekspor cadangan Tazk Dev lebih dulu.
