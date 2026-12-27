@@ -35,12 +35,12 @@ Yang ditulis:
 ## 3. Pasang di perangkat
 
 ```powershell
-flutter build apk --release --split-per-abi
-adb install -r build\app\outputs\flutter-apk\app-arm64-v8a-release.apk
+flutter build apk --release
+adb install -r build\app\outputs\flutter-apk\app-dev-release.apk
 ```
 
 Ikon launcher di-cache agresif oleh launcher. Kalau ikon lama masih tampil:
-uninstall dulu (`adb uninstall com.tazk.tazk`), install ulang, atau restart launcher.
+uninstall dulu (`adb uninstall com.tazk.tazk.dev`), install ulang, atau restart launcher.
 
 ## 4. Kenapa bukan ikon notifikasi dari wajah maskot?
 

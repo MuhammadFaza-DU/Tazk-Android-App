@@ -43,6 +43,11 @@ class HomeWidgetService {
   static const calendarTasksHabitsProviderName =
       'TazkCalendarTasksHabitsWidgetProvider';
 
+  /// The Kotlin package stays the same in every flavor, while the application
+  /// id does not, so the class is addressed by its full name.
+  static Future<void> _updateProvider(String className) =>
+      HomeWidget.updateWidget(qualifiedAndroidName: 'com.tazk.tazk.$className');
+
   static List<Task> calendarTaskRowsForDate(
     Iterable<Task> tasks,
     DateTime date,
@@ -154,9 +159,9 @@ class HomeWidgetService {
       l10n.widgetHabitsEmpty,
     );
 
-    await HomeWidget.updateWidget(androidName: tasksHabitsProviderName);
-    await HomeWidget.updateWidget(androidName: tasksOnlyProviderName);
-    await HomeWidget.updateWidget(androidName: habitsOnlyProviderName);
+    await _updateProvider(tasksHabitsProviderName);
+    await _updateProvider(tasksOnlyProviderName);
+    await _updateProvider(habitsOnlyProviderName);
   }
 
   /// Writes every task row and returns how many were written, so
@@ -331,7 +336,7 @@ class HomeWidgetService {
     );
 
     if (updateWidget) {
-      await HomeWidget.updateWidget(androidName: calendarTasksHabitsProviderName);
+      await _updateProvider(calendarTasksHabitsProviderName);
     }
   }
 
@@ -352,7 +357,7 @@ class HomeWidgetService {
     await HomeWidget.saveWidgetData('tazk_streak_days_text', daysText);
     await HomeWidget.saveWidgetData('tazk_streak_rank', rankLabel);
     await HomeWidget.saveWidgetData('tazk_streak_active_text', activeText);
-    await HomeWidget.updateWidget(androidName: streakProviderName);
+    await _updateProvider(streakProviderName);
   }
 
   String _rankLabel(StreakRank rank, AppLocalizations l10n) => switch (rank) {

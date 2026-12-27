@@ -40,7 +40,7 @@ APK disimpan di GitHub Releases. `vercel.json` mengalihkan `/downloads/tazk.apk`
 
 Rilis APK memerlukan izin Bos.
 
-1. Bangun APK: `flutter build apk --release --target-platform android-arm,android-arm64`.
+1. Bangun APK: `flutter build apk --release --flavor prod --target-platform android-arm,android-arm64`.
 2. Unggah sebagai `tazk.apk` ke GitHub Release pada tag versi tersebut.
 3. Ganti tag pada `redirects` di `vercel.json`.
 4. Isi `version`, `notes`, dan `sha256` di `public/version.json`.

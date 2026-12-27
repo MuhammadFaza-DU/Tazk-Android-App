@@ -26,7 +26,6 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.tazk.tazk"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
@@ -47,13 +46,27 @@ android {
         }
     }
 
+    // "Tazk Dev" installs next to the released app, so testing never touches
+    // the data of the app in daily use.
+    flavorDimensions += "app"
+    productFlavors {
+        create("dev") {
+            dimension = "app"
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appLabel"] = "Tazk Dev"
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        create("prod") {
+            dimension = "app"
+            manifestPlaceholders["appLabel"] = "Tazk"
+            if (hasReleaseKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig = if (hasReleaseKeystore) {
-                signingConfigs.getByName("release")
-            } else {
-                throw GradleException("Missing android/key.properties for release signing.")
-            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -68,6 +81,14 @@ android {
     // dan blok manual bentrok dengan `ndk.abiFilters` yang disuntik Flutter pada
     // build non-split (mis. `flutter build apk --debug`):
     //   "Conflicting configuration ... abiFilters cannot be present when splits abi filters are set"
+}
+
+if (!hasReleaseKeystore) {
+    tasks.matching { it.name == "preProdReleaseBuild" }.configureEach {
+        doFirst {
+            throw GradleException("Missing android/key.properties for release signing.")
+        }
+    }
 }
 
 kotlin {

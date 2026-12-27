@@ -27,6 +27,13 @@ class _CalendarGate extends WidgetPushGate {
   Future<Set<String>> mountedProviders() async => {'calendar'};
 }
 
+/// Mounts all five widgets.
+class _AllGate extends WidgetPushGate {
+  @override
+  Future<Set<String>> mountedProviders() async =>
+      WidgetPushGate.allProviderNames;
+}
+
 /// Row ids the service actually wrote. The old calendar bug wrote a count
 /// larger than the rows it pushed, so tests compare the count against this.
 int _writtenRowCount(Map<String, Object?> saved, String prefix) {
@@ -49,16 +56,21 @@ void main() {
   late AppDatabase db;
   late SettingsRepository settings;
   late Map<String, Object?> saved;
+  late List<Object?> updated;
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     settings = SettingsRepository(db);
     saved = {};
+    updated = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       if (call.method == 'saveWidgetData') {
         final args = (call.arguments as Map).cast<String, Object?>();
         saved[args['id'] as String] = args['data'];
+      }
+      if (call.method == 'updateWidget') {
+        updated.add((call.arguments as Map)['qualifiedAndroidName']);
       }
       return true;
     });
@@ -89,6 +101,22 @@ void main() {
           ),
         );
   }
+
+  test('updates providers by full class name so Tazk Dev finds them', () async {
+    final service = HomeWidgetService(db, settings, gate: _AllGate());
+    await service.refreshAll();
+
+    expect(
+      updated,
+      unorderedEquals([
+        'com.tazk.tazk.TazkTasksHabitsWidgetProvider',
+        'com.tazk.tazk.TazkTasksOnlyWidgetProvider',
+        'com.tazk.tazk.TazkHabitsOnlyWidgetProvider',
+        'com.tazk.tazk.TazkStreakWidgetProvider',
+        'com.tazk.tazk.TazkCalendarTasksHabitsWidgetProvider',
+      ]),
+    );
+  });
 
   test('pushes every task row instead of stopping at three', () async {
     for (var i = 0; i < 4; i++) {
