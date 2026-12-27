@@ -56,6 +56,8 @@ export interface Copy {
     cta: string;
     notReady: string;
     checksum: string;
+    /** For people on 2.0.1. Menu names must match the app in the same language. */
+    move: { summary: string; lead: string; steps: string[]; note: string };
     steps: TextItem[];
   };
   faq: { title: string; items: FaqItem[] };
@@ -140,6 +142,17 @@ const id: Copy = {
     cta: "Unduh APK",
     notReady: "APK sedang disiapkan. Tombol unduh muncul di sini setelah filenya tersedia.",
     checksum: "Lihat checksum SHA-256",
+    move: {
+      summary: "Sudah pakai Tazk 2.0.1?",
+      lead: "Versi baru tidak bisa dipasang di atas Tazk 2.0.1. Menghapus Tazk juga menghapus datanya, jadi buat cadangan dulu.",
+      steps: [
+        "Di Tazk lama, buka Lainnya > Pengaturan > Cadangkan & pulihkan, lalu pilih Ekspor data.",
+        "Simpan filenya di luar Tazk, misalnya di Google Drive. Pastikan filenya sudah ada di sana.",
+        "Hapus Tazk lama, lalu unduh dan pasang Tazk dari halaman ini.",
+        "Di Tazk baru, buka menu yang sama, pilih Pulihkan data, lalu pilih file tadi.",
+      ],
+      note: "Setelah itu, pasang lagi widget di layar utama.",
+    },
     steps: [
       {
         title: "Unduh APK dari halaman ini.",
@@ -264,6 +277,17 @@ const en: Copy = {
     cta: "Download APK",
     notReady: "The APK is being prepared. The download button will appear here once the file is available.",
     checksum: "Show SHA-256 checksum",
+    move: {
+      summary: "Already using Tazk 2.0.1?",
+      lead: "The new version cannot be installed over Tazk 2.0.1. Uninstalling Tazk also deletes its data, so make a backup first.",
+      steps: [
+        "In your current Tazk, open More > Settings > Back up & restore, then choose Export data.",
+        "Save the file outside Tazk, for example in Google Drive. Check that the file is really there.",
+        "Uninstall the old Tazk, then download and install Tazk from this page.",
+        "In the new Tazk, open the same menu, choose Restore data, then pick that file.",
+      ],
+      note: "Then add your widgets to the home screen again.",
+    },
     steps: [
       {
         title: "Download the APK from this page.",

@@ -38,7 +38,7 @@ Browser menyimpan isi `/img/` selama setahun. Jika gambar yang sudah tayang diga
 
 Setiap push ke `main` memperbarui web lewat Vercel. Root Directory proyek `tazk-manager` harus `landing`. Deploy manual dijalankan dari akar repo dengan `vercel deploy --prod`.
 
-APK disimpan di GitHub Releases. `vercel.json` mengalihkan `/downloads/tazk.apk` ke file rilis, sedangkan tombol dan checksum di halaman membaca `public/version.json`. Pertahankan `downloadUrl` di `version.json` karena app hanya menerima host `tazk-manager-mfdu.vercel.app`.
+APK disimpan di GitHub Releases. `vercel.json` mengalihkan `/downloads/tazk.apk` ke file rilis, sedangkan tombol dan checksum di halaman membaca `public/version.json`. Tombol Unduh di dalam app membuka `downloadUrl` di `version.json`. Alamatnya mengarah ke `/#pindah` supaya pengguna 2.0.1 membaca panduan pindah sebelum menghapus app, karena kunci APK sejak 2.5.1 berbeda. App hanya menerima host `tazk-manager-mfdu.vercel.app`.
 
 ### Merilis versi baru
 

@@ -4,7 +4,7 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** penilaian Bos atas gerak web yang dihaluskan, lalu rilis 2.5.1.
+**Fokus:** izin dan uji akhir untuk merilis Tazk 2.5.1 bersama web baru.
 
 - **Sudah terbukti:** Tazk 2.5.1 (2051) di branch `feat/money` lulus uji di
   Galaxy A52. Isinya fitur uang, nominal berhuruf Fredoka, serta nama,
@@ -39,8 +39,8 @@
   memerlukan izin Bos.
 - **Kunci APK baru:** dibuat 27 Desember 2026 atas izin Bos, di
   `D:\Apps\Programming\Config\Android\Tazk\` (di luar repo). Isinya
-  `tazk-release.jks` dan salinan `key.properties`. Bos perlu menyimpan
-  cadangan folder itu di luar laptop. Kunci lama tetap hilang, jadi
+  `tazk-release.jks` dan salinan `key.properties`. Bos sudah menyalin
+  folder itu ke tempat aman. Kunci lama tetap hilang, jadi
   pengguna 2.0.1 harus memasang ulang dan memulihkan cadangan.
 - **Susunan web yang disetujui:** pembuka lembah, satu HP yang layarnya
   berganti saat digulir, widget yang bisa dicoba, data tetap di HP, lalu
@@ -56,10 +56,12 @@
   tayang. Layar Uang menjadi perhentian keempat di bagian "Satu hari".
   Nomor versi di halaman mengikuti `version.json`. Web tayang bersamaan
   dengan rilis 2.5.1, jadi jangan push ke `main` sebelum itu.
-- **Langkah berikutnya untuk web:** terima penilaian Bos atas geraknya,
-  lalu tambahkan panduan pindah bagi pengguna 2.0.1. Safari belum dicoba.
-- **Langkah berikutnya untuk app:** pastikan cadangan kunci sudah
-  disimpan Bos, bahas panduan pindah pengguna, dan izin menggabungkan `feat/money` ke `main`.
+- **Panduan pindah untuk pengguna 2.0.1** ada di bawah tombol unduh
+  (`/#pindah`). `downloadUrl` di `version.json` sudah diarahkan ke sana,
+  karena tombol Unduh di app 2.0.1 semula langsung mengunduh APK. Bos
+  sudah menyetujui gerak web. Safari belum dicoba.
+- **Langkah berikutnya untuk app:** coba panduan pindah dari 2.0.1 ke
+  2.5.1 di HP, lalu minta izin rilis dan izin menggabungkan `feat/money` ke `main`.
 - **HP Bos:** Tazk dan Tazk Dev sudah dihapus beserta datanya atas
   permintaan Bos.
 - **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
@@ -67,8 +69,7 @@
   di tema gelap sulit dibaca. App menampilkan "File backup dibagikan"
   walau pengguna membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
   di lima widget lama. Daftarnya di `PRD-v2.md` bagian 3.14.
-- **Ditunda:** panduan pindah pengguna, dibahas sebelum rilis berikutnya.
-  PR #1 mengubah `PRD.md` yang sudah tidak ada dan perlu diputuskan.
+- **Ditunda:** PR #1 mengubah `PRD.md` yang sudah tidak ada dan perlu diputuskan.
   Branch `chore/flutter-3-50` sudah masuk `main` dan belum dihapus.
 
 ## Riwayat penting

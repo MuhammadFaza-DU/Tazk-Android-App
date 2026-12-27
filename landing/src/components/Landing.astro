@@ -48,6 +48,19 @@ const apkReady = /^[0-9a-f]{64}$/.test(sha256);
               {t.install.cta}
             </a>
             <details class="get__sum">
+              <summary>{t.install.move.summary}</summary>
+              {/* The app links here, and browsers open a closed <details> when the target is inside it. */}
+              <div class="get__move" id="pindah">
+                <p>{t.install.move.lead}</p>
+                <ol>
+                  {t.install.move.steps.map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+                <p>{t.install.move.note}</p>
+              </div>
+            </details>
+            <details class="get__sum">
               <summary>{t.install.checksum}</summary>
               <code>{sha256}</code>
             </details>

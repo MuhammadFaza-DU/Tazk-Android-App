@@ -261,7 +261,7 @@
     "allLinesVisible": true
   },
   "jsOff": {
-    "htmlBytes": 14836,
+    "htmlBytes": 15500,
     "containsHeadline": true,
     "containsAllSectionTitles": true,
     "captionsApart": true,
@@ -269,11 +269,11 @@
   },
   "weight": {
     "count": 21,
-    "encodedKB": 630.9,
+    "encodedKB": 631.3,
     "byInitiatorKB": {
-      "link": 92.4,
+      "link": 92.6,
       "img": 521.6,
-      "script": 4.9,
+      "script": 5,
       "css": 9.6,
       "other": 2.5
     }

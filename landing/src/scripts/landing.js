@@ -180,6 +180,13 @@ new ResizeObserver(remeasure).observe(document.body);
 // Decode images before they show, so their first appearance does not hold up a frame. Lazy ones follow once they load.
 addEventListener("load", () => $$("main img").forEach((img) => img.decode().catch(() => {})));
 
+// Older browsers do not open the guide by themselves when a link points inside it.
+const guide = $("#pindah")?.closest("details");
+if (guide && location.hash === "#pindah" && !guide.open) {
+  guide.open = true;
+  $("#pindah").scrollIntoView({ behavior: "instant" });
+}
+
 /* ---------- Sections rise in once ---------- */
 
 if (!calm.matches) {

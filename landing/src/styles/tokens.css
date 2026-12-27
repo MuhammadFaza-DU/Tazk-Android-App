@@ -294,6 +294,10 @@ button, .btn, summary { touch-action: manipulation; user-select: none; -webkit-u
 .get__main > p { margin-top: 16px; color: var(--muted); }
 .get .btn { margin-top: 28px; }
 .get__sum { margin-top: 16px; }
+.get__sum + .get__sum { margin-top: 0; }
+.get__move { max-width: 34rem; padding: 6px 0 14px; color: var(--muted); text-align: justify; scroll-margin-top: 4.5rem; }
+.get__move ol { margin: 12px 0; padding-left: 1.5em; display: grid; gap: 8px; }
+.get__move li::marker { font-weight: 600; color: var(--ink); }
 .get__sum summary { width: fit-content; padding: 10px 0; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; list-style: none; }
 .get__sum code { display: block; padding: 6px 0 4px; font: 400 0.875rem/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; color: var(--muted); }
 .get__steps { list-style: none; counter-reset: s; display: grid; gap: 30px; }
