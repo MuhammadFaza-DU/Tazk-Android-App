@@ -21,10 +21,12 @@
 - **Hambatan:** Flutter 3.50.4 menolak Gradle, AGP, dan Kotlin yang
   dipakai Tazk. Build debug juga berhenti tanpa `key.properties`,
   sedangkan kunci penanda tangan APK sudah hilang.
-- **Langkah berikutnya:** tunggu keputusan Bos untuk memperbaiki kedua
-  hambatan itu dan memindahkan Tazk ke Flutter 3.50.4. Setelah itu,
-  usulkan perbaikan bug tanggal bergabung beserta tesnya.
-- **Ditunda:** kunci baru dan panduan pindah pengguna, dibahas sebelum
+- **Langkah berikutnya:** Bos memilih upgrade bertahap ke Flutter 3.50.4
+  dengan app uji "Tazk Dev" yang terpisah. Jack mengerjakan sampai
+  selesai dan Bos ikut saat pengujian. Pelaksanaan menunggu persetujuan
+  rancangan. Setelah itu, usulkan perbaikan bug tanggal bergabung.
+- **Ditunda:** fitur rekap keuangan sederhana, dibahas setelah upgrade
+  selesai. Kunci baru dan panduan pindah pengguna, dibahas sebelum
   rilis berikutnya. PR #1 mengubah `PRD.md` yang sudah tidak ada
   dan perlu diputuskan.
 

@@ -459,3 +459,14 @@
 - **Dampak:** Folder yang juga dipakai sesi lain berubah tanpa persetujuan Bos, dan Bos baru tahu ukurannya setelah menegurku.
 - **Aturan baru:** Sebelum menjalankan perintah yang menulis ke folder bersama, aku sebutkan foldernya, perkiraan ukurannya, dan sesi lain yang bisa terdampak, lalu menunggu izin Bos. Setelah selesai, aku laporkan ukuran sebenarnya.
 - **Verifikasi:** Belum diuji. Cara mengujinya: pada percobaan berikutnya, cocokkan folder yang Bos izinkan dengan berkas baru di `D:\Apps\Programming`.
+
+## L-027 · Ajukan setiap pertanyaan dan konfirmasi lewat pop-up
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Saat aku membutuhkan pilihan, izin, atau konfirmasi dari Bos, termasuk di akhir laporan dan diskusi.
+- **Salah:** Aku menulis pertanyaan di chat, misalnya "Bos pilih A, B, atau C?" dan "balas 'push'". Aku keliru memakai L-023 sebagai alasan untuk tidak membuka pop-up.
+- **Bukti:** Bos menegur, "patuhi aturanmu", lalu bertanya apakah aku lupa cara membuat pertanyaan. Aturan global 2.5 poin 3 mewajibkan tool `question` untuk setiap pertanyaan dan konfirmasi.
+- **Dampak:** Bos harus mengetik jawaban sendiri dan mengingatkanku tentang aturan yang sudah jelas.
+- **Aturan baru:** Setiap pertanyaan kuajukan lewat tool `question`, dan isinya harus bisa dipahami tanpa membaca chat. Jika penjelasannya panjang, kukirim dulu tanpa menulis pertanyaan di dalamnya, lalu pop-up kubuka setelah Bos menanggapi. Ini melengkapi L-023.
+- **Verifikasi:** Belum diuji. Cara mengujinya: periksa pesan penutup berikutnya dan pastikan tidak ada pertanyaan atau permintaan balasan yang hanya ditulis di chat.
