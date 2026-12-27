@@ -470,3 +470,25 @@
 - **Dampak:** Bos harus mengetik jawaban sendiri dan mengingatkanku tentang aturan yang sudah jelas.
 - **Aturan baru:** Setiap pertanyaan kuajukan lewat tool `question`, dan isinya harus bisa dipahami tanpa membaca chat. Jika penjelasannya panjang, kukirim dulu tanpa menulis pertanyaan di dalamnya, lalu pop-up kubuka setelah Bos menanggapi. Ini melengkapi L-023.
 - **Verifikasi:** Belum diuji. Cara mengujinya: periksa pesan penutup berikutnya dan pastikan tidak ada pertanyaan atau permintaan balasan yang hanya ditulis di chat.
+
+## L-028 · Uji satu penyebab dulu sebelum menyebut sesuatu sebagai bug
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Saat sesuatu gagal lalu tiba-tiba berhasil, dan aku ingin menjelaskan penyebabnya ke Bos.
+- **Salah:** Aku menyatakan baris di widget yang baru dipasang tidak bisa diketuk dan menyebutnya masalah nyata, padahal baru satu dugaan lain yang kusingkirkan.
+- **Bukti:** Kode menunjukkan panah kalender hanya menyegarkan widget Calendar, sedangkan centang yang berhasil ada di widget Hari Ini. Setelah APK dipasang ulang dan HP nyala ulang, ketukan pertama selalu berhasil.
+- **Dampak:** Bos menerima kesimpulan yang keliru dan diminta memasang ulang widget sampai dua kali.
+- **Aturan baru:** Sebelum menyebut penyebab, aku ulangi kondisi gagalnya dan pastikan hanya satu hal yang berubah. Selama belum terulang, aku menyebutnya dugaan.
+- **Verifikasi:** Dugaan itu gugur setelah diuji pada 27 Desember 2026. Penerapan pada masalah berikutnya belum diuji. Cara mengujinya: periksa apakah laporan penyebab menyertakan percobaan yang memunculkan lagi kegagalannya.
+
+## L-029 · Saring log HP Bos hanya untuk app Tazk
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Saat aku membaca log atau daftar sistem dari HP Bos yang memuat banyak app.
+- **Salah:** Aku menyaring daftar sistem dengan pola angka yang terlalu longgar, jadi baris milik app pribadi ikut tercetak.
+- **Bukti:** Hasil pencarian `700\d\d\d` memuat dua baris milik Telegram, dan log proses Tazk Dev memuat nama beberapa app lain. Tidak ada isi pesan yang tercetak.
+- **Dampak:** Nama app dan ID internal dari HP Bos masuk ke percakapan tanpa diperlukan.
+- **Aturan baru:** Setiap keluaran dari HP kusaring dengan nama paket `com.tazk.tazk` lebih dulu, baru dengan pola lain. Baris yang menyebut paket lain kubuang.
+- **Verifikasi:** Belum diuji. Cara mengujinya: pada uji HP berikutnya, cari nama paket selain Tazk dan komponen sistem di keluaran perintah.

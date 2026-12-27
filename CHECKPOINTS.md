@@ -4,30 +4,48 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** menguji Tazk Dev di HP sebelum upgrade digabung ke `main`.
+**Fokus:** menggabungkan upgrade Flutter 3.50.4 ke `main`.
 
 - **Sudah terbukti:** Tazk bisa dijadikan APK di laptop dengan Flutter
-  3.50.4. Analyze bersih dan 635 tes lulus di branch
-  `chore/flutter-3-50`. Push ke `main` memperbarui web otomatis.
-- **Belum pasti:** hasil upgrade belum dicoba di HP, termasuk widget,
-  pengingat, dan cadangan. Unduhan lewat tombol di app belum dicoba lagi
-  di HP. Notifikasi streak putus belum terpicu pada hari bolong nyata.
+  3.50.4. Analyze bersih, 635 tes lulus, dan Tazk Dev lulus uji di
+  Galaxy A52 (Android 14). Push ke `main` memperbarui web otomatis.
+- **Belum pasti:** file ekspor yang diterima app lain belum diperiksa.
+  Tiga ketukan pertama di baris widget pernah tidak direspons dan tidak
+  terulang lagi. Unduhan lewat tombol di app belum dicoba lagi di HP.
+  Notifikasi streak putus belum terpicu pada hari bolong nyata.
 - **Keputusan terbaru:** Jack mengerjakan upgrade sampai selesai dan Bos
-  ikut saat pengujian. Tambahan `Cache` untuk upgrade ini maksimal
+  membantu saat pengujian. Tambahan `Cache` untuk upgrade ini maksimal
   5 GB dan Android SDK tidak boleh bertambah. Jack boleh commit, tag,
   dan push pekerjaan yang disetujui dan lulus uji.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
   memerlukan izin Bos.
 - **Hambatan:** kunci penanda tangan APK sudah hilang, jadi pembaruan di
   atas Tazk lama tidak bisa diuji.
-- **Langkah berikutnya:** Bos menguji Tazk Dev di HP. Setelah lulus,
-  gabungkan ke `main`, beri tag stabil, dan periksa web live. Lalu
-  upgrade web dan perbaikan bug tanggal bergabung.
+- **Langkah berikutnya:** minta izin Bos untuk menggabungkan ke `main`,
+  lalu beri tag stabil dan periksa web live. Setelah itu upgrade web dan
+  perbaikan bug tanggal bergabung.
+- **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
+  upgrade. Tulisan pada lencana streak di tema gelap sulit dibaca. App
+  menampilkan "File backup dibagikan" walau pengguna membatalkannya.
+  Maskot belum ada di widget, padahal tercatat sebagai keputusan.
 - **Ditunda:** fitur rekap keuangan sederhana. Kunci baru dan panduan
   pindah pengguna, dibahas sebelum rilis berikutnya. PR #1 mengubah
   `PRD.md` yang sudah tidak ada dan perlu diputuskan.
 
 ## Riwayat penting
+
+### 27 Desember 2026 · Tazk Dev lulus uji di HP
+
+- **Perubahan:** tidak ada perubahan kode. Tazk biasa di HP Bos tidak
+  tersentuh.
+- **Hasil dan bukti:** centang dua arah, XP, Pomodoro, tema, bahasa, cek
+  pembaruan, dan pemulihan cadangan berjalan. Pengingat muncul tepat
+  waktu saat app terbuka dan mati. Kelima widget mengikuti tema. Centang
+  di widget bekerja saat app mati, setelah APK dipasang ulang, dan
+  setelah HP nyala ulang. Alarm terpasang lagi tanpa app dibuka.
+- **Belum terjelaskan:** tiga ketukan pertama di widget Hari Ini tidak
+  dikirim oleh launcher. Lebih dari 20 ketukan sesudahnya berhasil.
+  Jika terulang, periksa log `Received BROADCAST` lebih dulu.
 
 ### 27 Desember 2026 · Tazk pindah ke Flutter 3.50.4
 
