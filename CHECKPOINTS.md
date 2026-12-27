@@ -50,13 +50,13 @@
   dicoba dari lebar 320 sampai 1920, teks 200%, dua tema, keyboard, dan
   gerak minimal. Belum dicoba di HP sungguhan dan Safari.
 - **Langkah berikutnya untuk web:** Bos sudah menyetujui hasilnya. Terapkan
-  di `landing/` dalam dua bahasa, di laptop dulu. Gambar layar app memuat
-  tab Uang, jadi perlu diambil ulang dari `stable-2026-12-27-v2` jika web
-  tayang sebelum 2.5.1.
+  di `landing/` dalam dua bahasa, di laptop dulu. Web tayang bersamaan
+  dengan rilis 2.5.1, jadi fitur uang ikut ditampilkan dan gambar layar
+  yang disetujui bisa dipakai. Jangan push ke `main` sebelum itu.
 - **Langkah berikutnya untuk app:** bahas kunci APK baru, panduan pindah
   pengguna, dan izin menggabungkan `feat/money` ke `main`.
-- **Tazk Dev di HP Bos:** masih terpasang dengan data contoh. Boleh
-  dihapus kapan saja.
+- **HP Bos:** Tazk dan Tazk Dev sudah dihapus beserta datanya atas
+  permintaan Bos. Pembuatan kunci APK sudah ditanyakan dan belum dijawab.
 - **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
   upgrade. Tulisan pada
   lencana streak di tema gelap sulit dibaca. App menampilkan "File backup dibagikan" walau pengguna
