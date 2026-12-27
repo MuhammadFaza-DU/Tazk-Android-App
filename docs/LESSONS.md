@@ -514,3 +514,14 @@
 - **Dampak:** Satu build APK harus diulang. Kesalahannya belum masuk commit.
 - **Aturan baru:** Sebelum mengubah bagian yang sudah ada, aku mencari syaratnya di `PRD-v2.md` dan menulis tes untuk syarat yang ikut terkena.
 - **Verifikasi:** Tes "tidak ada kiriman jika widget uang tidak terpasang" lulus bersama 701 tes. Penerapan pada fitur berikutnya belum diuji. Cara mengujinya: periksa apakah rencana fitur menyebut syarat PRD yang terkena.
+
+## Ukur hanya elemen yang terlihat saat memeriksa tumpukan
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Saat aku mengukur jarak antarbagian di web yang sebagian isinya disembunyikan atau digeser.
+- **Salah:** Aku melaporkan keterangan bertumpuk 49 px dengan gambar HP, padahal ukurannya ikut memuat keterangan tersembunyi yang sedang digeser 44 px.
+- **Bukti:** Setelah elemen dengan opacity 0 dikeluarkan dari hitungan, tumpukan di layar 320 ternyata sekitar 5 px.
+- **Dampak:** Bos menerima angka yang terlalu besar. Masalahnya sendiri nyata dan sudah diperbaiki.
+- **Aturan baru:** Saring elemen yang tidak terlihat sebelum mengukur, dan cocokkan angkanya dengan gambar layar sebelum melaporkannya.
+- **Verifikasi:** Pengukuran ulang di 13 ukuran layar dan dua bahasa menunjukkan jarak minimal 12 px, sesuai dengan gambar layarnya.

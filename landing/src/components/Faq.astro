@@ -1,22 +1,23 @@
 ---
+import type { FaqItem } from "../i18n";
+
 interface Props {
-  items: { q: string; a: string }[];
+  title: string;
+  items: FaqItem[];
 }
-const { items } = Astro.props;
+const { title, items } = Astro.props;
 ---
 
-<div class="tk-faq">
-  {
-    items.map((item) => (
-      <details class="tk-faq__item">
-        <summary class="tk-faq__q">
-          <span>{item.q}</span>
-          <span class="tk-faq__sign" aria-hidden="true"></span>
-        </summary>
-        <div class="tk-faq__a">
+<section class="faq" id="tanya" aria-labelledby="tanya-judul">
+  <h2 id="tanya-judul">{title}</h2>
+  <div class="faq__list">
+    {
+      items.map((item) => (
+        <details>
+          <summary>{item.q}</summary>
           <p>{item.a}</p>
-        </div>
-      </details>
-    ))
-  }
-</div>
+        </details>
+      ))
+    }
+  </div>
+</section>

@@ -1,74 +1,43 @@
 ---
 import type { Lang } from "../i18n";
 import { dict } from "../i18n";
-import { sunSvg, moonSvg } from "../lib/icons";
 
 interface Props {
   lang: Lang;
+  /** Prefix for section links on pages other than the landing page. */
   root?: string;
+  /** The same page in the other language. */
+  otherHref: string;
 }
-const { lang, root = "" } = Astro.props;
+const { lang, root = "", otherHref } = Astro.props;
 const t = dict[lang];
-const homeHref = lang === "en" ? "/en/" : "/";
-const navLabel = lang === "id" ? "Navigasi utama" : "Main navigation";
+const other = lang === "id" ? "en" : "id";
 ---
 
-<header class="tk-header" data-scrolled="false">
-  <div class="tk-container tk-header__inner">
-    <a class="tk-brand" href={homeHref} aria-label="Tazk">
-      <span>Tazk</span>
-    </a>
-    <nav class="tk-nav" aria-label={navLabel}>
-      {
-        t.nav.map((item) => (
-          <a href={root + item.href}>{item.label}</a>
-        ))
-      }
-    </nav>
-    <div class="tk-header__actions">
-      <div class="tk-lang" role="group" aria-label={t.langSwitch}>
-        <a href="/" data-setlang="id" aria-current={lang === "id" ? "true" : "false"}
-          >ID</a
-        >
-        <a
-          href="/en/"
-          data-setlang="en"
-          aria-current={lang === "en" ? "true" : "false"}>EN</a
-        >
-      </div>
-      <button
-        class="tk-icon-btn"
-        type="button"
-        data-theme-toggle
-        aria-label={t.themeToggle}
-        aria-pressed="false"
+<header class="bar">
+  <a class="bar__brand" href={root || "#main"}>Tazk</a>
+  <nav class="bar__links" aria-label={t.navLabel}>
+    {t.nav.map((item) => <a href={root + item.href}>{item.label}</a>)}
+  </nav>
+  <a
+    class="lang"
+    href={otherHref}
+    lang={other}
+    hreflang={other}
+    data-setlang={other}
+    aria-label={t.otherLang.label}>{t.otherLang.code}</a
+  >
+  <button class="theme" type="button" role="switch" aria-checked="false" aria-label={t.themeSwitch}>
+    <span class="theme__knob" aria-hidden="true">
+      <svg class="theme__sun" viewBox="0 0 24 24"
+        ><circle cx="12" cy="12" r="4.6"></circle><path
+          d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"
+        ></path></svg
       >
-        <svg
-          class="tk-theme-icon tk-theme-sun"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          set:html={sunSvg}
-        />
-        <svg
-          class="tk-theme-icon tk-theme-moon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          set:html={moonSvg}
-        />
-      </button>
-      <a class="tk-btn tk-btn--ghost tk-header__cta" href={root + "#unduh"}
-        >{t.ctaDownload}</a
+      <svg class="theme__moon" viewBox="0 0 24 24"
+        ><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z"></path></svg
       >
-    </div>
-  </div>
+    </span>
+  </button>
+  <a class="btn btn--small" href={root + "#unduh"}>{t.download}</a>
 </header>

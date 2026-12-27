@@ -1,0 +1,65 @@
+---
+import type { Lang } from "../i18n";
+import { dict } from "../i18n";
+import Scene from "./Scene.astro";
+
+interface Props {
+  lang: Lang;
+}
+const t = dict[Astro.props.lang].widget;
+
+// XP per item follows the app: tasks 15/10/5 by priority, habits 15.
+const columns = [
+  { label: t.tasksLabel, items: t.tasks, xp: [15, 10, 5], done: 2 },
+  { label: t.habitsLabel, items: t.habits, xp: [15, 15, 15], done: 1 },
+];
+---
+
+<section class="widget" id="widget" aria-labelledby="widget-judul">
+  <div class="widget__text">
+    <h2 id="widget-judul">{t.title}</h2>
+    <p>{t.body}</p>
+    <div class="xp" data-up={t.xpUp} data-down={t.xpDown}>
+      <div class="xp__row"><strong>{t.level}</strong><span><b data-xp>265</b> / 400 XP</span></div>
+      <div class="xp__bar" aria-hidden="true"><i></i></div>
+      <p class="sr" role="status" data-xp-status></p>
+      <span class="xp__gain" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="home">
+    <Scene wall lazy />
+    <div class="w" role="group" aria-label={t.example}>
+      <img
+        class="w__otter"
+        src="/img/maskot/centang.webp"
+        width="270"
+        height="350"
+        alt=""
+        loading="lazy"
+      />
+      <p class="w__head">{t.head}</p>
+      <div class="w__cols">
+        {
+          columns.map((column) => (
+            <div>
+              <p class="w__label">{column.label}</p>
+              {column.items.map((item, i) => (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={i === column.done ? "true" : "false"}
+                  data-xp-value={column.xp[i]}
+                >
+                  <i />
+                  <span>
+                    <s>{item}</s>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>

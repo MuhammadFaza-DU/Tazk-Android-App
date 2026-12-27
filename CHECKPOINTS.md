@@ -4,7 +4,7 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** menerapkan rancangan web ke `landing/`. App 2.5.1 sudah lulus uji di HP.
+**Fokus:** penilaian Bos atas web baru di `landing/`, lalu rilis 2.5.1.
 
 - **Sudah terbukti:** Tazk 2.5.1 (2051) di branch `feat/money` lulus uji di
   Galaxy A52. Isinya fitur uang, nominal berhuruf Fredoka, serta nama,
@@ -49,17 +49,21 @@
   sudah terpasang: aslinya di `gambar/`, versi web di `aset/`. Sudah
   dicoba dari lebar 320 sampai 1920, teks 200%, dua tema, keyboard, dan
   gerak minimal. Belum dicoba di HP sungguhan dan Safari.
-- **Langkah berikutnya untuk web:** Bos sudah menyetujui hasilnya. Terapkan
-  di `landing/` dalam dua bahasa, di laptop dulu. Web tayang bersamaan
-  dengan rilis 2.5.1, jadi fitur uang ikut ditampilkan dan gambar layar
-  yang disetujui bisa dipakai. Jangan push ke `main` sebelum itu.
+- **Web baru sudah diterapkan di `landing/`**, dua bahasa, dan belum
+  tayang. Layar Uang menjadi perhentian keempat di bagian "Satu hari".
+  Nomor versi di halaman mengikuti `version.json`. Web tayang bersamaan
+  dengan rilis 2.5.1, jadi jangan push ke `main` sebelum itu.
+- **Langkah berikutnya untuk web:** terima penilaian Bos, coba di HP
+  sungguhan, lalu tambahkan panduan pindah bagi pengguna 2.0.1.
 - **Langkah berikutnya untuk app:** bahas kunci APK baru, panduan pindah
   pengguna, dan izin menggabungkan `feat/money` ke `main`.
 - **HP Bos:** Tazk dan Tazk Dev sudah dihapus beserta datanya atas
   permintaan Bos. Pembuatan kunci APK sudah ditanyakan dan belum dijawab.
 - **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
-  upgrade. Tulisan pada
-  lencana streak di tema gelap sulit dibaca. App menampilkan "File backup dibagikan" walau pengguna
+  upgrade. Huruf hari di grafik XP tetap berbahasa Indonesia saat app
+  berbahasa Inggris (`stats_repository.dart`, `initials`), dan ikut
+  terlihat di gambar Statistik web versi Inggris. Komponen dan gambar web
+  lama tidak dipakai lagi dan belum dihapus. Tulisan pada lencana streak di tema gelap sulit dibaca. App menampilkan "File backup dibagikan" walau pengguna
   membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
   di lima widget lama. Daftarnya di `PRD-v2.md` bagian 3.14.
 - **Ditunda:** kunci
@@ -68,6 +72,19 @@
   Branch `chore/flutter-3-50` sudah masuk `main` dan belum dihapus.
 
 ## Riwayat penting
+
+### 27 Desember 2026 - Rancangan web diterapkan ke `landing/`
+
+- **Perubahan:** halaman utama dan privasi memakai rancangan yang
+  disetujui, dengan teks Inggris, tombol bahasa, dan layar Uang. Halaman
+  privasi menyebut catatan uang. Tema awal mengikuti setelan perangkat.
+- **Hasil dan bukti:** semua gate lulus di empat halaman, berat 632 KB.
+  Dicoba di 13 ukuran layar dan teks 200% dalam dua bahasa, dengan
+  keyboard, gerak minimal, dan tanpa JavaScript. Gerak gulir bertahan di
+  60 fps di laptop.
+- **Diperbaiki saat pengujian:** HP dan keterangannya bertumpuk di layar
+  pendek, dan bilah atas menutupi teks pada ukuran 200%.
+- **Batas bukti:** belum dicoba di HP sungguhan dan Safari.
 
 ### 27 Desember 2026 - Tazk 2.5.1 lulus uji di HP
 

@@ -18,6 +18,7 @@ const ART = process.env.ART ?? path.join(here, "..", "..", "docs", "artifacts");
 const CHROME =
   process.env.CHROME ?? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const WIDTHS = [320, 390, 768, 1024, 1440];
+const ROUTES = ["/", "/en/", "/privasi/", "/en/privacy/"];
 const SHOT_WIDTHS = [390, 768, 980, 1440];
 
 // ---- WCAG 2.x contrast ----
@@ -40,22 +41,24 @@ const ratio = (a, b) => {
   return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
 };
 
-const T = {
-  light: { canvas: "#f4f1ea", surface: "#fbf9f4", surfaceAlt: "#ede7da", ink: "#26251f", inkMuted: "#6a6659", primary: "#4a5a44", primaryContainer: "#dde3d6", onPrimary: "#fbf9f4", onPrimaryMuted: "#dde3d6", clayContainer: "#f2dcd1", honeyContainer: "#f6e4c2" },
-  dark: { canvas: "#0f1a14", surface: "#152219", surfaceAlt: "#1c2c21", ink: "#e8f0e7", inkMuted: "#9daf9f", primary: "#8fe0a9", primaryContainer: "#20362a", onPrimary: "#0f1a14", onPrimaryMuted: "#20362a", clayContainer: "#3a2620", honeyContainer: "#3a3220" },
+// Read from the stylesheet, so the check always follows the colors in use.
+const css = readFileSync(path.join(here, "..", "src", "styles", "tokens.css"), "utf8");
+const tokens = (selector) => {
+  const start = css.indexOf(selector + " {");
+  const block = css.slice(start, css.indexOf("}", start));
+  return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]));
 };
+const T = { light: tokens(":root"), dark: tokens(':root[data-theme="dark"]') };
 const PAIRS = [
-  ["ink/canvas", "ink", "canvas"],
-  ["ink/surface", "ink", "surface"],
-  ["inkMuted/canvas", "inkMuted", "canvas"],
-  ["inkMuted/surface", "inkMuted", "surface"],
-  ["primary/canvas(link)", "primary", "canvas"],
-  ["onPrimary/primary(btn)", "onPrimary", "primary"],
-  ["onPrimaryMuted/primary(downloadLead)", "onPrimaryMuted", "primary"],
-  ["ink/primaryContainer(tint)", "ink", "primaryContainer"],
-  ["ink/honeyContainer(tint)", "ink", "honeyContainer"],
-  ["ink/clayContainer(tint)", "ink", "clayContainer"],
-  ["ink/surfaceAlt", "ink", "surfaceAlt"],
+  ["ink", "canvas"],
+  ["ink", "surface"],
+  ["ink", "alt"],
+  ["muted", "canvas"],
+  ["muted", "surface"],
+  ["muted", "alt"],
+  ["primary", "canvas"],
+  ["primary", "surface"],
+  ["on-primary", "primary"],
 ];
 
 const failures = [];
@@ -67,25 +70,40 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true }
 
 // 1. Contrast (static token math)
 for (const theme of ["light", "dark"]) {
-  result.contrast[theme] = PAIRS.map(([name, a, b]) => {
+  result.contrast[theme] = PAIRS.map(([a, b]) => {
+    const name = `${a}/${b}`;
     const r = ratio(T[theme][a], T[theme][b]);
     if (r < 4.5) failures.push(`contrast ${theme} ${name} = ${r} (< 4.5)`);
     return { pair: name, ratio: r, bodyAA: r >= 4.5, largeAA: r >= 3 };
   });
 }
 
-// 2. No horizontal overflow
+// 2. No horizontal overflow, small targets, or broken images on any page
 {
-  const ctx = await browser.newContext({ locale: "en-US" });
-  for (const w of WIDTHS) {
-    const page = await ctx.newPage();
-    await page.setViewportSize({ width: w, height: 900 });
-    await page.goto(BASE + "/en/", { waitUntil: "networkidle" });
-    const m = await page.evaluate(() => ({ iw: innerWidth, sw: document.documentElement.scrollWidth }));
-    const overflow = m.sw > m.iw + 1;
-    if (overflow) failures.push(`overflow at ${w}px: scrollWidth ${m.sw} > ${m.iw}`);
-    result.responsive["w" + w] = { ...m, overflow };
-    await page.close();
+  const ctx = await browser.newContext({ locale: "id-ID" });
+  for (const route of ROUTES) {
+    for (const w of WIDTHS) {
+      const page = await ctx.newPage();
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto(BASE + route, { waitUntil: "networkidle" });
+      const m = await page.evaluate(() => ({
+        iw: innerWidth,
+        sw: document.documentElement.scrollWidth,
+        // Links inside a sentence are exempt from the 44 px target size.
+        small: [...document.querySelectorAll("a, button, summary")]
+          .filter((el) => !el.matches(".skip, p a, li a"))
+          .map((el) => ({ el, box: el.getBoundingClientRect() }))
+          .filter(({ box }) => box.width && (box.width < 43.5 || box.height < 43.5))
+          .map(({ el }) => el.textContent.trim().slice(0, 30) || el.className),
+        broken: [...document.images].filter((i) => i.complete && !i.naturalWidth).map((i) => i.src),
+      }));
+      const overflow = m.sw > m.iw + 1;
+      if (overflow) failures.push(`${route} overflow at ${w}px: scrollWidth ${m.sw} > ${m.iw}`);
+      if (m.small.length) failures.push(`${route} small targets at ${w}px: ${m.small.join(", ")}`);
+      if (m.broken.length) failures.push(`${route} broken images: ${m.broken.join(", ")}`);
+      result.responsive[`${route} ${w}`] = { ...m, overflow };
+      await page.close();
+    }
   }
   await ctx.close();
 }
@@ -123,18 +141,14 @@ for (const theme of ["light", "dark"]) {
   const page = await ctx.newPage();
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto(BASE + "/en/", { waitUntil: "networkidle" });
-  const rm = await page.evaluate(() => {
-    const reveals = [...document.querySelectorAll("[data-reveal]")];
-    const card = document.querySelector(".tk-card");
-    return {
-      runningAnimations: document.getAnimations().length,
-      revealCount: reveals.length,
-      allRevealsVisible: reveals.every((e) => getComputedStyle(e).opacity === "1"),
-      cardTransitionDuration: card ? getComputedStyle(card).transitionDuration : null,
-    };
-  });
+  const rm = await page.evaluate(() => ({
+    runningAnimations: document.getAnimations().length,
+    allLinesVisible: [...document.querySelectorAll(".hero__text > *, .data__lines span")].every(
+      (e) => getComputedStyle(e).opacity === "1",
+    ),
+  }));
   if (rm.runningAnimations !== 0) failures.push(`reduced-motion still runs ${rm.runningAnimations} animations`);
-  if (!rm.allRevealsVisible) failures.push("reduced-motion hides some reveal elements");
+  if (!rm.allLinesVisible) failures.push("reduced-motion hides some text");
   result.reducedMotion = rm;
   await ctx.close();
 }
@@ -150,11 +164,19 @@ for (const theme of ["light", "dark"]) {
     htmlBytes: html.length,
     containsHeadline: html.includes("Selesai lebih tenang"),
     containsAllSectionTitles: [
-      "Yang benar-benar dipakai tiap hari",
-      "Terpasang dalam tiga langkah",
-      "Pertanyaan yang sering muncul",
+      "Satu hari bersama Tazk",
+      "Centang tanpa membuka app",
+      "Tanpa akun.",
+      "Pasang Tazk",
+      "Tanya jawab",
     ].every((t) => html.includes(t)),
+    // Captions share one spot when scripted, so they must be listed apart without JS.
+    captionsApart: await page.locator("[data-caption]").evaluateAll((all) => {
+      const boxes = all.map((el) => el.getBoundingClientRect());
+      return boxes.every((b, i) => b.height > 0 && (!i || b.top >= boxes[i - 1].bottom));
+    }),
   };
+  if (!jsOff.captionsApart) failures.push("JS-off: captions overlap");
   if (!jsOff.containsHeadline) failures.push("JS-off: headline missing from HTML");
   if (!jsOff.containsAllSectionTitles) failures.push("JS-off: a section title is missing from HTML");
   result.jsOff = jsOff;
@@ -168,19 +190,25 @@ for (const theme of ["light", "dark"]) {
   const page = await ctx.newPage();
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto(BASE + "/en/", { waitUntil: "networkidle" });
-  const dark = await page.evaluate(() => {
-    document.documentElement.setAttribute("data-theme", "dark");
-    const cs = getComputedStyle(document.body);
-    return { bg: cs.backgroundColor, color: cs.color };
-  });
-  if (dark.bg !== "rgb(15, 26, 20)") failures.push(`dark canvas is ${dark.bg}, expected rgb(15, 26, 20)`);
+  await page.click(".theme");
+  await page.waitForTimeout(1600);
+  const dark = await page.evaluate(() => ({
+    base: getComputedStyle(document.documentElement).backgroundColor,
+    nightLayer: getComputedStyle(document.body, "::before").opacity,
+    color: getComputedStyle(document.body).color,
+    switchOn: document.querySelector(".theme").getAttribute("aria-checked"),
+  }));
+  const expected = { base: "rgb(15, 26, 20)", nightLayer: "1", color: "rgb(232, 240, 231)", switchOn: "true" };
+  for (const key in expected) {
+    if (dark[key] !== expected[key]) failures.push(`dark ${key} is ${dark[key]}, expected ${expected[key]}`);
+  }
   result.dark = dark;
   await ctx.close();
 }
 
 // 7. Screenshots (transitions off, explicit locale so "/" does not redirect)
 const FORCE =
-  "*,*::before,*::after{transition:none!important;animation:none!important} .js [data-reveal]{opacity:1!important;transform:none!important}";
+  "*,*::before,*::after{transition:none!important;animation:none!important}";
 {
   const ctx = await browser.newContext({ locale: "id-ID" });
   for (const w of SHOT_WIDTHS) {

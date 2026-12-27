@@ -1,5 +1,5 @@
 {
-  "base": "http://localhost:4322",
+  "base": "http://127.0.0.1:4322",
   "contrast": {
     "light": [
       {
@@ -15,56 +15,44 @@
         "largeAA": true
       },
       {
-        "pair": "inkMuted/canvas",
-        "ratio": 5.09,
+        "pair": "ink/alt",
+        "ratio": 12.47,
         "bodyAA": true,
         "largeAA": true
       },
       {
-        "pair": "inkMuted/surface",
-        "ratio": 5.46,
+        "pair": "muted/canvas",
+        "ratio": 6.2,
         "bodyAA": true,
         "largeAA": true
       },
       {
-        "pair": "primary/canvas(link)",
+        "pair": "muted/surface",
+        "ratio": 6.65,
+        "bodyAA": true,
+        "largeAA": true
+      },
+      {
+        "pair": "muted/alt",
+        "ratio": 5.68,
+        "bodyAA": true,
+        "largeAA": true
+      },
+      {
+        "pair": "primary/canvas",
         "ratio": 6.56,
         "bodyAA": true,
         "largeAA": true
       },
       {
-        "pair": "onPrimary/primary(btn)",
+        "pair": "primary/surface",
         "ratio": 7.03,
         "bodyAA": true,
         "largeAA": true
       },
       {
-        "pair": "onPrimaryMuted/primary(downloadLead)",
-        "ratio": 5.65,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "ink/primaryContainer(tint)",
-        "ratio": 11.73,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "ink/honeyContainer(tint)",
-        "ratio": 12.29,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "ink/clayContainer(tint)",
-        "ratio": 11.66,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "ink/surfaceAlt",
-        "ratio": 12.47,
+        "pair": "on-primary/primary",
+        "ratio": 7.03,
         "bodyAA": true,
         "largeAA": true
       }
@@ -83,112 +71,227 @@
         "largeAA": true
       },
       {
-        "pair": "inkMuted/canvas",
-        "ratio": 7.7,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "inkMuted/surface",
-        "ratio": 7.11,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "primary/canvas(link)",
-        "ratio": 11.38,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "onPrimary/primary(btn)",
-        "ratio": 11.38,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "onPrimaryMuted/primary(downloadLead)",
-        "ratio": 8.26,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "ink/primaryContainer(tint)",
-        "ratio": 11.12,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "ink/honeyContainer(tint)",
-        "ratio": 10.89,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "ink/clayContainer(tint)",
-        "ratio": 12.21,
-        "bodyAA": true,
-        "largeAA": true
-      },
-      {
-        "pair": "ink/surfaceAlt",
+        "pair": "ink/alt",
         "ratio": 12.61,
+        "bodyAA": true,
+        "largeAA": true
+      },
+      {
+        "pair": "muted/canvas",
+        "ratio": 8.36,
+        "bodyAA": true,
+        "largeAA": true
+      },
+      {
+        "pair": "muted/surface",
+        "ratio": 7.73,
+        "bodyAA": true,
+        "largeAA": true
+      },
+      {
+        "pair": "muted/alt",
+        "ratio": 6.88,
+        "bodyAA": true,
+        "largeAA": true
+      },
+      {
+        "pair": "primary/canvas",
+        "ratio": 11.38,
+        "bodyAA": true,
+        "largeAA": true
+      },
+      {
+        "pair": "primary/surface",
+        "ratio": 10.51,
+        "bodyAA": true,
+        "largeAA": true
+      },
+      {
+        "pair": "on-primary/primary",
+        "ratio": 11.38,
         "bodyAA": true,
         "largeAA": true
       }
     ]
   },
   "responsive": {
-    "w320": {
+    "/ 320": {
       "iw": 320,
       "sw": 320,
+      "small": [],
+      "broken": [],
       "overflow": false
     },
-    "w390": {
+    "/ 390": {
       "iw": 390,
       "sw": 390,
+      "small": [],
+      "broken": [],
       "overflow": false
     },
-    "w768": {
+    "/ 768": {
       "iw": 768,
       "sw": 768,
+      "small": [],
+      "broken": [],
       "overflow": false
     },
-    "w1024": {
+    "/ 1024": {
       "iw": 1024,
       "sw": 1024,
+      "small": [],
+      "broken": [],
       "overflow": false
     },
-    "w1440": {
+    "/ 1440": {
       "iw": 1440,
       "sw": 1440,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/ 320": {
+      "iw": 320,
+      "sw": 320,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/ 390": {
+      "iw": 390,
+      "sw": 390,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/ 768": {
+      "iw": 768,
+      "sw": 768,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/ 1024": {
+      "iw": 1024,
+      "sw": 1024,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/ 1440": {
+      "iw": 1440,
+      "sw": 1440,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/privasi/ 320": {
+      "iw": 320,
+      "sw": 320,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/privasi/ 390": {
+      "iw": 390,
+      "sw": 390,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/privasi/ 768": {
+      "iw": 768,
+      "sw": 768,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/privasi/ 1024": {
+      "iw": 1024,
+      "sw": 1024,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/privasi/ 1440": {
+      "iw": 1440,
+      "sw": 1440,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/privacy/ 320": {
+      "iw": 320,
+      "sw": 320,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/privacy/ 390": {
+      "iw": 390,
+      "sw": 390,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/privacy/ 768": {
+      "iw": 768,
+      "sw": 768,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/privacy/ 1024": {
+      "iw": 1024,
+      "sw": 1024,
+      "small": [],
+      "broken": [],
+      "overflow": false
+    },
+    "/en/privacy/ 1440": {
+      "iw": 1440,
+      "sw": 1440,
+      "small": [],
+      "broken": [],
       "overflow": false
     }
   },
   "reducedMotion": {
     "runningAnimations": 0,
-    "revealCount": 26,
-    "allRevealsVisible": true,
-    "cardTransitionDuration": "0s"
+    "allLinesVisible": true
   },
   "jsOff": {
-    "htmlBytes": 18358,
+    "htmlBytes": 14736,
     "containsHeadline": true,
-    "containsAllSectionTitles": true
+    "containsAllSectionTitles": true,
+    "captionsApart": true
   },
   "weight": {
-    "count": 9,
-    "encodedKB": 144.1,
+    "count": 21,
+    "encodedKB": 631.8,
     "byInitiatorKB": {
-      "link": 76.5,
-      "img": 20.6,
-      "css": 44.5,
+      "link": 91.6,
+      "img": 524,
+      "script": 4.1,
+      "css": 9.6,
       "other": 2.5
     }
   },
   "dark": {
-    "bg": "rgb(15, 26, 20)",
-    "color": "rgb(232, 240, 231)"
+    "base": "rgb(15, 26, 20)",
+    "nightLayer": "1",
+    "color": "rgb(232, 240, 231)",
+    "switchOn": "true"
+  },
+  "download": {
+    "/": {
+      "links": 1,
+      "checksumMatches": true
+    },
+    "/en/": {
+      "links": 1,
+      "checksumMatches": true
+    }
   },
   "failures": []
 }

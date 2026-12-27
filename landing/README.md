@@ -1,6 +1,6 @@
 # Tazk — landing page
 
-Halaman unduhan Tazk v2.0 (Astro 7, static). Bilingual ID/EN, tema terang/gelap, memuat `version.json` untuk pemeriksaan pembaruan di app (T11).
+Halaman unduhan Tazk (Astro 7, static). Bilingual ID/EN, tema terang/gelap, memuat `version.json` untuk pemeriksaan pembaruan di app (T11).
 
 ## Perintah
 
@@ -14,12 +14,13 @@ npm run check:i18n     # pastikan kamus id/en identik strukturnya
 
 ## Struktur
 
-- `src/styles/tokens.css` — token Tazk (dari `../../DESIGN.md`) + komponen + motion. Satu-satunya stylesheet.
-- `src/i18n/index.ts` — kamus `id`/`en` (tipe `Copy`). Semua teks lewat sini.
-- `src/layouts/Base.astro` — shell HTML, script tema (localStorage `tazk-theme`), deteksi bahasa browser, reveal.
-- `src/components/` — `Header`, `Hero`, `ChipBar`, `SplitCta`, `GhostCta`, `PhoneMockup`, `FeatureCard`, `TintRow`, `Steps`, `Faq`, `Footer`, `Landing` (perakit).
-- `src/pages/` — `index.astro` (ID di `/`), `en/index.astro` (EN di `/en/`), `privasi.astro`, `en/privacy.astro`.
-- `public/` — `fonts/` (WOFF2 subset), `img/` (WebP maskot), `version.json`.
+- `src/styles/tokens.css`: token Tazk (dari `../DESIGN.md`), gaya semua bagian, dan gerak CSS. Satu-satunya stylesheet.
+- `src/i18n/index.ts`: kamus `id`/`en` (tipe `Copy`). Semua teks halaman utama lewat sini.
+- `src/layouts/Base.astro`: kerangka HTML, tema awal, dan deteksi bahasa browser.
+- `src/components/`: `Landing` merakit `Header`, `Hero`, `Day` (HP yang layarnya berganti), `WidgetDemo`, `Steps`, `Faq`, dan `Footer`. `Scene` adalah lembah pagi dan malam.
+- `src/scripts/`: `site.js` untuk semua halaman (tema, bahasa, bilah atas), `landing.js` untuk gerak halaman utama.
+- `src/pages/`: `index.astro` (ID di `/`), `en/index.astro` (EN di `/en/`), `privasi.astro`, `en/privacy.astro`.
+- `public/`: `fonts/` (WOFF2 subset), `img/`, dan `version.json`.
 
 ## Rute & bahasa
 
@@ -28,8 +29,11 @@ npm run check:i18n     # pastikan kamus id/en identik strukturnya
 
 ## Aset
 
-Maskot **tidak punya alpha** (PNG 24bpp, dan SVG hanya pembungkus raster). Di hero, maskot ditempatkan di kartu dengan *blurred backdrop* dari gambar yang sama supaya tidak ada seam, tanpa menambah hex baru.
+- `img/lembah/`: latar pagi dan malam, versi lebar dan tegak.
+- `img/maskot/`: lima pose transparan, dua kali ukuran tampil terbesarnya.
+- `img/layar/{id,en}/`: layar app asli dengan data contoh, dirender dari kode Flutter. Ambil ulang saat tampilan app berubah.
 
+Browser menyimpan isi `/img/` selama setahun. Jika gambar yang sudah tayang diganti, beri nama file baru.
 ## Deploy
 
 Setiap push ke `main` memperbarui web lewat Vercel. Root Directory proyek `tazk-manager` harus `landing`. Deploy manual dijalankan dari akar repo dengan `vercel deploy --prod`.
@@ -49,6 +53,7 @@ Rilis APK memerlukan izin Bos.
 7. Unduh APK dari web live dan cocokkan SHA-256-nya dengan `version.json`.
 
 **Rilis terkini: v2.0.1 (versionCode 2002)**, tayang 2026-11-14 di `https://tazk-manager-mfdu.vercel.app`.
-## Gate yang sudah diverifikasi
 
-Lihat `../docs/artifacts/landing-gates.json`: kontras AA (light+dark), tanpa scroll horizontal 320–1440, reduced-motion 0 animasi, JS-off copy terbaca, berat 135,4 KB.
+## Gate
+
+`npm run check:gates` memeriksa `dist/` yang sedang dilayani di port 4322: kontras token, luapan dan target sentuh di empat halaman pada lebar 320 sampai 1440, gambar rusak, berat halaman, gerak minimal, isi tanpa JavaScript, tema gelap, serta tombol unduh dan checksum. Hasil terakhir ada di `../docs/artifacts/landing-gates.json`.

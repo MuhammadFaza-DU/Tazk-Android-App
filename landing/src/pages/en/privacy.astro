@@ -9,10 +9,10 @@ import Footer from "../../components/Footer.astro";
   title="Privacy Policy · Tazk"
   description="How Tazk handles your data: everything stays on your device, no account, and no automatic upload."
 >
-  <Header lang="en" root="/en/" />
-  <main id="main" class="tk-container tk-page tk-prose">
-    <h1 class="tk-h2">Privacy Policy</h1>
-    <time datetime="2026-11">Last updated: November 2026</time>
+  <Header lang="en" root="/en/" otherHref="/privasi/" />
+  <main id="main" class="prose">
+    <h1>Privacy Policy</h1>
+    <time datetime="2026-12">Last updated: December 2026</time>
 
     <p>
       Tazk is built so your data stays on your device. This page explains what
@@ -21,16 +21,16 @@ import Footer from "../../components/Footer.astro";
 
     <h2>What is stored</h2>
     <p>
-      Tasks, habits, subtasks, focus session history, XP, and badges live in a
-      local database on your device. There is no account, and there is no copy
+      Tasks, habits, subtasks, focus session history, money entries, XP, and
+      badges live in a local database on your device. There is no account, and there is no copy
       on our servers.
     </p>
 
     <h2>Network</h2>
     <p>
-      Daily use works without internet. The only outgoing connection is the
-      <strong>Check for updates</strong> button in Settings: when you press it,
-      the app fetches a single JSON file from this page to compare versions.
+      Daily use works without internet. The only outgoing connection is
+      the <strong>Check for updates</strong> button in Settings: when you press
+      it, the app fetches a single JSON file from this page to compare versions.
       You trigger it, and none of your personal data is sent.
     </p>
 
@@ -73,5 +73,5 @@ import Footer from "../../components/Footer.astro";
       another device. That file belongs entirely to you.
     </p>
   </main>
-  <Footer lang="en" root="/en/" />
+  <Footer lang="en" />
 </Base>

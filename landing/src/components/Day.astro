@@ -1,0 +1,79 @@
+---
+import type { Lang } from "../i18n";
+import { dict } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = dict[lang].day;
+
+// Same order as `day.items` in i18n and `MINUTES` in scripts/landing.js.
+const screens = ["home", "habits", "fokus", "uang", "statistik"];
+---
+
+<section class="day" id="fitur" aria-labelledby="fitur-judul">
+  <h2 id="fitur-judul">{t.title}</h2>
+  <div class="day__track">
+    <div class="day__stage">
+      <div class="day__captions">
+        {
+          t.items.map((item) => (
+            <article data-caption>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="day__phone">
+        <div class="phone" role="img" aria-label={t.phone}>
+          <div class="phone__screen">
+            <div class="phone__status" aria-hidden="true">
+              <span data-clock data-separator={t.clockSeparator}>07{t.clockSeparator}10</span>
+              <svg viewBox="0 0 26 12"
+                ><rect x=".7" y=".7" width="21.6" height="10.6" rx="3"></rect><rect
+                  class="fill"
+                  x="2.6"
+                  y="2.6"
+                  width="14"
+                  height="6.8"
+                  rx="1.4"></rect><path d="M24.4 4.2v3.6"></path></svg
+              >
+            </div>
+            {
+              screens.map((screen) => (
+                <div class="phone__layer" data-layer>
+                  {["terang", "gelap"].map((time) => (
+                    <img
+                      src={`/img/layar/${lang}/${screen}-${time}.webp`}
+                      width="720"
+                      height="1558"
+                      alt=""
+                      decoding="async"
+                      fetchpriority="low"
+                    />
+                  ))}
+                </div>
+              ))
+            }
+          </div>
+          <img
+            class="phone__otter"
+            src="/img/maskot/fokus.webp"
+            width="270"
+            height="406"
+            alt=""
+            fetchpriority="low"
+          />
+        </div>
+      </div>
+
+      <nav class="day__nav" aria-label={t.pick}>
+        <span class="day__rail" aria-hidden="true"><i></i></span>
+        {t.items.map((item) => <button type="button">{item.step}</button>)}
+      </nav>
+    </div>
+  </div>
+</section>

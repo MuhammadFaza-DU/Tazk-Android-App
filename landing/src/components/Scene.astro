@@ -1,0 +1,46 @@
+---
+interface Props {
+  /** The widget backdrop: no portrait crop and no fireflies. */
+  wall?: boolean;
+  /** Below the fold, so the images can wait. */
+  lazy?: boolean;
+}
+const { wall = false, lazy = false } = Astro.props;
+const loading = lazy ? "lazy" : "eager";
+
+// left %, bottom %, horizontal drift in px
+const flies = [
+  [14, 24, 60],
+  [24, 31, -46],
+  [35, 20, 52],
+  [44, 34, -38],
+  [61, 27, 48],
+  [70, 19, -56],
+  [80, 33, 42],
+  [89, 25, -50],
+];
+---
+
+<div class="scene" aria-hidden="true">
+  {
+    [
+      ["scene__day", "terang"],
+      ["scene__night", "gelap"],
+    ].map(([part, time]) => (
+      <div class={`scene__time ${part}`}>
+        <picture>
+          {!wall && <source media="(max-aspect-ratio: 4/5)" srcset={`/img/lembah/hp-${time}.webp`} />}
+          <img src={`/img/lembah/desktop-${time}.webp`} alt="" loading={loading} />
+        </picture>
+      </div>
+    ))
+  }
+  {
+    !wall &&
+      flies.map(([x, y, dx], i) => (
+        <span class="fly" style={`left:${x}%;bottom:${y}%;--i:${i};--dx:${dx}px`}>
+          <i />
+        </span>
+      ))
+  }
+</div>
