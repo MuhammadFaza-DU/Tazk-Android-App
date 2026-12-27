@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/calendar/calendar_screen.dart';
 import '../../features/dev/component_preview_screen.dart';

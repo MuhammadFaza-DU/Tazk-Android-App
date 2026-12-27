@@ -73,7 +73,7 @@ Daftar tanggung jawab dan catatan progres tidak memberikan izin baru.
 
 - **Acuan:** `PRD-v2.md` untuk fitur, `DESIGN.md` untuk token,
   `design.pen` untuk susunan layar, dan `PRODUCT.md` untuk karakter.
-- **App:** Flutter 3.44.6, Dart 3.12.2, Riverpod 2.6, dan Drift.
+- **App:** Flutter 3.50.4, Dart 3.14.4, Riverpod 2.6, dan Drift.
   Jangan naik ke Riverpod 3 atau mengganti Drift tanpa persetujuan.
 - **Database:** setiap perubahan skema wajib punya migrasi dan tes.
 - **Tampilan app:** bandingkan hasil di HP dengan papan `design.pen`.

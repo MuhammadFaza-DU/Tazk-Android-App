@@ -111,7 +111,7 @@ Full text: [privacy page](https://tazk-manager-mfdu.vercel.app/privasi/).
 
 | Layer | Choice |
 |---|---|
-| Framework | Flutter 3.44.6 / Dart 3.12.2 |
+| Framework | Flutter 3.50.4 / Dart 3.14.4 |
 | State | Riverpod 2.6 |
 | Storage | Drift + SQLite, schema v8, every migration covered by a test |
 | Notifications | flutter_local_notifications + timezone, exact alarms |

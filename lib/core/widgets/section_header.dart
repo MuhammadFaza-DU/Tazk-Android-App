@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Judul section memakai typography title (Fredoka 22 via `headlineLarge`) dengan
 /// `action`/`trailing` opsional di kanan.

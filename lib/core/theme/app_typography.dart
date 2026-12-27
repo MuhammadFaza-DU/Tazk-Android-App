@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Design system v2 typography (verbatim `DESIGN.md` `typography:`).
 ///

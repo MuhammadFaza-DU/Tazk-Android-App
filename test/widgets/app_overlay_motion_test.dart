@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tazk/core/theme/app_motion.dart';
 import 'package:tazk/core/theme/app_theme.dart';
@@ -100,6 +100,33 @@ void main() {
 
     Navigator.of(tester.element(find.byKey(_dialogEntranceKey))).pop();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('dialog, sheet, and time picker dim the page by 54%', (
+    tester,
+  ) async {
+    final openers = <void Function(BuildContext)>[
+      (context) => showAppDialog<void>(context, content: const Text('Isi')),
+      (context) => showAppSheet<void>(context, child: const Text('Isi')),
+      (context) => showTimePicker(
+        context: context,
+        initialTime: const TimeOfDay(hour: 8, minute: 0),
+      ),
+    ];
+
+    for (final open in openers) {
+      await tester.pumpWidget(_harness(onPressed: open));
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final barrier = tester.widget<ModalBarrier>(
+        find.byType(ModalBarrier).last,
+      );
+      expect(barrier.color, Colors.black54);
+
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('reduced motion shows dialog instantly at scale 1.0', (

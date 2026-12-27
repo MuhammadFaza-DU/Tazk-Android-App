@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
@@ -68,6 +68,11 @@ class AppTheme {
           height: 1.25,
           color: c.ink,
         ),
+      ),
+      // Bawaan material_ui hanya 32%.
+      dialogTheme: const DialogThemeData(barrierColor: Colors.black54),
+      bottomSheetTheme: const BottomSheetThemeData(
+        modalBarrierColor: Colors.black54,
       ),
       extensions: [c],
     );

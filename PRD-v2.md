@@ -216,7 +216,7 @@ Sumber kanonik: [`DESIGN.md`](./DESIGN.md). Ringkas:
 ## 6. Spesifikasi Teknis
 
 ### 6.1 Stack (tetap, tidak naik mayor)
-- Flutter 3.44.6 / Dart 3.12.2 · Riverpod 2.6 · Drift + SQLite (migrasi terkontrol + index baru) · flutter_local_notifications + timezone · home_widget · table_calendar · android_alarm_manager_plus · video_player.
+- Flutter 3.50.4 / Dart 3.14.4 · Riverpod 2.6 · Drift + SQLite (migrasi terkontrol + index baru) · flutter_local_notifications + timezone · home_widget · table_calendar · android_alarm_manager_plus · video_player.
 - **→ Keputusan teknis (dari spec §5):** tetap Riverpod 2.6 (tidak naik 3); tetap Drift (tambah index, bukan ganti ORM); tidak pakai freezed/json_serializable; animasi pakai API Flutter (bukan Lottie default; Lottie opsional untuk momen langka); chart custom `CustomPainter`; widget pisahkan "hitung snapshot" dari "dorong ke widget"; cek update via manifest JSON statis; backup = file JSON lokal (share/pick), tanpa cloud.
 
 ### 6.2 Perbaikan performa (T1 — diurut dampak)
