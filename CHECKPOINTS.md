@@ -4,21 +4,18 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** upgrade web. Fitur uang menunggu uji di HP.
+**Fokus:** menerapkan rancangan web ke `landing/`. App 2.5.1 sudah lulus uji di HP.
 
-- **Sudah terbukti:** fitur uang jadi di branch `feat/money`: tab Uang,
-  mencatat, rekap, kategori sendiri, uang awal, cadangan, dan widget catat
-  cepat. Analyze bersih, 701 tes lulus, dan APK Tazk Dev berhasil dibuat.
-  Versi sebelum fitur uang lulus uji di Galaxy A52 (Android 14). Push ke
-  `main` memperbarui web otomatis.
-- **Belum pasti:** fitur uang dan widgetnya belum pernah dicoba di HP.
-  Tampilan layarnya diperiksa dari gambar hasil render Flutter, sedangkan
-  widget Android belum pernah terlihat. File ekspor yang diterima app
-  lain belum diperiksa.
-  Tiga ketukan pertama di baris widget pernah tidak direspons dan tidak
-  terulang lagi. Unduhan lewat tombol di app belum dicoba lagi di HP.
-  Notifikasi streak putus belum terpicu pada hari bolong nyata. Geser
-  urutan subtugas, buka Maps, dan pencarian belum punya catatan uji HP.
+- **Sudah terbukti:** Tazk 2.5.1 (2051) di branch `feat/money` lulus uji di
+  Galaxy A52. Isinya fitur uang, nominal berhuruf Fredoka, serta nama,
+  gambar pratinjau, dan bahasa widget. Analyze bersih dan 720 tes lulus.
+  Rinciannya ada di riwayat. Push ke `main` memperbarui web otomatis.
+- **Belum pasti:** isi file ekspor yang diterima app lain belum
+  diperiksa. Bahasa di widget Kalender, Tasks, Habits, dan Streak baru
+  terbukti lewat tes otomatis dan gambar render. Unduhan lewat tombol di
+  app belum dicoba lagi di HP. Notifikasi streak putus belum terpicu pada
+  hari bolong nyata. Geser urutan subtugas, buka Maps, dan pencarian
+  belum punya catatan uji HP.
 - **Keputusan terbaru:** Bos mendahulukan fitur pencatatan uang sebelum
   upgrade web. Jack boleh commit, tag, dan push pekerjaan yang
   disetujui dan lulus uji.
@@ -52,26 +49,44 @@
   sudah terpasang: aslinya di `gambar/`, versi web di `aset/`. Sudah
   dicoba dari lebar 320 sampai 1920, teks 200%, dua tema, keyboard, dan
   gerak minimal. Belum dicoba di HP sungguhan dan Safari.
-- **Langkah berikutnya untuk web:** terima penilaian Bos atas hasil dengan
-  gambar asli, lalu terapkan di `landing/` dalam dua bahasa. Gambar layar
-  app memuat tab Uang, jadi perlu diambil ulang dari
-  `stable-2026-12-27-v2` jika web tayang sebelum 2.5.1.
-- **Langkah berikutnya untuk app:** uji Tazk Dev di HP setelah Bos mengizinkan:
-  widget saat app hidup, mati, dan setelah HP nyala ulang, serta migrasi
-  database dari versi sebelumnya. Ekspor cadangan Tazk Dev lebih dulu.
-  Setelah itu gabungkan `feat/money` ke `main` dengan izin Bos.
+- **Langkah berikutnya untuk web:** Bos sudah menyetujui hasilnya. Terapkan
+  di `landing/` dalam dua bahasa, di laptop dulu. Gambar layar app memuat
+  tab Uang, jadi perlu diambil ulang dari `stable-2026-12-27-v2` jika web
+  tayang sebelum 2.5.1.
+- **Langkah berikutnya untuk app:** bahas kunci APK baru, panduan pindah
+  pengguna, dan izin menggabungkan `feat/money` ke `main`.
+- **Tazk Dev di HP Bos:** masih terpasang dengan data contoh. Boleh
+  dihapus kapan saja.
 - **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
-  upgrade. Lima widget lama baru berganti bahasa setelah app dibuka lagi,
-  bukan langsung saat bahasa diganti (dari pembacaan kode). Tulisan pada
+  upgrade. Tulisan pada
   lencana streak di tema gelap sulit dibaca. App menampilkan "File backup dibagikan" walau pengguna
   membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
   di lima widget lama. Daftarnya di `PRD-v2.md` bagian 3.14.
-- **Ditunda:** uji fitur uang di HP, sampai Bos mengizinkan. Kunci
+- **Ditunda:** kunci
   baru dan panduan pindah pengguna, dibahas sebelum rilis berikutnya.
   PR #1 mengubah `PRD.md` yang sudah tidak ada dan perlu diputuskan.
   Branch `chore/flutter-3-50` sudah masuk `main` dan belum dihapus.
 
 ## Riwayat penting
+
+### 27 Desember 2026 - Tazk 2.5.1 lulus uji di HP
+
+- **Perubahan:** versi menjadi 2.5.1 (2051). Nominal uang dan label
+  kartunya memakai Fredoka. Keenam widget punya nama dan gambar pratinjau
+  yang mengikuti bahasa dan tema HP. Teks tetap di widget mengikuti
+  bahasa app.
+- **Hasil dan bukti:** dipasang di atas Tazk Dev build lama (2.0.1, kode
+  uang sudah ada) dan semua data tetap ada. Catat, ubah, hapus, urungkan,
+  kategori sendiri, dan ganti bulan menghasilkan sisa uang yang benar.
+  Widget uang dan centang tugas berjalan saat app mati dan setelah HP
+  dinyalakan ulang. Cadangan yang dibuat dengan kode 2.0.1 asli berhasil
+  dipulihkan, dengan peringatan bahwa catatan uang akan hilang.
+- **Batas bukti:** migrasi database dari skema v8 belum dicoba di HP,
+  hanya lewat tes otomatis.
+- **Gambar pratinjau:** diambil dari widget asli dengan contoh isi. Jika
+  tampilan widget berubah, gambar di `drawable-*nodpi` perlu dibuat ulang.
+- **Pemulihan:** tag `stable-2026-12-27-v2` untuk kondisi sebelum fitur
+  uang.
 
 ### 27 Desember 2026 — Fitur uang selesai dibangun
 

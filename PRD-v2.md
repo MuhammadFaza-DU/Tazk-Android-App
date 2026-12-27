@@ -157,6 +157,7 @@ Lihat §9 (KPI). Ringkas: semua angka performa T1 tercapai + widget centang inst
 - **→ Polish konsistensi:** tidak ada XP ganda; refund benar saat batal; pesan streak/freeze jelas; koleksi badge & kosmetik tampil locked/unlocked jelas + animasi unlock.
 
 ### 3.7 Widget (homescreen)
+- **Daftar pilih widget:** tiap widget punya nama, keterangan, dan gambar pratinjau sendiri, mengikuti bahasa dan tema HP. Teks tetap di dalam widget mengikuti bahasa app.
 - **6 varian (solid ikut tema):** catat cepat uang ada di §3.15. Lima lainnya: Tasks&Habits (4×2) · Tasks Only (4×2) · Habits Only (4×2) · Streak (2×2) · Calendar+Tasks+Habits (4×2). + 2 empty state.
 - **→ Sinkron dua arah & centang tanpa buka app** (US-W1), termasuk Calendar+Tasks+Habits.
 - **→ Scroll** widget butuh `RemoteViewsService` + `RemoteViewsFactory` (Kotlin) — implementasi di T8.

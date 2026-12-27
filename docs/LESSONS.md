@@ -488,10 +488,10 @@
 
 - **Kapan dipakai:** Saat aku membaca log atau daftar sistem dari HP Bos yang memuat banyak app.
 - **Salah:** Aku menyaring daftar sistem dengan pola angka yang terlalu longgar, jadi baris milik app pribadi ikut tercetak.
-- **Bukti:** Hasil pencarian `700\d\d\d` memuat dua baris milik Telegram, dan log proses Tazk Dev memuat nama beberapa app lain. Tidak ada isi pesan yang tercetak.
+- **Bukti:** Hasil pencarian `700\d\d\d` memuat dua baris milik Telegram, dan log proses Tazk Dev memuat nama beberapa app lain. Tidak ada isi pesan yang tercetak. Terulang pada 27 Desember 2026 saat uji 2.5.1: aku mencetak semua elemen launcher, sehingga nama folder dan jumlah notifikasi di HP Bos ikut tercetak.
 - **Dampak:** Nama app dan ID internal dari HP Bos masuk ke percakapan tanpa diperlukan.
 - **Aturan baru:** Setiap keluaran dari HP kusaring dengan nama paket `com.tazk.tazk` lebih dulu, baru dengan pola lain. Baris yang menyebut paket lain kubuang.
-- **Verifikasi:** Belum diuji. Cara mengujinya: pada uji HP berikutnya, cari nama paket selain Tazk dan komponen sistem di keluaran perintah.
+- **Verifikasi:** Uji pertama gagal karena saringannya memakai nama paket launcher, yang juga memuat isi pribadi. Setelah itu, di layar launcher aku hanya mencetak elemen yang teksnya memuat Tazk atau yang ID-nya milik lembar widget, dan gambar layar dipotong di area widget. Saringan log lolos sekali lagi karena kata "flutter" juga cocok dengan app lain, jadi sekarang log hanya disaring dengan `com.tazk.tazk`. Saringan terakhir ini belum diuji pada log yang ramai. Cara mengujinya: jalankan setelah HP dinyalakan ulang dan cari nama paket lain di hasilnya.
 
 ## Buat commit hanya setelah tes dan analyze terbukti lulus
 
