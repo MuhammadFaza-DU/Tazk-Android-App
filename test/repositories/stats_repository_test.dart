@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
 import 'package:tazk/data/repositories/stats_repository.dart';
@@ -50,6 +51,8 @@ Future<int> _insertHabit(AppDatabase db, String name) {
 }
 
 void main() {
+  setUpAll(() => initializeDateFormatting('id'));
+
   late AppDatabase db;
   late StatsRepository repo;
 
@@ -168,7 +171,7 @@ void main() {
           await repo.watchXpPerDay(StatsPeriod.week, now: now).first;
 
       expect(buckets, hasLength(7));
-      expect(buckets.map((b) => b.label).toList(), [
+      expect(buckets.map((b) => b.label('id')).toList(), [
         'S', 'S', 'R', 'K', 'J', 'S', 'M',
       ]);
       expect(buckets.map((b) => b.value).toList(), [
@@ -198,7 +201,7 @@ void main() {
           await repo.watchXpPerDay(StatsPeriod.year, now: now).first;
 
       expect(buckets, hasLength(12));
-      expect(buckets.map((b) => b.label).toList(), [
+      expect(buckets.map((b) => b.label('id')).toList(), [
         'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D',
       ]);
       expect(buckets[0].value, 12); // Januari

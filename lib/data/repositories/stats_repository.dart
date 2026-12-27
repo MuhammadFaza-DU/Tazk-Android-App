@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:intl/intl.dart';
 
 import '../database/database.dart';
 
@@ -36,11 +37,19 @@ class FocusSummary {
 }
 
 class XpBucket {
-  const XpBucket({required this.label, required this.value, required this.isToday});
+  const XpBucket({
+    required this.start,
+    required this.labelPattern,
+    required this.value,
+    required this.isToday,
+  });
 
-  final String label;
+  final DateTime start;
+  final String labelPattern;
   final int value;
   final bool isToday;
+
+  String label(String locale) => DateFormat(labelPattern, locale).format(start);
 }
 
 class StatsSummary {
@@ -192,7 +201,8 @@ class StatsRepository {
       return [
         for (var i = 0; i < buckets.starts.length; i++)
           XpBucket(
-            label: buckets.labels[i],
+            start: buckets.starts[i],
+            labelPattern: buckets.labelPattern,
             value: values[i],
             isToday: buckets.isToday[i],
           ),
@@ -207,11 +217,10 @@ class StatsRepository {
         final starts = [
           for (var i = 0; i < 7; i++) monday.add(Duration(days: i)),
         ];
-        const initials = ['S', 'S', 'R', 'K', 'J', 'S', 'M']; // Senin..Minggu
         return _XpBucketPlan(
           starts: starts,
           nexts: [for (final s in starts) s.add(const Duration(days: 1))],
-          labels: [for (final s in starts) initials[s.weekday - 1]],
+          labelPattern: 'EEEEE',
           isToday: [for (final s in starts) s == today],
           windowStart: starts.first,
           windowEnd: starts.last.add(const Duration(days: 1)),
@@ -223,7 +232,7 @@ class StatsRepository {
         return _XpBucketPlan(
           starts: starts,
           nexts: [for (final s in starts) s.add(const Duration(days: 1))],
-          labels: [for (final s in starts) '${s.day}'],
+          labelPattern: 'd',
           isToday: [for (final s in starts) s == today],
           windowStart: starts.first,
           windowEnd: starts.last.add(const Duration(days: 1)),
@@ -233,13 +242,10 @@ class StatsRepository {
         final nexts = [
           for (var m = 1; m <= 12; m++) DateTime(today.year, m + 1, 1),
         ];
-        const initials = [
-          'J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D',
-        ];
         return _XpBucketPlan(
           starts: starts,
           nexts: nexts,
-          labels: [for (var m = 1; m <= 12; m++) initials[m - 1]],
+          labelPattern: 'MMMMM',
           isToday: [
             for (final s in starts) s.year == today.year && s.month == today.month,
           ],
@@ -372,7 +378,7 @@ class _XpBucketPlan {
   const _XpBucketPlan({
     required this.starts,
     required this.nexts,
-    required this.labels,
+    required this.labelPattern,
     required this.isToday,
     required this.windowStart,
     required this.windowEnd,
@@ -380,7 +386,7 @@ class _XpBucketPlan {
 
   final List<DateTime> starts;
   final List<DateTime> nexts;
-  final List<String> labels;
+  final String labelPattern;
   final List<bool> isToday;
   final DateTime windowStart;
   final DateTime windowEnd;

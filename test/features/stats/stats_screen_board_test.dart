@@ -79,12 +79,13 @@ Future<void> _pumpScreen(
   WidgetTester tester,
   AppDatabase db, {
   bool disableAnimations = false,
+  Locale locale = const Locale('id'),
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [appDatabaseProvider.overrideWithValue(db)],
       child: MaterialApp(
-        locale: const Locale('id'),
+        locale: locale,
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -418,6 +419,25 @@ void main() {
 
       await _disposeScreen(tester);
     });
+
+    for (final (locale, days) in [
+      ('id', ['S', 'S', 'R', 'K', 'J', 'S', 'M']),
+      ('en', ['M', 'T', 'W', 'T', 'F', 'S', 'S']),
+    ]) {
+      testWidgets('huruf hari grafik XP mengikuti bahasa app: $locale',
+          (tester) async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
+
+        await _insertXp(db, 15);
+        await _pumpScreen(tester, db, locale: Locale(locale));
+
+        final chart = tester.widget<BarChart>(find.byKey(statsBarChartKey));
+        expect(chart.data.map((d) => d.label), days);
+
+        await _disposeScreen(tester);
+      });
+    }
 
     testWidgets('F3: insight masih loading -> placeholder kosong, bukan klaim',
         (tester) async {

@@ -370,7 +370,7 @@ class _XpCard extends StatelessWidget {
               data: [
                 for (final b in xp)
                   BarDatum(
-                    label: b.label,
+                    label: b.label(l10n.localeName),
                     value: b.value,
                     highlight: b.isToday,
                   ),
