@@ -492,3 +492,14 @@
 - **Dampak:** Nama app dan ID internal dari HP Bos masuk ke percakapan tanpa diperlukan.
 - **Aturan baru:** Setiap keluaran dari HP kusaring dengan nama paket `com.tazk.tazk` lebih dulu, baru dengan pola lain. Baris yang menyebut paket lain kubuang.
 - **Verifikasi:** Belum diuji. Cara mengujinya: pada uji HP berikutnya, cari nama paket selain Tazk dan komponen sistem di keluaran perintah.
+
+## Buat commit hanya setelah tes dan analyze terbukti lulus
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Setiap kali aku merangkai tes dan commit dalam satu perintah.
+- **Salah:** Aku menjalankan tes lalu `git commit` di perintah yang sama tanpa syarat harus lulus. Hasil tesnya juga terpotong di layar dan tidak aku periksa.
+- **Bukti:** Commit `62a81df` memuat teks ARB baru tanpa hasil `flutter gen-l10n`. `dart analyze` gagal karena `backupConfirmDropsMoney` tidak ditemukan, dan `backup_screen_test.dart` tidak bisa dimuat.
+- **Dampak:** Satu commit lokal di `feat/money` tidak bisa dibangun. Belum di-push dan belum sampai ke APK.
+- **Aturan baru:** Aku menjalankan commit hanya setelah membaca `dart analyze` tanpa masalah dan baris "All tests passed". Setelah mengubah ARB, aku menjalankan `flutter gen-l10n` sebelum tes.
+- **Verifikasi:** Setelah `flutter gen-l10n`, `dart analyze` bersih dan 660 tes lulus sebelum commit perbaikan dibuat.

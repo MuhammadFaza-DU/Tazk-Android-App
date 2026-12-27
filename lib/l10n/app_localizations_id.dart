@@ -1279,4 +1279,241 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tileUnlockedLabel => 'Terbuka';
+
+  @override
+  String get navMoney => 'Uang';
+
+  @override
+  String get moneyBalanceNow => 'Sisa uang';
+
+  @override
+  String moneyBalanceEndOf(String month) {
+    return 'Sisa uang akhir $month';
+  }
+
+  @override
+  String get moneyIncome => 'Uang masuk';
+
+  @override
+  String get moneyExpense => 'Uang keluar';
+
+  @override
+  String get moneyKindIn => 'Masuk';
+
+  @override
+  String get moneyKindOut => 'Keluar';
+
+  @override
+  String get moneyTabEntries => 'Catatan';
+
+  @override
+  String get moneyTabRecap => 'Rekap';
+
+  @override
+  String get moneyPreviousMonth => 'Bulan sebelumnya';
+
+  @override
+  String get moneyNextMonth => 'Bulan berikutnya';
+
+  @override
+  String get moneyAdd => 'Catat';
+
+  @override
+  String get moneyEntryTitle => 'Catat uang';
+
+  @override
+  String get moneyEntryEditTitle => 'Ubah catatan';
+
+  @override
+  String get moneyToday => 'Hari ini';
+
+  @override
+  String get moneyYesterday => 'Kemarin';
+
+  @override
+  String get moneyDateTitle => 'Tanggal';
+
+  @override
+  String get moneyDateOther => 'Pilih tanggal lain';
+
+  @override
+  String moneyEmptyTitle(String month) {
+    return 'Belum ada catatan di $month';
+  }
+
+  @override
+  String get moneyEmptyBody =>
+      'Mulai dari yang terakhir kamu beli. Cukup kategori dan nominal.';
+
+  @override
+  String get moneyStartingAction => 'Isi uang awal';
+
+  @override
+  String get moneyStartingTitle => 'Uang awal';
+
+  @override
+  String get moneyStartingBody =>
+      'Uang yang kamu punya sebelum mulai mencatat. Dipakai untuk menghitung sisa uang.';
+
+  @override
+  String get moneyRecapOutTitle => 'Uang habis ke mana';
+
+  @override
+  String get moneyRecapInTitle => 'Uang datang dari mana';
+
+  @override
+  String moneyRecapTotal(String month) {
+    return 'Total $month';
+  }
+
+  @override
+  String moneyRecapEmptyOut(String month) {
+    return 'Belum ada uang keluar di $month.';
+  }
+
+  @override
+  String moneyRecapEmptyIn(String month) {
+    return 'Belum ada uang masuk di $month.';
+  }
+
+  @override
+  String get moneySixMonths => 'Enam bulan terakhir';
+
+  @override
+  String moneyMonthSummary(String month, String income, String expense) {
+    return '$month: masuk $income, keluar $expense';
+  }
+
+  @override
+  String get moneyPickCategory => 'Pilih kategori';
+
+  @override
+  String get moneyFillAmount => 'Isi nominal';
+
+  @override
+  String get moneySave => 'Simpan';
+
+  @override
+  String get moneyDelete => 'Hapus';
+
+  @override
+  String get moneyUndo => 'Urungkan';
+
+  @override
+  String get moneyNoteHint => 'Catatan (opsional)';
+
+  @override
+  String get moneyDeleteDigit => 'Hapus satu angka';
+
+  @override
+  String moneySaved(String category, String amount) {
+    return '$category $amount tercatat';
+  }
+
+  @override
+  String get moneyUpdated => 'Perubahan tersimpan';
+
+  @override
+  String get moneyDeleted => 'Catatan dihapus';
+
+  @override
+  String get moneySaveFailed => 'Belum tersimpan. Coba lagi.';
+
+  @override
+  String get moneyCategoryAddTile => 'Tambah';
+
+  @override
+  String get moneyCategoryOwnTitle => 'Kategori buatanmu';
+
+  @override
+  String get moneyCategoryNew => 'Kategori baru';
+
+  @override
+  String get moneyCategoryEdit => 'Ubah kategori';
+
+  @override
+  String get moneyCategoryIcon => 'Ikon';
+
+  @override
+  String get moneyCategoryNameHint => 'Misalnya Servis motor';
+
+  @override
+  String get moneyCategoryDeleteTitle => 'Hapus kategori ini?';
+
+  @override
+  String get moneyCategoryDeleteBody =>
+      'Catatan lama tetap menyimpan nama dan ikonnya. Kategori ini hanya hilang dari pilihan.';
+
+  @override
+  String get moneyCatMakan => 'Makan';
+
+  @override
+  String get moneyCatJajan => 'Jajan';
+
+  @override
+  String get moneyCatTransport => 'Transport';
+
+  @override
+  String get moneyCatKos => 'Kos';
+
+  @override
+  String get moneyCatBelanja => 'Belanja';
+
+  @override
+  String get moneyCatKuliah => 'Kuliah';
+
+  @override
+  String get moneyCatHiburan => 'Hiburan';
+
+  @override
+  String get moneyCatSehat => 'Kesehatan';
+
+  @override
+  String get moneyCatTagihan => 'Tagihan';
+
+  @override
+  String get moneyCatLain => 'Lainnya';
+
+  @override
+  String get moneyCatKiriman => 'Kiriman';
+
+  @override
+  String get moneyCatGaji => 'Gaji';
+
+  @override
+  String get moneyCatSampingan => 'Sampingan';
+
+  @override
+  String get moneyCatHadiah => 'Hadiah';
+
+  @override
+  String get moneyIconServis => 'Servis';
+
+  @override
+  String get moneyIconPulsa => 'Ponsel';
+
+  @override
+  String get moneyIconBaju => 'Baju';
+
+  @override
+  String get moneyIconOlahraga => 'Olahraga';
+
+  @override
+  String get moneyIconHewan => 'Hewan';
+
+  @override
+  String get moneyIconTabungan => 'Tabungan';
+
+  @override
+  String get moneyIconPerjalanan => 'Perjalanan';
+
+  @override
+  String get moneyIconCantik => 'Perawatan';
+
+  @override
+  String get moneyIconDonasi => 'Donasi';
+
+  @override
+  String get backupConfirmDropsMoney =>
+      'File ini dibuat sebelum Tazk punya catatan uang, jadi semua catatan uang di HP ini akan hilang.';
 }

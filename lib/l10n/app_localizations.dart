@@ -2398,6 +2398,444 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Terbuka'**
   String get tileUnlockedLabel;
+
+  /// No description provided for @navMoney.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang'**
+  String get navMoney;
+
+  /// No description provided for @moneyBalanceNow.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa uang'**
+  String get moneyBalanceNow;
+
+  /// No description provided for @moneyBalanceEndOf.
+  ///
+  /// In id, this message translates to:
+  /// **'Sisa uang akhir {month}'**
+  String moneyBalanceEndOf(String month);
+
+  /// No description provided for @moneyIncome.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang masuk'**
+  String get moneyIncome;
+
+  /// No description provided for @moneyExpense.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang keluar'**
+  String get moneyExpense;
+
+  /// No description provided for @moneyKindIn.
+  ///
+  /// In id, this message translates to:
+  /// **'Masuk'**
+  String get moneyKindIn;
+
+  /// No description provided for @moneyKindOut.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar'**
+  String get moneyKindOut;
+
+  /// No description provided for @moneyTabEntries.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan'**
+  String get moneyTabEntries;
+
+  /// No description provided for @moneyTabRecap.
+  ///
+  /// In id, this message translates to:
+  /// **'Rekap'**
+  String get moneyTabRecap;
+
+  /// No description provided for @moneyPreviousMonth.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan sebelumnya'**
+  String get moneyPreviousMonth;
+
+  /// No description provided for @moneyNextMonth.
+  ///
+  /// In id, this message translates to:
+  /// **'Bulan berikutnya'**
+  String get moneyNextMonth;
+
+  /// No description provided for @moneyAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat'**
+  String get moneyAdd;
+
+  /// No description provided for @moneyEntryTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat uang'**
+  String get moneyEntryTitle;
+
+  /// No description provided for @moneyEntryEditTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah catatan'**
+  String get moneyEntryEditTitle;
+
+  /// No description provided for @moneyToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari ini'**
+  String get moneyToday;
+
+  /// No description provided for @moneyYesterday.
+  ///
+  /// In id, this message translates to:
+  /// **'Kemarin'**
+  String get moneyYesterday;
+
+  /// No description provided for @moneyDateTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal'**
+  String get moneyDateTitle;
+
+  /// No description provided for @moneyDateOther.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih tanggal lain'**
+  String get moneyDateOther;
+
+  /// No description provided for @moneyEmptyTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada catatan di {month}'**
+  String moneyEmptyTitle(String month);
+
+  /// No description provided for @moneyEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai dari yang terakhir kamu beli. Cukup kategori dan nominal.'**
+  String get moneyEmptyBody;
+
+  /// No description provided for @moneyStartingAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi uang awal'**
+  String get moneyStartingAction;
+
+  /// No description provided for @moneyStartingTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang awal'**
+  String get moneyStartingTitle;
+
+  /// No description provided for @moneyStartingBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang yang kamu punya sebelum mulai mencatat. Dipakai untuk menghitung sisa uang.'**
+  String get moneyStartingBody;
+
+  /// No description provided for @moneyRecapOutTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang habis ke mana'**
+  String get moneyRecapOutTitle;
+
+  /// No description provided for @moneyRecapInTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Uang datang dari mana'**
+  String get moneyRecapInTitle;
+
+  /// No description provided for @moneyRecapTotal.
+  ///
+  /// In id, this message translates to:
+  /// **'Total {month}'**
+  String moneyRecapTotal(String month);
+
+  /// No description provided for @moneyRecapEmptyOut.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada uang keluar di {month}.'**
+  String moneyRecapEmptyOut(String month);
+
+  /// No description provided for @moneyRecapEmptyIn.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada uang masuk di {month}.'**
+  String moneyRecapEmptyIn(String month);
+
+  /// No description provided for @moneySixMonths.
+  ///
+  /// In id, this message translates to:
+  /// **'Enam bulan terakhir'**
+  String get moneySixMonths;
+
+  /// No description provided for @moneyMonthSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'{month}: masuk {income}, keluar {expense}'**
+  String moneyMonthSummary(String month, String income, String expense);
+
+  /// No description provided for @moneyPickCategory.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih kategori'**
+  String get moneyPickCategory;
+
+  /// No description provided for @moneyFillAmount.
+  ///
+  /// In id, this message translates to:
+  /// **'Isi nominal'**
+  String get moneyFillAmount;
+
+  /// No description provided for @moneySave.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get moneySave;
+
+  /// No description provided for @moneyDelete.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus'**
+  String get moneyDelete;
+
+  /// No description provided for @moneyUndo.
+  ///
+  /// In id, this message translates to:
+  /// **'Urungkan'**
+  String get moneyUndo;
+
+  /// No description provided for @moneyNoteHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan (opsional)'**
+  String get moneyNoteHint;
+
+  /// No description provided for @moneyDeleteDigit.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus satu angka'**
+  String get moneyDeleteDigit;
+
+  /// No description provided for @moneySaved.
+  ///
+  /// In id, this message translates to:
+  /// **'{category} {amount} tercatat'**
+  String moneySaved(String category, String amount);
+
+  /// No description provided for @moneyUpdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan tersimpan'**
+  String get moneyUpdated;
+
+  /// No description provided for @moneyDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan dihapus'**
+  String get moneyDeleted;
+
+  /// No description provided for @moneySaveFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum tersimpan. Coba lagi.'**
+  String get moneySaveFailed;
+
+  /// No description provided for @moneyCategoryAddTile.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah'**
+  String get moneyCategoryAddTile;
+
+  /// No description provided for @moneyCategoryOwnTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori buatanmu'**
+  String get moneyCategoryOwnTitle;
+
+  /// No description provided for @moneyCategoryNew.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori baru'**
+  String get moneyCategoryNew;
+
+  /// No description provided for @moneyCategoryEdit.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah kategori'**
+  String get moneyCategoryEdit;
+
+  /// No description provided for @moneyCategoryIcon.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikon'**
+  String get moneyCategoryIcon;
+
+  /// No description provided for @moneyCategoryNameHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Misalnya Servis motor'**
+  String get moneyCategoryNameHint;
+
+  /// No description provided for @moneyCategoryDeleteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus kategori ini?'**
+  String get moneyCategoryDeleteTitle;
+
+  /// No description provided for @moneyCategoryDeleteBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan lama tetap menyimpan nama dan ikonnya. Kategori ini hanya hilang dari pilihan.'**
+  String get moneyCategoryDeleteBody;
+
+  /// No description provided for @moneyCatMakan.
+  ///
+  /// In id, this message translates to:
+  /// **'Makan'**
+  String get moneyCatMakan;
+
+  /// No description provided for @moneyCatJajan.
+  ///
+  /// In id, this message translates to:
+  /// **'Jajan'**
+  String get moneyCatJajan;
+
+  /// No description provided for @moneyCatTransport.
+  ///
+  /// In id, this message translates to:
+  /// **'Transport'**
+  String get moneyCatTransport;
+
+  /// No description provided for @moneyCatKos.
+  ///
+  /// In id, this message translates to:
+  /// **'Kos'**
+  String get moneyCatKos;
+
+  /// No description provided for @moneyCatBelanja.
+  ///
+  /// In id, this message translates to:
+  /// **'Belanja'**
+  String get moneyCatBelanja;
+
+  /// No description provided for @moneyCatKuliah.
+  ///
+  /// In id, this message translates to:
+  /// **'Kuliah'**
+  String get moneyCatKuliah;
+
+  /// No description provided for @moneyCatHiburan.
+  ///
+  /// In id, this message translates to:
+  /// **'Hiburan'**
+  String get moneyCatHiburan;
+
+  /// No description provided for @moneyCatSehat.
+  ///
+  /// In id, this message translates to:
+  /// **'Kesehatan'**
+  String get moneyCatSehat;
+
+  /// No description provided for @moneyCatTagihan.
+  ///
+  /// In id, this message translates to:
+  /// **'Tagihan'**
+  String get moneyCatTagihan;
+
+  /// No description provided for @moneyCatLain.
+  ///
+  /// In id, this message translates to:
+  /// **'Lainnya'**
+  String get moneyCatLain;
+
+  /// No description provided for @moneyCatKiriman.
+  ///
+  /// In id, this message translates to:
+  /// **'Kiriman'**
+  String get moneyCatKiriman;
+
+  /// No description provided for @moneyCatGaji.
+  ///
+  /// In id, this message translates to:
+  /// **'Gaji'**
+  String get moneyCatGaji;
+
+  /// No description provided for @moneyCatSampingan.
+  ///
+  /// In id, this message translates to:
+  /// **'Sampingan'**
+  String get moneyCatSampingan;
+
+  /// No description provided for @moneyCatHadiah.
+  ///
+  /// In id, this message translates to:
+  /// **'Hadiah'**
+  String get moneyCatHadiah;
+
+  /// No description provided for @moneyIconServis.
+  ///
+  /// In id, this message translates to:
+  /// **'Servis'**
+  String get moneyIconServis;
+
+  /// No description provided for @moneyIconPulsa.
+  ///
+  /// In id, this message translates to:
+  /// **'Ponsel'**
+  String get moneyIconPulsa;
+
+  /// No description provided for @moneyIconBaju.
+  ///
+  /// In id, this message translates to:
+  /// **'Baju'**
+  String get moneyIconBaju;
+
+  /// No description provided for @moneyIconOlahraga.
+  ///
+  /// In id, this message translates to:
+  /// **'Olahraga'**
+  String get moneyIconOlahraga;
+
+  /// No description provided for @moneyIconHewan.
+  ///
+  /// In id, this message translates to:
+  /// **'Hewan'**
+  String get moneyIconHewan;
+
+  /// No description provided for @moneyIconTabungan.
+  ///
+  /// In id, this message translates to:
+  /// **'Tabungan'**
+  String get moneyIconTabungan;
+
+  /// No description provided for @moneyIconPerjalanan.
+  ///
+  /// In id, this message translates to:
+  /// **'Perjalanan'**
+  String get moneyIconPerjalanan;
+
+  /// No description provided for @moneyIconCantik.
+  ///
+  /// In id, this message translates to:
+  /// **'Perawatan'**
+  String get moneyIconCantik;
+
+  /// No description provided for @moneyIconDonasi.
+  ///
+  /// In id, this message translates to:
+  /// **'Donasi'**
+  String get moneyIconDonasi;
+
+  /// No description provided for @backupConfirmDropsMoney.
+  ///
+  /// In id, this message translates to:
+  /// **'File ini dibuat sebelum Tazk punya catatan uang, jadi semua catatan uang di HP ini akan hilang.'**
+  String get backupConfirmDropsMoney;
 }
 
 class _AppLocalizationsDelegate

@@ -1289,4 +1289,241 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tileUnlockedLabel => 'Unlocked';
+
+  @override
+  String get navMoney => 'Money';
+
+  @override
+  String get moneyBalanceNow => 'Money left';
+
+  @override
+  String moneyBalanceEndOf(String month) {
+    return 'Left at the end of $month';
+  }
+
+  @override
+  String get moneyIncome => 'Money in';
+
+  @override
+  String get moneyExpense => 'Money out';
+
+  @override
+  String get moneyKindIn => 'In';
+
+  @override
+  String get moneyKindOut => 'Out';
+
+  @override
+  String get moneyTabEntries => 'Entries';
+
+  @override
+  String get moneyTabRecap => 'Recap';
+
+  @override
+  String get moneyPreviousMonth => 'Previous month';
+
+  @override
+  String get moneyNextMonth => 'Next month';
+
+  @override
+  String get moneyAdd => 'Add';
+
+  @override
+  String get moneyEntryTitle => 'Add money entry';
+
+  @override
+  String get moneyEntryEditTitle => 'Edit entry';
+
+  @override
+  String get moneyToday => 'Today';
+
+  @override
+  String get moneyYesterday => 'Yesterday';
+
+  @override
+  String get moneyDateTitle => 'Date';
+
+  @override
+  String get moneyDateOther => 'Pick another date';
+
+  @override
+  String moneyEmptyTitle(String month) {
+    return 'No entries in $month';
+  }
+
+  @override
+  String get moneyEmptyBody =>
+      'Start with the last thing you bought. A category and an amount is enough.';
+
+  @override
+  String get moneyStartingAction => 'Set starting money';
+
+  @override
+  String get moneyStartingTitle => 'Starting money';
+
+  @override
+  String get moneyStartingBody =>
+      'The money you had before you started tracking. It is used to work out what you have left.';
+
+  @override
+  String get moneyRecapOutTitle => 'Where your money goes';
+
+  @override
+  String get moneyRecapInTitle => 'Where your money comes from';
+
+  @override
+  String moneyRecapTotal(String month) {
+    return '$month total';
+  }
+
+  @override
+  String moneyRecapEmptyOut(String month) {
+    return 'No money out in $month.';
+  }
+
+  @override
+  String moneyRecapEmptyIn(String month) {
+    return 'No money in during $month.';
+  }
+
+  @override
+  String get moneySixMonths => 'Last six months';
+
+  @override
+  String moneyMonthSummary(String month, String income, String expense) {
+    return '$month: in $income, out $expense';
+  }
+
+  @override
+  String get moneyPickCategory => 'Pick a category';
+
+  @override
+  String get moneyFillAmount => 'Enter an amount';
+
+  @override
+  String get moneySave => 'Save';
+
+  @override
+  String get moneyDelete => 'Delete';
+
+  @override
+  String get moneyUndo => 'Undo';
+
+  @override
+  String get moneyNoteHint => 'Note (optional)';
+
+  @override
+  String get moneyDeleteDigit => 'Delete one digit';
+
+  @override
+  String moneySaved(String category, String amount) {
+    return '$category $amount saved';
+  }
+
+  @override
+  String get moneyUpdated => 'Changes saved';
+
+  @override
+  String get moneyDeleted => 'Entry deleted';
+
+  @override
+  String get moneySaveFailed => 'Not saved yet. Try again.';
+
+  @override
+  String get moneyCategoryAddTile => 'Add';
+
+  @override
+  String get moneyCategoryOwnTitle => 'Your categories';
+
+  @override
+  String get moneyCategoryNew => 'New category';
+
+  @override
+  String get moneyCategoryEdit => 'Edit category';
+
+  @override
+  String get moneyCategoryIcon => 'Icon';
+
+  @override
+  String get moneyCategoryNameHint => 'For example Bike repair';
+
+  @override
+  String get moneyCategoryDeleteTitle => 'Delete this category?';
+
+  @override
+  String get moneyCategoryDeleteBody =>
+      'Old entries keep its name and icon. The category only disappears from the choices.';
+
+  @override
+  String get moneyCatMakan => 'Food';
+
+  @override
+  String get moneyCatJajan => 'Snacks';
+
+  @override
+  String get moneyCatTransport => 'Transport';
+
+  @override
+  String get moneyCatKos => 'Rent';
+
+  @override
+  String get moneyCatBelanja => 'Shopping';
+
+  @override
+  String get moneyCatKuliah => 'Study';
+
+  @override
+  String get moneyCatHiburan => 'Fun';
+
+  @override
+  String get moneyCatSehat => 'Health';
+
+  @override
+  String get moneyCatTagihan => 'Bills';
+
+  @override
+  String get moneyCatLain => 'Other';
+
+  @override
+  String get moneyCatKiriman => 'Allowance';
+
+  @override
+  String get moneyCatGaji => 'Salary';
+
+  @override
+  String get moneyCatSampingan => 'Side job';
+
+  @override
+  String get moneyCatHadiah => 'Gift';
+
+  @override
+  String get moneyIconServis => 'Repair';
+
+  @override
+  String get moneyIconPulsa => 'Phone';
+
+  @override
+  String get moneyIconBaju => 'Clothes';
+
+  @override
+  String get moneyIconOlahraga => 'Sports';
+
+  @override
+  String get moneyIconHewan => 'Pet';
+
+  @override
+  String get moneyIconTabungan => 'Savings';
+
+  @override
+  String get moneyIconPerjalanan => 'Travel';
+
+  @override
+  String get moneyIconCantik => 'Care';
+
+  @override
+  String get moneyIconDonasi => 'Donation';
+
+  @override
+  String get backupConfirmDropsMoney =>
+      'This file was made before Tazk had money entries, so every money entry on this phone will be lost.';
 }
