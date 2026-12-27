@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 /// Design system v2 typography (verbatim `DESIGN.md` `typography:`).
 ///
 /// - Fredoka → display, title, headline (rounded, playful half of identity).
-/// - Plus Jakarta Sans → body, label, caption (termasuk semua angka: XP, timer,
-///   tanggal, count).
+/// - Plus Jakarta Sans → body, label, caption (termasuk angka XP, timer, tanggal,
+///   count). Nominal uang memakai Fredoka lewat [MoneyTextStyle].
 class AppTypography {
   AppTypography._();
 
@@ -63,4 +63,10 @@ class AppTypography {
       color: color,
     );
   }
+}
+
+/// Money amounts and the labels on the balance card. Fredoka has no tabular
+/// figures, so asking for them here would do nothing.
+extension MoneyTextStyle on TextStyle {
+  TextStyle get money => copyWith(fontFamily: AppTypography.titleFont);
 }

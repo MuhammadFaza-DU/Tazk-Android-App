@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/theme/money_palette.dart';
 import '../../core/utils/money_format.dart';
 import '../../core/utils/money_labels.dart';
@@ -21,8 +22,6 @@ import 'money_icon.dart';
 Key moneyRecapRowKey(String category) => ValueKey('money-recap-$category');
 Key moneyChartMonthKey(DateTime month) =>
     ValueKey('money-chart-${month.year}-${month.month}');
-
-const _tabular = [FontFeature.tabularFigures()];
 
 /// Largest share first. Entries whose category is unknown here fold into
 /// "Lainnya", the same way the entry list shows them.
@@ -277,11 +276,10 @@ class _Donut extends StatelessWidget {
                     child: Text(
                       formatMoneyShort(total, l10n.localeName),
                       semanticsLabel: formatMoney(total, l10n.localeName),
-                      style: textTheme.bodyLarge?.copyWith(
+                      style: textTheme.bodyLarge?.money.copyWith(
                         fontSize: 18,
                         height: 1.4,
                         fontWeight: FontWeight.w600,
-                        fontFeatures: _tabular,
                       ),
                     ),
                   ),
@@ -389,8 +387,8 @@ class _ShareRow extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             formatMoney(amount, l10n.localeName),
-                            style: textTheme.bodyLarge?.copyWith(
-                              fontFeatures: _tabular,
+                            style: textTheme.bodyLarge?.money.copyWith(
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
@@ -605,9 +603,13 @@ class _SixMonths extends StatelessWidget {
             TextSpan(
               text: '$label ',
               style: style?.copyWith(fontWeight: FontWeight.w400),
-              children: [TextSpan(text: amount, style: style)],
+              children: [
+                TextSpan(
+                  text: amount,
+                  style: style?.money.copyWith(fontSize: 14),
+                ),
+              ],
             ),
-            style: style?.copyWith(fontFeatures: _tabular),
           ),
         ),
       ],

@@ -174,7 +174,7 @@ Both themes are equally finished. Dark depth comes from `surface` and `surface-a
 
 ## Typography
 
-Fredoka carries display, title, and headline roles; its rounded forms supply the playful half of the identity. Plus Jakarta Sans carries body, label, and caption roles, including every number the user reads: XP, timers, dates, and counts.
+Fredoka carries display, title, and headline roles; its rounded forms supply the playful half of the identity. Plus Jakarta Sans carries body, label, and caption roles, including the numbers for XP, timers, dates, and counts. Money amounts are the exception: they use Fredoka, as do the labels on the balance card.
 
 Never set app text below `caption`. On Android home-screen widgets, where the grid is 4×2 cells, text floors at 8.5px and day-of-week labels at 7.5px; anything smaller belongs to neither surface.
 
@@ -198,7 +198,7 @@ Radius is a hierarchy tool, not a default. `sm` is for compact cells inside a ca
 
 ### Money
 
-Category cards, tiles, and widget buttons take a tint from `MoneyPalette` (`lib/core/theme/money_palette.dart`), one per category color and theme. Tints carry `ink` text; the matching solid colors are for dots, bars, and the donut only. Income and expense always show a sign or an arrow, so color is never the only cue. Amounts use tabular figures and shrink to fit instead of wrapping.
+Category cards, tiles, and widget buttons take a tint from `MoneyPalette` (`lib/core/theme/money_palette.dart`), one per category color and theme. Tints carry `ink` text; the matching solid colors are for dots, bars, and the donut only. Income and expense always show a sign or an arrow, so color is never the only cue. Amounts are set in Fredoka through `MoneyTextStyle` and shrink to fit instead of wrapping.
 
 Category icons are clay-style WebP files in `assets/money/`, shared by the app and the widget.
 

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/utils/money_format.dart';
 import '../../core/utils/money_labels.dart';
 import '../../core/widgets/app_button.dart';
@@ -435,12 +436,10 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
                   child: Text(
                     formatMoney(_amount, l10n.localeName),
                     key: moneyAmountKey,
-                    style: textTheme.bodyLarge?.copyWith(
+                    style: textTheme.bodyLarge?.money.copyWith(
                       fontSize: 32,
                       height: 1.2,
-                      letterSpacing: -.64,
                       fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
                       color: _amount == 0 ? colors.inkMuted : colors.ink,
                     ),
                   ),

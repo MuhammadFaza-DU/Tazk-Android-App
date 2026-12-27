@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
 import '../../l10n/app_localizations.dart';
 
 const Key moneySaveKey = ValueKey('money-save');
@@ -128,11 +129,10 @@ class _PadButton extends StatelessWidget {
                 ? Icon(Icons.backspace_outlined, size: 22, color: colors.ink)
                 : Text(
                     padKey.label,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontSize: 20,
+                    style: Theme.of(context).textTheme.bodyLarge?.money.copyWith(
+                      fontSize: 22,
                       height: 1.2,
                       fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
           ),

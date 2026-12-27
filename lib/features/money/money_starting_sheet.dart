@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/utils/money_format.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_sheet.dart';
@@ -108,10 +109,14 @@ class _StartingSheetState extends State<_StartingSheet> {
                 textInputAction: TextInputAction.done,
                 autofocus: true,
                 inputFormatters: [MoneyInputFormatter(l10n.localeName)],
-                style: textTheme.bodyLarge?.copyWith(
+                style: textTheme.bodyLarge?.money.copyWith(
                   fontSize: 20,
                   fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+                hintStyle: textTheme.bodyLarge?.money.copyWith(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: colors.inkMuted,
                 ),
                 onFieldSubmitted: (_) => _save(),
               ),

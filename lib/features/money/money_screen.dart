@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/theme/money_palette.dart';
 import '../../core/utils/money_format.dart';
 import '../../core/utils/money_labels.dart';
@@ -30,8 +31,6 @@ const Key moneyStartingButtonKey = ValueKey('money-starting');
 const Key moneyPreviousMonthKey = ValueKey('money-previous-month');
 const Key moneyNextMonthKey = ValueKey('money-next-month');
 Key moneyEntryKey(int id) => ValueKey('money-entry-$id');
-
-const _tabular = [FontFeature.tabularFigures()];
 
 enum _MoneyView { entries, recap }
 
@@ -383,7 +382,9 @@ class _Hero extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 label,
-                                style: textTheme.labelLarge?.copyWith(
+                                style: textTheme.labelLarge?.money.copyWith(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
                                   color: colors.onPrimary,
                                 ),
                               ),
@@ -408,12 +409,10 @@ class _Hero extends ConsumerWidget {
                     child: Text(
                       formatMoney(balance, l10n.localeName),
                       key: moneyBalanceKey,
-                      style: textTheme.bodyLarge?.copyWith(
+                      style: textTheme.bodyLarge?.money.copyWith(
                         fontSize: 34,
                         height: 1.15,
-                        letterSpacing: -.68,
                         fontWeight: FontWeight.w600,
-                        fontFeatures: _tabular,
                         color: colors.onPrimary,
                       ),
                     ),
@@ -497,15 +496,21 @@ class _Flow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: textTheme.bodySmall?.copyWith(color: color)),
+                Text(
+                  label,
+                  style: textTheme.bodySmall?.money.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: color,
+                  ),
+                ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     amount,
-                    style: textTheme.labelLarge?.copyWith(
-                      fontSize: 14,
+                    style: textTheme.labelLarge?.money.copyWith(
+                      fontSize: 15,
                       color: color,
-                      fontFeatures: _tabular,
                     ),
                   ),
                 ),
@@ -662,12 +667,18 @@ class _DayHeader extends StatelessWidget {
               if (income > 0)
                 Text(
                   '+${formatMoney(income, l10n.localeName)}',
-                  style: muted?.copyWith(fontFeatures: _tabular),
+                  style: muted?.money.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               if (expense > 0)
                 Text(
                   formatMoney(-expense, l10n.localeName),
-                  style: muted?.copyWith(fontFeatures: _tabular),
+                  style: muted?.money.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
             ],
           ),
@@ -806,9 +817,9 @@ class _EntryCard extends StatelessWidget {
           : formatMoney(-entry.amount, l10n.localeName),
       maxLines: 1,
       softWrap: false,
-      style: textTheme.bodyLarge?.copyWith(
+      style: textTheme.bodyLarge?.money.copyWith(
+        fontSize: 16,
         fontWeight: FontWeight.w600,
-        fontFeatures: _tabular,
         color: entry.isIncome ? colors.primary : colors.ink,
       ),
     );
