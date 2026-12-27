@@ -30,7 +30,7 @@ const flies = [
       <div class={`scene__time ${part}`}>
         <picture>
           {!wall && <source media="(max-aspect-ratio: 4/5)" srcset={`/img/lembah/hp-${time}.webp`} />}
-          <img src={`/img/lembah/desktop-${time}.webp`} alt="" loading={loading} />
+          <img src={`/img/lembah/desktop-${time}.webp`} alt="" loading={loading} decoding={lazy ? "async" : "auto"} />
         </picture>
       </div>
     ))

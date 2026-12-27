@@ -28,6 +28,7 @@
 @property --on-primary { syntax: "<color>"; inherits: true; initial-value: #fbf9f4; }
 @property --honey { syntax: "<color>"; inherits: true; initial-value: #d69a3c; }
 @property --label { syntax: "<color>"; inherits: true; initial-value: #c97b5a; }
+@property --on { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 :root {
   --canvas: #f4f1ea;
@@ -43,9 +44,9 @@
   --dusk: 1100ms;
   --out: cubic-bezier(0.22, 1, 0.36, 1);
   --swap: cubic-bezier(0.45, 0, 0.25, 1);
-  --flip: 100ms linear 390ms;
+  --flip: 200ms ease-in-out 350ms;
   color-scheme: light;
-  /* Text flips quickly while the sky is half dark: always readable, and cheap on phones. */
+  /* Text changes around the moment the sky is half dark, so it stays readable for most of the change. A longer blend would leave it gray on gray. */
   transition: --ink var(--flip), --muted var(--flip), --line var(--flip), --primary var(--flip),
     --on-primary var(--flip), --honey var(--flip), --label var(--flip);
 }
@@ -186,12 +187,12 @@ button, .btn, summary { touch-action: manipulation; user-select: none; -webkit-u
 .otter__body { position: relative; display: block; height: 100%; transform-origin: 50% 100%; }
 .otter img { position: absolute; bottom: 0; left: 0; height: 100%; width: 100%; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; }
 /* The mascot lies down to sleep. The new pose appears before the old one goes, and CSS transitions let it reverse midway. */
-.otter__awake { transition: opacity 30ms linear 270ms, scale 420ms var(--out) 280ms; }
-.otter__asleep { transition: opacity 90ms linear 310ms, scale 420ms var(--out); }
+.otter__awake { transition: opacity 30ms linear 270ms, scale 420ms var(--out) 280ms, filter var(--dusk) var(--swap); }
+.otter__asleep { transition: opacity 90ms linear 310ms, scale 420ms var(--out), filter var(--dusk) var(--swap); }
 .otter .otter__asleep { width: 146%; left: -23%; height: auto; opacity: 0; scale: 0.94 1.3; }
-[data-theme="dark"] .otter__awake { opacity: 0; scale: 1.1 0.72; transition-delay: 490ms, 180ms; }
-[data-theme="dark"] .otter .otter__asleep { opacity: 1; scale: 1; transition-delay: 400ms, 420ms; }
-.otter .otter__water { width: 124%; left: 0; }
+[data-theme="dark"] .otter__awake { opacity: 0; scale: 1.1 0.72; transition-delay: 490ms, 180ms, 0ms; }
+[data-theme="dark"] .otter .otter__asleep { opacity: 1; scale: 1; transition-delay: 400ms, 420ms, 0ms; }
+.otter .otter__water { width: 124%; left: 0; transition: filter var(--dusk) var(--swap); }
 .is-seen .otter img, .otter.is-seen img { animation: breathe 4.6s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.012, 0.985); } }
 [data-theme="dark"] .otter img { filter: brightness(0.74) saturate(0.88); }
@@ -229,17 +230,20 @@ button, .btn, summary { touch-action: manipulation; user-select: none; -webkit-u
 .phone__layer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .phone__layer img + img { opacity: 0; transition: opacity var(--dusk) var(--swap); }
 [data-theme="dark"] .phone__layer img + img { opacity: 1; }
-.phone__layer::after { content: ""; position: absolute; inset: 0; background: #0f1a14; opacity: var(--dim, 0); }
+.phone__layer::after { content: ""; position: absolute; inset: 0; background: #0f1a14; opacity: var(--dim, 0); will-change: opacity; }
 
+/* Everything landing.js moves each frame gets its own layer. Without it, phones repaint the text and drop frames. */
+.js :is([data-caption], .phone, .phone__otter, .phone__status, .day__rail i, .data__lines span, .hero__text, .hero .scene, button.otter) { will-change: transform, opacity; }
+.phone__status { contain: strict; }
 .phone { position: relative; }
 .phone__otter { position: absolute; z-index: 2; right: -15%; bottom: 0.5%; width: 35%; height: auto; opacity: 0; transform-origin: 50% 100%; pointer-events: none; }
 
 .day__nav { position: relative; justify-self: end; display: grid; padding-left: 22px; }
 .day__rail { position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .day__rail i { position: absolute; inset: 0; border-radius: 3px; background: var(--primary); transform-origin: 50% 0; transform: scaleY(0); }
-.day__nav button { min-height: 48px; padding: 6px 12px; text-align: left; color: var(--muted); border-radius: 12px; transition: transform 260ms var(--out); }
+.day__nav button { min-height: 48px; padding: 6px 12px; text-align: left; font-weight: 600; color: var(--muted); color: color-mix(in srgb, var(--ink) calc(var(--on) * 100%), var(--muted)); border-radius: 12px; transition: transform 260ms var(--out), --on 240ms ease-out; }
 .day__nav button:active { transform: scale(0.96); }
-.day__nav button[aria-current] { color: var(--ink); font-weight: 600; }
+.day__nav button[aria-current] { --on: 1; }
 
 /* Widget demo */
 .widget {
@@ -295,7 +299,7 @@ button, .btn, summary { touch-action: manipulation; user-select: none; -webkit-u
 .get__steps { list-style: none; counter-reset: s; display: grid; gap: 30px; }
 .get__steps li { text-align: justify; counter-increment: s; display: grid; grid-template-columns: min(3.25rem, 14vw) minmax(0, 1fr); color: var(--muted); }
 .get__steps li::before { content: counter(s); grid-row: span 2; font: 600 2.5rem/1 Fredoka, sans-serif; color: var(--primary); }
-.get__steps strong { font: 600 1.375rem/1.25 Fredoka, sans-serif; color: var(--ink); margin-bottom: 6px; }
+.get__steps strong { text-align: left; font: 600 1.375rem/1.25 Fredoka, sans-serif; color: var(--ink); margin-bottom: 6px; }
 
 /* Questions */
 .faq { width: min(1200px, 100% - 40px); margin: clamp(110px, 16vw, 200px) auto 0; display: grid; grid-template-columns: 5fr 7fr; gap: clamp(24px, 6vw, 88px); }
@@ -363,6 +367,12 @@ summary::-webkit-details-marker { display: none; }
   [data-theme="dark"] .theme__knob { transform: translateX(20px); }
 }
 
+/* Sections rise in once. landing.js adds these classes only below the fold. */
+.rises { transition: opacity 800ms ease-out, translate 1000ms var(--out); }
+.get__steps .rises:nth-child(2) { transition-delay: 90ms; }
+.get__steps .rises:nth-child(3) { transition-delay: 180ms; }
+.is-waiting { opacity: 0; translate: 0 28px; }
+
 /* Before landing.js runs, only the first screen shows. */
 .js [data-caption]:not(:first-child) { opacity: 0; }
 .js .phone__layer ~ .phone__layer { transform: translateY(100%); }
@@ -389,6 +399,8 @@ html:not(.js) .day__captions article { grid-area: auto; }
   .hero__text > *, .otter img, .fly { animation: none !important; }
   .otter__awake, .otter__asleep { transition: opacity 1ms !important; }
   .fly { transition-delay: 0ms !important; }
+  .rises { transition: none; }
+  .is-waiting { opacity: 1; translate: none; }
   .btn, .theme__knob, .theme svg, .w button i, .w button i::before, .w button i::after, .xp__bar i, .faq summary::after { transition-duration: 1ms; }
   .faq details::details-content { transition: none; }
 }
