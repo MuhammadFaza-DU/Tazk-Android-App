@@ -4,28 +4,52 @@
 
 **Diperbarui:** 22 Desember 2026
 
-**Fokus:** menyiapkan jalur kerja app di laptop.
+**Fokus:** menyiapkan Tazk agar bisa dijadikan APK di laptop.
 
 - **Sudah terbukti:** push ke `main` memperbarui web secara otomatis.
-  Web live, tombol unduh, dan hash APK v2.0.1 sudah diperiksa. CI
-  pada commit `a42f112` lulus.
-- **Belum pasti:** tes app belum dijalankan di laptop ini. Unduhan
+  Flutter 3.50.4 dan Android SDK terbaca normal di laptop, dan 629 dari
+  629 tes app lulus di versi itu.
+- **Belum pasti:** APK Tazk belum pernah jadi di laptop ini. Unduhan
   lewat tombol di app belum dicoba lagi di HP. Notifikasi streak putus
   belum terpicu pada hari bolong nyata.
 - **Keputusan terbaru:** Jack boleh commit, tag, dan push pekerjaan
   yang disetujui dan lulus uji, termasuk perubahan web. Web demo
-  berarti halaman unduhan.
+  berarti halaman unduhan. Android SDK Platform 34 dan isi `Cache`
+  dari percobaan boleh tetap ada selama dipakai untuk Tazk.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
-  memerlukan izin Bos.
-- **Hambatan:** Flutter dan Android SDK belum terpasang. Bos akan
-  memasangnya. Kunci penanda tangan APK sudah hilang.
-- **Langkah berikutnya:** setelah Flutter siap, jalankan `dart analyze`
-  dan `flutter test`, lalu periksa isu yang masih terbuka.
+  memerlukan izin Bos. Percobaan membuat APK juga menunggu izin.
+- **Hambatan:** Flutter 3.50.4 menolak Gradle, AGP, dan Kotlin yang
+  dipakai Tazk. Build debug juga berhenti tanpa `key.properties`,
+  sedangkan kunci penanda tangan APK sudah hilang.
+- **Langkah berikutnya:** tunggu keputusan Bos untuk memperbaiki kedua
+  hambatan itu dan memindahkan Tazk ke Flutter 3.50.4.
 - **Ditunda:** kunci baru dan panduan pindah pengguna, dibahas sebelum
   rilis berikutnya. PR #1 mengubah `PRD.md` yang sudah tidak ada
   dan perlu diputuskan.
 
 ## Riwayat penting
+
+### 22 Desember 2026 · Flutter dan Android SDK diperiksa
+
+- **Perubahan:** kode Tazk tidak berubah. Percobaan tes dan build
+  menambah Android SDK Platform 34 (95 MB) ke SDK Bos dan sekitar
+  2,7 GB berkas ke `Cache` tanpa izin Bos. Lihat L-024 sampai L-026
+  di `docs/LESSONS.md`.
+- **Hasil dan bukti:** pada salinan commit `2edfe3b`, 629 tes lulus.
+  `dart analyze` memberi 134 info `deprecated_member_use`. Flutter
+  menyesuaikan 8 paket di `pubspec.lock` dan menulis ulang
+  `analysis_options.yaml` serta `lib/l10n/app_localizations.dart`.
+- **Batas versi:** menurut kode Flutter 3.50.4, build memerlukan Gradle
+  9.3.1, AGP 9.1.1, dan Kotlin 2.4.10 ke atas. Tazk memakai 9.1.0, 9.0.1,
+  dan 2.3.20.
+- **Kunci APK:** build debug terbukti berhenti di
+  `android/app/build.gradle.kts` karena `key.properties` tidak ada.
+- **Dampak:** percobaan dengan Gradle 9.5.0, AGP 9.3.1, dan Kotlin 2.4.20
+  dihentikan paksa sebelum APK jadi. Kecocokannya dan kondisi cache
+  Gradle setelah itu belum diuji. Flutter juga memperingatkan bahwa
+  `android_alarm_manager_plus`, `flutter_timezone`, `home_widget`,
+  `package_info_plus`, dan `share_plus` akan ditolak versi mendatang
+  jika cara memakai Kotlin-nya belum diperbarui.
 
 ### 22 Desember 2026 · Pembaruan otomatis web berfungsi
 
