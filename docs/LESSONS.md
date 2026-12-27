@@ -525,3 +525,25 @@
 - **Dampak:** Bos menerima angka yang terlalu besar. Masalahnya sendiri nyata dan sudah diperbaiki.
 - **Aturan baru:** Saring elemen yang tidak terlihat sebelum mengukur, dan cocokkan angkanya dengan gambar layar sebelum melaporkannya.
 - **Verifikasi:** Pengukuran ulang di 12 kombinasi ukuran layar dan teks, dalam dua bahasa, menunjukkan jarak minimal 12 px, sesuai dengan gambar layarnya.
+
+## Bandingkan versi lama dan baru di HP asli sebelum menyebut gerak lebih halus
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Saat aku mengubah animasi web dan ingin memastikan hasilnya lebih lancar.
+- **Salah:** Aku menilai gerak baru dari laptop, termasuk simulasi prosesor lambat, dan hampir menyerahkannya sebagai lebih halus.
+- **Bukti:** Di laptop hasilnya 60 fps. Di Galaxy A52, frame lambat dalam sembilan usapan justru naik dari sekitar 52 menjadi 125.
+- **Dampak:** Belum sampai ke Bos. Penyebabnya teks, HP, dan jam yang digambar ulang setiap frame karena tidak punya lapisan sendiri.
+- **Aturan baru:** Ukur versi lama dan baru bergantian di HP asli dengan usapan yang sama, tanpa mengambil foto layar saat mengukur. Pastikan juga browser ujinya tidak membatasi frame.
+- **Verifikasi:** Setelah diperbaiki, pengukuran yang sama menghasilkan 51–58 frame lambat pada guliran pertama dan 27 pada guliran kedua, dibanding 52–58 dan 51 pada versi lama.
+
+## Pastikan gambar benar-benar baru sebelum menilainya
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Saat aku mengambil ulang gambar layar setelah memperbaiki tampilan.
+- **Salah:** Aku mengolah gambar lama karena perintah pengambilannya gagal, lalu menganggap selisih kecilnya sebagai hasil perbaikan.
+- **Bukti:** Tanda `|` pada `--name` dibaca Windows sebagai perintah lain. Hasilnya masih memuat huruf S S R K J S M.
+- **Dampak:** Satu putaran pemeriksaan terbuang. Gambar lama tidak sempat masuk commit.
+- **Aturan baru:** Cocokkan waktu file dengan waktu perintah dijalankan, dan lihat gambarnya sebelum memakainya. Di Windows, pakai `--plain-name` untuk satu tes setiap kali.
+- **Verifikasi:** Pengambilan kedua menghasilkan file baru, dan gambarnya menampilkan M T W T F S S di dua tema.

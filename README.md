@@ -157,7 +157,7 @@ flutter build apk --release --flavor prod --split-per-abi
 
 Without `--flavor`, builds produce **Tazk Dev** (`com.tazk.tazk.dev`), a debug-signed copy that installs next to the released app.
 
-Release signing reads `android/key.properties` and `android/*.jks`. Both are git-ignored and must never be committed.
+Release signing reads `android/key.properties`, which points to the keystore outside this repository. Never commit either of them.
 
 Landing page:
 

@@ -4,11 +4,11 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** penilaian Bos atas web baru di `landing/`, lalu rilis 2.5.1.
+**Fokus:** penilaian Bos atas gerak web yang dihaluskan, lalu rilis 2.5.1.
 
 - **Sudah terbukti:** Tazk 2.5.1 (2051) di branch `feat/money` lulus uji di
   Galaxy A52. Isinya fitur uang, nominal berhuruf Fredoka, serta nama,
-  gambar pratinjau, dan bahasa widget. Analyze bersih dan 720 tes lulus.
+  gambar pratinjau, dan bahasa widget. Analyze bersih dan 722 tes lulus.
   Rinciannya ada di riwayat. Push ke `main` memperbarui web otomatis.
 - **Belum pasti:** isi file ekspor yang diterima app lain belum
   diperiksa. Bahasa di widget Kalender, Tasks, Habits, dan Streak baru
@@ -37,8 +37,11 @@
   `docs/superpowers/mockups/web/prompt-gambar.md`.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
   memerlukan izin Bos.
-- **Hambatan:** kunci penanda tangan APK sudah hilang, jadi pembaruan di
-  atas Tazk lama tidak bisa diuji.
+- **Kunci APK baru:** dibuat 27 Desember 2026 atas izin Bos, di
+  `D:\Apps\Programming\Config\Android\Tazk\` (di luar repo). Isinya
+  `tazk-release.jks` dan salinan `key.properties`. Bos perlu menyimpan
+  cadangan folder itu di luar laptop. Kunci lama tetap hilang, jadi
+  pengguna 2.0.1 harus memasang ulang dan memulihkan cadangan.
 - **Susunan web yang disetujui:** pembuka lembah, satu HP yang layarnya
   berganti saat digulir, widget yang bisa dicoba, data tetap di HP, lalu
   unduh, cara pasang, dan FAQ. Pergantian tema mengubah lembah dari pagi
@@ -53,26 +56,38 @@
   tayang. Layar Uang menjadi perhentian keempat di bagian "Satu hari".
   Nomor versi di halaman mengikuti `version.json`. Web tayang bersamaan
   dengan rilis 2.5.1, jadi jangan push ke `main` sebelum itu.
-- **Langkah berikutnya untuk web:** terima penilaian Bos, coba di HP
-  sungguhan, lalu tambahkan panduan pindah bagi pengguna 2.0.1.
-- **Langkah berikutnya untuk app:** bahas kunci APK baru, panduan pindah
-  pengguna, dan izin menggabungkan `feat/money` ke `main`.
+- **Langkah berikutnya untuk web:** terima penilaian Bos atas geraknya,
+  lalu tambahkan panduan pindah bagi pengguna 2.0.1. Safari belum dicoba.
+- **Langkah berikutnya untuk app:** pastikan cadangan kunci sudah
+  disimpan Bos, bahas panduan pindah pengguna, dan izin menggabungkan `feat/money` ke `main`.
 - **HP Bos:** Tazk dan Tazk Dev sudah dihapus beserta datanya atas
-  permintaan Bos. Pembuatan kunci APK sudah ditanyakan dan belum dijawab.
+  permintaan Bos.
 - **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
-  upgrade. Huruf hari di grafik XP tetap berbahasa Indonesia saat app
-  berbahasa Inggris (`stats_repository.dart`, `initials`), dan ikut
-  terlihat di gambar Statistik web versi Inggris. Komponen dan gambar web
-  lama tidak dipakai lagi dan belum dihapus. Tulisan pada lencana streak
+  upgrade. Tulisan pada lencana streak
   di tema gelap sulit dibaca. App menampilkan "File backup dibagikan"
   walau pengguna membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
   di lima widget lama. Daftarnya di `PRD-v2.md` bagian 3.14.
-- **Ditunda:** kunci
-  baru dan panduan pindah pengguna, dibahas sebelum rilis berikutnya.
+- **Ditunda:** panduan pindah pengguna, dibahas sebelum rilis berikutnya.
   PR #1 mengubah `PRD.md` yang sudah tidak ada dan perlu diputuskan.
   Branch `chore/flutter-3-50` sudah masuk `main` dan belum dihapus.
 
 ## Riwayat penting
+
+### 27 Desember 2026 - Gerak web dihaluskan, kunci APK dibuat
+
+- **Perubahan:** gulir hanya memilih layar, lalu pergantiannya selesai
+  sendiri, seperti di acuan Vestra. Tiap bagian muncul perlahan sekali.
+  Maskot ikut menggelap bertahap saat tema berganti. Sisa web lama
+  dihapus. Huruf hari di grafik XP mengikuti bahasa app, dan gambar
+  Statistik web versi Inggris diambil ulang.
+- **Hasil dan bukti:** layar tidak lagi berhenti di antara dua gambar.
+  Di laptop 60 fps. Di Galaxy A52, frame di atas 25 ms dalam sembilan
+  usapan turun dari 51 menjadi 27 pada guliran kedua dan setara pada
+  guliran pertama. Semua gate dan 722 tes lulus.
+- **Kunci APK:** APK prod 2.5.1 (2051) berhasil dibangun dan tanda
+  tangannya cocok dengan kunci baru. APK itu belum dipasang di HP.
+- **Batas bukti:** pergantian tema di HP masih melewatkan sekitar 9
+  frame, sama seperti sebelumnya. Safari belum dicoba.
 
 ### 27 Desember 2026 - Rancangan web diterapkan ke `landing/`
 
