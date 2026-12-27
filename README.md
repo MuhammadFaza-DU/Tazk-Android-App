@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://tazk-manager-mfdu.vercel.app"><img alt="Download" src="https://img.shields.io/badge/Download-APK-4A5A44?style=flat-square&logo=android&logoColor=white"></a>
   <a href="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.0.1-4A5A44?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.5.1-4A5A44?style=flat-square">
   <img alt="Min SDK" src="https://img.shields.io/badge/Android-10%2B-4A5A44?style=flat-square&logo=android&logoColor=white">
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-C97B5A?style=flat-square">
@@ -75,15 +75,15 @@ The app is distributed as a signed APK, not through the Play Store.
 | | |
 |---|---|
 | Package | `com.tazk.tazk` |
-| Version | `2.0.1` |
+| Version | `2.5.1` |
 | Min SDK | `29` (Android 10) |
 | Target SDK | `36` |
-| Size | 54 MB (arm + arm64, single APK) |
+| Size | 56 MB (arm + arm64, single APK) |
 | Signing | release keystore, per-ABI split builds also available |
 
 **[Download from the website](https://tazk-manager-mfdu.vercel.app)** and check the SHA-256 shown on that page against the file you received.
 
-On the phone: open the APK, and allow install from the browser or file manager when asked. Tazk Dev builds install next to it. Only an older debug build that still uses the `com.tazk.tazk` package has to be uninstalled first, because its signing key is different.
+On the phone: open the APK, and allow install from the browser or file manager when asked. Tazk Dev builds install next to it. Tazk 2.0.1 and older were signed with a different key, so they have to be uninstalled first. Uninstalling deletes the data: export a backup from Settings before you do, then restore it in the new version. The website has the [step-by-step guide](https://tazk-manager-mfdu.vercel.app/en/#pindah).
 
 ---
 

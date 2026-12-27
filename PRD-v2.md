@@ -4,7 +4,7 @@
 > Design system kanonik: [`DESIGN.md`](./DESIGN.md). Posisi kerja terkini: [`CHECKPOINTS.md`](./CHECKPOINTS.md).
 > PRD v1 diarsipkan di `archive/v1/PRD-v1.md`.
 
-Tanggal: 2026-10-30 · Status: **v2.0.1 tayang 2026-11-14**. Bagian yang belum ada di app tercatat di §3.14.
+Tanggal: 2026-10-30 · Status: **v2.5.1 tayang 2026-12-27**. Bagian yang belum ada di app tercatat di §3.14.
 
 ---
 
@@ -280,7 +280,7 @@ Perubahan besar: `core/theme/*` diganti ke token `DESIGN.md`; widget kit baru; g
 
 ## 8. Risiko & Roadmap
 
-### 8.1 Roadmap (16 tahap — v2.0 tayang 2026-11-10, v2.0.1 tayang 2026-11-14)
+### 8.1 Roadmap (16 tahap — v2.0 tayang 2026-11-10, v2.0.1 tayang 2026-11-14, v2.5.1 tayang 2026-12-27)
 | Tahap | Isi | Status |
 |---|---|---|
 | T0 | Fondasi & jaring aman (test, .gitignore, docs) | 🟢 selesai |
@@ -299,7 +299,7 @@ Perubahan besar: `core/theme/*` diganti ke token `DESIGN.md`; widget kit baru; g
 | T13 | Bug audit & hardening | 🟢 selesai |
 | T14 | Ikon & logo + aset | 🟢 selesai |
 | T15 | Landing page (Astro) + distribusi | 🟢 tayang `tazk-manager-mfdu.vercel.app` |
-| T16 | Docs final + rilis | 🟢 v2.0.1 (2002) tayang |
+| T16 | Docs final + rilis | 🟢 v2.5.1 (2051) tayang |
 
 **Urutan eksekusi:** **T1 → T2 → T3 → T4** dulu (fondasi performa sebelum animasi), lalu T5–T16 bertahap. Setiap tahap berakhir: `dart analyze` bersih → `flutter test` hijau → verifikasi HP → ringkasan → tawaran checkpoint git (`stable-YYYY-MM-DD-vN`).
 
