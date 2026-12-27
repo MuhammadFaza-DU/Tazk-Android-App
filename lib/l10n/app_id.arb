@@ -613,6 +613,14 @@
   "moneyPreviousMonth": "Bulan sebelumnya",
   "moneyNextMonth": "Bulan berikutnya",
   "moneyAdd": "Catat",
+  "moneyWidgetAdd": "Catat {category}",
+  "@moneyWidgetAdd": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "moneyEntryTitle": "Catat uang",
   "moneyEntryEditTitle": "Ubah catatan",
   "moneyToday": "Hari ini",

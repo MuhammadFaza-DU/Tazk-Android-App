@@ -2471,6 +2471,12 @@ abstract class AppLocalizations {
   /// **'Catat'**
   String get moneyAdd;
 
+  /// No description provided for @moneyWidgetAdd.
+  ///
+  /// In id, this message translates to:
+  /// **'Catat {category}'**
+  String moneyWidgetAdd(String category);
+
   /// No description provided for @moneyEntryTitle.
   ///
   /// In id, this message translates to:

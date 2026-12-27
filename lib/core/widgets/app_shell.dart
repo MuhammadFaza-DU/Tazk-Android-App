@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/calendar/calendar_screen.dart';
 import '../../features/dev/component_preview_screen.dart';
 import '../../features/habits/habits_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/money/money_entry_screen.dart';
 import '../../features/money/money_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/settings/about_screen.dart';
@@ -12,6 +16,7 @@ import '../../features/settings/settings_screen.dart';
 import '../../features/stats/stats_screen.dart';
 import '../../features/tasks/tasks_screen.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/money_widget_request.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import 'app_page_route.dart';
@@ -24,7 +29,7 @@ import 'list_row.dart';
 ///
 /// The four tab screens keep their own in-screen header (via [AppScaffold]);
 /// this shell only owns the tab bar, so there is no global AppBar here.
-class AppShell extends StatefulWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   /// Tinggi pill (`tab-bar.height`), measured on the board's 62dp bar.
@@ -46,11 +51,29 @@ class AppShell extends StatefulWidget {
   static const int moneyTab = 3;
 
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // The request may already be waiting when the widget started the app.
+    ref.listenManual(moneyWidgetRequestProvider, (_, request) {
+      if (request != null) scheduleMicrotask(_openMoneyRequest);
+    }, fireImmediately: true);
+  }
+
+  void _openMoneyRequest() {
+    if (!mounted) return;
+    final request = ref.read(moneyWidgetRequestProvider);
+    if (request == null) return;
+    ref.read(moneyWidgetRequestProvider.notifier).state = null;
+    _onSelect(AppShell.moneyTab);
+    unawaited(openMoneyEntry(context, ref, categoryKey: request.categoryKey));
+  }
 
   void _onSelect(int index) => setState(() => _selectedIndex = index);
 

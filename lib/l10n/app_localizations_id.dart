@@ -1319,6 +1319,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get moneyAdd => 'Catat';
 
   @override
+  String moneyWidgetAdd(String category) {
+    return 'Catat $category';
+  }
+
+  @override
   String get moneyEntryTitle => 'Catat uang';
 
   @override

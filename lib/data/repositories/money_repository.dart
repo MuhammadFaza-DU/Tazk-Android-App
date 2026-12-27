@@ -15,11 +15,14 @@ bool moneyEntryHasTime(MoneyEntry entry) =>
 /// Data layer for money tracking: entries, the starting balance, and the
 /// user's own categories.
 class MoneyRepository {
-  MoneyRepository(this._db, {DateTime Function()? clock})
+  MoneyRepository(this._db, {DateTime Function()? clock, this.onChanged})
       : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final DateTime Function() _clock;
+
+  /// Runs after a write that can change what the quick-add widget shows.
+  final void Function()? onChanged;
 
   // ---------------------------------------------------------------- balance
 
@@ -122,7 +125,7 @@ class MoneyRepository {
   }) async {
     final now = _clock();
     _validate(amount, day, now);
-    return _db.into(_db.moneyEntries).insertReturning(
+    final entry = await _db.into(_db.moneyEntries).insertReturning(
           MoneyEntriesCompanion.insert(
             category: category.key,
             isIncome: category.isIncome,
@@ -132,6 +135,8 @@ class MoneyRepository {
             createdAt: Value(now),
           ),
         );
+    onChanged?.call();
+    return entry;
   }
 
   Future<MoneyEntry> updateEntry(
@@ -150,17 +155,20 @@ class MoneyRepository {
       note: Value(_cleanNote(note)),
     );
     await _db.update(_db.moneyEntries).replace(updated);
+    onChanged?.call();
     return updated;
   }
 
   Future<void> deleteEntry(int id) async {
     await (_db.delete(_db.moneyEntries)..where((e) => e.id.equals(id))).go();
+    onChanged?.call();
   }
 
   /// Puts [entry] back exactly as it was. Backs "Urungkan" for both a delete
   /// and an edit, and running it twice changes nothing.
   Future<void> restoreEntry(MoneyEntry entry) async {
     await _db.into(_db.moneyEntries).insertOnConflictUpdate(entry);
+    onChanged?.call();
   }
 
   static DateTime _at(DateTime day, DateTime time) => DateTime(
@@ -239,6 +247,7 @@ class MoneyRepository {
             row.copyWith(name: trimmed, icon: icon, color: color),
           );
     });
+    onChanged?.call();
   }
 
   /// Hides the category from the picker. The row stays so that old entries
@@ -246,6 +255,7 @@ class MoneyRepository {
   Future<void> deleteCategory(int id) async {
     await (_db.update(_db.moneyCategories)..where((c) => c.id.equals(id)))
         .write(const MoneyCategoriesCompanion(isArchived: Value(true)));
+    onChanged?.call();
   }
 
   /// The [limit] expense categories used most in the last

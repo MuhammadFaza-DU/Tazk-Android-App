@@ -1329,6 +1329,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyAdd => 'Add';
 
   @override
+  String moneyWidgetAdd(String category) {
+    return 'Add $category';
+  }
+
+  @override
   String get moneyEntryTitle => 'Add money entry';
 
   @override

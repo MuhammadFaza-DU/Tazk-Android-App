@@ -17,6 +17,7 @@ import 'providers/notification_permission_provider.dart';
 import 'providers/repository_providers.dart';
 import 'providers/settings_providers.dart';
 import 'providers/task_providers.dart';
+import 'widgets/money_widget_request.dart';
 import 'widgets/widget_tap_entry.dart';
 
 void main() {
@@ -93,6 +94,7 @@ class _PomodoroLifecyclePauseState
   // than the background isolate, so the foreground Drift cache never sees the
   // write until we re-query. Listening here gives instant in-app reflection.
   StreamSubscription<Uri?>? _widgetClickSub;
+  StreamSubscription<MoneyWidgetRequest>? _moneyWidgetSub;
 
   @override
   void initState() {
@@ -112,11 +114,19 @@ class _PomodoroLifecyclePauseState
         ref.invalidate(streakStateProvider);
       });
     });
+    // Also delivers the tap that started the app, which `widgetClicked` misses.
+    _moneyWidgetSub = HomeWidget.launches(MoneyWidgetRequest.tryParse).listen(
+      (request) =>
+          ref.read(moneyWidgetRequestProvider.notifier).state = request,
+      onError: (Object error) =>
+          debugPrint('Tazk: money widget tap failed: $error'),
+    );
   }
 
   @override
   void dispose() {
     _widgetClickSub?.cancel();
+    _moneyWidgetSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

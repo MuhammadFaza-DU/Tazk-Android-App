@@ -10,7 +10,10 @@ class MoneyPalette {
   const MoneyPalette._(this._tints, this._solids, this.onTint, this.barIn, this.barOut);
 
   factory MoneyPalette.of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? _dark : _light;
+      MoneyPalette.forTheme(dark: Theme.of(context).brightness == Brightness.dark);
+
+  /// For the home screen widget, which has no [BuildContext].
+  factory MoneyPalette.forTheme({required bool dark}) => dark ? _dark : _light;
 
   final Map<CategoryColor, Color> _tints;
   final Map<CategoryColor, Color> _solids;

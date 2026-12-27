@@ -35,7 +35,7 @@ object WidgetTheme {
       (border(ctx, dark) and 0x00FFFFFF) or (0x66 shl 24) // 0x66 = 40% of 255
 
   @ColorInt
-  private fun pick(ctx: Context, dark: Boolean, colorRes: Int): Int {
+  fun pick(ctx: Context, dark: Boolean, colorRes: Int): Int {
     val cfg = Configuration(ctx.resources.configuration)
     cfg.uiMode = (cfg.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
         (if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO)

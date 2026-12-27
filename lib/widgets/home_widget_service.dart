@@ -1,10 +1,15 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart';
 import 'package:home_widget/home_widget.dart';
 
+import '../core/theme/money_palette.dart';
 import '../core/utils/habit_due.dart' as habit_due;
+import '../core/utils/money_labels.dart';
 import '../data/database/database.dart';
 import '../data/models/enums.dart';
+import '../data/repositories/money_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../l10n/app_localizations.dart';
 import 'calendar_widget_models.dart';
@@ -42,6 +47,10 @@ class HomeWidgetService {
   static const streakProviderName = 'TazkStreakWidgetProvider';
   static const calendarTasksHabitsProviderName =
       'TazkCalendarTasksHabitsWidgetProvider';
+  static const moneyProviderName = 'TazkMoneyWidgetProvider';
+
+  /// JSON read by `TazkMoneyWidgetProvider`.
+  static const moneyDataKey = 'tazk_money_widget';
 
   /// The Kotlin package stays the same in every flavor, while the application
   /// id does not, so the class is addressed by its full name.
@@ -101,10 +110,52 @@ class HomeWidgetService {
           _refreshTasksAndHabits(),
         if (mounted.contains('streak')) _refreshStreak(),
         if (mounted.contains('calendar')) refreshCalendarWidget(),
+        if (mounted.contains('money')) _pushMoney(),
       ]);
     } catch (error) {
       debugPrint('HomeWidgetService: refreshAll failed: $error');
     }
+  }
+
+  /// Pushes the most used expense categories to the quick-add money widget.
+  /// Never throws: the money entry is already saved when this runs.
+  Future<void> refreshMoneyWidget() async {
+    try {
+      if ((await _gate.mountedProviders()).contains('money')) {
+        await _pushMoney();
+      }
+    } catch (error) {
+      debugPrint('HomeWidgetService: refreshMoneyWidget failed: $error');
+    }
+  }
+
+  Future<void> _pushMoney() async {
+    final settings = await _settings.ensureSettings();
+    final l10n = lookupAppLocalizations(
+      Locale(settings.language == AppLanguage.english ? 'en' : 'id'),
+    );
+    final palette = MoneyPalette.forTheme(
+      dark: settings.themeMode == AppThemeMode.dark,
+    );
+    final categories = await MoneyRepository(_db).topExpenseCategories();
+    await HomeWidget.saveWidgetData(
+      moneyDataKey,
+      jsonEncode({
+        'title': l10n.moneyEntryTitle,
+        'add': l10n.moneyAdd,
+        'categories': [
+          for (final category in categories)
+            {
+              'key': category.key,
+              'name': moneyCategoryName(l10n, category),
+              'label': l10n.moneyWidgetAdd(moneyCategoryName(l10n, category)),
+              'icon': category.icon,
+              'tint': palette.tint(category.color).toARGB32(),
+            },
+        ],
+      }),
+    );
+    await _updateProvider(moneyProviderName);
   }
 
   Future<void> updateCalendarSelection({

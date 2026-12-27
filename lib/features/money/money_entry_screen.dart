@@ -31,13 +31,15 @@ const Key moneyDateButtonKey = ValueKey('money-date');
 const Key moneyNoteFieldKey = ValueKey('money-note');
 const Key moneyDeleteButtonKey = ValueKey('money-delete');
 
-/// Route name, so a widget tap can replace an entry screen that is still open.
-const String moneyEntryRouteName = 'money-entry';
-
 /// What happened on the entry screen. [before] is null for a new entry.
 typedef _MoneyResult = ({MoneyEntry? before, MoneyEntry? after});
 
-/// Opens the entry screen, then reports the result with an undo.
+/// The entry screen currently open, if any.
+_MoneyEntryRoute? _openRoute;
+
+/// Opens the entry screen, then reports the result with an undo. An entry
+/// screen that is still open is closed first: a widget tap can arrive while
+/// one is waiting in the background.
 Future<void> openMoneyEntry(
   BuildContext context,
   WidgetRef ref, {
@@ -45,12 +47,18 @@ Future<void> openMoneyEntry(
   String? categoryKey,
 }) async {
   final repo = ref.read(moneyRepositoryProvider);
-  final result = await Navigator.of(context).push<_MoneyResult>(
-    _MoneyEntryRoute(
-      settings: const RouteSettings(name: moneyEntryRouteName),
-      builder: (_) => MoneyEntryScreen(entry: entry, categoryKey: categoryKey),
-    ),
+  final navigator = Navigator.of(context);
+  final previous = _openRoute;
+  if (previous != null && previous.isActive) {
+    // Its own sheets may sit on top of it.
+    navigator
+      ..popUntil((route) => route == previous)
+      ..pop();
+  }
+  final route = _openRoute = _MoneyEntryRoute(
+    builder: (_) => MoneyEntryScreen(entry: entry, categoryKey: categoryKey),
   );
+  final result = await navigator.push<_MoneyResult>(route);
   if (result == null || !context.mounted) return;
 
   final l10n = AppLocalizations.of(context)!;
@@ -99,7 +107,7 @@ Future<void> openMoneyEntry(
 /// of a double tap on Save lands on the add button underneath and opens a new
 /// entry.
 class _MoneyEntryRoute extends AppPageRoute<_MoneyResult> {
-  _MoneyEntryRoute({required super.builder, super.settings});
+  _MoneyEntryRoute({required super.builder});
 
   @override
   Iterable<OverlayEntry> createOverlayEntries() => [
@@ -154,7 +162,7 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
     super.dispose();
   }
 
-  /// Built-ins, the user's own, then a deleted one only if this entry uses it.
+  /// Built-ins, the user's own, then the deleted one this entry was saved with.
   List<MoneyCategoryInfo> get _choices {
     final custom =
         ref.watch(moneyCustomCategoriesProvider).valueOrNull ?? const [];
@@ -162,7 +170,9 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
       for (final c in kBuiltInMoneyCategories)
         if (c.kind == _kind) c,
       for (final c in custom)
-        if (c.kind == _kind && (!c.isArchived || c.key == _category)) c,
+        if (c.kind == _kind &&
+            (!c.isArchived || c.key == widget.entry?.category))
+          c,
     ];
   }
 

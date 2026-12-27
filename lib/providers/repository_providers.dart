@@ -25,7 +25,10 @@ final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
 });
 
 final moneyRepositoryProvider = Provider<MoneyRepository>((ref) {
-  return MoneyRepository(ref.watch(appDatabaseProvider));
+  return MoneyRepository(
+    ref.watch(appDatabaseProvider),
+    onChanged: ref.watch(homeWidgetServiceProvider).refreshMoneyWidget,
+  );
 });
 
 final gamificationRepositoryProvider = Provider<GamificationRepository>((ref) {

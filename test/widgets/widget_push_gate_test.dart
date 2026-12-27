@@ -45,7 +45,14 @@ void main() {
     final gate = WidgetPushGate();
     expect(
       await gate.mountedProviders(),
-      {'tasksHabits', 'tasksOnly', 'habitsOnly', 'streak', 'calendar'},
+      {
+        'tasksHabits',
+        'tasksOnly',
+        'habitsOnly',
+        'streak',
+        'calendar',
+        'money',
+      },
     );
   });
 
@@ -58,7 +65,14 @@ void main() {
     final gate = WidgetPushGate();
     expect(
       await gate.mountedProviders(),
-      {'tasksHabits', 'tasksOnly', 'habitsOnly', 'streak', 'calendar'},
+      {
+        'tasksHabits',
+        'tasksOnly',
+        'habitsOnly',
+        'streak',
+        'calendar',
+        'money',
+      },
     );
   });
 }

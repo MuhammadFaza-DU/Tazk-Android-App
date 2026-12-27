@@ -3,7 +3,14 @@ import 'package:flutter/services.dart';
 /// Names the homescreen widget variants the launcher can host. The Android
 /// side reports back which of these are actually mounted via the
 /// `com.tazk.tazk/app_settings` MethodChannel.
-enum WidgetVariant { tasksHabits, tasksOnly, habitsOnly, streak, calendar }
+enum WidgetVariant {
+  tasksHabits,
+  tasksOnly,
+  habitsOnly,
+  streak,
+  calendar,
+  money,
+}
 
 /// Queries the Android side for which widget providers are currently mounted
 /// on the launcher, so [HomeWidgetService] only pushes data into widgets that
@@ -27,6 +34,7 @@ class WidgetPushGate {
     'habitsOnly',
     'streak',
     'calendar',
+    'money',
   };
 
   /// Provider names currently mounted on the launcher, re-queried every call.

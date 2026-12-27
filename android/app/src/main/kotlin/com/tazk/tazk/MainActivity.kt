@@ -32,6 +32,7 @@ class MainActivity : FlutterActivity() {
                             "habitsOnly" to TazkHabitsOnlyWidgetProvider::class.java,
                             "streak" to TazkStreakWidgetProvider::class.java,
                             "calendar" to TazkCalendarTasksHabitsWidgetProvider::class.java,
+                            "money" to TazkMoneyWidgetProvider::class.java,
                         )
                         val am = android.appwidget.AppWidgetManager.getInstance(applicationContext)
                         val mounted = providers.filter { (_, cls) ->

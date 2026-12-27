@@ -11,4 +11,7 @@
     <color name="widget_honey_container">#3A3220</color>
     <color name="widget_on_primary">#0F1A14</color>
     <color name="widget_border">#23382A</color>
+    <color name="widget_tint_honey">#3A3220</color>
+    <color name="widget_tint_rose">#3A2620</color>
+    <color name="widget_tint_sky">#1D3238</color>
 </resources>

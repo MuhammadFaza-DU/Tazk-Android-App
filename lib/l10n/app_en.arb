@@ -481,6 +481,7 @@
   "moneyPreviousMonth": "Previous month",
   "moneyNextMonth": "Next month",
   "moneyAdd": "Add",
+  "moneyWidgetAdd": "Add {category}",
   "moneyEntryTitle": "Add money entry",
   "moneyEntryEditTitle": "Edit entry",
   "moneyToday": "Today",

@@ -50,6 +50,7 @@ class SettingsRepository {
     final settings = await ensureSettings();
     await (_db.update(_db.appSettings)..where((s) => s.id.equals(settings.id)))
         .write(AppSettingsCompanion(language: Value(language)));
+    await HomeWidgetService(_db, this).refreshMoneyWidget();
   }
 
   Future<void> updateNotificationPref({

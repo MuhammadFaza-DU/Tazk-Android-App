@@ -27,7 +27,7 @@ class _CalendarGate extends WidgetPushGate {
   Future<Set<String>> mountedProviders() async => {'calendar'};
 }
 
-/// Mounts all five widgets.
+/// Mounts every widget.
 class _AllGate extends WidgetPushGate {
   @override
   Future<Set<String>> mountedProviders() async =>
@@ -114,6 +114,7 @@ void main() {
         'com.tazk.tazk.TazkHabitsOnlyWidgetProvider',
         'com.tazk.tazk.TazkStreakWidgetProvider',
         'com.tazk.tazk.TazkCalendarTasksHabitsWidgetProvider',
+        'com.tazk.tazk.TazkMoneyWidgetProvider',
       ]),
     );
   });

@@ -32,6 +32,7 @@ const Set<String> _supportedTags = {
 const List<String> _rowLayouts = [
   'widget_task_item.xml',
   'widget_habit_item.xml',
+  'widget_money_tile.xml',
 ];
 
 const String _layoutDir = 'android/app/src/main/res/layout';
@@ -76,7 +77,7 @@ int _lineOf(String source, int index) => source.substring(0, index).split('\n').
 void main() {
   final layouts = _widgetLayouts();
 
-  test('contract covers all eight widget layouts', () {
+  test('contract covers every widget layout', () {
     final names = layouts.map((f) => f.uri.pathSegments.last).toSet();
     for (final expected in [
       'widget_tasks_habits.xml',
@@ -87,6 +88,8 @@ void main() {
       'widget_task_item.xml',
       'widget_habit_item.xml',
       'widget_empty_state.xml',
+      'widget_money.xml',
+      'widget_money_tile.xml',
     ]) {
       expect(names, contains(expected), reason: 'widget layout $expected is missing');
     }
