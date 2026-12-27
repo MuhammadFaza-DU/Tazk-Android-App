@@ -524,4 +524,4 @@
 - **Bukti:** Setelah elemen dengan opacity 0 dikeluarkan dari hitungan, tumpukan di layar 320 ternyata sekitar 5 px.
 - **Dampak:** Bos menerima angka yang terlalu besar. Masalahnya sendiri nyata dan sudah diperbaiki.
 - **Aturan baru:** Saring elemen yang tidak terlihat sebelum mengukur, dan cocokkan angkanya dengan gambar layar sebelum melaporkannya.
-- **Verifikasi:** Pengukuran ulang di 13 ukuran layar dan dua bahasa menunjukkan jarak minimal 12 px, sesuai dengan gambar layarnya.
+- **Verifikasi:** Pengukuran ulang di 12 kombinasi ukuran layar dan teks, dalam dua bahasa, menunjukkan jarak minimal 12 px, sesuai dengan gambar layarnya.

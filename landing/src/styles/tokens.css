@@ -371,6 +371,7 @@ html:not(.js) :is(.theme, .day__nav, .xp, .phone__layer ~ .phone__layer) { displ
 html:not(.js) .day__track { height: auto; }
 html:not(.js) .day__stage { position: static; height: auto; padding-block: 48px; }
 html:not(.js) .day__captions { gap: 32px; }
+html:not(.js) .day__phone { height: 58svh; }
 html:not(.js) .day__captions article { grid-area: auto; }
 
 /* Privacy page */

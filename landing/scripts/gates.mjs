@@ -177,6 +177,8 @@ for (const theme of ["light", "dark"]) {
     }),
   };
   if (!jsOff.captionsApart) failures.push("JS-off: captions overlap");
+  jsOff.phoneVisible = await page.locator(".phone").isVisible();
+  if (!jsOff.phoneVisible) failures.push("JS-off: the phone is hidden");
   if (!jsOff.containsHeadline) failures.push("JS-off: headline missing from HTML");
   if (!jsOff.containsAllSectionTitles) failures.push("JS-off: a section title is missing from HTML");
   result.jsOff = jsOff;

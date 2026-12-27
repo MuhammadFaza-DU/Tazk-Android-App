@@ -264,13 +264,14 @@
     "htmlBytes": 14736,
     "containsHeadline": true,
     "containsAllSectionTitles": true,
-    "captionsApart": true
+    "captionsApart": true,
+    "phoneVisible": true
   },
   "weight": {
     "count": 21,
     "encodedKB": 631.8,
     "byInitiatorKB": {
-      "link": 91.6,
+      "link": 91.7,
       "img": 524,
       "script": 4.1,
       "css": 9.6,

@@ -63,8 +63,9 @@
   upgrade. Huruf hari di grafik XP tetap berbahasa Indonesia saat app
   berbahasa Inggris (`stats_repository.dart`, `initials`), dan ikut
   terlihat di gambar Statistik web versi Inggris. Komponen dan gambar web
-  lama tidak dipakai lagi dan belum dihapus. Tulisan pada lencana streak di tema gelap sulit dibaca. App menampilkan "File backup dibagikan" walau pengguna
-  membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
+  lama tidak dipakai lagi dan belum dihapus. Tulisan pada lencana streak
+  di tema gelap sulit dibaca. App menampilkan "File backup dibagikan"
+  walau pengguna membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
   di lima widget lama. Daftarnya di `PRD-v2.md` bagian 3.14.
 - **Ditunda:** kunci
   baru dan panduan pindah pengguna, dibahas sebelum rilis berikutnya.
@@ -79,7 +80,7 @@
   disetujui, dengan teks Inggris, tombol bahasa, dan layar Uang. Halaman
   privasi menyebut catatan uang. Tema awal mengikuti setelan perangkat.
 - **Hasil dan bukti:** semua gate lulus di empat halaman, berat 632 KB.
-  Dicoba di 13 ukuran layar dan teks 200% dalam dua bahasa, dengan
+  Dicoba di 12 ukuran layar dan teks 200% dalam dua bahasa, dengan
   keyboard, gerak minimal, dan tanpa JavaScript. Gerak gulir bertahan di
   60 fps di laptop.
 - **Diperbaiki saat pengujian:** HP dan keterangannya bertumpuk di layar
