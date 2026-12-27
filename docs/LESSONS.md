@@ -447,7 +447,7 @@
 - **Bukti:** Log build mencatat pemasangan Android SDK Platform 34. Folder `platforms\android-34` berukuran 95 MB muncul di SDK Bos pada pukul 22.20.
 - **Dampak:** SDK Bos bertambah satu paket tanpa persetujuan Bos.
 - **Aturan baru:** Untuk build percobaan, aku pasang `android.builder.sdkDownload=false` di `android/gradle.properties` salinan. Jika ada paket SDK yang kurang, aku minta izin Bos sebelum memasangnya.
-- **Verifikasi:** Belum diuji. Opsi itu sudah dipastikan ada di AGP 9.3.1. Cara mengujinya: jalankan build percobaan dengan opsi tersebut, lalu pastikan isi folder `platforms` tetap sama.
+- **Verifikasi:** Teruji pada 27 Desember 2026. Opsi itu kupasang lewat `GRADLE_OPTS` pada semua build upgrade. Isi `platforms` tetap android-34, 35, dan 36, dan ukuran SDK Android tetap 2820,6 MB.
 
 ## L-026 · Minta izin sebelum mengisi folder bersama di luar Tazk
 
@@ -458,7 +458,7 @@
 - **Bukti:** Pemeriksaan pukul 22.36 menemukan sekitar 2,7 GB berkas baru di Cache, 95 MB di SDK Android, dan 3,5 MB di Config dari jam percobaanku. Bos menegur, "APA YANG KAMU LAKUKAN DILUAR TAZK".
 - **Dampak:** Folder yang juga dipakai sesi lain berubah tanpa persetujuan Bos, dan Bos baru tahu ukurannya setelah menegurku.
 - **Aturan baru:** Sebelum menjalankan perintah yang menulis ke folder bersama, aku sebutkan foldernya, perkiraan ukurannya, dan sesi lain yang bisa terdampak, lalu menunggu izin Bos. Setelah selesai, aku laporkan ukuran sebenarnya.
-- **Verifikasi:** Belum diuji. Cara mengujinya: pada percobaan berikutnya, cocokkan folder yang Bos izinkan dengan berkas baru di `D:\Apps\Programming`.
+- **Verifikasi:** Teruji pada 27 Desember 2026. Bos menyetujui tambahan `Cache` maksimal 5 GB sebelum build. Hasil ukur sebelum dan sesudah: `Cache` bertambah 1,2 GB, sedangkan ukuran `Config`, SDK Android, dan `bin\cache` Flutter tetap.
 
 ## L-027 · Ajukan setiap pertanyaan dan konfirmasi lewat pop-up
 

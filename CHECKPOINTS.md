@@ -4,33 +4,51 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** menyiapkan Tazk agar bisa dijadikan APK di laptop.
+**Fokus:** menguji Tazk Dev di HP sebelum upgrade digabung ke `main`.
 
-- **Sudah terbukti:** push ke `main` memperbarui web secara otomatis.
-  Flutter 3.50.4 dan Android SDK terbaca normal di laptop, dan 629 dari
-  629 tes app lulus di versi itu.
-- **Belum pasti:** APK Tazk belum pernah jadi di laptop ini. Unduhan
-  lewat tombol di app belum dicoba lagi di HP. Notifikasi streak putus
-  belum terpicu pada hari bolong nyata.
-- **Keputusan terbaru:** Jack boleh commit, tag, dan push pekerjaan
-  yang disetujui dan lulus uji, termasuk perubahan web. Web demo
-  berarti halaman unduhan. Android SDK Platform 34 dan isi `Cache`
-  dari percobaan boleh tetap ada selama dipakai untuk Tazk.
+- **Sudah terbukti:** Tazk bisa dijadikan APK di laptop dengan Flutter
+  3.50.4. Analyze bersih dan 635 tes lulus di branch
+  `chore/flutter-3-50`. Push ke `main` memperbarui web otomatis.
+- **Belum pasti:** hasil upgrade belum dicoba di HP, termasuk widget,
+  pengingat, dan cadangan. Unduhan lewat tombol di app belum dicoba lagi
+  di HP. Notifikasi streak putus belum terpicu pada hari bolong nyata.
+- **Keputusan terbaru:** Jack mengerjakan upgrade sampai selesai dan Bos
+  ikut saat pengujian. Tambahan `Cache` untuk upgrade ini maksimal
+  5 GB dan Android SDK tidak boleh bertambah. Jack boleh commit, tag,
+  dan push pekerjaan yang disetujui dan lulus uji.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
-  memerlukan izin Bos. Percobaan membuat APK juga menunggu izin.
-- **Hambatan:** Flutter 3.50.4 menolak Gradle, AGP, dan Kotlin yang
-  dipakai Tazk. Build debug juga berhenti tanpa `key.properties`,
-  sedangkan kunci penanda tangan APK sudah hilang.
-- **Langkah berikutnya:** Bos memilih upgrade bertahap ke Flutter 3.50.4
-  dengan app uji "Tazk Dev" yang terpisah. Jack mengerjakan sampai
-  selesai dan Bos ikut saat pengujian. Pelaksanaan menunggu persetujuan
-  rancangan. Setelah itu, usulkan perbaikan bug tanggal bergabung.
-- **Ditunda:** fitur rekap keuangan sederhana, dibahas setelah upgrade
-  selesai. Kunci baru dan panduan pindah pengguna, dibahas sebelum
-  rilis berikutnya. PR #1 mengubah `PRD.md` yang sudah tidak ada
-  dan perlu diputuskan.
+  memerlukan izin Bos.
+- **Hambatan:** kunci penanda tangan APK sudah hilang, jadi pembaruan di
+  atas Tazk lama tidak bisa diuji.
+- **Langkah berikutnya:** Bos menguji Tazk Dev di HP. Setelah lulus,
+  gabungkan ke `main`, beri tag stabil, dan periksa web live. Lalu
+  upgrade web dan perbaikan bug tanggal bergabung.
+- **Ditunda:** fitur rekap keuangan sederhana. Kunci baru dan panduan
+  pindah pengguna, dibahas sebelum rilis berikutnya. PR #1 mengubah
+  `PRD.md` yang sudah tidak ada dan perlu diputuskan.
 
 ## Riwayat penting
+
+### 27 Desember 2026 · Tazk pindah ke Flutter 3.50.4
+
+- **Perubahan:** di branch `chore/flutter-3-50`, Gradle naik ke 9.5.0,
+  AGP 9.3.3, Kotlin 2.4.20, dan tujuh paket plugin ikut naik. Komponen
+  Material memakai paket `material_ui`. Tazk Dev
+  (`com.tazk.tazk.dev`) menjadi hasil build bawaan dan bisa dipasang
+  berdampingan dengan Tazk biasa.
+- **Hasil dan bukti:** APK release Tazk Dev jadi di setiap tahap sejak
+  alat build dinaikkan. CI di GitHub juga lulus. Build `prod` ditolak dengan pesan jelas saat
+  `key.properties` tidak ada. `Cache` bertambah 1,2 GB dan ukuran
+  Android SDK tetap.
+- **AGP 9.3.3, bukan 9.3.1:** lint di 9.3.1 berhenti di JDK 17. Google
+  memperbaikinya di 9.3.2.
+- **Peringatan yang tersisa:** Flutter masih menyebut `home_widget`
+  memakai cara Kotlin lama. Plugin sudah punya jalur baru, tetapi Flutter
+  membaca teksnya tanpa melihat syaratnya (isu 503 di repo
+  `home_widget`). Build tetap berhasil. Periksa versi barunya sebelum
+  menaikkan Flutter lagi.
+- **Pemulihan:** tag `stable-2026-12-27-v1`, atau batalkan commit per
+  tahap.
 
 ### 27 Desember 2026 · Bug tanggal bergabung ditemukan
 
