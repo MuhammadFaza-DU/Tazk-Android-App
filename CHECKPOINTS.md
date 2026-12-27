@@ -4,7 +4,7 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** fitur pencatatan uang di app, lalu upgrade web.
+**Fokus:** upgrade web. Fitur uang menunggu uji di HP.
 
 - **Sudah terbukti:** fitur uang jadi di branch `feat/money`: tab Uang,
   mencatat, rekap, kategori sendiri, uang awal, cadangan, dan widget catat
@@ -31,11 +31,20 @@
   dan batang, maskot), dengan warna dan font Tazk serta ikon buatan
   sendiri. Pengguna bisa menambah kategori sendiri. Bos menyetujui
   rancangannya. Rinciannya di `PRD-v2.md` bagian 3.15.
+- **Arah web yang sudah disepakati:** acuannya vstra.id, salinan bedahnya
+  di folder lokal `refrences/result-vestra/`. Yang diambil: pembuka di
+  tengah gambar, layar app yang berganti saat halaman digulir, dan gerak
+  yang halus. Tampilannya tidak boleh terasa seperti template. Latarnya
+  lembah clay 3D, pagi untuk tema terang dan malam untuk tema gelap,
+  dengan maskot terpisah. Bos membuat gambarnya dari
+  `docs/superpowers/mockups/web/prompt-gambar.md`.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
   memerlukan izin Bos.
 - **Hambatan:** kunci penanda tangan APK sudah hilang, jadi pembaruan di
   atas Tazk lama tidak bisa diuji.
-- **Langkah berikutnya:** uji Tazk Dev di HP setelah Bos mengizinkan:
+- **Langkah berikutnya untuk web:** sepakati susunan halaman, terima
+  gambar dari Bos, lalu buat rancangan yang bisa diklik.
+- **Langkah berikutnya untuk app:** uji Tazk Dev di HP setelah Bos mengizinkan:
   widget saat app hidup, mati, dan setelah HP nyala ulang, serta migrasi
   database dari versi sebelumnya. Ekspor cadangan Tazk Dev lebih dulu.
   Setelah itu gabungkan `feat/money` ke `main` dengan izin Bos.
@@ -45,7 +54,7 @@
   lencana streak di tema gelap sulit dibaca. App menampilkan "File backup dibagikan" walau pengguna
   membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
   di lima widget lama. Daftarnya di `PRD-v2.md` bagian 3.14.
-- **Ditunda:** upgrade web, sampai fitur pencatatan uang selesai. Kunci
+- **Ditunda:** uji fitur uang di HP, sampai Bos mengizinkan. Kunci
   baru dan panduan pindah pengguna, dibahas sebelum rilis berikutnya.
   PR #1 mengubah `PRD.md` yang sudah tidak ada dan perlu diputuskan.
   Branch `chore/flutter-3-50` sudah masuk `main` dan belum dihapus.
