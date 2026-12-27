@@ -34,7 +34,7 @@ class TazkStreakWidgetProvider : HomeWidgetProvider() {
                 setTextViewText(R.id.streak_days, localizedDays)
             } else {
                 val days = widgetData.getInt("tazk_streak_days", 0)
-                setTextViewText(R.id.streak_days, "$days hari")
+                setTextViewText(R.id.streak_days, context.getString(R.string.widget_streak_days, days))
             }
             val activeText = widgetData.getString("tazk_streak_active_text", null)
             if (activeText != null) {

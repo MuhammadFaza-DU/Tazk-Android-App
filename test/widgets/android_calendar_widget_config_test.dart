@@ -171,7 +171,7 @@ void main() {
     ).readAsStringSync();
 
     expect(layout, contains('android:id="@+id/calendar_go_to_app"'));
-    expect(layout, contains('android:text="Go to App"'));
+    expect(layout, contains('android:text="@string/widget_open_app"'));
     expect(provider, contains('HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)'));
     expect(provider, contains('R.id.calendar_go_to_app'));
     expect(provider, isNot(contains('R.id.calendar_widget_container')));

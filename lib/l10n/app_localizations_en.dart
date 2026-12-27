@@ -1276,6 +1276,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get widgetTodayTitle => 'Tazk — Today';
+
+  @override
+  String get widgetTasksTitle => 'Tazk — Today\'s Tasks';
+
+  @override
+  String get widgetHabitsTitle => 'Tazk — Today\'s Habits';
+
+  @override
   String get widgetOpenApp => 'Open app';
 
   @override

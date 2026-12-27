@@ -8,5 +8,6 @@
     android:initialLayout="@layout/widget_money"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
+    android:previewImage="@drawable/widget_preview_money"
     android:description="@string/widget_money_description">
 </appwidget-provider>

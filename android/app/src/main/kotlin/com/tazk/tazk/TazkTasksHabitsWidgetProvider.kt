@@ -25,6 +25,9 @@ class TazkTasksHabitsWidgetProvider : HomeWidgetProvider() {
                 R.id.widget_container,
                 HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
 
+            setTextViewText(
+                R.id.widget_header,
+                widgetText(context, widgetData, "today_title", R.string.widget_today_title))
             bindTasksToday(context, this, widgetData, widgetId)
             bindHabitsToday(context, this, widgetData, widgetId)
             applyTasksHabitsTheme(context, this, WidgetTheme.isDark(widgetData))

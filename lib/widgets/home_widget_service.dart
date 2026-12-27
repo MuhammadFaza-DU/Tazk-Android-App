@@ -103,6 +103,7 @@ class HomeWidgetService {
       final widgetSettings = await _settings.ensureSettings();
       await HomeWidget.saveWidgetData(
           'tazk_widget_dark', widgetSettings.themeMode == AppThemeMode.dark);
+      if (mounted.isNotEmpty) await _pushLabels(widgetSettings.language);
       await Future.wait([
         if (mounted.contains('tasksHabits') ||
             mounted.contains('tasksOnly') ||
@@ -114,6 +115,23 @@ class HomeWidgetService {
       ]);
     } catch (error) {
       debugPrint('HomeWidgetService: refreshAll failed: $error');
+    }
+  }
+
+  /// Fixed widget text, read by `widgetText` on the Kotlin side.
+  Future<void> _pushLabels(AppLanguage language) async {
+    final l10n = lookupAppLocalizations(
+      Locale(language == AppLanguage.english ? 'en' : 'id'),
+    );
+    for (final MapEntry(:key, :value) in {
+      'today_title': l10n.widgetTodayTitle,
+      'tasks_title': l10n.widgetTasksTitle,
+      'habits_title': l10n.widgetHabitsTitle,
+      'open_app': l10n.widgetOpenApp,
+      'mark_done': l10n.widgetMarkDone,
+      'mark_undone': l10n.widgetMarkUndone,
+    }.entries) {
+      await HomeWidget.saveWidgetData('tazk_widget_$key', value);
     }
   }
 

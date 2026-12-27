@@ -5,6 +5,6 @@
     android:layout_height="match_parent"
     android:gravity="top|start"
     android:paddingTop="4dp"
-    android:text="Tidak ada item"
+    android:text="@string/widget_empty"
     android:textColor="@color/widget_text_muted"
     android:textSize="12sp" />

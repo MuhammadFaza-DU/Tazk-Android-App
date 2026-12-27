@@ -301,7 +301,7 @@ void main() {
     });
 
     test('isi bawaan sama dengan sisi Dart', () {
-      final keys = RegExp(r'category\("(\w+)", "\w+", R\.color\.(\w+)\)')
+      final keys = RegExp(r'category\("(\w+)", R\.string\.\w+, R\.color\.(\w+)\)')
           .allMatches(provider)
           .toList();
       expect([for (final m in keys) m.group(1)], kMoneyWidgetDefaults);

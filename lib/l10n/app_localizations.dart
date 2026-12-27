@@ -2369,6 +2369,24 @@ abstract class AppLocalizations {
   /// **'Naik ke level {level}!'**
   String levelUpTitle(int level);
 
+  /// No description provided for @widgetTodayTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tazk — Hari Ini'**
+  String get widgetTodayTitle;
+
+  /// No description provided for @widgetTasksTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tazk — Tasks Hari Ini'**
+  String get widgetTasksTitle;
+
+  /// No description provided for @widgetHabitsTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tazk — Habits Hari Ini'**
+  String get widgetHabitsTitle;
+
   /// No description provided for @widgetOpenApp.
   ///
   /// In id, this message translates to:

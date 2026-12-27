@@ -19,7 +19,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="0 hari"
+        android:text="-"
         android:textColor="@color/widget_text"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -28,7 +28,7 @@
         android:id="@+id/streak_active"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Streak aktif"
+        android:text="@string/widget_streak_active"
         android:textColor="@color/widget_text_muted"
         android:textSize="11sp" />
 

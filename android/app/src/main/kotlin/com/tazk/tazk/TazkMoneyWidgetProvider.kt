@@ -148,16 +148,23 @@ private class MoneyWidgetContent(
      * `kMoneyWidgetDefaults` on the Dart side.
      */
     fun defaults(context: Context, dark: Boolean): MoneyWidgetContent {
-      fun category(key: String, name: String, tint: Int) =
-          MoneyWidgetCategory(key, name, "Catat $name", key, WidgetTheme.pick(context, dark, tint))
+      fun category(key: String, nameRes: Int, tint: Int): MoneyWidgetCategory {
+        val name = context.getString(nameRes)
+        return MoneyWidgetCategory(
+            key,
+            name,
+            context.getString(R.string.widget_money_add_to, name),
+            key,
+            WidgetTheme.pick(context, dark, tint))
+      }
       return MoneyWidgetContent(
-          title = "Catat uang",
-          add = "Catat",
+          title = context.getString(R.string.widget_money_title),
+          add = context.getString(R.string.widget_money_add),
           categories =
               listOf(
-                  category("makan", "Makan", R.color.widget_tint_honey),
-                  category("jajan", "Jajan", R.color.widget_tint_rose),
-                  category("transport", "Transport", R.color.widget_tint_sky)))
+                  category("makan", R.string.widget_money_food, R.color.widget_tint_honey),
+                  category("jajan", R.string.widget_money_snacks, R.color.widget_tint_rose),
+                  category("transport", R.string.widget_money_transport, R.color.widget_tint_sky)))
     }
   }
 }

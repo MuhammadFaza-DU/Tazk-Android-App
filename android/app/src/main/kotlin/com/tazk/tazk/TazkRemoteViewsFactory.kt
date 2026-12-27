@@ -71,8 +71,8 @@ class TazkRemoteViewsFactory(
     // The check label says what a tap does next, not the current state.
     views.setContentDescription(
         R.id.item_check,
-        context.getString(
-            if (done) R.string.widget_mark_undone else R.string.widget_mark_done))
+        if (done) widgetText(context, prefs, "mark_undone", R.string.widget_mark_undone)
+        else widgetText(context, prefs, "mark_done", R.string.widget_mark_done))
     views.setContentDescription(
         R.id.item_root,
         prefs.getString("$prefix${itemName}_${position}_title", "") ?: "")

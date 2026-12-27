@@ -37,7 +37,13 @@ void main() {
   test('widget_mark_done and widget_mark_undone strings are defined', () {
     expect(strings, contains('name="widget_mark_done"'));
     expect(strings, contains('name="widget_mark_undone"'));
-    expect(strings, contains('Tandai selesai'));
-    expect(strings, contains('Tandai belum selesai'));
+    expect(strings, contains('Mark done'));
+    expect(strings, contains('Mark not done'));
+
+    final indonesian = File(
+      'android/app/src/main/res/values-in/strings.xml',
+    ).readAsStringSync();
+    expect(indonesian, contains('Tandai selesai'));
+    expect(indonesian, contains('Tandai belum selesai'));
   });
 }

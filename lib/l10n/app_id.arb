@@ -591,6 +591,9 @@
       "level": { "type": "int" }
     }
   },
+  "widgetTodayTitle": "Tazk — Hari Ini",
+  "widgetTasksTitle": "Tazk — Tasks Hari Ini",
+  "widgetHabitsTitle": "Tazk — Habits Hari Ini",
   "widgetOpenApp": "Buka aplikasi",
   "widgetMarkDone": "Tandai selesai",
   "widgetMarkUndone": "Tandai belum selesai",

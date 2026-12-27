@@ -33,7 +33,7 @@
         android:gravity="center"
         android:maxLines="1"
         android:ellipsize="end"
-        android:text="Tazk Calendar"
+        android:text="@string/widget_calendar_tasks_habits_name"
         android:textColor="@color/widget_primary"
         android:textSize="11sp"
         android:textStyle="bold" />
@@ -335,7 +335,7 @@
     android:background="@drawable/widget_go_to_app_button"
     android:gravity="center"
     android:maxLines="1"
-    android:text="Go to App"
+    android:text="@string/widget_open_app"
     android:textColor="@color/widget_on_primary"
     android:textSize="10sp"
     android:textStyle="bold" />

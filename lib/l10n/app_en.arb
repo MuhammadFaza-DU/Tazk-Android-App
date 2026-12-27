@@ -459,6 +459,9 @@
       "level": { "type": "int" }
     }
   },
+  "widgetTodayTitle": "Tazk — Today",
+  "widgetTasksTitle": "Tazk — Today's Tasks",
+  "widgetHabitsTitle": "Tazk — Today's Habits",
   "widgetOpenApp": "Open app",
   "widgetMarkDone": "Mark done",
   "widgetMarkUndone": "Mark not done",

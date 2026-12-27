@@ -23,6 +23,9 @@ class TazkTasksOnlyWidgetProvider : HomeWidgetProvider() {
                 R.id.widget_container,
                 HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
 
+            setTextViewText(
+                R.id.widget_header,
+                widgetText(context, widgetData, "tasks_title", R.string.widget_tasks_title))
             bindTasksToday(context, this, widgetData, widgetId)
             applyTasksOnlyTheme(context, this, WidgetTheme.isDark(widgetData))
           }

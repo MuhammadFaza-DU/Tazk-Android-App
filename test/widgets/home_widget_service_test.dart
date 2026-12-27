@@ -119,6 +119,43 @@ void main() {
     );
   });
 
+  test('titles, buttons, and check labels follow the app language', () async {
+    final service = HomeWidgetService(db, settings, gate: _AllGate());
+    Map<String, Object?> chrome() => {
+          for (final key in [
+            'today_title',
+            'tasks_title',
+            'habits_title',
+            'open_app',
+            'mark_done',
+            'mark_undone',
+          ])
+            key: saved['tazk_widget_$key'],
+        };
+
+    await settings.updateLanguage(AppLanguage.english);
+    await service.refreshAll();
+    expect(chrome(), {
+      'today_title': 'Tazk — Today',
+      'tasks_title': "Tazk — Today's Tasks",
+      'habits_title': "Tazk — Today's Habits",
+      'open_app': 'Open app',
+      'mark_done': 'Mark done',
+      'mark_undone': 'Mark not done',
+    });
+
+    await settings.updateLanguage(AppLanguage.indonesian);
+    await service.refreshAll();
+    expect(chrome(), {
+      'today_title': 'Tazk — Hari Ini',
+      'tasks_title': 'Tazk — Tasks Hari Ini',
+      'habits_title': 'Tazk — Habits Hari Ini',
+      'open_app': 'Buka aplikasi',
+      'mark_done': 'Tandai selesai',
+      'mark_undone': 'Tandai belum selesai',
+    });
+  });
+
   test('pushes every task row instead of stopping at three', () async {
     for (var i = 0; i < 4; i++) {
       await insertTask('Task $i', hour: 9 + i);

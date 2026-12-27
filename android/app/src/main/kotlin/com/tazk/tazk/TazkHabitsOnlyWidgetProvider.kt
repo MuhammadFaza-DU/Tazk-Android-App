@@ -23,6 +23,9 @@ class TazkHabitsOnlyWidgetProvider : HomeWidgetProvider() {
                 R.id.widget_container,
                 HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
 
+            setTextViewText(
+                R.id.widget_header,
+                widgetText(context, widgetData, "habits_title", R.string.widget_habits_title))
             bindHabitsToday(context, this, widgetData, widgetId)
             applyHabitsOnlyTheme(context, this, WidgetTheme.isDark(widgetData))
           }

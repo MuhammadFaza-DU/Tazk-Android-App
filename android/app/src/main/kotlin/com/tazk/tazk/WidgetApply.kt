@@ -1,6 +1,7 @@
 package com.tazk.tazk
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.widget.RemoteViews
 
 /** Applies the app-theme palette (see [WidgetTheme]) to each widget layout.
@@ -49,3 +50,7 @@ fun applyCalendarTheme(ctx: Context, v: RemoteViews, dark: Boolean) {
   v.setInt(R.id.calendar_go_to_app, "setBackgroundResource", WidgetTheme.goToApp(dark))
   v.setTextColor(R.id.calendar_go_to_app, WidgetTheme.onPrimary(ctx, dark))
 }
+
+/** Text in the language chosen inside Tazk, or the phone's until it is pushed. */
+internal fun widgetText(ctx: Context, data: SharedPreferences, key: String, fallback: Int): String =
+    data.getString("tazk_widget_$key", null) ?: ctx.getString(fallback)

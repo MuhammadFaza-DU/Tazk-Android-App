@@ -8,4 +8,6 @@
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_calendar_tasks_habits"
     android:resizeMode="horizontal|vertical"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:previewImage="@drawable/widget_preview_calendar_tasks_habits"
+    android:description="@string/widget_calendar_tasks_habits_description" />

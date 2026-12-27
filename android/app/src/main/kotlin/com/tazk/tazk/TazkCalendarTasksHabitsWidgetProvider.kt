@@ -27,6 +27,10 @@ class TazkCalendarTasksHabitsWidgetProvider : HomeWidgetProvider() {
                 R.id.calendar_go_to_app,
                 HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
 
+            setTextViewText(
+                R.id.calendar_go_to_app,
+                widgetText(context, widgetData, "open_app", R.string.widget_open_app))
+
             bindCalendarDays(context, this, widgetData)
             bindTasksCalendar(context, this, widgetData, widgetId)
             bindHabitsCalendar(context, this, widgetData, widgetId)

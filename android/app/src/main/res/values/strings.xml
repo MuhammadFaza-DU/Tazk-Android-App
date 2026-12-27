@@ -1,10 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_tasks_habits_description">Today\'s Tasks &amp; Habits</string>
-    <string name="widget_tasks_only_description">Today\'s Tasks</string>
-    <string name="widget_habits_only_description">Today\'s Habits</string>
-    <string name="widget_streak_description">Streak Counter</string>
-    <string name="widget_money_description">Quick Money Entry</string>
-    <string name="widget_mark_done">Tandai selesai</string>
-    <string name="widget_mark_undone">Tandai belum selesai</string>
+    <!-- Widget picker names and descriptions. Indonesian: values-in. -->
+    <string name="widget_tasks_habits_name">Tasks &amp; Habits</string>
+    <string name="widget_tasks_habits_description">Today\'s tasks and habits side by side</string>
+    <string name="widget_tasks_only_name">Tasks</string>
+    <string name="widget_tasks_only_description">Today\'s tasks</string>
+    <string name="widget_habits_only_name">Habits</string>
+    <string name="widget_habits_only_description">Today\'s habits</string>
+    <string name="widget_streak_name">Streak</string>
+    <string name="widget_streak_description">Your days in a row</string>
+    <string name="widget_calendar_tasks_habits_name">Calendar, Tasks &amp; Habits</string>
+    <string name="widget_calendar_tasks_habits_description">One week with its tasks and habits</string>
+    <string name="widget_money_name">Quick Money</string>
+    <string name="widget_money_description">Add income or expenses in one tap</string>
+    <!-- Widget text until the app pushes its own language. -->
+    <string name="widget_today_title">Tazk — Today</string>
+    <string name="widget_tasks_title">Tazk — Today\'s Tasks</string>
+    <string name="widget_habits_title">Tazk — Today\'s Habits</string>
+    <string name="widget_open_app">Open app</string>
+    <string name="widget_empty">Nothing here</string>
+    <string name="widget_streak_active">Active streak</string>
+    <string name="widget_streak_days">%d days</string>
+    <string name="widget_mark_done">Mark done</string>
+    <string name="widget_mark_undone">Mark not done</string>
+    <string name="widget_money_title">Add money entry</string>
+    <string name="widget_money_add">Add</string>
+    <string name="widget_money_add_to">Add %s</string>
+    <string name="widget_money_food">Food</string>
+    <string name="widget_money_snacks">Snacks</string>
+    <string name="widget_money_transport">Transport</string>
 </resources>

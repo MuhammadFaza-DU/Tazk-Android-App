@@ -1266,6 +1266,15 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get widgetTodayTitle => 'Tazk — Hari Ini';
+
+  @override
+  String get widgetTasksTitle => 'Tazk — Tasks Hari Ini';
+
+  @override
+  String get widgetHabitsTitle => 'Tazk — Habits Hari Ini';
+
+  @override
   String get widgetOpenApp => 'Buka aplikasi';
 
   @override

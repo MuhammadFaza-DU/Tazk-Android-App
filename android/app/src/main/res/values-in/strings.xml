@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_tasks_habits_name">Tasks &amp; Habits</string>
+    <string name="widget_tasks_habits_description">Tugas dan habit hari ini, berdampingan</string>
+    <string name="widget_tasks_only_name">Tasks</string>
+    <string name="widget_tasks_only_description">Tugas hari ini</string>
+    <string name="widget_habits_only_name">Habits</string>
+    <string name="widget_habits_only_description">Habit hari ini</string>
+    <string name="widget_streak_name">Streak</string>
+    <string name="widget_streak_description">Jumlah hari beruntunmu</string>
+    <string name="widget_calendar_tasks_habits_name">Kalender, Tasks &amp; Habits</string>
+    <string name="widget_calendar_tasks_habits_description">Satu minggu beserta tugas dan habitnya</string>
+    <string name="widget_money_name">Catat Uang</string>
+    <string name="widget_money_description">Catat uang masuk atau keluar sekali ketuk</string>
+    <string name="widget_today_title">Tazk — Hari Ini</string>
+    <string name="widget_tasks_title">Tazk — Tasks Hari Ini</string>
+    <string name="widget_habits_title">Tazk — Habits Hari Ini</string>
+    <string name="widget_open_app">Buka aplikasi</string>
+    <string name="widget_empty">Tidak ada item</string>
+    <string name="widget_streak_active">Streak aktif</string>
+    <string name="widget_streak_days">%d hari</string>
+    <string name="widget_mark_done">Tandai selesai</string>
+    <string name="widget_mark_undone">Tandai belum selesai</string>
+    <string name="widget_money_title">Catat uang</string>
+    <string name="widget_money_add">Catat</string>
+    <string name="widget_money_add_to">Catat %s</string>
+    <string name="widget_money_food">Makan</string>
+    <string name="widget_money_snacks">Jajan</string>
+    <string name="widget_money_transport">Transport</string>
+</resources>

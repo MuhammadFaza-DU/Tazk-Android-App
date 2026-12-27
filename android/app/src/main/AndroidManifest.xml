@@ -70,7 +70,7 @@
         </receiver>
 
         <!-- Homescreen widgets (PRD section 4, Widget 1 + Widget 2). -->
-        <receiver android:name=".TazkTasksHabitsWidgetProvider" android:exported="false">
+        <receiver android:name=".TazkTasksHabitsWidgetProvider" android:exported="false" android:label="@string/widget_tasks_habits_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -78,7 +78,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/tazk_tasks_habits_widget_info" />
         </receiver>
-        <receiver android:name=".TazkTasksOnlyWidgetProvider" android:exported="false">
+        <receiver android:name=".TazkTasksOnlyWidgetProvider" android:exported="false" android:label="@string/widget_tasks_only_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -86,7 +86,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/tazk_tasks_only_widget_info" />
         </receiver>
-        <receiver android:name=".TazkHabitsOnlyWidgetProvider" android:exported="false">
+        <receiver android:name=".TazkHabitsOnlyWidgetProvider" android:exported="false" android:label="@string/widget_habits_only_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -94,7 +94,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/tazk_habits_only_widget_info" />
         </receiver>
-        <receiver android:name=".TazkStreakWidgetProvider" android:exported="false">
+        <receiver android:name=".TazkStreakWidgetProvider" android:exported="false" android:label="@string/widget_streak_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -102,7 +102,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/tazk_streak_widget_info" />
         </receiver>
-        <receiver android:name=".TazkCalendarTasksHabitsWidgetProvider" android:exported="false">
+        <receiver android:name=".TazkCalendarTasksHabitsWidgetProvider" android:exported="false" android:label="@string/widget_calendar_tasks_habits_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -110,7 +110,7 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/tazk_calendar_tasks_habits_widget_info" />
         </receiver>
-        <receiver android:name=".TazkMoneyWidgetProvider" android:exported="false">
+        <receiver android:name=".TazkMoneyWidgetProvider" android:exported="false" android:label="@string/widget_money_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
