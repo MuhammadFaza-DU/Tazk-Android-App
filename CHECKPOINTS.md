@@ -4,75 +4,58 @@
 
 **Diperbarui:** 27 Desember 2026
 
-**Fokus:** izin dan uji akhir untuk merilis Tazk 2.5.1 bersama web baru.
+**Fokus:** Tazk 2.5.1 dan web baru sudah tayang. Berikutnya keputusan Bos
+atas daftar temuan di bawah.
 
-- **Sudah terbukti:** Tazk 2.5.1 (2051) di branch `feat/money` lulus uji di
-  Galaxy A52. Isinya fitur uang, nominal berhuruf Fredoka, serta nama,
-  gambar pratinjau, dan bahasa widget. Analyze bersih dan 722 tes lulus.
-  Rinciannya ada di riwayat. Push ke `main` memperbarui web otomatis.
-- **Belum pasti:** isi file ekspor yang diterima app lain belum
-  diperiksa. Bahasa di widget Kalender, Tasks, Habits, dan Streak baru
-  terbukti lewat tes otomatis dan gambar render. Unduhan lewat tombol di
-  app belum dicoba lagi di HP. Notifikasi streak putus belum terpicu pada
-  hari bolong nyata. Geser urutan subtugas, buka Maps, dan pencarian
-  belum punya catatan uji HP.
-- **Keputusan terbaru:** Bos mendahulukan fitur pencatatan uang sebelum
-  upgrade web. Jack boleh commit, tag, dan push pekerjaan yang
-  disetujui dan lulus uji.
-- **Fitur uang yang sudah disepakati:** menunjukkan uang habis ke mana,
-  sisa uang, sumber uang masuk, dan grafiknya. Satu catatan tanpa
-  pemisahan dompet. Sisa uang terbawa ke bulan berikutnya. Mencatat
-  tidak memberi XP. Uang mendapat tab sendiri dan Kalender pindah ke
-  Lainnya. Tambahannya widget catat cepat. Acuan rasa: aplikasi Meow
-  (kartu berwarna, ikon kategori, mencatat di satu layar, rekap donat
-  dan batang, maskot), dengan warna dan font Tazk serta ikon buatan
-  sendiri. Pengguna bisa menambah kategori sendiri. Bos menyetujui
-  rancangannya. Rinciannya di `PRD-v2.md` bagian 3.15.
-- **Arah web yang sudah disepakati:** acuannya vstra.id, salinan bedahnya
-  di folder lokal `refrences/result-vestra/`. Yang diambil: pembuka di
-  tengah gambar, layar app yang berganti saat halaman digulir, dan gerak
-  yang halus. Tampilannya tidak boleh terasa seperti template. Latarnya
-  lembah clay 3D, pagi untuk tema terang dan malam untuk tema gelap,
-  dengan maskot terpisah. Bos membuat gambarnya dari
-  `docs/superpowers/mockups/web/prompt-gambar.md`.
+- **Sudah terbukti:** APK 2.5.1 (2051) ada di GitHub Releases dan hash
+  unduhan dari web cocok. Pindah dari 2.0.1 berhasil di Galaxy A52 dengan
+  data contoh. Analyze bersih, 725 tes, gate web, dan CI lulus.
+- **Belum pasti:** menyimpan cadangan ke Google Drive lalu mengambilnya
+  lagi. Safari. Unduhan lewat tombol di app 2.0.1. Migrasi database v8 ke
+  v9 di HP, hanya terbukti lewat tes otomatis. Bahasa di widget Kalender,
+  Tasks, Habits, dan Streak baru terbukti lewat tes dan gambar render.
+  Notifikasi streak putus pada hari bolong nyata. Geser urutan subtugas,
+  buka Maps, dan pencarian belum punya catatan uji HP.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
-  memerlukan izin Bos.
-- **Kunci APK baru:** dibuat 27 Desember 2026 atas izin Bos, di
-  `D:\Apps\Programming\Config\Android\Tazk\` (di luar repo). Isinya
-  `tazk-release.jks` dan salinan `key.properties`. Bos sudah menyalin
-  folder itu ke tempat aman. Kunci lama tetap hilang, jadi
-  pengguna 2.0.1 harus memasang ulang dan memulihkan cadangan.
-- **Susunan web yang disetujui:** pembuka lembah, satu HP yang layarnya
-  berganti saat digulir, widget yang bisa dicoba, data tetap di HP, lalu
-  unduh, cara pasang, dan FAQ. Pergantian tema mengubah lembah dari pagi
-  ke malam. Fitur uang baru tampil di web saat APK 2.5.1 dirilis.
-- **Rancangan web siap dinilai:** buka
-  `docs/superpowers/mockups/web/index.html`. Bos menilai susunan dan
-  gerakannya sudah cocok. Gambar lembah dan empat pose maskot dari Bos
-  sudah terpasang: aslinya di `gambar/`, versi web di `aset/`. Sudah
-  dicoba dari lebar 320 sampai 1920, teks 200%, dua tema, keyboard, dan
-  gerak minimal. Belum dicoba di HP sungguhan dan Safari.
-- **Web baru sudah diterapkan di `landing/`**, dua bahasa, dan belum
-  tayang. Layar Uang menjadi perhentian keempat di bagian "Satu hari".
-  Nomor versi di halaman mengikuti `version.json`. Web tayang bersamaan
-  dengan rilis 2.5.1, jadi jangan push ke `main` sebelum itu.
-- **Panduan pindah untuk pengguna 2.0.1** ada di bawah tombol unduh
-  (`/#pindah`). `downloadUrl` di `version.json` sudah diarahkan ke sana,
-  karena tombol Unduh di app 2.0.1 semula langsung mengunduh APK. Bos
-  sudah menyetujui gerak web. Safari belum dicoba.
-- **Langkah berikutnya untuk app:** coba panduan pindah dari 2.0.1 ke
-  2.5.1 di HP, lalu minta izin rilis dan izin menggabungkan `feat/money` ke `main`.
-- **HP Bos:** Tazk dan Tazk Dev sudah dihapus beserta datanya atas
-  permintaan Bos.
-- **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
-  upgrade. Tulisan pada lencana streak
-  di tema gelap sulit dibaca. App menampilkan "File backup dibagikan"
-  walau pengguna membatalkannya. Empat fitur di PRD belum ada di app, termasuk maskot
-  di lima widget lama. Daftarnya di `PRD-v2.md` bagian 3.14.
-- **Ditunda:** PR #1 mengubah `PRD.md` yang sudah tidak ada dan perlu diputuskan.
-  Branch `chore/flutter-3-50` sudah masuk `main` dan belum dihapus.
+  memerlukan izin Bos. Izin rilis 2.5.1 sudah terpakai.
+- **Kunci APK:** ada di `D:\Apps\Programming\Config\Android\Tazk\` (di
+  luar repo) dan Bos sudah menyalinnya ke tempat aman. Kunci sebelum
+  2.5.1 hilang, jadi pengguna 2.0.1 harus memasang ulang. Karena itu
+  `downloadUrl` di `version.json` mengarah ke `/#pindah`.
+- **Cadangan Google:** sejak 2.5.1 data Tazk tidak lagi disalin ke akun
+  Google, sesuai keputusan Bos. Pindah langsung antar-HP di Android 12
+  ke atas tetap diperbolehkan.
+- **HP Bos:** Tazk 2.5.1 terpasang dan kosong, sesuai permintaan Bos
+  untuk mulai dari awal.
+- **Perlu keputusan Bos:**
+  - Selama izin "Alarm & pengingat" ditolak, app membuka halaman setelan
+    Android setiap dinyalakan. Penyebabnya `requestPermission()` yang
+    dipanggil `splash_screen.dart`, sudah ada sejak 2.0.1. Usulan: cukup
+    lewat banner di Home.
+  - Tulisan pada lencana streak di tema gelap sulit dibaca.
+  - App menampilkan "File backup dibagikan" walau pengguna membatalkannya.
+  - Empat fitur di PRD belum ada di app, termasuk maskot di lima widget
+    lama. Daftarnya di `PRD-v2.md` bagian 3.14.
+  - PR #1 mengubah `PRD.md` yang sudah tidak ada.
+  - Branch `chore/flutter-3-50` dan `feat/money` sudah masuk `main` dan
+    belum dihapus.
 
 ## Riwayat penting
+
+### 27 Desember 2026 - Tazk 2.5.1 dan web baru dirilis
+
+- **Perubahan:** `feat/money` digabung ke `main`, APK diunggah ke GitHub
+  Releases, dan web baru tayang bersama panduan pindah.
+- **Cek keamanan:** izin app, komponen terbuka, file cadangan, alamat
+  unduhan, serta rahasia di Git dan APK diperiksa. Satu masalah
+  ditemukan dan diperbaiki: Android menyalin data Tazk ke cadangan Google.
+- **Hasil dan bukti:** cadangan dari kode 2.0.1 dipulihkan di 2.5.1.
+  XP, streak, lencana, tugas, subtugas, dan kebiasaan kembali. Halaman
+  live sama persis dengan build yang diuji. Tombol pemeriksaan pembaruan
+  menyebut 2.5.1 sebagai versi terbaru.
+- **Batas bukti:** di HP, ekspor 2.0.1 diuji sampai menu berbagi terbuka.
+  File yang dipulihkan dibuat dari kode 2.0.1 di laptop, karena menu itu
+  tidak menawarkan simpan ke folder HP.
 
 ### 27 Desember 2026 - Gerak web dihaluskan, kunci APK dibuat
 
@@ -247,6 +230,15 @@
 - **Dampak:** jangan deploy web sebelum penyediaan APK dibereskan.
 
 ## Titik stabil
+
+### 27 Desember 2026 - Tazk 2.5.1
+
+- **Kondisi:** versionCode 2051, tayang di
+  `https://tazk-manager-mfdu.vercel.app`.
+- **Bukti:** 725 tes, gate web, dan CI lulus. Hash unduhan cocok.
+- **Acuan:** tag `stable-2026-12-27-v6`, commit `7be8cf8`.
+- **Pemulihan:** web bisa kembali ke commit `d1c2d52`. App 2.0.1 tidak
+  dirancang membuka database 2.5.1.
 
 ### 27 Desember 2026 · Flutter 3.50.4
 

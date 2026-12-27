@@ -547,3 +547,25 @@
 - **Dampak:** Satu putaran pemeriksaan terbuang. Gambar lama tidak sempat masuk commit.
 - **Aturan baru:** Cocokkan waktu file dengan waktu perintah dijalankan, dan lihat gambarnya sebelum memakainya. Di Windows, pakai `--plain-name` untuk satu tes setiap kali.
 - **Verifikasi:** Pengambilan kedua menghasilkan file baru, dan gambarnya menampilkan M T W T F S S di dua tema.
+
+## Periksa cadangan Google sebelum menyebut HP kosong dari data Bos
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Saat aku memasang ulang app di HP Bos dan menganggap datanya sudah tidak ada.
+- **Salah:** Aku bilang tidak ada data Bos yang terkena karena Tazk sudah dihapus. Aku tidak memeriksa cadangan Google.
+- **Bukti:** Setelah Tazk 2.0.1 dipasang, app langsung menyapa Bos dengan Level 3 dan 200 XP. Log HP mencatat `restoreFinished packageName=com.tazk.tazk`.
+- **Dampak:** Uji berhenti dan Bos harus memutuskan lagi nasib data yang dulu sudah minta dihapus.
+- **Aturan baru:** Sebelum memasang ulang app, periksa apakah app mengizinkan cadangan Android. Setelah dipasang, lihat isinya dulu sebelum mengetuk apa pun.
+- **Verifikasi:** Tazk 2.5.1 dipasang setelah 2.0.1 dihapus dan terbuka dari perkenalan tanpa data lama. Aturan cadangannya dijaga oleh `android_backup_rules_test.dart`.
+
+## Pilih jalur yang tidak memerlukan Bos saat pekerjaan sudah dititipkan
+
+**27 Desember 2026**
+
+- **Kapan dipakai:** Saat Bos sudah menyerahkan pekerjaan sampai tuntas dan satu langkah terhambat.
+- **Salah:** Aku menanyakan izin menyimpan file uji ke Google Drive, padahal ada jalur di laptop yang cukup untuk melanjutkan.
+- **Bukti:** Bos menjawab bahwa itu rumit dan Bos sudah mengantuk. Uji lalu selesai dengan file yang dibuat dari kode 2.0.1.
+- **Dampak:** Bos terganggu untuk keputusan yang bisa kuhindari.
+- **Aturan baru:** Cari dulu jalur lain yang masih dalam izin. Pakai jalur itu dan laporkan batas buktinya. Bertanya hanya jika tidak ada jalur yang memenuhi tujuan.
+- **Verifikasi:** Belum diuji pada pekerjaan berikutnya. Cara mengujinya: periksa apakah pertanyaan berikutnya memang tidak punya jalur lain.
