@@ -39,6 +39,9 @@ migrate_working_dir/
 # Internal agent planning notes
 /docs/superpowers/
 
+# Local design references, never commit or deploy
+/refrences/
+
 # Local secrets & environment files (NEVER commit real keys)
 .env
 .env.*
