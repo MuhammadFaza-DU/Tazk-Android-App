@@ -2,7 +2,7 @@
 
 ## Posisi terbaru
 
-**Diperbarui:** 22 Desember 2026
+**Diperbarui:** 27 Desember 2026
 
 **Fokus:** menyiapkan Tazk agar bisa dijadikan APK di laptop.
 
@@ -22,12 +22,28 @@
   dipakai Tazk. Build debug juga berhenti tanpa `key.properties`,
   sedangkan kunci penanda tangan APK sudah hilang.
 - **Langkah berikutnya:** tunggu keputusan Bos untuk memperbaiki kedua
-  hambatan itu dan memindahkan Tazk ke Flutter 3.50.4.
+  hambatan itu dan memindahkan Tazk ke Flutter 3.50.4. Setelah itu,
+  usulkan perbaikan bug tanggal bergabung beserta tesnya.
 - **Ditunda:** kunci baru dan panduan pindah pengguna, dibahas sebelum
   rilis berikutnya. PR #1 mengubah `PRD.md` yang sudah tidak ada
   dan perlu diputuskan.
 
 ## Riwayat penting
+
+### 27 Desember 2026 · Bug tanggal bergabung ditemukan
+
+- **Perubahan:** belum ada perubahan kode. Temuan berasal dari
+  pembacaan kode dan belum dicoba di app.
+- **Hasil dan bukti:** migrasi v8 di `lib/data/database/database.dart`
+  mengisi `user_profile.created_at` dalam milidetik, sedangkan Drift
+  2.34.3 membacanya sebagai detik. Tes migrasi hanya memeriksa bahwa
+  tanggalnya terisi.
+- **Dampak:** Profil pengguna yang datanya berasal dari skema sebelum
+  v8 akan terus menampilkan "bergabung bulan ini". Perbaikannya perlu
+  mencakup data yang sudah telanjur salah.
+- **Belum ditemukan di kode:** geser untuk selesai atau hapus,
+  pengingat cadangan berkala, dan tema "ikuti sistem" yang disebut di
+  `PRD-v2.md`. Perlu keputusan Bos.
 
 ### 22 Desember 2026 · Flutter dan Android SDK diperiksa
 
