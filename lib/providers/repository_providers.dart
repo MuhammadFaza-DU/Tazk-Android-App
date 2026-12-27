@@ -5,6 +5,7 @@ import '../data/repositories/category_repository.dart';
 import '../data/repositories/daily_maintenance_service.dart';
 import '../data/repositories/gamification_repository.dart';
 import '../data/repositories/habit_repository.dart';
+import '../data/repositories/money_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/task_repository.dart';
 import 'database_provider.dart';
@@ -21,6 +22,10 @@ final backupRepositoryProvider = Provider<BackupRepository>((ref) {
 
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
   return CategoryRepository(ref.watch(appDatabaseProvider));
+});
+
+final moneyRepositoryProvider = Provider<MoneyRepository>((ref) {
+  return MoneyRepository(ref.watch(appDatabaseProvider));
 });
 
 final gamificationRepositoryProvider = Provider<GamificationRepository>((ref) {

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
@@ -24,6 +25,8 @@ class AppTextField extends StatelessWidget {
     this.hintStyle,
     this.autofocus = false,
     this.enabled = true,
+    this.inputFormatters,
+    this.style,
   });
 
   final TextEditingController? controller;
@@ -50,6 +53,10 @@ class AppTextField extends StatelessWidget {
 
   final bool autofocus;
   final bool enabled;
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Gaya isi. `null` = `bodyLarge`.
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +90,8 @@ class AppTextField extends StatelessWidget {
       onFieldSubmitted: onFieldSubmitted,
       autofocus: autofocus,
       enabled: enabled,
-      style: theme.textTheme.bodyLarge,
+      inputFormatters: inputFormatters,
+      style: style ?? theme.textTheme.bodyLarge,
       cursorColor: colors.primary,
       decoration: InputDecoration(
         filled: true,

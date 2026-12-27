@@ -6,12 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_shell.dart';
 import 'package:tazk/data/database/database.dart';
+import 'package:tazk/core/widgets/app_scaffold.dart';
+import 'package:tazk/features/calendar/calendar_screen.dart';
 import 'package:tazk/features/stats/stats_screen.dart';
 import 'package:tazk/l10n/app_localizations.dart';
 import 'package:tazk/providers/database_provider.dart';
 
-/// Uji entri "Statistik" di sheet "Lainnya" (board `15`): Statistik ada dan
-/// berada paling atas, lalu menavigasi ke `StatsScreen`.
+/// Uji entri "Kalender" dan "Statistik" di sheet "Lainnya" (board `15`).
 void main() {
   Future<void> pumpShell(WidgetTester tester) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -54,6 +55,24 @@ void main() {
     final statsTop = tester.getTopLeft(find.text('Statistik')).dy;
     final profileTop = tester.getTopLeft(find.text('Profil')).dy;
     expect(statsTop, lessThan(profileTop));
+
+    await disposeShell(tester);
+  });
+
+  testWidgets('tap baris Kalender membuka CalendarScreen yang bisa ditutup',
+      (tester) async {
+    await pumpShell(tester);
+    await openSheet(tester);
+
+    await tester.tap(find.text('Kalender'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(CalendarScreen), findsOneWidget);
+
+    await tester.tap(find.byKey(appScaffoldBackKey));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byType(CalendarScreen), findsNothing);
 
     await disposeShell(tester);
   });

@@ -5,6 +5,7 @@ import '../../features/calendar/calendar_screen.dart';
 import '../../features/dev/component_preview_screen.dart';
 import '../../features/habits/habits_screen.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/money/money_screen.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/settings/about_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -17,7 +18,7 @@ import 'app_page_route.dart';
 import 'app_sheet.dart';
 import 'list_row.dart';
 
-/// Root shell v2 — floating pill tab bar (Home · Tasks · Habits · Kalender ·
+/// Root shell v2 — floating pill tab bar (Home · Tasks · Habits · Uang ·
 /// Lainnya) plus a "Lainnya" bottom sheet. No hamburger / drawer
 /// (DESIGN.md `Navigation`, boards `01 Home` / `15 Navigation Map`).
 ///
@@ -42,6 +43,8 @@ class AppShell extends StatefulWidget {
   /// Satu item bar: selalu 4 tab layar + aksi "Lainnya" yang membuka sheet.
   static const int tabCount = 4;
 
+  static const int moneyTab = 3;
+
   @override
   State<AppShell> createState() => _AppShellState();
 }
@@ -60,6 +63,10 @@ class _AppShellState extends State<AppShell> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
+      floatingActionButton:
+          _selectedIndex == AppShell.moneyTab ? const MoneyAddButton() : null,
+      floatingActionButtonAnimator:
+          context.reduceMotion ? FloatingActionButtonAnimator.noAnimation : null,
       // IndexedStack (bukan rebuild per tab): tiap tab menjaga state scroll,
       // filter, dan isian form saat berpindah.
       body: IndexedStack(
@@ -68,7 +75,7 @@ class _AppShellState extends State<AppShell> {
           HomeScreen(),
           TasksScreen(),
           HabitsScreen(),
-          CalendarScreen(),
+          MoneyScreen(),
         ],
       ),
       bottomNavigationBar: PillTabBar(
@@ -86,8 +93,8 @@ class _AppShellState extends State<AppShell> {
             label: l10n.navHabits,
           ),
           PillTabDestination(
-            icon: Icons.calendar_month_outlined,
-            label: l10n.navCalendar,
+            icon: Icons.account_balance_wallet_outlined,
+            label: l10n.navMoney,
           ),
         ],
         moreLabel: l10n.navMore,
@@ -244,6 +251,9 @@ class _PillTabItem extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       label,
+                      // Pill-nya setinggi 62; lewat 1,3x label meluap ke bawah.
+                      textScaler: MediaQuery.textScalerOf(context)
+                          .clamp(maxScaleFactor: 1.3),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -264,8 +274,8 @@ class _PillTabItem extends StatelessWidget {
   }
 }
 
-/// Items of the "Lainnya" sheet (DESIGN `sheet`, board `15`): Statistik,
-/// Profil, Pengaturan, Tentang.
+/// Items of the "Lainnya" sheet (DESIGN `sheet`, board `15`): Kalender,
+/// Statistik, Profil, Pengaturan, Tentang.
 class _MoreSheet extends StatelessWidget {
   const _MoreSheet();
 
@@ -276,54 +286,63 @@ class _MoreSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(l10n.navMore, style: theme.textTheme.titleLarge),
-          ),
-          ListRow(
-            showDivider: false,
-            leading: _SheetIcon(icon: Icons.insights_outlined),
-            title: l10n.navStats,
-            trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
-            onTap: () => _push(context, const StatsScreen()),
-          ),
-          ListRow(
-            showDivider: false,
-            leading: _SheetIcon(icon: Icons.person_outline_rounded),
-            title: l10n.navProfile,
-            trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
-            onTap: () => _push(context, const ProfileScreen()),
-          ),
-          ListRow(
-            showDivider: false,
-            leading: _SheetIcon(icon: Icons.settings_outlined),
-            title: l10n.navSettings,
-            trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
-            onTap: () => _push(context, const SettingsScreen()),
-          ),
-          ListRow(
-            showDivider: false,
-            leading: _SheetIcon(icon: Icons.info_outline_rounded),
-            title: l10n.navAbout,
-            trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
-            onTap: () => _push(context, const AboutScreen()),
-          ),
-          // dev-only: galeri komponen design system. Tidak pernah tampil di
-          // build release (kDebugMode false), jadi board 01b tetap 3 baris.
-          if (kDebugMode)
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(l10n.navMore, style: theme.textTheme.titleLarge),
+            ),
             ListRow(
               showDivider: false,
-              leading: _SheetIcon(icon: Icons.widgets_outlined),
-              title: 'Komponen (dev)',
+              leading: _SheetIcon(icon: Icons.calendar_month_outlined),
+              title: l10n.navCalendar,
               trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
-              onTap: () => _push(context, const ComponentPreviewScreen()),
+              onTap: () => _push(context, const CalendarScreen()),
             ),
-          const SizedBox(height: 8),
-        ],
+            ListRow(
+              showDivider: false,
+              leading: _SheetIcon(icon: Icons.insights_outlined),
+              title: l10n.navStats,
+              trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+              onTap: () => _push(context, const StatsScreen()),
+            ),
+            ListRow(
+              showDivider: false,
+              leading: _SheetIcon(icon: Icons.person_outline_rounded),
+              title: l10n.navProfile,
+              trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+              onTap: () => _push(context, const ProfileScreen()),
+            ),
+            ListRow(
+              showDivider: false,
+              leading: _SheetIcon(icon: Icons.settings_outlined),
+              title: l10n.navSettings,
+              trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+              onTap: () => _push(context, const SettingsScreen()),
+            ),
+            ListRow(
+              showDivider: false,
+              leading: _SheetIcon(icon: Icons.info_outline_rounded),
+              title: l10n.navAbout,
+              trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+              onTap: () => _push(context, const AboutScreen()),
+            ),
+            // dev-only: galeri komponen design system. Tidak pernah tampil di
+            // build release (kDebugMode false), jadi board 01b tetap 3 baris.
+            if (kDebugMode)
+              ListRow(
+                showDivider: false,
+                leading: _SheetIcon(icon: Icons.widgets_outlined),
+                title: 'Komponen (dev)',
+                trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+                onTap: () => _push(context, const ComponentPreviewScreen()),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }

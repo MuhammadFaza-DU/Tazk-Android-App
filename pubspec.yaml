@@ -124,6 +124,7 @@ flutter:
   assets:
     - assets/mascot/
     - assets/logo/
+    - assets/money/
 
   # v2 font families (DESIGN.md typography).
   # Fredoka carries display/title/headline (weight 600); Plus Jakarta Sans

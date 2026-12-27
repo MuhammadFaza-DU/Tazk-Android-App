@@ -235,20 +235,22 @@ void main() {
       await _disposeShell(tester);
     });
 
-    testWidgets('isi sheet 4 tujuan: Statistik di atas, lalu Profil, Pengaturan, '
-        'Tentang', (tester) async {
+    testWidgets('isi sheet 5 tujuan: Kalender di atas, lalu Statistik, Profil, '
+        'Pengaturan, Tentang', (tester) async {
       await _pumpShell(tester);
 
       await tester.tap(find.byKey(shellTabMoreKey));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Board 15: urutan Statistik · Profil · Pengaturan · Tentang.
+      // Kalender pindah ke sini sejak tab ke-4 menjadi Uang.
+      final calendar = tester.getTopLeft(find.text('Kalender')).dy;
       final stats = tester.getTopLeft(find.text('Statistik')).dy;
       final profile = tester.getTopLeft(find.text('Profil')).dy;
       final settings = tester.getTopLeft(find.text('Pengaturan')).dy;
       final about = tester.getTopLeft(find.text('Tentang')).dy;
 
+      expect(calendar, lessThan(stats));
       expect(stats, lessThan(profile));
       expect(profile, lessThan(settings));
       expect(settings, lessThan(about));

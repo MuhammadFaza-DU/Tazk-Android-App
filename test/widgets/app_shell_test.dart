@@ -77,7 +77,8 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Tasks'), findsWidgets);
     expect(find.text('Habits'), findsWidgets);
-    expect(find.text('Kalender'), findsWidgets);
+    expect(find.text('Uang'), findsWidgets);
+    expect(find.text('Kalender'), findsNothing);
     expect(find.text('Lainnya'), findsOneWidget);
     expect(find.byType(Drawer), findsNothing);
 

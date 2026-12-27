@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/category_palette.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_dialog.dart';
@@ -10,6 +9,7 @@ import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/category_color_options.dart';
 import '../../core/widgets/category_picker.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
@@ -20,6 +20,9 @@ import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/category_providers.dart';
 import '../../providers/repository_providers.dart';
+
+export '../../core/widgets/category_color_options.dart'
+    show categoryColorOptionKey;
 
 /// Tombol tambah di header (lingkaran `primary-container`, pola board `02`).
 const Key categoriesAddButtonKey = ValueKey('categories-add');
@@ -36,11 +39,9 @@ Key categoryDeleteButtonKey(int categoryId) =>
 /// Key isi sheet kategori (tambah/ubah).
 const Key categoryEditorSheetKey = ValueKey('category-editor');
 
-/// Key field nama, tombol simpan, dan satu bulatan warna di sheet kategori.
+/// Key field nama dan tombol simpan di sheet kategori.
 const Key categoryNameFieldKey = ValueKey('category-name-field');
 const Key categorySaveButtonKey = ValueKey('category-save');
-Key categoryColorOptionKey(CategoryColor color) =>
-    ValueKey('category-color-${color.name}');
 
 /// Layar "Kelola kategori": daftar kategori + tambah/ubah/hapus.
 ///
@@ -417,7 +418,7 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
             ),
           ),
           const SizedBox(height: 8),
-          _ColorOptions(
+          CategoryColorOptions(
             value: _color,
             onChanged: (color) => setState(() => _color = color),
           ),
@@ -430,95 +431,6 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Enam bulatan warna. Status terpilih ditandai cincin + centang, bukan warna
-/// saja (`DESIGN.md` "Don't rely on color alone").
-///
-/// Tiap sasaran sentuh berukuran tetap 48×48 (`DESIGN.md` Layout) di dalam `Wrap`,
-/// bukan `Expanded` enam arah: pada layar 320dp pembagian rata hanya menyisakan
-/// ~46dp per bulatan, di bawah lantai tap target. `Wrap` membiarkan barisnya
-/// turun ke baris kedua alih-alih mengecilkan sasarannya.
-class _ColorOptions extends StatelessWidget {
-  const _ColorOptions({required this.value, required this.onChanged});
-
-  final CategoryColor value;
-  final ValueChanged<CategoryColor> onChanged;
-
-  /// Area sentuh per bulatan (tap target).
-  static const double tapTarget = 48;
-
-  /// Diameter bulatan visual.
-  static const double dotSize = 28;
-
-  /// Jarak antar bulatan (horizontal dan vertikal saat turun baris).
-  static const double gap = 8;
-
-  /// Nama warna per nilai enum, dua bahasa.
-  static String colorName(AppLocalizations l10n, CategoryColor color) {
-    return switch (color) {
-      CategoryColor.sage => l10n.categoryColorSage,
-      CategoryColor.honey => l10n.categoryColorHoney,
-      CategoryColor.rose => l10n.categoryColorRose,
-      CategoryColor.sky => l10n.categoryColorSky,
-      CategoryColor.plum => l10n.categoryColorPlum,
-      CategoryColor.sand => l10n.categoryColorSand,
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colors = context.colors;
-
-    return Wrap(
-      spacing: gap,
-      runSpacing: gap,
-      children: [
-        for (final color in CategoryColor.values)
-          Semantics(
-            button: true,
-            selected: value == color,
-            // Bulatan warna tidak terbaca sebagai apa pun; namanya (Sage, Madu,
-            // …) yang membuat pilihan ini bisa dibedakan dengan pembaca layar.
-            label: colorName(l10n, color),
-            excludeSemantics: true,
-            child: SizedBox(
-              width: tapTarget,
-              height: tapTarget,
-              child: InkWell(
-                key: categoryColorOptionKey(color),
-                onTap: () => onChanged(color),
-                customBorder: const CircleBorder(),
-                child: Center(
-                  child: Container(
-                    width: dotSize,
-                    height: dotSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: categoryColor(context, color),
-                      border: Border.all(
-                        color: value == color
-                            ? colors.ink
-                            : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                    child: value == color
-                        ? Icon(
-                            Icons.check_rounded,
-                            size: 16,
-                            color: colors.onPrimary,
-                          )
-                        : null,
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }
