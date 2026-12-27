@@ -47,12 +47,13 @@
   unduh, cara pasang, dan FAQ. Pergantian tema mengubah lembah dari pagi
   ke malam. Fitur uang baru tampil di web saat APK 2.5.1 dirilis.
 - **Rancangan web siap dinilai:** buka
-  `docs/superpowers/mockups/web/index.html`. Lembahnya masih gambar
-  sementara dan otomatis diganti begitu gambar Bos masuk ke folder
-  `gambar/`. Sudah dicoba dari lebar 320 sampai 1920, teks 200%, dua tema,
-  keyboard, dan gerak minimal. Belum dicoba di HP sungguhan dan Safari.
-- **Langkah berikutnya untuk web:** terima penilaian Bos, pasang
-  gambarnya, lalu terapkan di `landing/` dalam dua bahasa. Gambar layar
+  `docs/superpowers/mockups/web/index.html`. Bos menilai susunan dan
+  gerakannya sudah cocok. Gambar lembah dan empat pose maskot dari Bos
+  sudah terpasang: aslinya di `gambar/`, versi web di `aset/`. Sudah
+  dicoba dari lebar 320 sampai 1920, teks 200%, dua tema, keyboard, dan
+  gerak minimal. Belum dicoba di HP sungguhan dan Safari.
+- **Langkah berikutnya untuk web:** terima penilaian Bos atas hasil dengan
+  gambar asli, lalu terapkan di `landing/` dalam dua bahasa. Gambar layar
   app memuat tab Uang, jadi perlu diambil ulang dari
   `stable-2026-12-27-v2` jika web tayang sebelum 2.5.1.
 - **Langkah berikutnya untuk app:** uji Tazk Dev di HP setelah Bos mengizinkan:
