@@ -42,8 +42,8 @@ class NotificationService {
     if (_initialized) return;
     try {
       tz_data.initializeTimeZones();
-      final timezoneName = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(timezoneName));
+      final timezone = await FlutterTimezone.getLocalTimezone();
+      tz.setLocalLocation(tz.getLocation(timezone.identifier));
     } catch (error) {
       debugPrint('NotificationService: failed to resolve local timezone: $error');
     }
@@ -51,7 +51,7 @@ class NotificationService {
     try {
       const androidInit = AndroidInitializationSettings('@drawable/ic_notification');
       const initSettings = InitializationSettings(android: androidInit);
-      await _plugin.initialize(initSettings);
+      await _plugin.initialize(settings: initSettings);
       _initialized = true;
     } catch (error) {
       debugPrint('NotificationService: initialize failed: $error');
@@ -292,10 +292,10 @@ class NotificationService {
         priority: Priority.defaultPriority,
       );
       await _plugin.show(
-        freezeUsedNotificationId,
-        title,
-        body,
-        const NotificationDetails(android: androidDetails),
+        id: freezeUsedNotificationId,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(android: androidDetails),
       );
     } catch (error) {
       debugPrint('NotificationService: showFreezeUsedNotification failed: $error');
@@ -316,10 +316,10 @@ class NotificationService {
         priority: Priority.defaultPriority,
       );
       await _plugin.show(
-        streakBrokenNotificationId,
-        title,
-        body,
-        const NotificationDetails(android: androidDetails),
+        id: streakBrokenNotificationId,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(android: androidDetails),
       );
     } catch (error) {
       debugPrint('NotificationService: showStreakBrokenNotification failed: $error');
@@ -362,11 +362,11 @@ class NotificationService {
     _exactAlarmsAllowed = canExact;
     try {
       await _plugin.zonedSchedule(
-        id,
-        title,
-        body,
-        tz.TZDateTime.from(scheduledDate, tz.local),
-        NotificationDetails(
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tz.TZDateTime.from(scheduledDate, tz.local),
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             channelId,
             channelName,
@@ -377,8 +377,6 @@ class NotificationService {
         androidScheduleMode: canExact
             ? AndroidScheduleMode.exactAllowWhileIdle
             : AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: matchDateTimeComponents,
       );
     } catch (error) {
@@ -388,7 +386,7 @@ class NotificationService {
 
   Future<void> _cancel(int id) async {
     try {
-      await _plugin.cancel(id);
+      await _plugin.cancel(id: id);
     } catch (error) {
       debugPrint('NotificationService: cancel($id) failed: $error');
     }
@@ -399,7 +397,7 @@ class NotificationService {
       final pending = await _plugin.pendingNotificationRequests();
       for (final request in pending) {
         if (request.id >= base && request.id < base + _idRangeSize) {
-          await _plugin.cancel(request.id);
+          await _plugin.cancel(id: request.id);
         }
       }
     } catch (error) {

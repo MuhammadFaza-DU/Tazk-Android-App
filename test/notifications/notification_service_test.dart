@@ -29,7 +29,10 @@ void main() {
     calls = [];
     exactAllowed = true;
     AndroidFlutterLocalNotificationsPlugin.registerWith();
-    messenger.setMockMethodCallHandler(timezone, (call) async => 'Asia/Jakarta');
+    messenger.setMockMethodCallHandler(
+      timezone,
+      (call) async => {'identifier': 'Asia/Jakarta'},
+    );
     messenger.setMockMethodCallHandler(notifications, (call) async {
       calls.add(call);
       return switch (call.method) {
