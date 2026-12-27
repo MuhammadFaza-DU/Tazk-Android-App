@@ -15,14 +15,25 @@
   Notifikasi streak putus belum terpicu pada hari bolong nyata. Geser
   urutan subtugas, buka Maps, dan pencarian belum punya catatan uji HP.
 - **Keputusan terbaru:** Bos mendahulukan fitur pencatatan uang sebelum
-  upgrade web. Cakupan dan rancangannya belum disepakati. Jack boleh
-  commit, tag, dan push pekerjaan yang disetujui dan lulus uji.
+  upgrade web. Jack boleh commit, tag, dan push pekerjaan yang
+  disetujui dan lulus uji.
+- **Fitur uang yang sudah disepakati:** menunjukkan uang habis ke mana,
+  sisa uang, sumber uang masuk, dan grafiknya. Satu catatan tanpa
+  pemisahan dompet. Sisa uang terbawa ke bulan berikutnya. Mencatat
+  tidak memberi XP. Uang mendapat tab sendiri dan Kalender pindah ke
+  Lainnya. Tambahannya widget catat cepat. Acuan rasa: aplikasi Meow
+  (kartu berwarna, ikon kategori, mencatat di satu layar, rekap donat
+  dan batang, maskot), dengan warna dan font Tazk serta ikon buatan
+  sendiri. Rancangan layar yang bisa diklik, 15 ikon SVG, dan dokumen
+  rancangan sudah jadi di folder lokal `docs/superpowers/` dan menunggu
+  penilaian Bos. Kode app belum berubah.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
   memerlukan izin Bos.
 - **Hambatan:** kunci penanda tangan APK sudah hilang, jadi pembaruan di
   atas Tazk lama tidak bisa diuji.
-- **Langkah berikutnya:** sepakati cakupan fitur pencatatan uang bersama
-  Bos, susun rancangannya, lalu bangun di branch terpisah.
+- **Langkah berikutnya:** Bos menilai rancangan fitur uang, lalu fitur
+  dibangun di branch terpisah. Pakai HP Bos hanya setelah Bos
+  mengizinkannya lagi.
 - **Temuan yang perlu keputusan Bos:** semuanya sudah ada sebelum
   upgrade. Bug tanggal bergabung bisa diperbaiki bersama migrasi
   database berikutnya. Tulisan pada lencana streak di tema gelap sulit
