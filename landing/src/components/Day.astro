@@ -1,6 +1,8 @@
 ---
 import type { Lang } from "../i18n";
 import { dict } from "../i18n";
+import { soft } from "../i18n/hyphen";
+import Live from "./Live.astro";
 
 interface Props {
   lang: Lang;
@@ -8,30 +10,50 @@ interface Props {
 const { lang } = Astro.props;
 const t = dict[lang].day;
 
-// Same order as `day.items` in i18n and `MINUTES` in scripts/landing.js.
+// Same order as `day.items` in i18n. The minutes set the clock and the sun behind the phone.
 const screens = ["home", "habits", "fokus", "uang", "statistik"];
+const minutes = [430, 750, 960, 1110, 1275];
+const clock = (m: number) =>
+  `${String(Math.floor(m / 60)).padStart(2, "0")}${t.clockSeparator}${String(m % 60).padStart(2, "0")}`;
 ---
 
 <section class="day" id="fitur" aria-labelledby="fitur-judul">
-  <h2 id="fitur-judul">{t.title}</h2>
   <div class="day__track">
     <div class="day__stage">
-      <div class="day__captions">
-        {
-          t.items.map((item) => (
-            <article data-caption>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-            </article>
-          ))
-        }
+      <div class="day__side">
+        <h2 id="fitur-judul">{t.title}</h2>
+        <div class="day__captions">
+          {
+            t.items.map((item) => (
+              <article data-caption>
+                <h3>{item.title}</h3>
+                <p>{soft(item.body, lang)}</p>
+              </article>
+            ))
+          }
+        </div>
+        <nav class="day__nav" aria-label={t.pick}>
+          <span class="day__rail" aria-hidden="true"><i></i></span>
+          {
+            t.items.map((item, i) => (
+              <button class="tap" type="button" data-minute={minutes[i]}>
+                <i />
+                <span>{item.step}</span>
+                <small>{clock(minutes[i])}</small>
+              </button>
+            ))
+          }
+        </nav>
       </div>
 
       <div class="day__phone">
+        <svg class="day__arc" viewBox="0 0 200 100" aria-hidden="true"><path d="M2 100a98 98 0 0 1 196 0"></path></svg>
+        <img class="day__orb" data-sun src="/img/lembah/matahari.webp" width="255" height="260" alt="" />
+        <img class="day__orb" data-moon src="/img/lembah/bulan.webp" width="252" height="260" alt="" />
         <div class="phone" role="img" aria-label={t.phone}>
           <div class="phone__screen">
             <div class="phone__status" aria-hidden="true">
-              <span data-clock data-separator={t.clockSeparator}>07{t.clockSeparator}10</span>
+              <span data-clock data-separator={t.clockSeparator}>{clock(minutes[0])}</span>
               <svg viewBox="0 0 26 12"
                 ><rect x=".7" y=".7" width="21.6" height="10.6" rx="3"></rect><rect
                   class="fill"
@@ -44,21 +66,26 @@ const screens = ["home", "habits", "fokus", "uang", "statistik"];
             </div>
             {
               screens.map((screen) => (
-                <div class="phone__layer" data-layer>
+                <div class="phone__layer" data-layer={screen}>
                   {["terang", "gelap"].map((time) => (
-                    <img
-                      src={`/img/layar/${lang}/${screen}-${time}.webp`}
-                      width="720"
-                      height="1558"
-                      alt=""
-                      decoding="async"
-                      fetchpriority="low"
-                    />
+                    <div class={`shot shot--${time}`}>
+                      <img
+                        src={`/img/layar/${lang}/${screen}-${time}.webp`}
+                        width="720"
+                        height="1558"
+                        alt=""
+                        decoding="async"
+                        fetchpriority="low"
+                      />
+                      <Live lang={lang} screen={screen} time={time} />
+                    </div>
                   ))}
                 </div>
               ))
             }
           </div>
+          <span class="phone__cam" aria-hidden="true"></span>
+          <span class="phone__glass" aria-hidden="true"></span>
           <img
             class="phone__otter"
             src="/img/maskot/fokus.webp"
@@ -69,11 +96,6 @@ const screens = ["home", "habits", "fokus", "uang", "statistik"];
           />
         </div>
       </div>
-
-      <nav class="day__nav" aria-label={t.pick}>
-        <span class="day__rail" aria-hidden="true"><i></i></span>
-        {t.items.map((item) => <button type="button">{item.step}</button>)}
-      </nav>
     </div>
   </div>
 </section>

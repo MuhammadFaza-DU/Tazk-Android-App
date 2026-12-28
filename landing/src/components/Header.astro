@@ -1,6 +1,8 @@
 ---
 import type { Lang } from "../i18n";
 import { dict } from "../i18n";
+import { apkHref, apkReady } from "../release";
+import Button from "./Button.astro";
 
 interface Props {
   lang: Lang;
@@ -17,10 +19,10 @@ const other = lang === "id" ? "en" : "id";
 <header class="bar">
   <a class="bar__brand" href={root || "#main"}>Tazk</a>
   <nav class="bar__links" aria-label={t.navLabel}>
-    {t.nav.map((item) => <a href={root + item.href}>{item.label}</a>)}
+    {t.nav.map((item) => <a class="tap" href={root + item.href}>{item.label}</a>)}
   </nav>
   <a
-    class="lang"
+    class="lang tap"
     href={otherHref}
     lang={other}
     hreflang={other}
@@ -39,5 +41,15 @@ const other = lang === "id" ? "en" : "id";
       >
     </span>
   </button>
-  <a class="btn btn--small" href={root + "#unduh"}>{t.download}</a>
+  {
+    apkReady ? (
+      <Button small href={apkHref} download>
+        {t.download}
+      </Button>
+    ) : (
+      <Button small href={root + "#unduh"}>
+        {t.download}
+      </Button>
+    )
+  }
 </header>

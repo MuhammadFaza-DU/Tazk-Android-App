@@ -1,27 +1,18 @@
 ---
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import type { Lang } from "../i18n";
-import { dict } from "../i18n";
 import Header from "./Header.astro";
 import Hero from "./Hero.astro";
 import Day from "./Day.astro";
 import WidgetDemo from "./WidgetDemo.astro";
-import Steps from "./Steps.astro";
+import Privacy from "./Privacy.astro";
 import Faq from "./Faq.astro";
-import Scene from "./Scene.astro";
+import End from "./End.astro";
 import Footer from "./Footer.astro";
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const t = dict[lang];
-
-// The APK lives in GitHub Releases, so version.json is the source of truth here.
-const releasePath = path.join(process.cwd(), "public", "version.json");
-const { version = "", sha256 = "" } = JSON.parse(readFileSync(releasePath, "utf8"));
-const apkReady = /^[0-9a-f]{64}$/.test(sha256);
 ---
 
 <Header lang={lang} otherHref={lang === "id" ? "/en/" : "/"} />
@@ -29,73 +20,9 @@ const apkReady = /^[0-9a-f]{64}$/.test(sha256);
   <Hero lang={lang} />
   <Day lang={lang} />
   <WidgetDemo lang={lang} />
-
-  <section class="data" aria-labelledby="data-judul">
-    <h2 id="data-judul" class="data__lines">
-      {t.data.lines.map((line) => <span>{line} </span>)}
-    </h2>
-    <p>{t.data.body}</p>
-  </section>
-
-  <section class="get" id="unduh" aria-labelledby="unduh-judul">
-    <div class="get__main">
-      <h2 id="unduh-judul">{t.install.title}</h2>
-      {
-        apkReady ? (
-          <>
-            <p>{t.install.lead.replace("{version}", version)}</p>
-            <a class="btn" href="/downloads/tazk.apk" download>
-              {t.install.cta}
-            </a>
-            <details class="get__sum">
-              <summary>{t.install.move.summary}</summary>
-              {/* The app links here, and browsers open a closed <details> when the target is inside it. */}
-              <div class="get__move" id="pindah">
-                <p>{t.install.move.update}</p>
-                <p>{t.install.move.lead}</p>
-                <ol>
-                  {t.install.move.steps.map((step) => (
-                    <li>{step}</li>
-                  ))}
-                </ol>
-                <p>{t.install.move.note}</p>
-              </div>
-            </details>
-            <details class="get__sum">
-              <summary>{t.install.checksum}</summary>
-              <code>{sha256}</code>
-            </details>
-          </>
-        ) : (
-          <p>{t.install.notReady}</p>
-        )
-      }
-    </div>
-    <Steps items={t.install.steps} />
-  </section>
-
-  <Faq title={t.faq.title} items={t.faq.items} />
-
-  <section class="end" aria-labelledby="akhir-judul">
-    <Scene lazy />
-    <div class="end__text">
-      <h2 id="akhir-judul">{t.end.title}</h2>
-      <a class="btn" href="#unduh">{t.downloadAndroid}</a>
-    </div>
-    <div class="otter otter--end" aria-hidden="true">
-      <span class="otter__shadow"></span>
-      <span class="otter__body"
-        ><img
-          class="otter__water"
-          src="/img/maskot/siram.webp"
-          width="520"
-          height="636"
-          alt=""
-          loading="lazy"
-        /></span
-      >
-    </div>
-  </section>
+  <Privacy lang={lang} />
+  <Faq lang={lang} />
+  <End lang={lang} />
 </main>
 <Footer lang={lang} />
 

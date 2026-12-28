@@ -1,23 +1,60 @@
 ---
-import type { FaqItem } from "../i18n";
+import type { Lang } from "../i18n";
+import { dict } from "../i18n";
+import { soft } from "../i18n/hyphen";
+import { apkReady, sha256 } from "../release";
 
 interface Props {
-  title: string;
-  items: FaqItem[];
+  lang: Lang;
 }
-const { title, items } = Astro.props;
+const { lang } = Astro.props;
+const t = dict[lang].faq;
 ---
 
 <section class="faq" id="tanya" aria-labelledby="tanya-judul">
-  <h2 id="tanya-judul">{title}</h2>
+  <div class="faq__side">
+    <h2 id="tanya-judul" data-in="up">{t.title}</h2>
+    <div class="faq__otter" data-in="peek" aria-hidden="true">
+      <span class="otter__shadow"></span>
+      <span class="otter__body">
+        <img class="faq__ask" src="/img/maskot/penasaran.webp" width="415" height="640" alt="" loading="lazy" />
+        <img class="faq__aha" src="/img/maskot/paham.webp" width="415" height="640" alt="" loading="lazy" />
+      </span>
+    </div>
+  </div>
   <div class="faq__list">
     {
-      items.map((item) => (
-        <details>
+      t.items.map((item, i) => (
+        <details data-in="row" style={`--i:${i}`}>
           <summary>{item.q}</summary>
-          <p>{item.a}</p>
+          <div class="faq__answer">
+            <p>{soft(item.a, lang)}</p>
+          </div>
         </details>
       ))
+    }
+    <details data-in="row" style={`--i:${t.items.length}`}>
+      <summary>{t.move.q}</summary>
+      {/* The app links here, and browsers open a closed <details> when the target is inside it. */}
+      <div class="faq__answer" id="pindah">
+        <p>{soft(t.move.update, lang)}</p>
+        <p>{soft(t.move.lead, lang)}</p>
+        <ol>
+          {t.move.steps.map((step) => <li>{soft(step, lang)}</li>)}
+        </ol>
+        <p>{soft(t.move.note, lang)}</p>
+      </div>
+    </details>
+    {
+      apkReady && (
+        <details data-in="row" style={`--i:${t.items.length + 1}`}>
+          <summary>{t.check.q}</summary>
+          <div class="faq__answer">
+            <p>{soft(t.check.a, lang)}</p>
+            <code>{sha256}</code>
+          </div>
+        </details>
+      )
     }
   </div>
 </section>

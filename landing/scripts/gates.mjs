@@ -80,7 +80,8 @@ for (const theme of ["light", "dark"]) {
 
 // 2. No horizontal overflow, small targets, or broken images on any page
 {
-  const ctx = await browser.newContext({ locale: "id-ID" });
+  // Reduced motion, so sections that have not arrived yet are measured at full size.
+  const ctx = await browser.newContext({ locale: "id-ID", reducedMotion: "reduce" });
   for (const route of ROUTES) {
     for (const w of WIDTHS) {
       const page = await ctx.newPage();
@@ -159,17 +160,17 @@ for (const theme of ["light", "dark"]) {
   const page = await ctx.newPage();
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto(BASE + "/", { waitUntil: "load" });
-  const html = await page.content();
+  // Plain text, because titles are split into words for the entrance.
+  const text = (await page.locator("body").textContent()).replace(/\u00ad/g, "").replace(/\s+/g, " ");
   const jsOff = {
-    htmlBytes: html.length,
-    containsHeadline: html.includes("Selesai lebih tenang"),
+    containsHeadline: text.includes("Selesai lebih tenang"),
     containsAllSectionTitles: [
       "Satu hari bersama Tazk",
       "Centang tanpa membuka app",
       "Tanpa akun.",
-      "Pasang Tazk",
       "Tanya jawab",
-    ].every((t) => html.includes(t)),
+      "Mulai dari satu tugas dulu.",
+    ].every((t) => text.includes(t)),
     // Captions share one spot when scripted, so they must be listed apart without JS.
     captionsApart: await page.locator("[data-caption]").evaluateAll((all) => {
       const boxes = all.map((el) => el.getBoundingClientRect());
@@ -193,10 +194,11 @@ for (const theme of ["light", "dark"]) {
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto(BASE + "/en/", { waitUntil: "networkidle" });
   await page.click(".theme");
-  await page.waitForTimeout(1600);
+  // Dusk takes two seconds.
+  await page.waitForTimeout(2600);
   const dark = await page.evaluate(() => ({
     base: getComputedStyle(document.documentElement).backgroundColor,
-    nightLayer: getComputedStyle(document.body, "::before").opacity,
+    nightLayer: getComputedStyle(document.body, "::after").opacity,
     color: getComputedStyle(document.body).color,
     switchOn: document.querySelector(".theme").getAttribute("aria-checked"),
   }));
@@ -208,11 +210,11 @@ for (const theme of ["light", "dark"]) {
   await ctx.close();
 }
 
-// 7. Screenshots (transitions off, explicit locale so "/" does not redirect)
+// 7. Screenshots (reduced motion shows every section, explicit locale so "/" does not redirect)
 const FORCE =
   "*,*::before,*::after{transition:none!important;animation:none!important}";
 {
-  const ctx = await browser.newContext({ locale: "id-ID" });
+  const ctx = await browser.newContext({ locale: "id-ID", reducedMotion: "reduce" });
   for (const w of SHOT_WIDTHS) {
     const page = await ctx.newPage();
     await page.setViewportSize({ width: w, height: 900 });
@@ -225,7 +227,7 @@ const FORCE =
   await ctx.close();
 }
 {
-  const ctx = await browser.newContext({ locale: "en-US" });
+  const ctx = await browser.newContext({ locale: "en-US", reducedMotion: "reduce" });
   for (const w of [390, 1440]) {
     const page = await ctx.newPage();
     await page.setViewportSize({ width: w, height: 900 });
@@ -239,7 +241,7 @@ const FORCE =
   await ctx.close();
 }
 
-// 8. Download button and checksum match version.json in both languages
+// 8. Two download buttons (top bar and closing), and the checksum matches version.json in both languages
 {
   const release = JSON.parse(
     readFileSync(path.join(here, "..", "public", "version.json"), "utf8"),
@@ -249,13 +251,35 @@ const FORCE =
   for (const route of ["/", "/en/"]) {
     const page = await ctx.newPage();
     await page.goto(BASE + route, { waitUntil: "load" });
-    const links = await page.locator('#unduh a[href="/downloads/tazk.apk"]').count();
-    const hash = (await page.locator("#unduh code").allTextContents()).join("").trim();
-    if (links !== 1) failures.push(`download button missing on ${route}`);
+    const count = (scope) => page.locator(`${scope} a[href="/downloads/tazk.apk"]`).count();
+    const links = { bar: await count(".bar"), closing: await count("#unduh"), page: await count("body") };
+    const hash = (await page.locator("#tanya code").allTextContents()).join("").trim();
+    if (links.bar !== 1 || links.closing !== 1 || links.page !== 2) failures.push(`download buttons on ${route}: ${JSON.stringify(links)}`);
     if (hash !== release.sha256) failures.push(`checksum on ${route} differs from version.json`);
     result.download[route] = { links, checksumMatches: hash === release.sha256 };
     await page.close();
   }
+  await ctx.close();
+}
+
+// 9. The app sends people to #pindah, so that link must open the update guide. A planted task must reach both signs.
+{
+  const ctx = await browser.newContext({ locale: "id-ID" });
+  const page = await ctx.newPage();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(BASE + "/#pindah", { waitUntil: "networkidle" });
+  const guide = page.locator("#pindah");
+  const box = (await guide.isVisible()) ? await guide.boundingBox() : null;
+  const said = (await guide.textContent()).replace(/\u00ad/g, "");
+  result.guide = { onScreen: Boolean(box && box.y >= 0 && box.y < 844), versions: ["2.5.1", "2.0.1"].every((v) => said.includes(v)) };
+  if (!result.guide.onScreen) failures.push("/#pindah does not show the update guide");
+  if (!result.guide.versions) failures.push("the update guide misses 2.5.1 or 2.0.1");
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.fill(".plant input", "Beli sayur");
+  await page.press(".plant input", "Enter");
+  await page.waitForSelector(".hero .is-grown", { timeout: 8000 }).catch(() => {});
+  result.signs = await page.locator("[data-sign]").allTextContents();
+  if (result.signs.some((s) => s !== "Beli sayur")) failures.push(`signs show ${JSON.stringify(result.signs)}`);
   await ctx.close();
 }
 

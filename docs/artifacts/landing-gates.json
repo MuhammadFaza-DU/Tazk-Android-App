@@ -261,19 +261,18 @@
     "allLinesVisible": true
   },
   "jsOff": {
-    "htmlBytes": 15616,
     "containsHeadline": true,
     "containsAllSectionTitles": true,
     "captionsApart": true,
     "phoneVisible": true
   },
   "weight": {
-    "count": 21,
-    "encodedKB": 631.3,
+    "count": 35,
+    "encodedKB": 788.2,
     "byInitiatorKB": {
-      "link": 92.7,
-      "img": 521.6,
-      "script": 5,
+      "link": 105.3,
+      "img": 652.5,
+      "script": 18.4,
       "css": 9.6,
       "other": 2.5
     }
@@ -286,13 +285,29 @@
   },
   "download": {
     "/": {
-      "links": 1,
+      "links": {
+        "bar": 1,
+        "closing": 1,
+        "page": 2
+      },
       "checksumMatches": true
     },
     "/en/": {
-      "links": 1,
+      "links": {
+        "bar": 1,
+        "closing": 1,
+        "page": 2
+      },
       "checksumMatches": true
     }
   },
+  "guide": {
+    "onScreen": true,
+    "versions": true
+  },
+  "signs": [
+    "Beli sayur",
+    "Beli sayur"
+  ],
   "failures": []
 }

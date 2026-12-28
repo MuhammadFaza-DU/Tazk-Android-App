@@ -27,7 +27,13 @@ export interface Copy {
   otherLang: { code: string; label: string };
   download: string;
   downloadAndroid: string;
-  hero: { title: string; lead: string; note: string; greet: string };
+  hero: {
+    title: string;
+    lead: string;
+    note: string;
+    greet: string;
+    plant: { label: string; example: string; cta: string; empty: string; done: string };
+  };
   day: {
     title: string;
     phone: string;
@@ -48,20 +54,25 @@ export interface Copy {
     xpUp: string;
     xpDown: string;
   };
-  data: { lines: string[]; body: string };
-  install: {
+  data: { lines: { no: string; what: string }[]; body: string };
+  faq: {
+    title: string;
+    items: FaqItem[];
+    /** The app links here. update is for 2.5.1 and up, the rest is for people on 2.0.1. Menu names must match the app in the same language. */
+    move: { q: string; update: string; lead: string; steps: string[]; note: string };
+    /** The SHA-256 checksum follows the answer. */
+    check: FaqItem;
+  };
+  end: {
     title: string;
     /** `{version}` comes from public/version.json. */
     lead: string;
-    cta: string;
     notReady: string;
-    checksum: string;
-    /** The app links here. update is for 2.5.1 and up, the rest is for people on 2.0.1. Menu names must match the app in the same language. */
-    move: { summary: string; update: string; lead: string; steps: string[]; note: string };
     steps: TextItem[];
+    /** On the sign when the visitor has not planted anything. */
+    sign: string;
+    water: string;
   };
-  faq: { title: string; items: FaqItem[] };
-  end: { title: string };
   footer: { note: string; privacy: NavItem };
 }
 
@@ -85,6 +96,13 @@ const id: Copy = {
     lead: "Tugas, habit, sesi fokus, dan catatan uang dalam satu tempat. Semuanya tersimpan di HP-mu.",
     note: "Gratis, tanpa akun, dan tanpa iklan",
     greet: "Sapa maskot Tazk",
+    plant: {
+      label: "Satu hal untuk diselesaikan",
+      example: "misalnya, beli sayur",
+      cta: "Tanam",
+      empty: "Tulis satu hal dulu, misalnya beli sayur.",
+      done: "Sudah ditanam. Lihat hasilnya di bawah.",
+    },
   },
   day: {
     title: "Satu hari bersama Tazk",
@@ -110,12 +128,12 @@ const id: Copy = {
       {
         step: "Uang",
         title: "Petang, catat uang yang keluar",
-        body: "Sisa uangmu langsung terhitung ulang, dan rekapnya menunjukkan uang itu habis ke mana.",
+        body: "Sisa uangmu langsung terhitung ulang. Dari rekapnya, kamu tahu uang itu habis ke mana.",
       },
       {
         step: "Statistik",
         title: "Malam, lihat sejauh mana kamu jalan",
-        body: "Tugas selesai, waktu fokus, dan XP minggu ini. Semuanya dari catatanmu sendiri.",
+        body: "Lihat tugas yang selesai, waktu fokus, dan XP minggu ini, semuanya dari catatanmu sendiri.",
       },
     ],
   },
@@ -133,17 +151,35 @@ const id: Copy = {
     xpDown: "Berkurang {value} XP. Sekarang {xp} dari 400 XP.",
   },
   data: {
-    lines: ["Tanpa akun.", "Tanpa iklan.", "Tanpa unggahan otomatis."],
+    lines: [
+      { no: "Tanpa", what: "akun." },
+      { no: "Tanpa", what: "iklan." },
+      { no: "Tanpa", what: "unggahan otomatis." },
+    ],
     body: "Catatanmu tinggal di HP-mu. Kalau ganti HP, ekspor satu file cadangan, simpan di tempat pilihanmu, lalu pulihkan di HP baru.",
   },
-  install: {
-    title: "Pasang Tazk",
-    lead: "Satu file APK untuk Android, versi {version}.",
-    cta: "Unduh APK",
-    notReady: "APK sedang disiapkan. Tombol unduh muncul di sini setelah filenya tersedia.",
-    checksum: "Lihat checksum SHA-256",
+  faq: {
+    title: "Tanya jawab",
+    items: [
+      {
+        q: "Apakah Tazk gratis?",
+        a: "Ya. Tidak ada iklan dan tidak ada fitur yang dikunci di balik pembayaran.",
+      },
+      {
+        q: "Apakah dataku dikirim keluar?",
+        a: "Tidak. Tazk tidak punya akun dan tidak mengunggah apa pun secara otomatis. Datamu tersimpan di HP. Hal yang kamu tanam di halaman ini juga tidak dikirim atau disimpan.",
+      },
+      {
+        q: "Kapan Tazk memakai internet?",
+        a: "Hanya saat kamu memeriksa versi baru. Untuk pemakaian harian, internet tidak diperlukan.",
+      },
+      {
+        q: "Bagaimana kalau ganti HP?",
+        a: "Ekspor file cadangan dari HP lama, pindahkan filenya, lalu pulihkan di HP baru.",
+      },
+    ],
     move: {
-      summary: "Sudah pakai Tazk?",
+      q: "Sudah pakai Tazk, bagaimana cara memperbaruinya?",
       update: "Dari Tazk 2.5.1 atau lebih baru, unduh APK lalu langsung pasang. Jangan hapus Tazk, supaya datamu tetap ada.",
       lead: "Dari Tazk 2.0.1, versi baru tidak bisa langsung dipasang. Menghapus Tazk juga menghapus datanya, jadi buat cadangan dulu.",
       steps: [
@@ -154,9 +190,18 @@ const id: Copy = {
       ],
       note: "Setelah itu, pasang lagi widget di layar utama.",
     },
+    check: {
+      q: "Apakah aman memasang APK sendiri?",
+      a: "Unduh hanya dari halaman ini. Supaya yakin filenya asli, cocokkan checksum SHA-256-nya dengan kode ini sebelum memasang.",
+    },
+  },
+  end: {
+    title: "Mulai dari satu tugas dulu.",
+    lead: "Satu file APK untuk Android, versi {version}.",
+    notReady: "APK sedang disiapkan. Tombol unduh muncul di sini setelah filenya tersedia.",
     steps: [
       {
-        title: "Unduh APK dari halaman ini.",
+        title: "Unduh APK.",
         body: "Tazk dibagikan langsung, bukan lewat Play Store.",
       },
       {
@@ -168,33 +213,9 @@ const id: Copy = {
         body: "Tidak perlu mendaftar dan tidak perlu internet.",
       },
     ],
+    sign: "Tugas pertamamu",
+    water: "Siram tanamannya",
   },
-  faq: {
-    title: "Tanya jawab",
-    items: [
-      {
-        q: "Apakah Tazk gratis?",
-        a: "Ya. Tidak ada iklan dan tidak ada fitur yang dikunci di balik pembayaran.",
-      },
-      {
-        q: "Apakah dataku dikirim keluar?",
-        a: "Tidak. Tazk tidak punya akun dan tidak mengunggah apa pun secara otomatis. Datamu tersimpan di HP.",
-      },
-      {
-        q: "Kapan Tazk memakai internet?",
-        a: "Hanya saat kamu memeriksa versi baru. Untuk pemakaian harian, internet tidak diperlukan.",
-      },
-      {
-        q: "Bagaimana kalau ganti HP?",
-        a: "Ekspor file cadangan dari HP lama, pindahkan filenya, lalu pulihkan di HP baru.",
-      },
-      {
-        q: "Apakah aman memasang APK sendiri?",
-        a: "Unduh hanya dari halaman ini, lalu cocokkan checksum SHA-256 di bagian unduhan sebelum memasang.",
-      },
-    ],
-  },
-  end: { title: "Mulai dari satu tugas dulu." },
   footer: {
     note: "© 2026 Tazk. Dibuat dengan Flutter.",
     privacy: { label: "Privasi", href: "/privasi/" },
@@ -221,6 +242,13 @@ const en: Copy = {
     lead: "Tasks, habits, focus sessions, and money tracking in one place. Everything stays on your phone.",
     note: "Free, no account, and no ads",
     greet: "Say hi to the Tazk mascot",
+    plant: {
+      label: "One thing to get done",
+      example: "maybe buy vegetables",
+      cta: "Plant it",
+      empty: "Write one thing first, for example buy vegetables.",
+      done: "Planted. Scroll to the end to see it grow.",
+    },
   },
   day: {
     title: "A day with Tazk",
@@ -257,7 +285,7 @@ const en: Copy = {
   },
   widget: {
     title: "Check things off without opening the app",
-    body: "The Tazk widget keeps working while the app is closed. Check one off, then undo it. Your XP goes up and down with it.",
+    body: "The Tazk widget works even when the app is closed. Check one off, then undo it. Your XP goes up and down with it.",
     level: "Level 4",
     example: "Sample Tazk widget",
     head: "Tazk - Today",
@@ -269,17 +297,35 @@ const en: Copy = {
     xpDown: "Down {value} XP. You now have {xp} of 400 XP.",
   },
   data: {
-    lines: ["No account.", "No ads.", "No automatic uploads."],
+    lines: [
+      { no: "No", what: "account." },
+      { no: "No", what: "ads." },
+      { no: "No", what: "automatic uploads." },
+    ],
     body: "Your records stay on your phone. When you switch phones, export one backup file, keep it wherever you like, then restore it on the new one.",
   },
-  install: {
-    title: "Install Tazk",
-    lead: "One APK file for Android, version {version}.",
-    cta: "Download APK",
-    notReady: "The APK is being prepared. The download button will appear here once the file is available.",
-    checksum: "Show SHA-256 checksum",
+  faq: {
+    title: "Questions",
+    items: [
+      {
+        q: "Is Tazk free?",
+        a: "Yes. There are no ads and no features locked behind a payment.",
+      },
+      {
+        q: "Is my data sent anywhere?",
+        a: "No. Tazk has no accounts and never uploads anything automatically. Your data stays on your phone. What you plant on this page is not sent or saved either.",
+      },
+      {
+        q: "When does Tazk use the internet?",
+        a: "Only when you check for a new version. Everyday use needs no internet.",
+      },
+      {
+        q: "What if I switch phones?",
+        a: "Export a backup file from the old phone, move it over, then restore it on the new one.",
+      },
+    ],
     move: {
-      summary: "Already using Tazk?",
+      q: "Already using Tazk? Here is how to update",
       update: "From Tazk 2.5.1 or later, download the APK and install it right away. Keep Tazk installed so your data stays.",
       lead: "From Tazk 2.0.1, the new version cannot be installed directly. Uninstalling Tazk also deletes its data, so make a backup first.",
       steps: [
@@ -290,9 +336,18 @@ const en: Copy = {
       ],
       note: "Then add your widgets to the home screen again.",
     },
+    check: {
+      q: "Is it safe to install an APK myself?",
+      a: "Download it only from this page. To make sure the file is genuine, compare its SHA-256 checksum with this code before installing.",
+    },
+  },
+  end: {
+    title: "Start with just one task.",
+    lead: "One APK file for Android, version {version}.",
+    notReady: "The APK is being prepared. The download button will appear here once the file is available.",
     steps: [
       {
-        title: "Download the APK from this page.",
+        title: "Download the APK.",
         body: "Tazk is shared directly, not through the Play Store.",
       },
       {
@@ -304,33 +359,9 @@ const en: Copy = {
         body: "No sign-up and no internet needed.",
       },
     ],
+    sign: "Your first task",
+    water: "Water the plant",
   },
-  faq: {
-    title: "Questions",
-    items: [
-      {
-        q: "Is Tazk free?",
-        a: "Yes. There are no ads and no features locked behind a payment.",
-      },
-      {
-        q: "Is my data sent anywhere?",
-        a: "No. Tazk has no accounts and never uploads anything automatically. Your data stays on your phone.",
-      },
-      {
-        q: "When does Tazk use the internet?",
-        a: "Only when you check for a new version. Everyday use needs no internet.",
-      },
-      {
-        q: "What if I switch phones?",
-        a: "Export a backup file from the old phone, move it over, then restore it on the new one.",
-      },
-      {
-        q: "Is it safe to install an APK myself?",
-        a: "Download it only from this page, then compare the SHA-256 checksum in the download section before installing.",
-      },
-    ],
-  },
-  end: { title: "Start with just one task." },
   footer: {
     note: "© 2026 Tazk. Built with Flutter.",
     privacy: { label: "Privacy", href: "/en/privacy/" },

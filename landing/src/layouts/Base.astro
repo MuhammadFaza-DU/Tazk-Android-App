@@ -56,6 +56,8 @@ const description = Astro.props.description ?? t.metaDescription;
           theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
         root.dataset.theme = theme;
+        // The opening keeps the theme it started with, so a later switch does not replay it.
+        root.dataset.opened = theme;
         root.classList.add("js");
         document.querySelector('meta[name="theme-color"]').content =
           theme === "dark" ? "#0f1a14" : "#f4f1ea";

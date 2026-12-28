@@ -17,8 +17,8 @@ npm run check:i18n     # pastikan kamus id/en identik strukturnya
 - `src/styles/tokens.css`: token Tazk (dari `../DESIGN.md`), gaya semua bagian, dan gerak CSS. Satu-satunya stylesheet.
 - `src/i18n/index.ts`: kamus `id`/`en` (tipe `Copy`). Semua teks halaman utama lewat sini.
 - `src/layouts/Base.astro`: kerangka HTML, tema awal, dan deteksi bahasa browser.
-- `src/components/`: `Landing` merakit `Header`, `Hero`, `Day` (HP yang layarnya berganti), `WidgetDemo`, `Steps`, `Faq`, dan `Footer`. `Scene` adalah lembah pagi dan malam.
-- `src/scripts/`: `site.js` untuk semua halaman (tema, bahasa, bilah atas), `landing.js` untuk gerak halaman utama.
+- `src/components/`: `Landing` merakit `Header`, `Hero`, `Day` (HP yang layarnya berganti), `WidgetDemo`, `Privacy`, `Faq`, `End` (unduhan dan langkah pasang), dan `Footer`. `Scene` adalah lembah pagi, senja, dan malam. `Bed` adalah gundukan dan papan tanaman. `Live` menggambar ulang bagian layar app yang bergerak di atas gambar aslinya.
+- `src/scripts/`: `site.js` untuk semua halaman (pergantian tema, tekanan tombol, bahasa, bilah atas), `landing.js` untuk gerak halaman utama, `live.js` untuk isi layar HP.
 - `src/pages/`: `index.astro` (ID di `/`), `en/index.astro` (EN di `/en/`), `privasi.astro`, `en/privacy.astro`.
 - `public/`: `fonts/` (WOFF2 subset), `img/`, dan `version.json`.
 
@@ -29,9 +29,9 @@ npm run check:i18n     # pastikan kamus id/en identik strukturnya
 
 ## Aset
 
-- `img/lembah/`: latar pagi dan malam, versi lebar dan tegak.
-- `img/maskot/`: lima pose transparan, dua kali ukuran tampil terbesarnya.
-- `img/layar/{id,en}/`: layar app asli dengan data contoh, dirender dari kode Flutter. Ambil ulang saat tampilan app berubah.
+- `img/lembah/`: langit, bukit jauh, dan tepi sungai untuk tiga waktu, versi lebar dan tegak, serta matahari dan bulan.
+- `img/maskot/`: pose maskot, benih, tanah, tunas, papan, dan tanaman. Semuanya transparan.
+- `img/layar/{id,en}/`: layar app asli dengan data contoh, dirender dari kode Flutter. Ambil ulang saat tampilan app berubah, lalu cocokkan letak angka di `Live.astro`.
 
 Browser menyimpan isi `/img/` selama setahun. Jika gambar yang sudah tayang diganti, beri nama file baru.
 ## Deploy
@@ -56,4 +56,4 @@ Rilis APK memerlukan izin Bos.
 
 ## Gate
 
-`npm run check:gates` memeriksa `dist/` yang sedang dilayani di port 4322: kontras token, luapan dan target sentuh di empat halaman pada lebar 320 sampai 1440, gambar rusak, berat halaman, gerak minimal, isi tanpa JavaScript, tema gelap, serta tombol unduh dan checksum. Hasil terakhir ada di `../docs/artifacts/landing-gates.json`.
+`npm run check:gates` memeriksa `dist/` yang sedang dilayani di port 4322: kontras token, luapan dan target sentuh di empat halaman pada lebar 320 sampai 1440, gambar rusak, berat halaman, gerak minimal, isi tanpa JavaScript, tema gelap, tombol unduh dan checksum, tautan `/#pindah`, serta tulisan di papan tanaman. Hasil terakhir ada di `../docs/artifacts/landing-gates.json`.

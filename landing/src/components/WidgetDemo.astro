@@ -1,12 +1,14 @@
 ---
 import type { Lang } from "../i18n";
 import { dict } from "../i18n";
+import { soft } from "../i18n/hyphen";
 import Scene from "./Scene.astro";
 
 interface Props {
   lang: Lang;
 }
-const t = dict[Astro.props.lang].widget;
+const { lang } = Astro.props;
+const t = dict[lang].widget;
 
 // XP per item follows the app: tasks 15/10/5 by priority, habits 15.
 const columns = [
@@ -16,9 +18,9 @@ const columns = [
 ---
 
 <section class="widget" id="widget" aria-labelledby="widget-judul">
-  <div class="widget__text">
+  <div class="widget__text" data-in="side">
     <h2 id="widget-judul">{t.title}</h2>
-    <p>{t.body}</p>
+    <p>{soft(t.body, lang)}</p>
     <div class="xp" data-up={t.xpUp} data-down={t.xpDown}>
       <div class="xp__row"><strong>{t.level}</strong><span><b data-xp>265</b> / 400 XP</span></div>
       <div class="xp__bar" aria-hidden="true"><i></i></div>
@@ -28,7 +30,7 @@ const columns = [
   </div>
   <div class="home">
     <Scene wall lazy />
-    <div class="w" role="group" aria-label={t.example}>
+    <div class="w" data-in="fall" role="group" aria-label={t.example}>
       <img
         class="w__otter"
         src="/img/maskot/centang.webp"

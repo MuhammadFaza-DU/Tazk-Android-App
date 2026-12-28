@@ -612,7 +612,7 @@
 - **Bukti:** Bos mengirim tujuh tangkapan layar. Pada lebar 1536, sisi kiri Questions dan sisi kanan "No account" kosong. Tiga dari empat tombol unduh hanya melompat ke bagian yang sama.
 - **Dampak:** Bos harus menemukan sendiri masalah yang seharusnya kulihat, lalu menunda audit app.
 - **Aturan baru:** Gulir seluruh halaman di lebar 1536 dan 1920, lihat tiap bagian sebagai gambar utuh, lalu klik setiap tombol dan tanyakan apakah tujuannya masuk akal. Gate hanya memeriksa kontras, luapan, dan ukuran.
-- **Verifikasi:** Belum diuji. Cara mengujinya: jalankan pemeriksaan ini pada pratinjau web berikutnya sebelum ditunjukkan ke Bos.
+- **Verifikasi:** Dijalankan pada perombakan web 28 Desember. Tiap bagian dilihat utuh di 1536, 1920, dan tujuh ukuran lain, dan semua kontrol diklik. Pemeriksaan ini menemukan papan yang meluber, matahari yang menutupi judul, dan tombol Unduh yang terpotong di HP sebelum Bos melihatnya.
 
 ## Cocokkan ide baru dengan isi halaman sebelum menawarkannya
 
@@ -624,3 +624,36 @@
 - **Dampak:** Bos menolak dan merasa idenya tidak kreatif. Satu putaran pertanyaan terbuang.
 - **Aturan baru:** Daftar dulu interaksi yang sudah ada di setiap bagian. Buang ide yang mengulanginya sebelum bertanya.
 - **Verifikasi:** Putaran kedua memakai empat ide yang tidak ada di halaman, dan Bos memilih salah satunya.
+
+## Batasi selector CSS ke elemen yang memang dituju
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku menulis aturan CSS untuk keadaan sementara, misalnya gerak minimal atau tombol yang sedang memproses.
+- **Salah:** Aku memakai `.bed *` dan `.is-sending span`, yang ikut mengenai elemen lain di dalamnya.
+- **Bukti:** `.bed *` memberi transisi pada ukuran huruf, sehingga tulisan 40 huruf di papan mengecil sampai sulit dibaca. `.is-sending span` mengosongkan tombol Tanam selama satu detik.
+- **Dampak:** Dua bug baru muncul dari perbaikan yang kelihatannya aman.
+- **Aturan baru:** Sebut kelas elemen yang dituju. Setelah menambah aturan untuk keadaan sementara, foto keadaan itu bingkai demi bingkai, termasuk di mode gerak minimal.
+- **Verifikasi:** Kedua aturan diganti dengan kelas yang jelas. Sembilan contoh tulisan pas di papan pada dua ukuran layar, dan tombol tetap terisi di semua bingkai.
+
+## Gerakkan warna hanya pada bagian yang terlihat
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku menganimasikan variabel warna untuk pergantian tema.
+- **Salah:** Aku menganimasikan sebelas variabel di akar dokumen, jadi browser menghitung ulang gaya seluruh halaman di setiap frame.
+- **Bukti:** Dengan prosesor diperlambat 4 kali, waktu tengah per frame 67 ms di laptop dan 83 ms di ukuran HP. Rekaman performa menunjukkan 1,6 detik dari 2 detik habis untuk menghitung gaya.
+- **Dampak:** Pergantian tema bisa terasa patah di HP yang lemah, persis keluhan "deg" dari Bos.
+- **Aturan baru:** Jalankan variabel warna di bagian yang sedang terlihat, dan biarkan sisanya langsung memakai warna akhir. Ukur dengan prosesor diperlambat sebelum menyebut gerak sudah halus.
+- **Verifikasi:** Waktu tengah turun menjadi 17 ms di hampir semua bagian. Tanpa perlambatan, frame terlama 17,9 ms. Di HP sungguhan belum diuji.
+
+## Baca gambar uji setelah prosesnya selesai
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku memotret halaman lewat skrip lalu membuka hasil fotonya.
+- **Salah:** Aku memanggil pembaca gambar bersamaan dengan skrip yang membuatnya, dan ini terjadi beberapa kali.
+- **Bukti:** Gambar yang terbuka masih versi sebelum perbaikan, atau filenya belum ada.
+- **Dampak:** Pemeriksaan harus diulang, dan aku hampir menilai hasil lama sebagai hasil baru.
+- **Aturan baru:** Tunggu skrip foto selesai, baru buka gambarnya di langkah berikutnya.
+- **Verifikasi:** Belum konsisten. Cara mengujinya: pada pemeriksaan visual berikutnya, pastikan tidak ada pembacaan gambar di langkah yang sama dengan pemotretannya.

@@ -1,0 +1,32 @@
+---
+import type { Lang } from "../i18n";
+import { dict } from "../i18n";
+import { soft } from "../i18n/hyphen";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = dict[lang].data;
+---
+
+<section class="data" aria-labelledby="data-judul">
+  <div>
+    <h2 id="data-judul" class="data__lines" data-in="strike">
+      {
+        t.lines.map((line, i) => (
+          <span class="data__line" style={`--i:${i}`}>
+            <span class="data__no">{line.no}</span> <span class="data__what">{line.what}</span>{" "}
+          </span>
+        ))
+      }
+    </h2>
+    <p data-in="up">{soft(t.body, lang)}</p>
+  </div>
+  <div class="data__otter" data-in="peek" aria-hidden="true">
+    <span class="otter__shadow"></span>
+    <span class="otter__body">
+      <img src="/img/maskot/jaga.webp" width="468" height="720" alt="" loading="lazy" />
+    </span>
+  </div>
+</section>

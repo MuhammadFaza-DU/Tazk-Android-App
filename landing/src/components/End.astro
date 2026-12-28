@@ -1,0 +1,58 @@
+---
+import type { Lang } from "../i18n";
+import { dict } from "../i18n";
+import { apkHref, apkReady, version } from "../release";
+import Bed from "./Bed.astro";
+import Button from "./Button.astro";
+import Scene from "./Scene.astro";
+
+interface Props {
+  lang: Lang;
+}
+const t = dict[Astro.props.lang];
+---
+
+<section class="end" id="unduh" aria-labelledby="unduh-judul">
+  <div class="end__text">
+    <h2 id="unduh-judul" data-in="up">{t.end.title}</h2>
+    {
+      apkReady ? (
+        <>
+          <p class="end__lead" data-in="up" style="--i:1">
+            {t.end.lead.replace("{version}", version)}
+          </p>
+          <div data-in="pop" style="--i:2">
+            <Button href={apkHref} download>
+              {t.downloadAndroid}
+            </Button>
+          </div>
+        </>
+      ) : (
+        <p class="end__lead">{t.end.notReady}</p>
+      )
+    }
+    <ol class="steps">
+      {
+        t.end.steps.map((item, i) => (
+          <li data-in="up" style={`--i:${i + 3}`}>
+            <strong>{item.title}</strong> {item.body}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <Scene lazy>
+    <div class="duo duo--end">
+      <button class="otter otter--end" type="button" aria-label={t.end.water}>
+        <span class="otter__shadow"></span>
+        <span class="otter__body">
+          <img src="/img/maskot/siram-bunga.webp" width="400" height="615" alt="" loading="lazy" />
+        </span>
+        <span class="drops" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5].map((i) => <i style={`--i:${i}`} />)}
+        </span>
+      </button>
+      <Bed grown sign={t.end.sign} />
+    </div>
+  </Scene>
+</section>

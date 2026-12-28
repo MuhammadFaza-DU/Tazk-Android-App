@@ -1,0 +1,19 @@
+---
+interface Props {
+  /** What stands on the sign. */
+  sign?: string;
+  /** The closing scene shows the grown plant instead of the sprout. */
+  grown?: boolean;
+}
+const { sign = "", grown = false } = Astro.props;
+---
+
+<div class:list={["bed", { "bed--grown": grown }]}>
+  {grown && <img class="bed__plant" src="/img/maskot/tanaman.webp" width="277" height="284" alt="" loading="lazy" />}
+  <img class="bed__soil" src="/img/maskot/tanah.webp" width="654" height="420" alt="" />
+  {!grown && <img class="bed__sprout" src="/img/maskot/tunas.webp" width="654" height="420" alt="" />}
+  <div class="bed__sign">
+    <img src="/img/maskot/papan.webp" width="510" height="360" alt="" />
+    <p data-sign>{sign}</p>
+  </div>
+</div>

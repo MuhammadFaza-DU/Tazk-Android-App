@@ -1,0 +1,109 @@
+---
+import type { Lang } from "../i18n";
+
+/**
+ * Redraws the parts of an app screenshot that move. Positions are pixels in the 720x1558 screenshot,
+ * and landing.js animates every element that has a data-k name.
+ */
+interface Props {
+  lang: Lang;
+  screen: string;
+  time: string;
+}
+const { lang, screen, time } = Astro.props;
+const id = lang === "id";
+
+const C =
+  time === "terang"
+    ? {
+        canvas: "#f4f1e9", card: "#fbfaf3", primary: "#4b5945", on: "#fbfaf3", soft: "#dfe2d7", honey: "#d79b3d",
+        ink: "#26251f", muted: "#6f6c60", tint: "#dce3d5", bar: "#dce3d5", cell: "#ece7db", food: "#f4e5c1",
+      }
+    : {
+        canvas: "#101a14", card: "#152219", primary: "#8ee0a9", on: "#101a14", soft: "#2b4a37", honey: "#f2c665",
+        ink: "#e8f0e7", muted: "#a5b6a7", tint: "#20372b", bar: "#20372b", cell: "#1c2c21", food: "#37301f",
+      };
+
+const tick = (x: number, y: number) => `M${x + 7.5} ${y + 17.5}l7 7 13-14.5`;
+// The Indonesian summary cards are one line taller, so everything below them sits lower.
+const drop = id ? 31.5 : 0;
+const bars = [
+  [69, 732.5], [155, 665.5], [241, 694.5], [327, 646], [413, 722.5], [499, 675], [584.5, 703],
+];
+const columns = [476, 522, 567, 612.5];
+const title = id ? [165, 585] : [165, 465];
+---
+
+<svg class="live" data-live viewBox="0 0 720 1558" aria-hidden="true">
+  {
+    screen === "home" && (
+      <>
+        <rect data-k="xp" x="440" y="344" width="37.5" height="14" fill={C.honey} />
+        <rect x="64" y="376" width="44.5" height="27" fill={C.primary} />
+        <text class="t4" data-k="points" x="66.6" y="398.2" font-size="22.4" fill={C.soft}>265</text>
+        <rect x={id ? 606 : 611} y="488" width="18.5" height="30" fill={C.canvas} />
+        <text class="t4" data-k="left" x={id ? 624.6 : 629.6} y="514.2" font-size="25.6" fill={C.muted} text-anchor="end">2</text>
+        <rect data-k="dim" x={title[0]} y="572" width={title[1] - title[0]} height="42" fill={C.card} />
+        <line data-k="strike" x1={title[0]} x2={title[1]} y1="593" y2="593" stroke={C.muted} stroke-width="2.6" />
+        <g data-k="box">
+          <rect x="88" y="597.5" width="35" height="35" rx="5" fill={C.primary} />
+          <path data-k="tick" d={tick(88, 597.5)} pathLength="1" stroke={C.on} />
+        </g>
+      </>
+    )
+  }
+  {
+    screen === "habits" && (
+      <>
+        <circle cx="116.5" cy="295" r="42" fill={C.primary} />
+        <text class="t6" data-k="ring" x="116.5" y="307.4" font-size="33.3" fill={C.on} text-anchor="middle">50%</text>
+        <rect x="194" y="257" width="19" height="31" fill={C.tint} />
+        <text class="t6" data-k="count" x="196.2" y="283.4" font-size="26.9" fill={C.ink}>2</text>
+        <rect x="362" y="470" width="135" height="33" fill={C.card} />
+        <text class="t6" data-k="minutes" data-unit={id ? "mnt" : "min"} x={id ? 365 : 362} y="495.6" font-size="24.3" fill={C.primary}>{id ? "0 / 25 mnt" : "0 / 25 min"}</text>
+        <g data-k="box">
+          <rect x="95.5" y="446.5" width="35" height="35" rx="5" fill={C.primary} />
+          <path data-k="tick" d={tick(95.5, 446.5)} pathLength="1" stroke={C.on} />
+        </g>
+      </>
+    )
+  }
+  {
+    screen === "fokus" && (
+      <>
+        <circle cx="360" cy="700.5" r="193.5" fill={C.card} stroke={C.card} stroke-width="18" />
+        <circle data-k="arc" class="arc" cx="360" cy="700.5" r="193.5" stroke={C.honey} pathLength="1" transform="rotate(-90 360 700.5)" />
+        {[282, 328.5, 361, 394, 438].map((x, i) => (
+          <text class="tf" data-k={`t${i}`} x={x} y="710.6" font-size="82.6" fill={C.ink} text-anchor="middle">{"18:18"[i]}</text>
+        ))}
+        <text class="t4" x="360" y="757" font-size="23.5" fill={C.muted} text-anchor="middle">{id ? "Fokus berjalan" : "Focus running"}</text>
+      </>
+    )
+  }
+  {
+    screen === "uang" && (
+      <>
+        <rect x="64" y="362" width="330" height="74" fill={C.primary} />
+        <text class="tf" data-k="left" x="66.9" y="417" font-size="64.2" fill={C.on}>{id ? "Rp989.000" : "Rp989,000"}</text>
+        <rect data-k="food" x="30" y="798" width="660" height="121" fill={C.canvas} />
+      </>
+    )
+  }
+  {
+    screen === "statistik" && (
+      <>
+        <rect x="64" y="400" width="190" height="60" fill={C.card} />
+        <text class="tf" data-k="percent" x="67.8" y="453.6" font-size="54.7" fill={C.ink}>76%</text>
+        <rect x="62" y={640 + drop} width="596" height="172" fill={C.card} />
+        {bars.map(([x, top], i) => (
+          <rect data-k={`b${i}`} data-top={top + drop} data-bottom={808.5 + drop} x={x} y={top + drop} width="67.5" height={808.5 - top} rx="11" fill={i === 6 ? C.honey : C.bar} />
+        ))}
+        {columns.flatMap((x, c) =>
+          [0, 1, 2, 3, 4, 5, 6].map((r) => (
+            <rect data-k={`c${c * 7 + r}`} x={x} y={1002 + drop + r * 27.8} width="40" height="22" rx="7" fill={C.cell} />
+          )),
+        )}
+      </>
+    )
+  }
+</svg>

@@ -1,12 +1,19 @@
 ---
 interface Props {
-  /** The widget backdrop: no portrait crop and no fireflies. */
+  /** The widget backdrop: valley only, without the sun, the moon, and the fireflies. */
   wall?: boolean;
   /** Below the fold, so the images can wait. */
   lazy?: boolean;
 }
 const { wall = false, lazy = false } = Astro.props;
-const loading = lazy ? "lazy" : "eager";
+
+// Back to front. Every depth holds the same view at three times of day.
+const depths = [
+  ["sky", "langit"],
+  ["far", "jauh"],
+  ["near", "dekat"],
+];
+const times = ["terang", "senja", "gelap"];
 
 // left %, bottom %, horizontal drift in px
 const flies = [
@@ -21,26 +28,57 @@ const flies = [
 ];
 ---
 
-<div class="scene" aria-hidden="true">
-  {
-    [
-      ["scene__day", "terang"],
-      ["scene__night", "gelap"],
-    ].map(([part, time]) => (
-      <div class={`scene__time ${part}`}>
-        <picture>
-          {!wall && <source media="(max-aspect-ratio: 4/5)" srcset={`/img/lembah/hp-${time}.webp`} />}
-          <img src={`/img/lembah/desktop-${time}.webp`} alt="" loading={loading} decoding={lazy ? "async" : "auto"} />
-        </picture>
-      </div>
-    ))
-  }
-  {
-    !wall &&
-      flies.map(([x, y, dx], i) => (
-        <span class="fly" style={`left:${x}%;bottom:${y}%;--i:${i};--dx:${dx}px`}>
-          <i />
-        </span>
+<div class:list={["scene", { "scene--wall": wall }]}>
+  <div class="scene__frame">
+    {
+      depths.map(([depth, file]) => (
+        <div class={`depth depth--${depth}`} aria-hidden="true">
+          {times.map((time) => (
+            <picture class={`time time--${time}`}>
+              {!wall && <source media="(max-aspect-ratio: 4/5)" srcset={`/img/lembah/hp-${time}-${file}.webp`} />}
+              <img
+                src={`/img/lembah/desktop-${time}-${file}.webp`}
+                alt=""
+                loading={lazy ? "lazy" : "eager"}
+                decoding="async"
+                fetchpriority={time === "senja" ? "low" : "auto"}
+              />
+            </picture>
+          ))}
+          {depth === "sky" && !wall && (
+            <>
+              <span class="orb orb--sun">
+                <span class="orb__y">
+                  <img src="/img/lembah/matahari.webp" width="255" height="260" alt="" />
+                </span>
+              </span>
+              <span class="orb orb--moon">
+                <span class="orb__y">
+                  <img src="/img/lembah/bulan.webp" width="252" height="260" alt="" />
+                </span>
+              </span>
+            </>
+          )}
+        </div>
       ))
-  }
+    }
+    {
+      !wall && (
+        <div class="depth depth--fade" aria-hidden="true">
+          {times.map((time) => (
+            <span class={`time time--${time}`} />
+          ))}
+        </div>
+      )
+    }
+    {
+      !wall &&
+        flies.map(([x, y, dx], i) => (
+          <span class="fly" aria-hidden="true" style={`left:${x}%;bottom:${y}%;--i:${i};--dx:${dx}px`}>
+            <i />
+          </span>
+        ))
+    }
+  </div>
+  <slot />
 </div>
