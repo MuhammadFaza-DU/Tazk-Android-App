@@ -4,46 +4,60 @@
 
 **Diperbarui:** 28 Desember 2026
 
-**Fokus:** Tazk 2.5.1 dan web baru sudah tayang. Berikutnya empat fitur
-PRD yang belum ada di app.
+**Fokus:** Tazk 2.6.0 dan web sudah tayang. Bos mencobanya sendiri di HP
+mulai dari unduhan. Jika ada yang perlu diperbaiki, Jack memperbaiki dan
+menaikkan versi, lalu Bos memperbarui lewat Pengaturan di Tazk.
 
-- **Sudah terbukti:** APK 2.5.1 (2051) ada di GitHub Releases dan hash
-  unduhan dari web cocok. Pindah dari 2.0.1 berhasil di Galaxy A52 dengan
-  data contoh. Analyze bersih, 725 tes, gate web, dan CI lulus.
-- **Belum pasti:** menyimpan cadangan ke Google Drive lalu mengambilnya
-  lagi. Safari. Unduhan lewat tombol di app 2.0.1. Migrasi database v8 ke
-  v9 di HP, hanya terbukti lewat tes otomatis. Bahasa di widget Kalender,
-  Tasks, Habits, dan Streak baru terbukti lewat tes dan gambar render.
-  Notifikasi streak putus pada hari bolong nyata. Geser urutan subtugas,
-  buka Maps, dan pencarian belum punya catatan uji HP.
+- **Sudah terbukti:** APK 2.6.0 (2060) ada di GitHub Releases dan hash
+  unduhan dari web cocok. Kunci dan izinnya sama dengan 2.5.1. Analyze
+  bersih, 764 tes, dan gate web lulus.
+- **Belum diuji di HP:** seluruh perubahan 2.6.0, yaitu geser tugas,
+  Urungkan, pengingat cadangan, maskot di widget, pembaruan dari 2.5.1,
+  dan migrasi database v9 ke v10. Perbaikan lencana streak dan pesan
+  cadangan juga belum.
+- **Belum pasti sejak rilis sebelumnya:** menyimpan cadangan ke Google
+  Drive lalu mengambilnya lagi. Safari. Unduhan lewat tombol di app 2.0.1.
+  Migrasi database v8 ke v9 di HP. Bahasa di widget Kalender, Tasks,
+  Habits, dan Streak. Notifikasi streak putus pada hari bolong nyata.
+  Geser urutan subtugas, buka Maps, dan pencarian belum punya catatan uji
+  HP.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
-  memerlukan izin Bos. Izin rilis 2.5.1 sudah terpakai.
+  memerlukan izin Bos. Pada 28 Desember 2026 Bos mengizinkan rilis 2.6.0
+  dan versi perbaikan atas masalah yang Bos laporkan dari uji cobanya.
 - **Kunci APK:** ada di `D:\Apps\Programming\Config\Android\Tazk\` (di
   luar repo) dan Bos sudah menyalinnya ke tempat aman. Kunci sebelum
-  2.5.1 hilang, jadi pengguna 2.0.1 harus memasang ulang. Karena itu
-  `downloadUrl` di `version.json` mengarah ke `/#pindah`.
+  2.5.1 hilang, jadi pengguna 2.0.1 harus memasang ulang. `downloadUrl`
+  di `version.json` mengarah ke `/#pindah`, yang memuat petunjuk untuk
+  pengguna 2.5.1 ke atas dan 2.0.1.
 - **Cadangan Google:** sejak 2.5.1 data Tazk tidak lagi disalin ke akun
   Google, sesuai keputusan Bos. Pindah langsung antar-HP di Android 12
   ke atas tetap diperbolehkan.
-- **HP Bos:** Tazk 2.5.1 terpasang dan kosong, sesuai permintaan Bos
-  untuk mulai dari awal.
+- **HP Bos:** Tazk 2.5.1 terpasang dan kosong saat terakhir diperiksa
+  pada 27 Desember.
 - **Keputusan Bos, 28 Desember 2026:**
   - Halaman izin "Alarm & pengingat" yang terbuka setiap app dinyalakan
     dibiarkan, seperti app lain.
   - `design.pen` adalah acuan lama. Patokan tampilan memakai app yang
     berjalan sekarang dan `DESIGN.md`.
-- **Belum dirilis:** perbaikan lencana streak dan pesan cadangan sudah di
-  `main`, belum ada di APK pengguna.
-- **Perlu keputusan Bos:**
-  - Wujud empat fitur PRD yang belum ada (`PRD-v2.md` bagian 3.14).
-    Contoh maskot di widget dan prompt gambarnya ada di
-    `docs/superpowers/mockups/widget/` (hanya di laptop Bos).
-  - Mengganti `design.pen` sebagai acuan di `AGENTS.md`.
-- **Menunggu HP tersambung:** hapus `tazk.apk` dan `tazk (1).apk` di
-  folder Download setelah isinya dipastikan, serta coba kedua perbaikan
-  di HP.
+  - Tema yang mengikuti setelan HP tidak dibangun.
+- **Menunggu HP tersambung:** hapus `tazk.apk` dan `tazk (1).apk` lama di
+  folder Download setelah isinya dipastikan. Bos bisa saja sudah mengunduh
+  2.6.0 dengan nama serupa. Foto ulang pratinjau widget jika tampilan
+  aslinya berbeda dari gambar yang sekarang.
 
 ## Riwayat penting
+
+### 28 Desember 2026 - Tazk 2.6.0 dirilis
+
+- **Perubahan:** geser tugas dengan Urungkan, pengingat cadangan di Home
+  (skema v10), dan maskot di widget Tasks, Habits, Hari Ini, dan Streak.
+  Panduan di web sekarang membedakan pengguna 2.5.1 dan 2.0.1.
+- **Diperbaiki sebelum rilis:** tombol Urungkan menunggu semua widget
+  selesai diperbarui, jadi bisa terlambat atau tidak muncul.
+- **Hasil dan bukti:** hash unduhan dari web live sama dengan APK yang
+  dibangun. Tanda tangan sama dengan 2.5.1 dan izin app tidak bertambah.
+- **Batas bukti:** belum dicoba di HP. Pratinjau widget dibuat dari foto
+  widget 2.5.1 yang ditambahi maskot sesuai ukuran di layout.
 
 ### 28 Desember 2026 - Lencana streak dan pesan cadangan diperbaiki
 
@@ -247,6 +261,16 @@ PRD yang belum ada di app.
 - **Dampak:** jangan deploy web sebelum penyediaan APK dibereskan.
 
 ## Titik stabil
+
+### 28 Desember 2026 - Tazk 2.6.0
+
+- **Kondisi:** versionCode 2060, tayang di
+  `https://tazk-manager-mfdu.vercel.app`.
+- **Bukti:** 764 tes dan gate web lulus. Hash unduhan cocok. Belum diuji
+  di HP.
+- **Acuan:** tag `stable-2026-12-28-v1`.
+- **Pemulihan:** `stable-2026-12-27-v6` untuk kondisi 2.5.1. App 2.5.1
+  tidak dirancang membuka database 2.6.0.
 
 ### 27 Desember 2026 - Tazk 2.5.1
 
