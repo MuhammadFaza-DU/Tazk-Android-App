@@ -1,19 +1,20 @@
 <p align="center">
-  <img src="docs/assets/tazk-banner.png" alt="Tazk: tasks, habits and focus in one calm place" width="820">
+  <img src="docs/assets/tazk-banner.png" alt="Tazk and its sprout-wearing otter" width="820">
 </p>
 
 <p align="center">
   <img src="docs/assets/otter-wave.gif" alt="Tazk mascot waving" width="104">
 </p>
 
-<h3 align="center">Tasks, habits, and focus in one calm daily workspace.</h3>
+<h3 align="center">Plan your day and track your spending offline.</h3>
 
 <p align="center">
-  Offline-first Android app. No account, no ads, no cloud.
+  Check off tasks, build habits, run a focus timer, and log income and expenses in rupiah.<br>
+  Your records stay on your Android phone. No account or ads.
 </p>
 
 <p align="center">
-  <a href="https://tazk-manager-mfdu.vercel.app"><img alt="Download" src="https://img.shields.io/badge/Download-APK-4A5A44?style=flat-square&logo=android&logoColor=white"></a>
+  <a href="https://tazk-manager-mfdu.vercel.app/en/"><img alt="Download APK" src="https://img.shields.io/badge/Download-APK-4A5A44?style=flat-square&logo=android&logoColor=white"></a>
   <a href="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Version" src="https://img.shields.io/badge/version-2.7.1-4A5A44?style=flat-square">
   <img alt="Min SDK" src="https://img.shields.io/badge/Android-10%2B-4A5A44?style=flat-square&logo=android&logoColor=white">
@@ -22,8 +23,8 @@
 </p>
 
 <p align="center">
-  <a href="https://tazk-manager-mfdu.vercel.app">Website</a> ·
-  <a href="https://tazk-manager-mfdu.vercel.app/privasi/">Privacy</a> ·
+  <a href="https://tazk-manager-mfdu.vercel.app/en/">Download the APK</a> ·
+  <a href="https://tazk-manager-mfdu.vercel.app/en/privacy/">Privacy</a> ·
   <a href="DESIGN.md">Design system</a>
 </p>
 
@@ -47,7 +48,9 @@
 
 ## What it does
 
-Tazk covers the short daily check-in: see what matters today, tick it off, keep a habit streak alive, run a focus session, and stop. Everything lives in a local SQLite database on the phone.
+Start on **Home** to see what’s due. Link a Pomodoro session to a habit like
+reading, then check your focus time in **Statistics**. After lunch, use the
+Money widget to log the cost of your meal without opening the full app.
 
 | Area | What you get |
 |---|---|
@@ -55,7 +58,7 @@ Tazk covers the short daily check-in: see what matters today, tick it off, keep 
 | **Habits** | Daily, chosen weekdays, every few days, or monthly, with a start date. A day view and a list of all habits grouped by schedule. Remove one day or everything from that day on |
 | **Pomodoro** | 15/25/45/60 minute presets, editable durations (1 to 180 minutes), optional habit link. A session is recorded even when the app is closed |
 | **Calendar** | Tasks and habits in one view, with a per-day detail panel |
-| **Money** | Income, expenses, and what is left, with your own categories, a recap for any month, a six-month chart, and a search across all months. Whole rupiah, one ledger |
+| **Money** | Track income, expenses, and your balance in whole rupiah. Create categories, search all transactions, or compare spending with a monthly recap and a six-month chart. Tazk keeps one ledger. |
 | **Statistics** | Completion rate, focus minutes, XP per period, a 13×7 habit heatmap, and one insight line. A metric with no data shows a dash, never a fake zero |
 | **Gamification** | XP, levels, streaks, freezes, badges, cosmetic unlocks |
 | **Reminders** | Tasks, habits, streak warnings, and finished focus sessions |
@@ -70,7 +73,7 @@ Tazk covers the short daily check-in: see what matters today, tick it off, keep 
 
 The app is distributed as a signed APK, not through the Play Store.
 
-| | |
+| APK details | Production build |
 |---|---|
 | Package | `com.tazk.tazk` |
 | Version | `2.7.1` |
@@ -79,15 +82,21 @@ The app is distributed as a signed APK, not through the Play Store.
 | Size | 56 MB (arm + arm64, single APK) |
 | Signing | release keystore, per-ABI split builds also available |
 
-**[Download from the website](https://tazk-manager-mfdu.vercel.app)** and check the SHA-256 shown on that page against the file you received.
+> **Upgrading from 2.0.1 or earlier?** Export a backup from Settings and keep
+> it somewhere safe **before uninstalling**. Uninstalling deletes your local
+> data. These versions used a different signing key, so you need to remove
+> the old app, install the new APK, and restore your backup.
+> [Follow the migration guide](https://tazk-manager-mfdu.vercel.app/en/#pindah).
 
-On the phone: open the APK, and allow install from the browser or file manager when asked. Tazk Dev builds install next to it. Coming from 2.5.1 or later, install over the current app and your data stays. Tazk 2.0.1 and older were signed with a different key, so they have to be uninstalled first. Uninstalling deletes the data: export a backup from Settings before you do, then restore it in the new version. The website has the [step-by-step guide](https://tazk-manager-mfdu.vercel.app/en/#pindah).
+1. [Download the APK](https://tazk-manager-mfdu.vercel.app/en/) and compare its SHA-256 checksum with the one on the download page.
+2. Open the APK on your phone. If Android asks, allow your browser or file manager to install it.
+3. On version 2.5.1 or later, install the update over your existing app. Tazk Dev installs separately.
 
 ---
 
 ## Privacy
 
-Tazk stores everything on the device and asks for as little as possible.
+Tazk stores tasks, habits, focus sessions, and financial records in SQLite on your phone.
 
 | Permission | Why |
 |---|---|
@@ -96,13 +105,13 @@ Tazk stores everything on the device and asks for as little as possible.
 | Boot completed | Re-arm reminders after a reboot |
 | Battery optimisation exemption | Optional. Only affects whether widget taps are deferred while the app is idle |
 
-What it does not do:
+There are no accounts, ads, analytics, or telemetry. Tazk does not request
+camera, microphone, location, or storage permissions.
 
-- No account, no sign-in, no analytics, no ads, no telemetry.
-- No camera, microphone, location, or storage permission.
-- **One network request exists**: the manual update check fetches `version.json` from this project's own landing page. It sends nothing about you and runs only when you tap that row.
-
-Full text: [privacy page](https://tazk-manager-mfdu.vercel.app/privasi/).
+**Checking for updates** is optional. When you tap the update check in
+Settings, Tazk requests `version.json` from its download site. It does not
+upload your records or check for updates in the background.
+[Read the privacy policy](https://tazk-manager-mfdu.vercel.app/en/privacy/).
 
 ---
 
@@ -166,7 +175,7 @@ npm run dev
 npm run check:gates    # contrast, overflow, reduced motion, page weight
 ```
 
-README artwork is generated from the real source images, so it never drifts:
+To refresh the README artwork after changing the source images:
 
 ```bash
 python tool/readme_assets.py     # banner + mascot animation
@@ -186,7 +195,7 @@ uv run --with pillow python tool/readme_screens.py    # app screens from the lan
 
 ## Verification status
 
-Claims in this README match what has been measured, not what was intended.
+These results describe the documented release checks. Device coverage varies by version.
 
 | Check | Result |
 |---|---|
@@ -194,11 +203,11 @@ Claims in this README match what has been measured, not what was intended.
 | `flutter test` | 872 tests, all green |
 | CI (GitHub Actions) | passing on `main` |
 | Landing gates | contrast AA light and dark, 0 horizontal overflow 320 to 1440, reduced motion honored, page under budget |
-| Device run | v2.0 installed on a Galaxy A52 (Android 14); update check, profile, level-up celebration, widget taps, and the delete-task XP refund exercised by hand. The Flutter 3.50.4 build was tested on the same phone as Tazk Dev, including five widgets, reminders, and a reboot. For 2.7.0 a Tazk Dev build ran on the same phone: forms, tabs, both themes, all six widgets, and habit reminders. A reboot and a focus session with the app closed have not been tried on a phone yet. 2.7.1 has only been covered by tests so far |
+| 2.7.1 | Automated tests only. The upgrade from 2.7.0 and the database migration still need a physical device check. |
+| 2.7.0 (Tazk Dev) | Forms, tabs, both themes, all six widgets, and habit reminders on a Galaxy A52 running Android 14. Reboot behavior and a focus session with the app closed still need device checks for this build. |
+| Earlier device checks | On the same phone, v2.0 covered manual updates, profile, level-ups, widget taps, and the XP refund after deleting a task. A later Flutter 3.50.4 development build covered five widgets, reminders, and a reboot. |
 | APK integrity | published SHA-256 matches the uploaded artifact |
 | Security review | Strix pentest, findings closed: non-exported widget receiver, 10 MB backup import cap, download host allowlist |
-
-Known gaps are listed in the table rather than hidden.
 
 ---
 
