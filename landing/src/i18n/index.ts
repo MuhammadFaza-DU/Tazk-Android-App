@@ -254,7 +254,7 @@ const en: Copy = {
     greet: "Say hi to the Tazk mascot",
     plant: {
       label: "One thing to get done",
-      example: "maybe buy vegetables",
+      example: "Type anything",
       cta: "Plant it",
       empty: "Write one thing first, for example buy vegetables.",
       done: "Planted. Scroll to the end to see it grow.",
