@@ -80,3 +80,9 @@ design-export/
 
 # Strix pentest output (never commit scan results)
 strix_runs/
+
+# Working notes, kept on the laptop only
+AGENTS.md
+/CHECKPOINTS.md
+/docs/LESSONS.md
+/docs/STATUS.md

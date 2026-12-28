@@ -24,9 +24,7 @@
 <p align="center">
   <a href="https://tazk-manager-mfdu.vercel.app">Website</a> ·
   <a href="https://tazk-manager-mfdu.vercel.app/privasi/">Privacy</a> ·
-  <a href="CHECKPOINTS.md">Status</a> ·
-  <a href="DESIGN.md">Design system</a> ·
-  <a href="docs/LESSONS.md">Lessons</a>
+  <a href="DESIGN.md">Design system</a>
 </p>
 
 ---
@@ -139,7 +137,7 @@ android/app/src/main/
   kotlin/         widget providers, RemoteViews factory, tap receiver
   res/layout/     widget layouts (RemoteViews-safe tags only)
 landing/          Astro site: download page, privacy, version.json
-docs/             STATUS, LESSONS, plans, artifacts
+docs/             design references, plans, artifacts
 ```
 
 ---
@@ -181,9 +179,6 @@ uv run --with pillow python tool/readme_screens.py    # app screens from the lan
 
 | File | Contents |
 |---|---|
-| [`CHECKPOINTS.md`](CHECKPOINTS.md) | Current position, decisions, and next steps |
-| [`docs/STATUS.md`](docs/STATUS.md) | Archive up to 17 November 2026, including open issues and verification history |
-| [`docs/LESSONS.md`](docs/LESSONS.md) | Failure ledger: each bug, its evidence, and the rule that prevents it |
 | [`DESIGN.md`](DESIGN.md) | Design tokens and component rules (Sage and Sand, Dusk Forest) |
 | [`PRD-v2.md`](PRD-v2.md) | Scope, requirements, and the 16-stage roadmap for v2 |
 
@@ -203,7 +198,7 @@ Claims in this README match what has been measured, not what was intended.
 | APK integrity | published SHA-256 matches the uploaded artifact |
 | Security review | Strix pentest, findings closed: non-exported widget receiver, 10 MB backup import cap, download host allowlist |
 
-Known gaps are listed in [`CHECKPOINTS.md`](CHECKPOINTS.md) rather than hidden here.
+Known gaps are listed in the table rather than hidden.
 
 ---
 

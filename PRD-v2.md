@@ -1,7 +1,7 @@
 # PRD v2 — Tazk
 
 > Upgrade v1 → v2.0. Dokumen requirement ini **sumber kebenaran scope** untuk build.
-> Design system kanonik: [`DESIGN.md`](./DESIGN.md). Posisi kerja terkini: [`CHECKPOINTS.md`](./CHECKPOINTS.md).
+> Design system kanonik: [`DESIGN.md`](./DESIGN.md).
 > PRD v1 diarsipkan di `archive/v1/PRD-v1.md`.
 
 Tanggal: 2026-10-30 · Status: **v2.7.1 tayang 2026-12-28**. Bagian yang belum ada di app tercatat di §3.14.
