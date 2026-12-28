@@ -569,3 +569,14 @@
 - **Dampak:** Bos terganggu untuk keputusan yang bisa kuhindari.
 - **Aturan baru:** Cari dulu jalur lain yang masih dalam izin. Pakai jalur itu dan laporkan batas buktinya. Bertanya hanya jika tidak ada jalur yang memenuhi tujuan.
 - **Verifikasi:** Belum diuji pada pekerjaan berikutnya. Cara mengujinya: periksa apakah pertanyaan berikutnya memang tidak punya jalur lain.
+
+## Periksa umur acuan sebelum memakainya untuk rancangan baru
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku menemukan berkas desain di proyek dan ingin menjadikannya patokan.
+- **Salah:** Aku menyebut `design.pen` sebagai acuan yang sudah Bos setujui tanpa membandingkannya dengan tampilan widget sekarang.
+- **Bukti:** Bos menjelaskan bahwa `design.pen` sudah lama. Berkas itu terakhir berubah 10 November, sedangkan tata letak widget berubah 27 Desember.
+- **Dampak:** Rancangan maskot hampir mengikuti tampilan lama. Bos harus mengoreksiku.
+- **Aturan baru:** Bandingkan tanggal dan isi acuan dengan app yang berjalan. Jika app lebih baru, pakai app sebagai patokan dan usulkan pembaruan dokumen yang masih menunjuk ke acuan lama.
+- **Verifikasi:** Contoh maskot dibuat ulang dari pratinjau widget yang sekarang dan pola widget uang. Penerapannya pada acuan lain belum diuji. Cara mengujinya: periksa `git log` acuan sebelum rancangan berikutnya.

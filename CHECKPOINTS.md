@@ -2,10 +2,10 @@
 
 ## Posisi terbaru
 
-**Diperbarui:** 27 Desember 2026
+**Diperbarui:** 28 Desember 2026
 
-**Fokus:** Tazk 2.5.1 dan web baru sudah tayang. Berikutnya keputusan Bos
-atas daftar temuan di bawah.
+**Fokus:** Tazk 2.5.1 dan web baru sudah tayang. Berikutnya empat fitur
+PRD yang belum ada di app.
 
 - **Sudah terbukti:** APK 2.5.1 (2051) ada di GitHub Releases dan hash
   unduhan dari web cocok. Pindah dari 2.0.1 berhasil di Galaxy A52 dengan
@@ -27,20 +27,37 @@ atas daftar temuan di bawah.
   ke atas tetap diperbolehkan.
 - **HP Bos:** Tazk 2.5.1 terpasang dan kosong, sesuai permintaan Bos
   untuk mulai dari awal.
+- **Keputusan Bos, 28 Desember 2026:**
+  - Halaman izin "Alarm & pengingat" yang terbuka setiap app dinyalakan
+    dibiarkan, seperti app lain.
+  - `design.pen` adalah acuan lama. Patokan tampilan memakai app yang
+    berjalan sekarang dan `DESIGN.md`.
+- **Belum dirilis:** perbaikan lencana streak dan pesan cadangan sudah di
+  `main`, belum ada di APK pengguna.
 - **Perlu keputusan Bos:**
-  - Selama izin "Alarm & pengingat" ditolak, app membuka halaman setelan
-    Android setiap dinyalakan. Penyebabnya `requestPermission()` yang
-    dipanggil `splash_screen.dart`, sudah ada sejak 2.0.1. Usulan: cukup
-    lewat banner di Home.
-  - Tulisan pada lencana streak di tema gelap sulit dibaca.
-  - App menampilkan "File backup dibagikan" walau pengguna membatalkannya.
-  - Empat fitur di PRD belum ada di app, termasuk maskot di lima widget
-    lama. Daftarnya di `PRD-v2.md` bagian 3.14.
-  - PR #1 mengubah `PRD.md` yang sudah tidak ada.
-  - Branch `chore/flutter-3-50` dan `feat/money` sudah masuk `main` dan
-    belum dihapus.
+  - Wujud empat fitur PRD yang belum ada (`PRD-v2.md` bagian 3.14).
+    Contoh maskot di widget dan prompt gambarnya ada di
+    `docs/superpowers/mockups/widget/` (hanya di laptop Bos).
+  - Mengganti `design.pen` sebagai acuan di `AGENTS.md`.
+- **Menunggu HP tersambung:** hapus `tazk.apk` dan `tazk (1).apk` di
+  folder Download setelah isinya dipastikan, serta coba kedua perbaikan
+  di HP.
 
 ## Riwayat penting
+
+### 28 Desember 2026 - Lencana streak dan pesan cadangan diperbaiki
+
+- **Perubahan:** teks di atas warna kuning memakai token baru `onHoney`.
+  Pesan "File backup dibagikan" hanya muncul jika pengguna memilih
+  aplikasi tujuan. PR #1 ditutup. Branch `feat/money` dan
+  `chore/flutter-3-50` dihapus setelah terbukti seluruh isinya ada di
+  `main`.
+- **Hasil dan bukti:** kontras lencana di tema gelap naik dari 1,37:1
+  menjadi 11,15:1. Kedua tes gagal pada kode lama dan lulus pada kode
+  baru. Analyze bersih dan 728 tes lulus. Lencana diperiksa lewat gambar
+  render di dua tema, termasuk 1.234 hari dengan teks 200%.
+- **Batas bukti:** belum dicoba di HP. Android hanya memberi tahu bahwa
+  aplikasi tujuan dipilih, bukan bahwa filenya benar-benar tersimpan.
 
 ### 27 Desember 2026 - Tazk 2.5.1 dan web baru dirilis
 
