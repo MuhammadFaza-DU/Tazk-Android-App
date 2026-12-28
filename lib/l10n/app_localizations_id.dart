@@ -1539,4 +1539,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get taskDeleted => 'Tugas dihapus';
+
+  @override
+  String get backupReminderMessage =>
+      'Sudah 30 hari lebih datamu belum dicadangkan. Kalau HP hilang atau rusak, datanya ikut hilang.';
+
+  @override
+  String get backupReminderAction => 'Cadangkan';
+
+  @override
+  String get backupReminderLater => 'Nanti';
 }

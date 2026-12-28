@@ -8,6 +8,7 @@ import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_snackbar.dart';
 import '../../data/models/backup_file.dart';
+import '../../data/repositories/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/home_widget_provider.dart';
 import '../../providers/repository_providers.dart';
@@ -48,12 +49,15 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   Future<void> _export() async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
+    final settings = ref.read(settingsRepositoryProvider);
     setState(() => _busy = true);
     try {
       final json = await ref.read(backupRepositoryProvider).exportBackupJson();
       final shared =
           await widget.io.shareJson(json, fileNameFor(DateTime.now()));
-      if (!shared || !mounted) return;
+      if (!shared) return;
+      await settings.remindBackupIn(backupReminderInterval);
+      if (!mounted) return;
       showAppSnackbar(context, l10n.backupExportDone);
     } catch (error) {
       debugPrint('BackupScreen: export failed: $error');

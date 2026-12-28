@@ -41,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -117,6 +117,10 @@ class AppDatabase extends _$AppDatabase {
             await customStatement(
                 'UPDATE user_profile SET created_at = created_at / 1000 '
                 'WHERE created_at > 100000000000;');
+          }
+          if (from < 10) {
+            await _addColumnIfMissing(
+                m, appSettings, appSettings.backupRemindAt);
           }
         },
       );

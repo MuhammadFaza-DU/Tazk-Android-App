@@ -4,6 +4,12 @@ import '../database/database.dart';
 import '../models/enums.dart';
 import '../../widgets/home_widget_service.dart';
 
+/// How long a backup counts as recent.
+const backupReminderInterval = Duration(days: 30);
+
+/// How long "Later" keeps the reminder quiet.
+const backupReminderSnooze = Duration(days: 7);
+
 class SettingsRepository {
   SettingsRepository(this._db);
 
@@ -77,6 +83,14 @@ class SettingsRepository {
             ? Value(notifyFocusSession)
             : const Value.absent(),
       ),
+    );
+  }
+
+  Future<void> remindBackupIn(Duration delay) async {
+    final settings = await ensureSettings();
+    await (_db.update(_db.appSettings)..where((s) => s.id.equals(settings.id)))
+        .write(
+      AppSettingsCompanion(backupRemindAt: Value(DateTime.now().add(delay))),
     );
   }
 

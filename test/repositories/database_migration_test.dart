@@ -443,7 +443,7 @@ void main() {
       expect(taskCategoryKey.read<String>('on_delete'), 'SET NULL');
 
       final versionRow = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 9);
+      expect(versionRow.read<int>('user_version'), 10);
 
       // The enum order is the stored contract: pin the raw ints, not the symbols.
       const expectedColorInts = <String, int>{
@@ -639,7 +639,7 @@ void main() {
       expect(settings.notifyFreezeUsed, isTrue);
 
       final versionRow = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 9);
+      expect(versionRow.read<int>('user_version'), 10);
     } finally {
       await db.close();
       await tempDir.delete(recursive: true);
@@ -729,7 +729,7 @@ void main() {
 
       final versionRow =
           await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 9);
+      expect(versionRow.read<int>('user_version'), 10);
     } finally {
       await db.close();
       await tempDir.delete(recursive: true);
@@ -791,7 +791,54 @@ void main() {
           contains('idx_money_entries_occurred_at'),
         );
         final version = await db.customSelect('PRAGMA user_version').getSingle();
-        expect(version.read<int>('user_version'), 9);
+        expect(version.read<int>('user_version'), 10);
+      } finally {
+        await db.close();
+      }
+    } finally {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  test('opens a version 9 database: adds the backup reminder date and leaves '
+      'every row alone (schema v10)', () async {
+    final tempDir = await Directory.systemTemp.createTemp('tazk_db_migration_');
+    final dbFile = File('${tempDir.path}${Platform.pathSeparator}tazk.sqlite');
+    try {
+      // Skema 2.5.1 = skema sekarang tanpa kolom v10.
+      final seed = AppDatabase.forTesting(NativeDatabase(dbFile));
+      await seed.into(seed.tasks).insert(TasksCompanion.insert(
+            title: 'Belanja bulanan',
+            date: DateTime(2026, 12, 1),
+            priority: TaskPriority.high,
+          ));
+      await seed.into(seed.moneyEntries).insert(MoneyEntriesCompanion.insert(
+            category: 'makan',
+            isIncome: false,
+            amount: 15000,
+            occurredAt: DateTime(2026, 12, 2),
+          ));
+      await seed.into(seed.appSettings).insert(AppSettingsCompanion.insert(
+            themeMode: const Value(AppThemeMode.dark),
+            skippedUpdateVersion: const Value('2.5.1'),
+          ));
+      final tasksBefore = await seed.select(seed.tasks).get();
+      final moneyBefore = await seed.select(seed.moneyEntries).get();
+      final settingsBefore = await seed.select(seed.appSettings).get();
+      await seed.customStatement(
+        'ALTER TABLE app_settings DROP COLUMN backup_remind_at',
+      );
+      await seed.customStatement('PRAGMA user_version = 9');
+      await seed.close();
+
+      final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+      try {
+        expect(await db.select(db.tasks).get(), tasksBefore);
+        expect(await db.select(db.moneyEntries).get(), moneyBefore);
+        expect(await db.select(db.appSettings).get(), settingsBefore);
+        expect(settingsBefore.single.backupRemindAt, isNull);
+        final version = await db.customSelect('PRAGMA user_version').getSingle();
+        expect(version.read<int>('user_version'), 10);
       } finally {
         await db.close();
       }

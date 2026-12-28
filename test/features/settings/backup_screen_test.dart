@@ -222,6 +222,10 @@ void main() {
       expect((payload['checksum'] as String).length, 64);
       expect(io.sharedFileName, matches(r'^tazk-backup-\d{8}-\d{4}\.json$'));
       expect(find.text('File backup dibagikan.'), findsOneWidget);
+      final remindAt =
+          (await screen.db.select(screen.db.appSettings).getSingle())
+              .backupRemindAt!;
+      expect(remindAt.difference(DateTime.now()).inDays, inInclusiveRange(29, 30));
 
       await _disposeScreen(tester);
     });
@@ -230,13 +234,15 @@ void main() {
       tester,
     ) async {
       final io = _FakeBackupIo()..shareResult = false;
-      await _pumpScreen(tester, io);
+      final screen = await _pumpScreen(tester, io);
 
       await tester.tap(find.byKey(backupExportButtonKey));
       await tester.pumpAndSettle();
 
       expect(io.shareCalls, 1);
       expect(find.text('File backup dibagikan.'), findsNothing);
+      final settings = await screen.db.select(screen.db.appSettings).get();
+      expect(settings.where((row) => row.backupRemindAt != null), isEmpty);
 
       await _disposeScreen(tester);
     });

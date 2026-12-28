@@ -3865,6 +3865,18 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _backupRemindAtMeta = const VerificationMeta(
+    'backupRemindAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> backupRemindAt =
+      GeneratedColumn<DateTime>(
+        'backup_remind_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3877,6 +3889,7 @@ class $AppSettingsTable extends AppSettings
     notifyFocusSession,
     checkUpdates,
     skippedUpdateVersion,
+    backupRemindAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3956,6 +3969,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('backup_remind_at')) {
+      context.handle(
+        _backupRemindAtMeta,
+        backupRemindAt.isAcceptableOrUnknown(
+          data['backup_remind_at']!,
+          _backupRemindAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4009,6 +4031,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.string,
         data['${effectivePrefix}skipped_update_version'],
       ),
+      backupRemindAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}backup_remind_at'],
+      ),
     );
   }
 
@@ -4034,6 +4060,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   final bool notifyFocusSession;
   final bool checkUpdates;
   final String? skippedUpdateVersion;
+
+  /// When to next suggest a backup. Null means 30 days after joining.
+  final DateTime? backupRemindAt;
   const AppSetting({
     required this.id,
     required this.themeMode,
@@ -4045,6 +4074,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     required this.notifyFocusSession,
     required this.checkUpdates,
     this.skippedUpdateVersion,
+    this.backupRemindAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4069,6 +4099,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     if (!nullToAbsent || skippedUpdateVersion != null) {
       map['skipped_update_version'] = Variable<String>(skippedUpdateVersion);
     }
+    if (!nullToAbsent || backupRemindAt != null) {
+      map['backup_remind_at'] = Variable<DateTime>(backupRemindAt);
+    }
     return map;
   }
 
@@ -4086,6 +4119,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       skippedUpdateVersion: skippedUpdateVersion == null && nullToAbsent
           ? const Value.absent()
           : Value(skippedUpdateVersion),
+      backupRemindAt: backupRemindAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backupRemindAt),
     );
   }
 
@@ -4113,6 +4149,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       skippedUpdateVersion: serializer.fromJson<String?>(
         json['skippedUpdateVersion'],
       ),
+      backupRemindAt: serializer.fromJson<DateTime?>(json['backupRemindAt']),
     );
   }
   @override
@@ -4133,6 +4170,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'notifyFocusSession': serializer.toJson<bool>(notifyFocusSession),
       'checkUpdates': serializer.toJson<bool>(checkUpdates),
       'skippedUpdateVersion': serializer.toJson<String?>(skippedUpdateVersion),
+      'backupRemindAt': serializer.toJson<DateTime?>(backupRemindAt),
     };
   }
 
@@ -4147,6 +4185,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     bool? notifyFocusSession,
     bool? checkUpdates,
     Value<String?> skippedUpdateVersion = const Value.absent(),
+    Value<DateTime?> backupRemindAt = const Value.absent(),
   }) => AppSetting(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -4160,6 +4199,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     skippedUpdateVersion: skippedUpdateVersion.present
         ? skippedUpdateVersion.value
         : this.skippedUpdateVersion,
+    backupRemindAt: backupRemindAt.present
+        ? backupRemindAt.value
+        : this.backupRemindAt,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
@@ -4187,6 +4229,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       skippedUpdateVersion: data.skippedUpdateVersion.present
           ? data.skippedUpdateVersion.value
           : this.skippedUpdateVersion,
+      backupRemindAt: data.backupRemindAt.present
+          ? data.backupRemindAt.value
+          : this.backupRemindAt,
     );
   }
 
@@ -4202,7 +4247,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ..write('notifyFreezeUsed: $notifyFreezeUsed, ')
           ..write('notifyFocusSession: $notifyFocusSession, ')
           ..write('checkUpdates: $checkUpdates, ')
-          ..write('skippedUpdateVersion: $skippedUpdateVersion')
+          ..write('skippedUpdateVersion: $skippedUpdateVersion, ')
+          ..write('backupRemindAt: $backupRemindAt')
           ..write(')'))
         .toString();
   }
@@ -4219,6 +4265,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     notifyFocusSession,
     checkUpdates,
     skippedUpdateVersion,
+    backupRemindAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -4233,7 +4280,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           other.notifyFreezeUsed == this.notifyFreezeUsed &&
           other.notifyFocusSession == this.notifyFocusSession &&
           other.checkUpdates == this.checkUpdates &&
-          other.skippedUpdateVersion == this.skippedUpdateVersion);
+          other.skippedUpdateVersion == this.skippedUpdateVersion &&
+          other.backupRemindAt == this.backupRemindAt);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
@@ -4247,6 +4295,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<bool> notifyFocusSession;
   final Value<bool> checkUpdates;
   final Value<String?> skippedUpdateVersion;
+  final Value<DateTime?> backupRemindAt;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -4258,6 +4307,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.notifyFocusSession = const Value.absent(),
     this.checkUpdates = const Value.absent(),
     this.skippedUpdateVersion = const Value.absent(),
+    this.backupRemindAt = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -4270,6 +4320,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.notifyFocusSession = const Value.absent(),
     this.checkUpdates = const Value.absent(),
     this.skippedUpdateVersion = const Value.absent(),
+    this.backupRemindAt = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
     Expression<int>? id,
@@ -4282,6 +4333,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<bool>? notifyFocusSession,
     Expression<bool>? checkUpdates,
     Expression<String>? skippedUpdateVersion,
+    Expression<DateTime>? backupRemindAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4297,6 +4349,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       if (checkUpdates != null) 'check_updates': checkUpdates,
       if (skippedUpdateVersion != null)
         'skipped_update_version': skippedUpdateVersion,
+      if (backupRemindAt != null) 'backup_remind_at': backupRemindAt,
     });
   }
 
@@ -4311,6 +4364,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<bool>? notifyFocusSession,
     Value<bool>? checkUpdates,
     Value<String?>? skippedUpdateVersion,
+    Value<DateTime?>? backupRemindAt,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -4323,6 +4377,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       notifyFocusSession: notifyFocusSession ?? this.notifyFocusSession,
       checkUpdates: checkUpdates ?? this.checkUpdates,
       skippedUpdateVersion: skippedUpdateVersion ?? this.skippedUpdateVersion,
+      backupRemindAt: backupRemindAt ?? this.backupRemindAt,
     );
   }
 
@@ -4365,6 +4420,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
         skippedUpdateVersion.value,
       );
     }
+    if (backupRemindAt.present) {
+      map['backup_remind_at'] = Variable<DateTime>(backupRemindAt.value);
+    }
     return map;
   }
 
@@ -4380,7 +4438,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           ..write('notifyFreezeUsed: $notifyFreezeUsed, ')
           ..write('notifyFocusSession: $notifyFocusSession, ')
           ..write('checkUpdates: $checkUpdates, ')
-          ..write('skippedUpdateVersion: $skippedUpdateVersion')
+          ..write('skippedUpdateVersion: $skippedUpdateVersion, ')
+          ..write('backupRemindAt: $backupRemindAt')
           ..write(')'))
         .toString();
   }
@@ -9111,6 +9170,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> notifyFocusSession,
       Value<bool> checkUpdates,
       Value<String?> skippedUpdateVersion,
+      Value<DateTime?> backupRemindAt,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -9124,6 +9184,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> notifyFocusSession,
       Value<bool> checkUpdates,
       Value<String?> skippedUpdateVersion,
+      Value<DateTime?> backupRemindAt,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -9186,6 +9247,11 @@ class $$AppSettingsTableFilterComposer
     column: $table.skippedUpdateVersion,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<DateTime> get backupRemindAt => $composableBuilder(
+    column: $table.backupRemindAt,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AppSettingsTableOrderingComposer
@@ -9246,6 +9312,11 @@ class $$AppSettingsTableOrderingComposer
     column: $table.skippedUpdateVersion,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get backupRemindAt => $composableBuilder(
+    column: $table.backupRemindAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -9300,6 +9371,11 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.skippedUpdateVersion,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get backupRemindAt => $composableBuilder(
+    column: $table.backupRemindAt,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -9343,6 +9419,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> notifyFocusSession = const Value.absent(),
                 Value<bool> checkUpdates = const Value.absent(),
                 Value<String?> skippedUpdateVersion = const Value.absent(),
+                Value<DateTime?> backupRemindAt = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -9354,6 +9431,7 @@ class $$AppSettingsTableTableManager
                 notifyFocusSession: notifyFocusSession,
                 checkUpdates: checkUpdates,
                 skippedUpdateVersion: skippedUpdateVersion,
+                backupRemindAt: backupRemindAt,
               ),
           createCompanionCallback:
               ({
@@ -9367,6 +9445,7 @@ class $$AppSettingsTableTableManager
                 Value<bool> notifyFocusSession = const Value.absent(),
                 Value<bool> checkUpdates = const Value.absent(),
                 Value<String?> skippedUpdateVersion = const Value.absent(),
+                Value<DateTime?> backupRemindAt = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -9378,6 +9457,7 @@ class $$AppSettingsTableTableManager
                 notifyFocusSession: notifyFocusSession,
                 checkUpdates: checkUpdates,
                 skippedUpdateVersion: skippedUpdateVersion,
+                backupRemindAt: backupRemindAt,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

@@ -1549,4 +1549,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskDeleted => 'Task deleted';
+
+  @override
+  String get backupReminderMessage =>
+      'You haven\'t backed up your data for over 30 days. If your phone is lost or broken, the data goes with it.';
+
+  @override
+  String get backupReminderAction => 'Back up';
+
+  @override
+  String get backupReminderLater => 'Later';
 }

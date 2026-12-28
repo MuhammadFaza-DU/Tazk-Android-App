@@ -8,6 +8,7 @@ import '../database/database.dart';
 import '../models/backup_file.dart';
 import '../models/enums.dart';
 import '../models/money.dart';
+import 'settings_repository.dart';
 
 /// Offline JSON export and restore of the whole local database.
 ///
@@ -22,6 +23,15 @@ class BackupRepository {
   BackupRepository(this._db);
 
   final AppDatabase _db;
+
+  /// Whether there is anything worth backing up.
+  Stream<bool> watchHasUserData() {
+    return _db.customSelect(
+      'SELECT EXISTS(SELECT 1 FROM tasks) OR EXISTS(SELECT 1 FROM habits) '
+      'OR EXISTS(SELECT 1 FROM money_entries) AS has_data',
+      readsFrom: {_db.tasks, _db.habits, _db.moneyEntries},
+    ).watchSingle().map((row) => row.read<bool>('has_data'));
+  }
 
   Future<String> exportBackupJson() async {
     final data = <String, dynamic>{
@@ -547,6 +557,8 @@ class BackupRepository {
         notifyFocusSession: Value(row.boolOr('notifyFocusSession', true)),
         checkUpdates: Value(row.boolOr('checkUpdates', true)),
         skippedUpdateVersion: Value(row.stringOrNull('skippedUpdateVersion')),
+        // Not in the file: whoever restores one clearly has a backup.
+        backupRemindAt: Value(DateTime.now().add(backupReminderInterval)),
       );
 
   FocusSessionsCompanion _focusSessionFrom(_Row row) => FocusSessionsCompanion(

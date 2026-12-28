@@ -131,6 +131,9 @@ class AppSettings extends Table {
   BoolColumn get checkUpdates =>
       boolean().withDefault(const Constant(true))();
   TextColumn get skippedUpdateVersion => text().nullable()();
+
+  /// When to next suggest a backup. Null means 30 days after joining.
+  DateTimeColumn get backupRemindAt => dateTime().nullable()();
 }
 
 @TableIndex(name: 'idx_focus_sessions_started_at', columns: {#startedAt})

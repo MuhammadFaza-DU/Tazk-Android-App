@@ -31,6 +31,7 @@ import '../pomodoro/pomodoro_screen.dart';
 import '../profile/profile_screen.dart';
 import '../tasks/swipeable_task.dart';
 import '../tasks/task_form_screen.dart';
+import 'backup_reminder_card.dart';
 
 /// Jarak konten ke tepi layar di board `01 Home` (kartu, judul section, dan
 /// tombol CTA rata di 20dp).
@@ -137,6 +138,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
             _box(const NotificationPermissionBanner()),
             _box(const ExactAlarmBanner()),
+            _box(const BackupReminderCard()),
             _box(_LevelCard(profile: profile, streak: streak)),
             const SliverToBoxAdapter(child: SizedBox(height: _sectionGap)),
             _box(

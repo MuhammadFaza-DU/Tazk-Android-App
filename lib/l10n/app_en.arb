@@ -581,5 +581,8 @@
   "backupConfirmDropsMoney": "This file was made before Tazk had money entries, so every money entry on this phone will be lost.",
   "taskSwipeDone": "Done",
   "taskSwipeReopen": "Reopen",
-  "taskDeleted": "Task deleted"
+  "taskDeleted": "Task deleted",
+  "backupReminderMessage": "You haven't backed up your data for over 30 days. If your phone is lost or broken, the data goes with it.",
+  "backupReminderAction": "Back up",
+  "backupReminderLater": "Later"
 }

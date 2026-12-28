@@ -720,5 +720,8 @@
   "backupConfirmDropsMoney": "File ini dibuat sebelum Tazk punya catatan uang, jadi semua catatan uang di HP ini akan hilang.",
   "taskSwipeDone": "Selesai",
   "taskSwipeReopen": "Buka lagi",
-  "taskDeleted": "Tugas dihapus"
+  "taskDeleted": "Tugas dihapus",
+  "backupReminderMessage": "Sudah 30 hari lebih datamu belum dicadangkan. Kalau HP hilang atau rusak, datanya ikut hilang.",
+  "backupReminderAction": "Cadangkan",
+  "backupReminderLater": "Nanti"
 }

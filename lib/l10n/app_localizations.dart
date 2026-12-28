@@ -2878,6 +2878,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tugas dihapus'**
   String get taskDeleted;
+
+  /// No description provided for @backupReminderMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Sudah 30 hari lebih datamu belum dicadangkan. Kalau HP hilang atau rusak, datanya ikut hilang.'**
+  String get backupReminderMessage;
+
+  /// No description provided for @backupReminderAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangkan'**
+  String get backupReminderAction;
+
+  /// No description provided for @backupReminderLater.
+  ///
+  /// In id, this message translates to:
+  /// **'Nanti'**
+  String get backupReminderLater;
 }
 
 class _AppLocalizationsDelegate

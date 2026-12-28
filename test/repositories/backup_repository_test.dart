@@ -46,7 +46,11 @@ Future<List<List<Object>>> _dump(AppDatabase db) async => <List<Object>>[
       await db.select(db.badgeUnlocks).get(),
       await db.select(db.userProfile).get(),
       await db.select(db.cosmeticUnlocks).get(),
-      await db.select(db.appSettings).get(),
+      // The reminder date belongs to this phone and never travels in the file.
+      [
+        for (final row in await db.select(db.appSettings).get())
+          row.copyWith(backupRemindAt: const Value(null)),
+      ],
       await db.select(db.focusSessions).get(),
       await db.select(db.xpEvents).get(),
       await db.select(db.moneyCategories).get(),
