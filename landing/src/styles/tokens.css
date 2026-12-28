@@ -393,12 +393,11 @@ main { overflow-x: clip; }
 .w button s { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 54% / 0 1.5px no-repeat; transition: background-size 460ms var(--out), color 300ms ease-out; }
 .w button[aria-checked="true"] s { background-size: 100% 1.5px; color: var(--muted); }
 
-/* No account, no ads: the words get crossed out */
+/* No account, no ads: "No" runs into the words after it */
 .data { width: min(1200px, 100% - 40px); margin: clamp(110px, 14vw, 200px) auto 0; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 5vw, 80px); align-items: end; }
 .data__lines { font-size: clamp(2.375rem, 6vw, 5.25rem); line-height: 1.06; letter-spacing: -0.03em; text-wrap: wrap; }
 .data__line { display: block; }
-.data__no { display: inline-block; }
-.data__what { background: linear-gradient(var(--honey), var(--honey)) 0 58% / 0 0.09em no-repeat; }
+.data__no, .data__word { display: inline-block; transform-origin: 50% 88%; }
 .data p { margin-top: clamp(24px, 3vw, 40px); max-width: 38rem; font-size: 1.125rem; color: var(--muted); text-align: justify; }
 .data__otter, .faq__otter { position: relative; justify-self: center; }
 .data__otter { width: min(300px, 74%); }
@@ -471,17 +470,22 @@ summary::-webkit-details-marker { display: none; }
 [data-in="pop"].is-waiting { opacity: 0; scale: 0.7; }
 [data-in="peek"] { transform-origin: 50% 100%; transition: opacity 200ms ease-out, scale 1200ms var(--bounce), translate 900ms var(--out); }
 [data-in="peek"].is-waiting { opacity: 0; scale: 0.9 0.6; translate: 0 30px; }
-/* First the word alone, then a line through it, then "No" takes its place in front. */
-[data-in="strike"].is-waiting .data__no { opacity: 0; }
-[data-in="strike"].is-waiting .data__what { opacity: 0.3; }
-[data-in="strike"].is-in .data__no { animation: say 620ms var(--soft) calc(var(--i) * 260ms + 620ms) both; }
-[data-in="strike"].is-in .data__what { animation: strike 1250ms calc(var(--i) * 260ms) both; }
-@keyframes say { from { opacity: 0; translate: -0.35em 0; rotate: -5deg; } }
-@keyframes strike {
-  0% { opacity: 0.3; background-size: 0 0.09em; background-position: 0 58%; animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
-  42% { opacity: 1; background-size: 100% 0.09em; background-position: 0 58%; }
-  58% { background-size: 100% 0.09em; background-position: 100% 58%; animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
-  100% { background-size: 0 0.09em; background-position: 100% 58%; }
+/* The words wait on their own, faint. "No" runs in from the side, and the hit goes through the line. */
+[data-in="knock"].is-waiting .data__no { opacity: 0; }
+[data-in="knock"].is-waiting .data__word { opacity: 0.25; }
+[data-in="knock"].is-in .data__no { animation: land 900ms calc(var(--i) * 480ms) both; }
+[data-in="knock"].is-in .data__word { animation: knock 1100ms calc(var(--i) * 480ms + 330ms + var(--w) * 110ms) both; }
+@keyframes land {
+  0% { opacity: 0; translate: -1.15em 0; rotate: -7deg; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  20% { opacity: 1; }
+  40% { translate: 0.05em 0; rotate: 4deg; scale: 0.95 1.03; animation-timing-function: var(--soft); }
+  100% { translate: 0 0; rotate: 0deg; scale: 1 1; }
+}
+@keyframes knock {
+  0% { opacity: 0.25; translate: 0 0; rotate: 0deg; animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+  26% { opacity: 1; translate: 0.16em 0; rotate: 5deg; animation-timing-function: ease-in-out; }
+  58% { translate: -0.03em 0; rotate: -1.4deg; animation-timing-function: ease-in-out; }
+  100% { translate: 0 0; rotate: 0deg; }
 }
 
 /* A long jump from the menu crosses over instead of rushing past every phone screen. */

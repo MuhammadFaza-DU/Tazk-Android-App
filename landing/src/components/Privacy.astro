@@ -12,11 +12,12 @@ const t = dict[lang].data;
 
 <section class="data" aria-labelledby="data-judul">
   <div>
-    <h2 id="data-judul" class="data__lines" data-in="strike">
+    <h2 id="data-judul" class="data__lines" data-in="knock">
       {
         t.lines.map((line, i) => (
           <span class="data__line" style={`--i:${i}`}>
-            <span class="data__no">{line.no}</span> <span class="data__what">{line.what}</span>{" "}
+            <span class="data__no">{line.no}</span>{" "}
+            {line.what.split(" ").map((word, w) => <><span class="data__word" style={`--w:${w}`}>{word}</span>{" "}</>)}
           </span>
         ))
       }
