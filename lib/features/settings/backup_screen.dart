@@ -51,8 +51,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     setState(() => _busy = true);
     try {
       final json = await ref.read(backupRepositoryProvider).exportBackupJson();
-      await widget.io.shareJson(json, fileNameFor(DateTime.now()));
-      if (!mounted) return;
+      final shared =
+          await widget.io.shareJson(json, fileNameFor(DateTime.now()));
+      if (!shared || !mounted) return;
       showAppSnackbar(context, l10n.backupExportDone);
     } catch (error) {
       debugPrint('BackupScreen: export failed: $error');

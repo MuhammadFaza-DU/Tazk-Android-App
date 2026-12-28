@@ -30,16 +30,18 @@ class _FakeBackupIo implements BackupIo {
   _FakeBackupIo();
 
   String? pickResult;
+  bool shareResult = true;
   String? sharedJson;
   String? sharedFileName;
   int shareCalls = 0;
   int pickCalls = 0;
 
   @override
-  Future<void> shareJson(String json, String fileName) async {
+  Future<bool> shareJson(String json, String fileName) async {
     shareCalls += 1;
     sharedJson = json;
     sharedFileName = fileName;
+    return shareResult;
   }
 
   @override
@@ -220,6 +222,21 @@ void main() {
       expect((payload['checksum'] as String).length, 64);
       expect(io.sharedFileName, matches(r'^tazk-backup-\d{8}-\d{4}\.json$'));
       expect(find.text('File backup dibagikan.'), findsOneWidget);
+
+      await _disposeScreen(tester);
+    });
+
+    testWidgets('closing the share sheet does not claim the backup was shared', (
+      tester,
+    ) async {
+      final io = _FakeBackupIo()..shareResult = false;
+      await _pumpScreen(tester, io);
+
+      await tester.tap(find.byKey(backupExportButtonKey));
+      await tester.pumpAndSettle();
+
+      expect(io.shareCalls, 1);
+      expect(find.text('File backup dibagikan.'), findsNothing);
 
       await _disposeScreen(tester);
     });

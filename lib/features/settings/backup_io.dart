@@ -27,7 +27,10 @@ void ensureBackupSizeWithinLimit(int bytes) {
 /// tests never touch the OS share sheet or the file picker.
 abstract class BackupIo {
   /// Writes [json] to a temp `.json` file and opens the OS share sheet.
-  Future<void> shareJson(String json, String fileName);
+  ///
+  /// Returns true only when the user picked an app. What that app did with the
+  /// file stays unknown.
+  Future<bool> shareJson(String json, String fileName);
 
   /// Picks a `.json` file and returns its text, or null if cancelled.
   Future<String?> pickJson();
@@ -37,16 +40,17 @@ class PlatformBackupIo implements BackupIo {
   const PlatformBackupIo();
 
   @override
-  Future<void> shareJson(String json, String fileName) async {
+  Future<bool> shareJson(String json, String fileName) async {
     final dir = await getTemporaryDirectory();
     final file = File('${dir.path}/$fileName');
     await file.writeAsString(json, flush: true);
-    await SharePlus.instance.share(
+    final result = await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: 'application/json')],
         fileNameOverrides: [fileName],
       ),
     );
+    return result.status == ShareResultStatus.success;
   }
 
   @override
