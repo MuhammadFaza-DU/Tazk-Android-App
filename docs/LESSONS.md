@@ -579,4 +579,26 @@
 - **Bukti:** Bos menjelaskan bahwa `design.pen` sudah lama. Berkas itu terakhir berubah 10 November, sedangkan tata letak widget berubah 27 Desember.
 - **Dampak:** Rancangan maskot hampir mengikuti tampilan lama. Bos harus mengoreksiku.
 - **Aturan baru:** Bandingkan tanggal dan isi acuan dengan app yang berjalan. Jika app lebih baru, pakai app sebagai patokan dan usulkan pembaruan dokumen yang masih menunjuk ke acuan lama.
-- **Verifikasi:** Contoh maskot dibuat ulang dari pratinjau widget yang sekarang dan pola widget uang. Penerapannya pada acuan lain belum diuji. Cara mengujinya: periksa `git log` acuan sebelum rancangan berikutnya.
+- **Verifikasi:** Contoh maskot dibuat dari pratinjau widget yang sekarang dan pola widget uang, lalu disetujui Bos. Penerapannya pada acuan lain belum diuji. Cara mengujinya: periksa `git log` acuan sebelum rancangan berikutnya.
+
+## Cari penyebab saat dua pemeriksaan memberi hasil berbeda
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat tes otomatis lulus, tetapi foto layar atau percobaan lain menunjukkan hasil yang berbeda.
+- **Salah:** Aku melihat tombol Urungkan tidak muncul di foto uji, lalu melanjutkan ke pekerjaan lain karena tes otomatisnya lulus.
+- **Bukti:** Tes otomatis memakai layanan widget palsu yang langsung selesai. Foto uji memakai layanan asli, dan `deleteTask` menunggunya sebelum tombol Urungkan ditampilkan.
+- **Dampak:** Di HP, tombol Urungkan bisa terlambat atau tidak muncul padahal tugas sudah terhapus. Bug ini hampir ikut dirilis.
+- **Aturan baru:** Jangan lanjut sebelum perbedaannya dijelaskan. Bandingkan apa yang dipalsukan di tiap pemeriksaan, lalu buat tes yang memunculkan masalahnya.
+- **Verifikasi:** Tes "Undo does not wait for the home-screen widgets" gagal pada kode lama dan lulus setelah diperbaiki. Tombolnya muncul di ketiga foto uji. Kecepatannya di HP belum diuji.
+
+## Baca ulang petunjuk pindah setiap kali versi baru dirilis
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat menyiapkan rilis dan tombol Unduh di app membuka halaman dengan petunjuk khusus.
+- **Salah:** Aku membuat tombol Unduh membuka panduan pindah dari 2.0.1 tanpa memikirkan pengguna 2.5.1 yang akan memakai tombol yang sama.
+- **Bukti:** Panduan di `/#pindah` hanya berisi langkah untuk 2.0.1, termasuk "Hapus Tazk lama".
+- **Dampak:** Pengguna 2.5.1 bisa menghapus app dan kehilangan data, padahal versi baru bisa langsung dipasang. Ini ditemukan sebelum 2.6.0 tayang.
+- **Aturan baru:** Sebelum rilis, buka alamat `downloadUrl` sebagai pengguna setiap versi yang masih dipakai dan ikuti petunjuknya sampai selesai.
+- **Verifikasi:** Halaman sekarang menyebut kedua keadaan dan terlihat bersama tombol unduh pada lebar 320, 412, dan 1366. Pembaruan dari 2.5.1 di HP belum diuji.

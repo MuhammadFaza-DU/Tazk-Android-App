@@ -71,13 +71,15 @@ Daftar tanggung jawab dan catatan progres tidak memberikan izin baru.
 
 ## Cara kerja khusus proyek
 
-- **Acuan:** `PRD-v2.md` untuk fitur, `DESIGN.md` untuk token,
-  `design.pen` untuk susunan layar, dan `PRODUCT.md` untuk karakter.
+- **Acuan:** `PRD-v2.md` untuk fitur, `DESIGN.md` untuk token, app yang
+  berjalan sekarang untuk susunan layar, dan `PRODUCT.md` untuk karakter.
+  `design.pen` adalah rancangan lama dan hanya disimpan sebagai arsip.
 - **App:** Flutter 3.50.4, Dart 3.14.4, Riverpod 2.6, dan Drift.
   Jangan naik ke Riverpod 3 atau mengganti Drift tanpa persetujuan.
 - **Database:** setiap perubahan skema wajib punya migrasi dan tes.
-- **Tampilan app:** bandingkan hasil di HP dengan papan `design.pen`.
-  Token yang cocok belum membuktikan susunannya benar.
+- **Tampilan app:** bandingkan hasil di HP dengan layar yang sudah ada dan
+  contoh yang Bos setujui. Token yang cocok belum membuktikan susunannya
+  benar.
 - **Widget Android:** gunakan hanya view yang didukung RemoteViews.
   Uji saat app mati dan setelah HP dinyalakan ulang.
 - **Proses latar:** catat setiap kegagalan ke log dan uji kondisi

@@ -234,7 +234,7 @@ Entrances use `easeStandard`; `ease-in` never appears in UI motion. Honor `Media
 
 The mascot is a 3D clay-rendered otter with a sprout on its head. `otter-portrait` fills avatars, empty states, and square icons; `otter-waving` appears in onboarding and celebration; `otter-with-sprout` carries the splash. The horizontal wordmark never sits in a square container, where it crops.
 
-The mascot appears in empty states, celebration, onboarding, profile, and in-app banners, and in every home-screen widget except the calendar.
+The mascot appears in empty states, celebration, onboarding, profile, and in-app banners, and in every home-screen widget except the calendar. Widgets use `otter-peek` beside the title, `otter-flame` for an active streak, `otter-sleep` for a streak of zero or an empty Tasks widget, and `otter-water` for an empty Habits widget.
 
 ## Navigation
 
