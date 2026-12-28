@@ -61,6 +61,10 @@ menaikkan versi, lalu Bos memperbarui lewat Pengaturan di Tazk.
   galat di ukuran laptop dan HP. Pergantian tema 60 fps di laptop. Dengan
   prosesor diperlambat 4 kali, waktu tengah per frame 17 ms, turun dari
   67-83 ms, tetapi masih ada frame yang mencapai 150 ms.
+- **Perbaikan setelah tayang:** matahari dan bulan menimpa judul Indonesia
+  sampai 52 px di laptop. Letaknya sekarang mengikuti lebar judul
+  (`--title` di `tokens.css`) dan lepas di 20 ukuran layar. Jika judul
+  Indonesia berubah, ukur ulang angka 4.32 di sana.
 - **Batas bukti:** ukuran HP diuji di Chromium laptop.
 
 ### 28 Desember 2026 - Tazk 2.6.0 dirilis

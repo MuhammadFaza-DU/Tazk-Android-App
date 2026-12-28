@@ -29,10 +29,10 @@ const PARTS = [
   [".shot--gelap", opacity(0, 0.5, 0.86, 1)],
   [".fly", (el, i) => opacity(0, 0.68 + (i % 8) * 0.02, 0.84 + (i % 8) * 0.02, 0.9)],
   // The sun drops in an arc to the middle of the horizon and hides behind the hills.
-  [".orb--sun", [at(0, { transform: "none" }), at(0.62, { transform: "translateX(-30.5%)" }), at(1, { transform: "translateX(-30.5%)" })], "move"],
+  [".orb--sun", [at(0, { transform: "none" }), at(0.62, { transform: "translateX(calc(47.5% - var(--x)))" }), at(1, { transform: "translateX(calc(47.5% - var(--x)))" })], "move"],
   [".orb--sun .orb__y", [at(0, { transform: "none", easing: sink }), at(0.62, { transform: "translateY(var(--set))" }), at(1, { transform: "translateY(var(--set))" })], "move"],
   [".orb--sun", opacity(1, 0.62, 0.7, 0)],
-  [".orb--moon", fade({ transform: "translateX(16%)" }, 0.5, 1, { transform: "none" }), "move"],
+  [".orb--moon", fade({ transform: "translateX(calc(31% - var(--x)))" }, 0.5, 1, { transform: "none" }), "move"],
   [".orb--moon .orb__y", [at(0, { transform: "translateY(var(--set))" }), at(0.5, { transform: "translateY(var(--set))", easing: lift }), at(1, { transform: "none" })], "move"],
   [".orb--moon", opacity(0, 0.5, 0.58, 1)],
   // The mascot lies down to sleep. The new pose appears before the old one goes.

@@ -169,13 +169,16 @@ main { overflow-x: clip; }
 .end .scene { mask-image: linear-gradient(transparent, #000 220px); }
 
 .orb img { position: absolute; width: 7.2%; height: auto; }
-.orb--sun img { left: 78%; top: 21%; }
-.orb--moon img { left: 15%; top: 19%; width: 6.4%; }
+/* --x keeps the sun and the moon clear of the title, whose half width is --title. */
+.orb--sun { --x: clamp(78%, 52% + var(--title, 0px), 90%); }
+.orb--moon { --x: clamp(3%, 41.6% - var(--title, 0px), 15%); }
+.orb--sun img { left: var(--x); top: 21%; }
+.orb--moon img { left: var(--x); top: 19%; width: 6.4%; }
 /* How far the sun and the moon travel to hide behind the hills. */
 .orb { --set: 58%; }
 .orb__y::before { content: ""; position: absolute; width: 26%; aspect-ratio: 1; border-radius: 50%; }
-.orb--sun .orb__y::before { left: 68.6%; top: 21%; translate: 0 -36%; background: radial-gradient(closest-side, #f7d98a66, #f7d98a22 45%, transparent); }
-.orb--moon .orb__y::before { left: 5.2%; top: 19%; translate: 0 -37%; background: radial-gradient(closest-side, #f3e7c03d, #f3e7c014 45%, transparent); }
+.orb--sun .orb__y::before { left: calc(var(--x) - 9.4%); top: 21%; translate: 0 -36%; background: radial-gradient(closest-side, #f7d98a66, #f7d98a22 45%, transparent); }
+.orb--moon .orb__y::before { left: calc(var(--x) - 9.8%); top: 19%; translate: 0 -37%; background: radial-gradient(closest-side, #f3e7c03d, #f3e7c014 45%, transparent); }
 [data-theme="dark"] .orb--sun, :root:not([data-theme="dark"]) .orb--moon { opacity: 0; }
 
 .fly { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #f2c765; opacity: 0; }
@@ -201,7 +204,10 @@ main { overflow-x: clip; }
 }
 .hero { padding: calc(var(--bar, 68px) + 12px) 20px calc(var(--ground) + var(--otter) + 14px); }
 .hero__text { position: relative; z-index: 1; align-self: center; display: grid; justify-items: center; width: 100%; text-align: center; }
-.hero h1 { font-size: clamp(3rem, min(8.4vw, 14.5svh), 7rem); line-height: 0.98; letter-spacing: -0.03em; }
+.hero { --h1: clamp(3rem, min(8.4vw, 14.5svh), 7rem); --title: 17rem; }
+/* The Indonesian title is 8.62em wide. */
+.hero:lang(id) { --title: max(17rem, var(--h1) * 4.32); }
+.hero h1 { font-size: var(--h1); line-height: 0.98; letter-spacing: -0.03em; }
 .hero h1 span { display: inline-block; }
 .hero__lead { max-width: 34rem; margin-top: 18px; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.5; text-wrap: balance; }
 .hero__note { margin-top: 12px; font-size: 0.9375rem; color: var(--ink); text-wrap: balance; }
@@ -495,11 +501,13 @@ summary::-webkit-details-marker { display: none; }
   .end .fly { margin-bottom: calc(var(--fh) * -0.07); }
   .orb { --set: 68%; }
   .orb img { width: 13%; }
-  .orb--sun img { left: 78%; top: 8%; }
-  .orb--moon img { left: 10%; top: 11%; width: 12%; }
+  .orb--sun { --x: 78%; }
+  .orb--moon { --x: 10%; }
+  .orb--sun img { top: 8%; }
+  .orb--moon img { top: 9.5%; width: 12%; }
   .orb__y::before { width: 46%; }
-  .orb--sun .orb__y::before { left: 61.5%; top: 8%; }
-  .orb--moon .orb__y::before { left: -7%; top: 11%; }
+  .orb--sun .orb__y::before { left: calc(var(--x) - 16.5%); top: 8%; }
+  .orb--moon .orb__y::before { left: calc(var(--x) - 17%); top: 9.5%; }
 }
 @media (max-width: 900px) {
   .bar__links { display: none; }
@@ -536,8 +544,7 @@ summary::-webkit-details-marker { display: none; }
   .day__nav small { display: none; }
 }
 @media (max-height: 520px) and (min-width: 640px) {
-  .orb--sun img { left: 86%; }
-  .orb--sun .orb__y::before { left: 76.6%; }
+  .orb--sun { --x: 86%; }
   .day__stage { gap: 28px; }
   .day__side { gap: 12px; }
   .day h2 { font-size: 1.125rem; }

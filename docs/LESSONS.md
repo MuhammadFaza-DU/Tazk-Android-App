@@ -657,3 +657,14 @@
 - **Dampak:** Pemeriksaan harus diulang, dan aku hampir menilai hasil lama sebagai hasil baru.
 - **Aturan baru:** Tunggu skrip foto selesai, baru buka gambarnya di langkah berikutnya.
 - **Verifikasi:** Diterapkan saat memeriksa web live pada 28 Desember. Foto dibuka di langkah setelah skripnya selesai, dan isinya versi terbaru.
+
+## Ukur jarak hiasan ke teks di setiap bahasa
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku menaruh gambar hiasan di dekat judul yang panjangnya berbeda di tiap bahasa.
+- **Salah:** Aku menilai letak matahari dan bulan dari foto, lalu menyebut semua ukuran sudah beres. Setelah tayang, aku bilang ke Bos bahwa matahari hanya sedikit menyentuh judul, padahal baru melihat satu ukuran.
+- **Bukti:** Hasil ukur di web live menunjukkan matahari menimpa judul Indonesia 52 px di 1440x900 dan bulan 46 px. Versi Inggris lepas di semua ukuran karena judulnya lebih pendek.
+- **Dampak:** Web tayang dengan judul yang tertimpa di sembilan ukuran layar, dan Bos menerima gambaran yang terlalu ringan.
+- **Aturan baru:** Ukur jarak antara tepi hiasan dan huruf lewat skrip di semua ukuran, bahasa, dan tema. Sebut besarnya masalah setelah diukur.
+- **Verifikasi:** Setelah letaknya mengikuti lebar judul, jarak terkecil 12 px di 20 ukuran layar, dua bahasa, dan dua tema.
