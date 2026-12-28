@@ -25,10 +25,19 @@ function parts(roots) {
   };
 }
 
-function check(p, t, start) {
-  p.attr("box", "opacity", t < start ? 0 : 1);
-  p.attr("box", "style", `transform: scale(${pop(clamp((t - start) / 0.42)).toFixed(3)})`);
-  p.attr("tick", "stroke-dashoffset", 1 - span(t, start + 0.16, 0.3));
+// Ticks the box, then crosses out the title next to it.
+function check(p, start) {
+  const line = p.all.strike[0];
+  const [x1, x2] = [Number(line.getAttribute("x1")), Number(line.getAttribute("x2"))];
+  return (t) => {
+    p.attr("box", "opacity", t < start ? 0 : 1);
+    p.attr("box", "style", `transform: scale(${pop(clamp((t - start) / 0.42)).toFixed(3)})`);
+    p.attr("tick", "stroke-dashoffset", 1 - span(t, start + 0.16, 0.3));
+    const strike = span(t, start + 0.25, 0.5);
+    p.attr("strike", "opacity", strike > 0 ? 1 : 0);
+    p.attr("strike", "x2", mix(x1, x2, strike));
+    p.attr("dim", "opacity", strike * 0.5);
+  };
 }
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -37,19 +46,15 @@ export const screens = {
   // A task gets checked: it is crossed out, one less is left, and XP goes up by 15.
   home(roots) {
     const p = parts(roots);
-    const line = p.all.strike[0];
-    const [x1, x2] = [Number(line.getAttribute("x1")), Number(line.getAttribute("x2"))];
+    const tick = check(p, 0.6);
+    const [left, points] = ["left", "points"].map((k) => p.all[k][0].dataset.rest);
     return {
       length: 2.6,
       draw(t) {
-        check(p, t, 0.6);
-        const strike = span(t, 0.85, 0.5);
-        p.attr("strike", "opacity", strike > 0 ? 1 : 0);
-        p.attr("strike", "x2", mix(x1, x2, strike));
-        p.attr("dim", "opacity", strike * 0.5);
-        p.text("left", t < 1.1 ? "2" : "1");
+        tick(t);
+        p.text("left", (t < 1.1 ? 2 : 1) + left);
         const gain = span(t, 1.15, 0.8);
-        p.text("points", String(Math.round(mix(265, 280, gain))));
+        p.text("points", Math.round(mix(265, 280, gain)) + points);
         p.attr("xp", "opacity", gain > 0 ? 1 : 0);
         p.attr("xp", "width", mix(15, 37.5, gain));
       },
@@ -58,14 +63,15 @@ export const screens = {
   // Minutes of reading add up to the target, and the habit completes itself.
   habits(roots) {
     const p = parts(roots);
-    const unit = p.all.minutes[0].dataset.unit;
+    const tick = check(p, 1.75);
+    const minutes = p.all.minutes[0].dataset.rest;
     return {
       length: 3,
       draw(t) {
-        p.text("minutes", `${Math.round(mix(0, 25, span(t, 0.4, 1.4)))} / 25 ${unit}`);
-        check(p, t, 1.75);
-        p.text("count", t < 1.95 ? "2" : "3");
-        p.text("ring", `${Math.round(mix(50, 75, span(t, 1.95, 0.7)))}%`);
+        p.text("minutes", Math.round(mix(0, 25, span(t, 0.4, 1.4))) + minutes);
+        tick(t);
+        p.text("count", t < 1.95 ? "2/4" : "3/4");
+        p.attr("ring", "stroke-dashoffset", mix(0.5, 0.25, span(t, 1.95, 0.7)));
       },
     };
   },
@@ -82,17 +88,19 @@ export const screens = {
       },
     };
   },
-  // Lunch is added, and what is left goes down by its price.
+  // Lunch is added, and every total follows its price.
   uang(roots) {
     const p = parts(roots);
     const comma = p.all.left[0].textContent.includes(",") ? "," : ".";
+    const money = (thousands) => `Rp${String(thousands).replace(/(\d)(\d{3})$/, `$1${comma}$2`)}${comma}000`;
     return {
       length: 2.6,
       draw(t) {
         p.attr("food", "opacity", 1 - span(t, 0.45, 0.5));
-        const left = Math.round(mix(1007, 989, span(t, 0.95, 1.3)));
-        const text = left >= 1000 ? `1${comma}${String(left - 1000).padStart(3, "0")}` : String(left);
-        p.text("left", `Rp${text}${comma}000`);
+        const paid = Math.round(mix(0, 18, span(t, 0.95, 1.3)));
+        p.text("left", money(1007 - paid));
+        p.text("out", money(1093 + paid));
+        p.text("day", `−${money(12 + paid)}`);
       },
     };
   },

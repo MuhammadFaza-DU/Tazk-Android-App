@@ -526,28 +526,96 @@ const xpText = $("[data-xp]");
 const xpBar = $(".xp__bar i");
 const xpStatus = $("[data-xp-status]");
 const gain = $(".xp__gain");
-let xp = 265;
-$$(".w button").forEach((b) =>
+const list = $(".w__list");
+const rows = $$("button", list);
+const leftText = $("[data-left]");
+const emptyText = $(".w__empty");
+const reset = $("[data-reset]");
+const START = 265;
+let xp = START;
+
+function setXp(value) {
+  xp = value;
+  xpText.textContent = xp;
+  xpBar.style.transform = `translateX(${(xp / 400 - 1) * 100}%)`;
+}
+function showGain(value) {
+  gain.textContent = `${value > 0 ? "+" : "-"}${Math.abs(value)} XP`;
+  gain.getAnimations().forEach((a) => a.cancel());
+  const y = calm.matches ? 0 : value > 0 ? 10 : -10;
+  gain.animate(
+    [
+      { opacity: 0, transform: `translateY(${y}px)`, easing: "cubic-bezier(.22,1,.36,1)" },
+      { opacity: 1, transform: "none", offset: 0.25 },
+      { opacity: 1, transform: "none", offset: 0.7 },
+      { opacity: 0, transform: `translateY(${-y * 0.6}px)` },
+    ],
+    { duration: 1500 },
+  );
+}
+function count() {
+  const open = rows.filter((b) => !b.hidden).length;
+  leftText.textContent = open ? leftText.dataset.left.replace("{count}", open) : "";
+  emptyText.hidden = open > 0;
+}
+
+// As in the app, a finished row stays for a moment, so a slip can be taken back, and then leaves.
+const leaving = new Map();
+async function leave(b) {
+  const mine = {};
+  leaving.set(b, mine);
+  await wait(1500);
+  if (leaving.get(b) !== mine) return;
+  // The widget keeps its size, like one on a home screen.
+  if (!list.style.minHeight) list.style.minHeight = `${list.offsetHeight}px`;
+  if (!calm.matches) {
+    const going = b.animate(
+      [
+        { height: `${b.offsetHeight}px`, minHeight: 0, opacity: 1 },
+        { height: 0, minHeight: 0, opacity: 0 },
+      ],
+      { duration: 300, easing: "cubic-bezier(.22,1,.36,1)" },
+    );
+    await going.finished.catch(() => {});
+    if (leaving.get(b) !== mine) return;
+  }
+  leaving.delete(b);
+  reset.hidden = false;
+  if (document.activeElement === b) {
+    const open = rows.filter((other) => !other.hidden && other !== b);
+    const next = open.find((other) => rows.indexOf(other) > rows.indexOf(b)) ?? open.at(-1) ?? reset;
+    next.focus({ preventScroll: true });
+  }
+  b.hidden = true;
+  count();
+}
+
+for (const b of rows) {
   b.addEventListener("click", () => {
     const on = b.getAttribute("aria-checked") !== "true";
     b.setAttribute("aria-checked", String(on));
     const value = Number(b.dataset.xpValue);
     if (on) hop($(".w__otter"));
-    xp += on ? value : -value;
-    xpText.textContent = xp;
-    xpBar.style.transform = `translateX(${(xp / 400 - 1) * 100}%)`;
+    setXp(xp + (on ? value : -value));
     xpStatus.textContent = (on ? xpBox.dataset.up : xpBox.dataset.down).replace("{value}", value).replace("{xp}", xp);
-    gain.textContent = `${on ? "+" : "-"}${value} XP`;
-    gain.getAnimations().forEach((a) => a.cancel());
-    const y = calm.matches ? 0 : on ? 10 : -10;
-    gain.animate(
-      [
-        { opacity: 0, transform: `translateY(${y}px)`, easing: "cubic-bezier(.22,1,.36,1)" },
-        { opacity: 1, transform: "none", offset: 0.25 },
-        { opacity: 1, transform: "none", offset: 0.7 },
-        { opacity: 0, transform: `translateY(${-y * 0.6}px)` },
-      ],
-      { duration: 1500 },
-    );
-  }),
-);
+    showGain(on ? value : -value);
+    b.getAnimations().forEach((a) => a.effect?.getKeyframes().some((k) => k.height) && a.cancel());
+    if (on) leave(b);
+    else leaving.delete(b);
+  });
+}
+reset.addEventListener("click", () => {
+  leaving.clear();
+  for (const b of rows) {
+    b.getAnimations().forEach((a) => a.effect?.getKeyframes().some((k) => k.height) && a.cancel());
+    b.hidden = false;
+    b.setAttribute("aria-checked", "false");
+  }
+  setXp(START);
+  count();
+  rows[0].focus({ preventScroll: true });
+  reset.hidden = true;
+});
+addEventListener("resize", () => {
+  if (rows.every((b) => !b.hidden)) list.style.minHeight = "";
+});

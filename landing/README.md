@@ -31,7 +31,7 @@ npm run check:i18n     # pastikan kamus id/en identik strukturnya
 
 - `img/lembah/`: langit, bukit jauh, dan tepi sungai untuk tiga waktu, versi lebar dan tegak, serta matahari dan bulan.
 - `img/maskot/`: pose maskot, benih, tanah, tunas, papan, dan tanaman. Semuanya transparan.
-- `img/layar/{id,en}/`: layar app asli dengan data contoh, dirender dari kode Flutter. Ambil ulang saat tampilan app berubah, lalu cocokkan letak angka di `Live.astro`.
+- `img/layar/{id,en}/`: layar app asli dengan data contoh, dirender dari kode Flutter. Ambil ulang saat tampilan app berubah, lalu cocokkan letak angka di `Live.astro`. Akhiran `-270` pada nama file adalah versi app yang digambar.
 
 Browser menyimpan isi `/img/` selama setahun. Jika gambar yang sudah tayang diganti, beri nama file baru.
 ## Deploy

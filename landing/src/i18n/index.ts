@@ -47,10 +47,12 @@ export interface Copy {
     level: string;
     example: string;
     head: string;
-    tasksLabel: string;
-    habitsLabel: string;
-    tasks: string[];
-    habits: string[];
+    /** `{count}` is how many rows are open. The words match the app. */
+    left: string;
+    empty: string;
+    reset: string;
+    tasks: { title: string; time: string }[];
+    habits: { title: string; time: string }[];
     xpUp: string;
     xpDown: string;
   };
@@ -118,7 +120,7 @@ const id: Copy = {
       {
         step: "Habits",
         title: "Siang, jaga habit tetap jalan",
-        body: "Setiap habit punya streak sendiri. Targetnya juga bisa dihitung dalam menit.",
+        body: "Lihat habit per hari, lengkap dengan streak masing-masing. Targetnya juga bisa dihitung dalam menit.",
       },
       {
         step: "Fokus",
@@ -139,14 +141,22 @@ const id: Copy = {
   },
   widget: {
     title: "Centang tanpa membuka app",
-    body: "Widget Tazk tetap bekerja saat app tertutup. Coba centang salah satu, lalu batalkan. XP ikut naik dan turun.",
+    body: "Widget Tazk tetap bekerja saat app tertutup. Coba centang salah satu. XP bertambah, lalu barisnya hilang supaya yang tersisa hanya yang belum selesai.",
     level: "Level 4",
     example: "Contoh widget Tazk",
-    head: "Tazk - Hari Ini",
-    tasksLabel: "TASKS",
-    habitsLabel: "HABITS",
-    tasks: ["Kumpulkan laporan", "Beli sayur", "Balas dosen wali"],
-    habits: ["Baca buku", "Minum air putih", "Jalan kaki"],
+    head: "Hari ini",
+    left: "{count} lagi",
+    empty: "Semua beres",
+    reset: "Ulangi contoh",
+    tasks: [
+      { title: "Kumpulkan laporan", time: "10.00" },
+      { title: "Beli sayur", time: "16.30" },
+    ],
+    habits: [
+      { title: "Jalan kaki", time: "17.00" },
+      { title: "Baca buku", time: "20.00" },
+      { title: "Minum air putih", time: "" },
+    ],
     xpUp: "Bertambah {value} XP. Sekarang {xp} dari 400 XP.",
     xpDown: "Berkurang {value} XP. Sekarang {xp} dari 400 XP.",
   },
@@ -264,7 +274,7 @@ const en: Copy = {
       {
         step: "Habits",
         title: "Midday: keep your habits going",
-        body: "Every habit has its own streak. You can also set a target in minutes.",
+        body: "See your habits day by day, each with its own streak. You can also set a target in minutes.",
       },
       {
         step: "Focus",
@@ -285,14 +295,22 @@ const en: Copy = {
   },
   widget: {
     title: "Check things off without opening the app",
-    body: "The Tazk widget works even when the app is closed. Check one off, then undo it. Your XP goes up and down with it.",
+    body: "The Tazk widget works even when the app is closed. Check one off. Your XP goes up, then the row disappears so only what is left stays on the list.",
     level: "Level 4",
     example: "Sample Tazk widget",
-    head: "Tazk - Today",
-    tasksLabel: "TASKS",
-    habitsLabel: "HABITS",
-    tasks: ["Submit the report", "Buy vegetables", "Reply to my advisor"],
-    habits: ["Read a book", "Drink water", "Go for a walk"],
+    head: "Today",
+    left: "{count} left",
+    empty: "All done",
+    reset: "Reset the sample",
+    tasks: [
+      { title: "Submit the report", time: "10:00 AM" },
+      { title: "Buy vegetables", time: "4:30 PM" },
+    ],
+    habits: [
+      { title: "Go for a walk", time: "5:00 PM" },
+      { title: "Read a book", time: "8:00 PM" },
+      { title: "Drink water", time: "" },
+    ],
     xpUp: "Up {value} XP. You now have {xp} of 400 XP.",
     xpDown: "Down {value} XP. You now have {xp} of 400 XP.",
   },

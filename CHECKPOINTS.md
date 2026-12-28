@@ -5,12 +5,13 @@
 **Diperbarui:** 28 Desember 2026
 
 **Fokus:** Tazk 2.7.0 (2070), revisi dari 12 poin audit Bos ditambah audit
-menyeluruh. Sesudah app rilis, gambar layar dan demo di web disamakan.
+menyeluruh. App sudah rilis, dan gambar layar serta demo di web sudah
+disamakan.
 
 - **Menunggu Bos:** mencoba 2.7.0 lewat tombol update di Pengaturan dan
   menilai lama geraknya.
-- **Langkah berikutnya:** ganti gambar layar, demo widget, dan teks di
-  `landing/`, jalankan gate, lalu periksa web live.
+- **Langkah berikutnya:** tindak lanjuti penilaian Bos atas 2.7.0. Tidak ada
+  pekerjaan lain yang terbuka.
 - **Sudah terbukti di HP lewat Tazk Dev:** onboarding menutup keyboard,
   semua tombol +, tab, lembar, dan ganti hari berjalan sekitar 60 bingkai
   per detik, tema gelap, keenam widget, centang dari widget, dan pengingat
@@ -68,6 +69,12 @@ menyeluruh. Sesudah app rilis, gambar layar dan demo di web disamakan.
   Database buatan kode 2.6.0 dibuka oleh 2.7.0 dan isi semua tabel lamanya
   tetap sama. APK ditandatangani kunci yang sama dengan 2.6.0, tanpa
   tambahan izin atau komponen terbuka.
+- **Rilis:** tag `stable-2026-12-28-v2`. APK dari web live sama persis
+  dengan `version.json`, dan CI lulus.
+- **Web:** 20 gambar layar baru, angka yang bergerak di atasnya, dan demo
+  widget satu daftar yang barisnya hilang setelah dicentang. Dicoba dengan
+  klik beruntun, batal di tengah gerak, keyboard, gerak minimal, lebar 320
+  sampai 1920, dan teks 200%. Gate lulus.
 - **Batas bukti:** lihat "Belum diuji di HP" di atas.
 
 ### 28 Desember 2026 - Perombakan web tayang
