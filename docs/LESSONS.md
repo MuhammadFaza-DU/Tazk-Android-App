@@ -656,4 +656,4 @@
 - **Bukti:** Gambar yang terbuka masih versi sebelum perbaikan, atau filenya belum ada.
 - **Dampak:** Pemeriksaan harus diulang, dan aku hampir menilai hasil lama sebagai hasil baru.
 - **Aturan baru:** Tunggu skrip foto selesai, baru buka gambarnya di langkah berikutnya.
-- **Verifikasi:** Belum konsisten. Cara mengujinya: pada pemeriksaan visual berikutnya, pastikan tidak ada pembacaan gambar di langkah yang sama dengan pemotretannya.
+- **Verifikasi:** Diterapkan saat memeriksa web live pada 28 Desember. Foto dibuka di langkah setelah skripnya selesai, dan isinya versi terbaru.

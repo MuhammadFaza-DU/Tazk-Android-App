@@ -4,11 +4,12 @@
 
 **Diperbarui:** 28 Desember 2026
 
-**Fokus:** Tazk 2.6.0 dan web sudah tayang. Bos mencobanya sendiri di HP
+**Fokus:** perombakan web sudah tayang. Bos mengaudit app Tazk 2.6.0 di HP
 mulai dari unduhan. Jika ada yang perlu diperbaiki, Jack memperbaiki dan
 menaikkan versi, lalu Bos memperbarui lewat Pengaturan di Tazk.
 
-- **Sudah terbukti:** APK 2.6.0 (2060) ada di GitHub Releases dan hash
+- **Web, belum diuji:** HP sungguhan dan Safari.
+- **App, sudah terbukti:** APK 2.6.0 (2060) ada di GitHub Releases dan hash
   unduhan dari web cocok. Kunci dan izinnya sama dengan 2.5.1. Analyze
   bersih, 764 tes, dan gate web lulus.
 - **Belum diuji di HP:** seluruh perubahan 2.6.0, yaitu geser tugas,
@@ -46,6 +47,21 @@ menaikkan versi, lalu Bos memperbarui lewat Pengaturan di Tazk.
   aslinya berbeda dari gambar yang sekarang.
 
 ## Riwayat penting
+
+### 28 Desember 2026 - Perombakan web tayang
+
+- **Perubahan:** layar pembuka "Tanam satu hal" yang bersambung ke penutup,
+  tombol unduh tinggal dua, langkah pasang digabung ke penutup, isi layar
+  HP bergerak, dan tema berganti lewat senja (commit `2fa7626`).
+- **Keputusan:** Bos mencoba pratinjau lokal lalu menyetujui penayangan.
+  Rancangannya ada di `docs/superpowers/mockups/web-2/keputusan.md` (hanya
+  di laptop).
+- **Hasil dan bukti:** gate dan CI lulus. Di web live, 61 berkas publik
+  sama dengan di laptop, hash unduhan cocok, dan alur pakai berjalan tanpa
+  galat di ukuran laptop dan HP. Pergantian tema 60 fps di laptop. Dengan
+  prosesor diperlambat 4 kali, waktu tengah per frame 17 ms, turun dari
+  67-83 ms, tetapi masih ada frame yang mencapai 150 ms.
+- **Batas bukti:** ukuran HP diuji di Chromium laptop.
 
 ### 28 Desember 2026 - Tazk 2.6.0 dirilis
 
