@@ -28,6 +28,7 @@ class TazkTasksHabitsWidgetProvider : HomeWidgetProvider() {
             setTextViewText(
                 R.id.widget_header,
                 widgetText(context, widgetData, "today_title", R.string.widget_today_title))
+            setImageViewBitmap(R.id.widget_mascot, widgetImage(context, "mascot/otter-peek"))
             bindTasksToday(context, this, widgetData, widgetId)
             bindHabitsToday(context, this, widgetData, widgetId)
             applyTasksHabitsTheme(context, this, WidgetTheme.isDark(widgetData))
@@ -44,7 +45,8 @@ internal fun bindTasksToday(
     context: Context,
     views: RemoteViews,
     widgetData: SharedPreferences,
-    widgetId: Int
+    widgetId: Int,
+    emptyTextId: Int = R.id.widget_tasks_empty_view
 ) {
   bindItemList(
       context = context,
@@ -56,7 +58,8 @@ internal fun bindTasksToday(
       kind = TazkRemoteViewsService.KIND_TASK,
       source = TazkRemoteViewsService.SOURCE_TODAY,
       emptyTextKey = "tazk_tasks_empty_text",
-      templateRequestCode = 700000 + widgetId)
+      templateRequestCode = 700000 + widgetId,
+      emptyTextId = emptyTextId)
 }
 
 /** Scrollable habit list for today, shared by the combined and habits-only widgets. */
@@ -64,7 +67,8 @@ internal fun bindHabitsToday(
     context: Context,
     views: RemoteViews,
     widgetData: SharedPreferences,
-    widgetId: Int
+    widgetId: Int,
+    emptyTextId: Int = R.id.widget_habits_empty_view
 ) {
   bindItemList(
       context = context,
@@ -76,7 +80,8 @@ internal fun bindHabitsToday(
       kind = TazkRemoteViewsService.KIND_HABIT,
       source = TazkRemoteViewsService.SOURCE_TODAY,
       emptyTextKey = "tazk_habits_empty_text",
-      templateRequestCode = 710000 + widgetId)
+      templateRequestCode = 710000 + widgetId,
+      emptyTextId = emptyTextId)
 }
 
 /** Task list for the day selected in the calendar widget. */
@@ -139,12 +144,13 @@ internal fun bindItemList(
     kind: String,
     source: String,
     emptyTextKey: String,
-    templateRequestCode: Int
+    templateRequestCode: Int,
+    emptyTextId: Int = emptyViewId
 ) {
   views.setRemoteAdapter(listId, TazkRemoteViewsService.intent(context, widgetId, kind, source))
   views.setPendingIntentTemplate(listId, rowClickTemplate(context, templateRequestCode))
   views.setEmptyView(listId, emptyViewId)
-  views.setTextViewText(emptyViewId, widgetData.getString(emptyTextKey, "") ?: "")
+  views.setTextViewText(emptyTextId, widgetData.getString(emptyTextKey, "") ?: "")
 }
 
 /**

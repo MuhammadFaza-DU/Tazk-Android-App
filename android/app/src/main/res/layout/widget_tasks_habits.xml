@@ -7,15 +7,33 @@
     android:background="@drawable/widget_background"
     android:padding="8dp">
 
-    <TextView
-        android:id="@+id/widget_header"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/widget_today_title"
-        android:textColor="@color/widget_primary"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:paddingBottom="6dp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingBottom="2dp">
+
+        <ImageView
+            android:id="@+id/widget_mascot"
+            android:layout_width="26dp"
+            android:layout_height="25dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/widget_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/widget_today_title"
+            android:textColor="@color/widget_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"

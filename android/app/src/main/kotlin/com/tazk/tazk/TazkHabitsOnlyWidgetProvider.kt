@@ -26,7 +26,10 @@ class TazkHabitsOnlyWidgetProvider : HomeWidgetProvider() {
             setTextViewText(
                 R.id.widget_header,
                 widgetText(context, widgetData, "habits_title", R.string.widget_habits_title))
-            bindHabitsToday(context, this, widgetData, widgetId)
+            setImageViewBitmap(R.id.widget_mascot, widgetImage(context, "mascot/otter-peek"))
+            setImageViewBitmap(
+                R.id.widget_empty_mascot, widgetImage(context, "mascot/otter-water"))
+            bindHabitsToday(context, this, widgetData, widgetId, R.id.widget_habits_empty_text)
             applyHabitsOnlyTheme(context, this, WidgetTheme.isDark(widgetData))
           }
       appWidgetManager.updateAppWidget(widgetId, views)

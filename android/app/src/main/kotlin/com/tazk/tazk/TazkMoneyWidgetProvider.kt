@@ -3,14 +3,11 @@ package com.tazk.tazk
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Log
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetProvider
-import java.io.IOException
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -38,7 +35,7 @@ class TazkMoneyWidgetProvider : HomeWidgetProvider() {
               HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
           setTextViewText(R.id.money_title, content.title)
           setTextColor(R.id.money_title, WidgetTheme.text(context, dark))
-          setImageViewBitmap(R.id.money_mascot, asset(context, "mascot/otter-peek"))
+          setImageViewBitmap(R.id.money_mascot, widgetImage(context, "mascot/otter-peek"))
           removeAllViews(R.id.money_tiles)
           addView(R.id.money_tiles, addTile(context, content, dark))
           content.categories.forEach { addView(R.id.money_tiles, categoryTile(context, it, dark)) }
@@ -63,7 +60,7 @@ class TazkMoneyWidgetProvider : HomeWidgetProvider() {
   ): RemoteViews =
       tile(context, category.name, category.label, category.tint, category.key).apply {
         setTextColor(R.id.money_tile_name, WidgetTheme.text(context, dark))
-        setImageViewBitmap(R.id.money_tile_icon, asset(context, "money/${category.icon}"))
+        setImageViewBitmap(R.id.money_tile_icon, widgetImage(context, "money/${category.icon}"))
       }
 
   private fun tile(
@@ -91,15 +88,6 @@ class TazkMoneyWidgetProvider : HomeWidgetProvider() {
           .path("new")
           .apply { categoryKey?.let { appendQueryParameter("category", it) } }
           .build()
-
-  /** The app and the widget share one set of images. */
-  private fun asset(context: Context, name: String): Bitmap? =
-      try {
-        context.assets.open("flutter_assets/assets/$name.webp").use(BitmapFactory::decodeStream)
-      } catch (e: IOException) {
-        Log.e("TazkMoneyWidget", "Missing image $name", e)
-        null
-      }
 }
 
 private class MoneyWidgetCategory(

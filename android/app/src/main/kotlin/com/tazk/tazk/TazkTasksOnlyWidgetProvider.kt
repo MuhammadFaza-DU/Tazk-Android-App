@@ -26,7 +26,10 @@ class TazkTasksOnlyWidgetProvider : HomeWidgetProvider() {
             setTextViewText(
                 R.id.widget_header,
                 widgetText(context, widgetData, "tasks_title", R.string.widget_tasks_title))
-            bindTasksToday(context, this, widgetData, widgetId)
+            setImageViewBitmap(R.id.widget_mascot, widgetImage(context, "mascot/otter-peek"))
+            setImageViewBitmap(
+                R.id.widget_empty_mascot, widgetImage(context, "mascot/otter-sleep"))
+            bindTasksToday(context, this, widgetData, widgetId, R.id.widget_tasks_empty_text)
             applyTasksOnlyTheme(context, this, WidgetTheme.isDark(widgetData))
           }
       appWidgetManager.updateAppWidget(widgetId, views)

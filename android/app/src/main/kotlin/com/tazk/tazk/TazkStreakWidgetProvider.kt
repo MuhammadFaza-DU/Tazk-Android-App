@@ -9,9 +9,7 @@ import es.antonborri.home_widget.HomeWidgetProvider
 
 /**
  * Streak Counter widget (PRD section 4, Widget 2). Read-only — tapping opens
- * the app. Note: the "flicker" animation on the flame icon called for in the
- * PRD isn't achievable with classic RemoteViews (AnimationDrawables don't
- * auto-play in the launcher's process); the icon is static here.
+ * the app.
  */
 class TazkStreakWidgetProvider : HomeWidgetProvider() {
 
@@ -28,12 +26,15 @@ class TazkStreakWidgetProvider : HomeWidgetProvider() {
                 R.id.widget_container,
                 HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java))
 
+            val days = widgetData.getInt("tazk_streak_days", 0)
+            val mascot = if (days > 0) "mascot/otter-flame" else "mascot/otter-sleep"
+            setImageViewBitmap(R.id.streak_mascot, widgetImage(context, mascot))
+
             // PRD gap D2: respect the in-app language, not hardcoded Indonesian.
             val localizedDays = widgetData.getString("tazk_streak_days_text", null)
             if (localizedDays != null) {
                 setTextViewText(R.id.streak_days, localizedDays)
             } else {
-                val days = widgetData.getInt("tazk_streak_days", 0)
                 setTextViewText(R.id.streak_days, context.getString(R.string.widget_streak_days, days))
             }
             val activeText = widgetData.getString("tazk_streak_active_text", null)
