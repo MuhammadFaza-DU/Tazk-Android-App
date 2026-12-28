@@ -8,3 +8,4 @@ export const version: string = release.version ?? "";
 export const sha256: string = release.sha256 ?? "";
 export const apkReady = /^[0-9a-f]{64}$/.test(sha256);
 export const apkHref = "/downloads/tazk.apk";
+export const repoHref = "https://github.com/MuhammadFaza-DU/Tazk-Android-App";

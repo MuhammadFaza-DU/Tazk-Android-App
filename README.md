@@ -34,15 +34,15 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/screens/home.webp" alt="Home: level card, today's tasks and habits" width="190">
-  &nbsp;
-  <img src="docs/assets/screens/stats.webp" alt="Statistics: completion rate, XP, habit heatmap" width="190">
-  &nbsp;
-  <img src="docs/assets/screens/pomodoro.webp" alt="Pomodoro: focus timer with duration presets" width="190">
+  <img src="docs/assets/screens/home.webp" alt="Home: level card, today's tasks and habits" width="156">
+  <img src="docs/assets/screens/habits.webp" alt="Habits: the week, progress for the day, and a list to check off" width="156">
+  <img src="docs/assets/screens/pomodoro.webp" alt="Pomodoro: focus timer linked to a habit" width="156">
+  <img src="docs/assets/screens/money.webp" alt="Money: what is left, income, expenses, and entries by day" width="156">
+  <img src="docs/assets/screens/stats.webp" alt="Statistics: completion rate, focus time, XP, and habit heatmap" width="156">
 </p>
 
 <p align="center">
-  <sub>Real captures from a Galaxy A52 running the v2.0 release build. Light theme, English.</sub>
+  <sub>Version 2.7.1 with sample data. Light theme, English.</sub>
 </p>
 
 ---
@@ -114,7 +114,7 @@ Full text: [privacy page](https://tazk-manager-mfdu.vercel.app/privasi/).
 |---|---|
 | Framework | Flutter 3.50.4 / Dart 3.14.4 |
 | State | Riverpod 2.6 |
-| Storage | Drift + SQLite, schema v11, every migration covered by a test |
+| Storage | Drift + SQLite, schema v12, every migration covered by a test |
 | Notifications | flutter_local_notifications + timezone, exact alarms |
 | Widgets | home_widget + Kotlin RemoteViewsService, own broadcast receiver for taps |
 | Calendar | table_calendar |
@@ -172,7 +172,7 @@ README artwork is generated from the real source images, so it never drifts:
 
 ```bash
 python tool/readme_assets.py     # banner + mascot animation
-python tool/readme_screens.py    # cropped, compressed screenshots
+uv run --with pillow python tool/readme_screens.py    # app screens from the landing page
 ```
 
 ---

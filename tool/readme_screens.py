@@ -1,10 +1,9 @@
-"""Build README screenshot assets from real device captures.
+"""Build README screenshot assets from the app screens on the landing page.
 
-Sources live in docs/artifacts/ (Galaxy A52, 1080x2400). Each shot is cropped to
-drop the status bar and the gesture bar so the gallery reads as product UI
-instead of a phone dump, then downscaled to keep the README light.
+The sources are rendered from the Flutter code with sample data. The empty strip
+for the status bar is cut off, then each shot is downscaled.
 
-Run: python tool/readme_screens.py
+Run: uv run --with pillow python tool/readme_screens.py
 """
 
 from pathlib import Path
@@ -12,31 +11,32 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs" / "artifacts"
+SRC = ROOT / "landing" / "public" / "img" / "layar" / "en"
 OUT = ROOT / "docs" / "assets" / "screens"
 
-# Status bar ~72px and gesture bar ~96px at 1080x2400.
-CROP_TOP = 78
-CROP_BOTTOM = 100
+CROP_TOP = 40
 TARGET_WIDTH = 460
 
 SHOTS = {
-    "home": "hp-01-home-migrasi-v4.png",
-    "stats": "hp-07-statistik-tahun-data-nyata-id.png",
-    "pomodoro": "hp-05-pomodoro-caption-status.png",
+    "home": "home-terang",
+    "habits": "habits-terang",
+    "pomodoro": "fokus-terang",
+    "money": "uang-terang",
+    "stats": "statistik-terang",
 }
 
 
 def build() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, filename in SHOTS.items():
-        source = SRC / filename
-        if not source.exists():
-            raise SystemExit(f"missing source: {source}")
+    for name, screen in SHOTS.items():
+        # The file name ends with the app version, for example home-terang-271.webp.
+        source = max(SRC.glob(f"{screen}-*.webp"), default=None)
+        if source is None:
+            raise SystemExit(f"missing source: {SRC / screen}")
 
         image = Image.open(source).convert("RGB")
         width, height = image.size
-        cropped = image.crop((0, CROP_TOP, width, height - CROP_BOTTOM))
+        cropped = image.crop((0, CROP_TOP, width, height))
 
         scale = TARGET_WIDTH / cropped.size[0]
         resized = cropped.resize(

@@ -62,8 +62,8 @@ export interface Copy {
     items: FaqItem[];
     /** The app links here. update is for 2.5.1 and up, the rest is for people on 2.0.1. Menu names must match the app in the same language. */
     move: { q: string; update: string; lead: string; steps: string[]; note: string };
-    /** The SHA-256 checksum follows the answer. */
-    check: FaqItem;
+    /** The SHA-256 checksum follows the answer, then `source` ends with a link to GitHub. */
+    check: FaqItem & { source: string };
   };
   end: {
     title: string;
@@ -203,6 +203,7 @@ const id: Copy = {
     check: {
       q: "Apakah aman memasang APK sendiri?",
       a: "Unduh hanya dari halaman ini. Supaya yakin filenya asli, cocokkan checksum SHA-256-nya dengan kode ini sebelum memasang.",
+      source: "Kode sumber Tazk juga terbuka. Kamu bisa memeriksanya di",
     },
   },
   end: {
@@ -357,6 +358,7 @@ const en: Copy = {
     check: {
       q: "Is it safe to install an APK myself?",
       a: "Download it only from this page. To make sure the file is genuine, compare its SHA-256 checksum with this code before installing.",
+      source: "Tazk is open source too. You can read the code on",
     },
   },
   end: {

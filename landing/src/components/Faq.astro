@@ -2,7 +2,7 @@
 import type { Lang } from "../i18n";
 import { dict } from "../i18n";
 import { soft } from "../i18n/hyphen";
-import { apkReady, sha256 } from "../release";
+import { apkReady, repoHref, sha256 } from "../release";
 
 interface Props {
   lang: Lang;
@@ -52,6 +52,9 @@ const t = dict[lang].faq;
           <div class="faq__answer">
             <p>{soft(t.check.a, lang)}</p>
             <code>{sha256}</code>
+            <p>
+              {soft(t.check.source, lang)} <a href={repoHref}>GitHub</a>.
+            </p>
           </div>
         </details>
       )

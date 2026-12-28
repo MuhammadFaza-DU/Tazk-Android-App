@@ -439,7 +439,8 @@ summary::-webkit-details-marker { display: none; }
 .faq__answer > :last-child { padding-bottom: 24px; }
 .faq__answer ol { padding-left: 1.5em; display: grid; gap: 8px; }
 .faq__answer li::marker { font-weight: 600; color: var(--ink); }
-.faq__answer code { display: block; font: 400 0.9375rem/1.6 ui-monospace, Consolas, monospace; text-align: left; overflow-wrap: anywhere; color: var(--ink); }
+.faq__answer a { color: var(--ink); }
+.faq__answer code { margin-bottom: 14px; display: block; font: 400 0.9375rem/1.6 ui-monospace, Consolas, monospace; text-align: left; overflow-wrap: anywhere; color: var(--ink); }
 
 /* Closing: the download, the three steps, and the plant from the first screen */
 .end { margin-top: clamp(80px, 10vw, 140px); padding: clamp(90px, 13svh, 130px) 20px calc(var(--ground) + var(--otter) + 26px); --otter: clamp(150px, 31svh, 330px); --bed: calc(var(--otter) * 1.16); }
@@ -468,6 +469,9 @@ summary::-webkit-details-marker { display: none; }
 
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 20px max(20px, calc((100% - 1200px) / 2)) calc(24px + env(safe-area-inset-bottom, 0px)); font-size: 0.9375rem; color: var(--muted); }
 .foot a { padding: 11px 0; }
+.foot__links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.foot__repo { display: inline-flex; align-items: center; gap: 8px; }
+.foot__repo svg { width: 1.35em; height: 1.35em; fill: currentColor; }
 
 /* Entrances. landing.js marks what is still below the fold with is-waiting, and each kind arrives in its own way. */
 [data-in="up"] { transition: opacity 700ms ease-out calc(var(--i, 0) * 80ms), translate 1000ms var(--out) calc(var(--i, 0) * 80ms); }
