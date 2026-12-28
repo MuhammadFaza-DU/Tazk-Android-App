@@ -767,3 +767,47 @@
 - **Dampak:** Tes akan gagal sendiri keesokan harinya, dan CI ikut merah tanpa ada perubahan kode.
 - **Aturan baru:** Ambil tanggal dari `DateTime.now()` atau berikan jam tiruan ke kode yang dites. Sebelum rilis, jalankan semua tes di salinan proyek yang tanggalnya dimajukan.
 - **Verifikasi:** Tiga tes gagal di salinan yang tanggalnya dimajukan empat hari. Tes XP sesi fokus diperbaiki dan lulus di salinan bertanggal maju. Dua lainnya hanya gagal di salinan, karena jam SQLite tidak ikut dimajukan.
+
+## Periksa bingkai pertama setiap perpindahan
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat isi layar berganti dengan animasi, terutama jika tinggi atau lebarnya berbeda.
+- **Salah:** Aku hanya melihat keadaan awal dan akhir, serta mencoba dengan isi yang penuh.
+- **Bukti:** Bos merasakan perpindahan Masuk dan Keluar tersendat. Saat dicatat per bingkai, isinya meloncat di bingkai pertama, dan maskot layar kosong tidak rata tengah.
+- **Dampak:** Rekap uang terasa rusak di 2.7.0 dan perlu rilis tambahan.
+- **Aturan baru:** Catat letak teks dan gambar di setiap bingkai, lalu cari perpindahan yang jauh lebih besar dari bingkai di sebelahnya. Coba saat kosong, terisi, dan mendatar, juga saat gerak disela.
+- **Verifikasi:** Penyisiran tidak lagi menemukan loncatan di isi biasa. Tes gerak, grafik, dan papan angka gagal sebelum perbaikan dan lulus sesudahnya. Belum dilihat di HP.
+
+## Jangan membulatkan nominal uang
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat nominal uang harus disingkat agar muat.
+- **Salah:** Aku membulatkan total di donat menjadi satu desimal.
+- **Bukti:** Rp1.050.000 tampil sebagai Rp1.1M di HP Bos.
+- **Dampak:** Totalnya terlihat lebih besar dari uang yang sebenarnya.
+- **Aturan baru:** Potong sampai dua desimal tanpa membulatkan. Jika tidak muat, sesuaikan ruangnya.
+- **Verifikasi:** Tes `money_format_test.dart` gagal dengan cara lama dan lulus dengan cara baru.
+
+## Uji keadaan sebelum pemakaian pertama
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat sebuah angka terbawa dari satu waktu ke waktu berikutnya.
+- **Salah:** Aku menambahkan uang awal ke semua bulan tanpa memeriksa bulan sebelum app dipakai.
+- **Bukti:** Bos mengisi uang awal pada 28 Desember, dan jumlah itu juga muncul di bulan-bulan sebelumnya.
+- **Dampak:** Riwayat uang menampilkan saldo yang tidak pernah ada.
+- **Aturan baru:** Periksa bulan sebelum catatan pertama. Data yang memengaruhi saldo harus punya tanggal.
+- **Verifikasi:** Tes saldo, migrasi v11 ke v12, dan pemulihan cadangan lama lulus. Migrasinya belum dicoba di HP.
+
+## Bedakan nama variabel PowerShell lebih dari besar kecil huruf
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat menulis perulangan di PowerShell.
+- **Salah:** Aku memakai `$L` untuk folder dan `$l` untuk bahasa, padahal PowerShell menganggapnya sama.
+- **Bukti:** Semua `git mv` gagal dengan alamat `id/id/...`.
+- **Dampak:** Satu putaran terbuang. Tidak ada gambar yang rusak.
+- **Aturan baru:** Pakai nama yang jelas berbeda, misalnya `$img` dan `$bahasa`.
+- **Verifikasi:** Setelah namanya diganti, 20 gambar berpindah dengan benar.

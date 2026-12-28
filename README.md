@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://tazk-manager-mfdu.vercel.app"><img alt="Download" src="https://img.shields.io/badge/Download-APK-4A5A44?style=flat-square&logo=android&logoColor=white"></a>
   <a href="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.0-4A5A44?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.7.1-4A5A44?style=flat-square">
   <img alt="Min SDK" src="https://img.shields.io/badge/Android-10%2B-4A5A44?style=flat-square&logo=android&logoColor=white">
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-C97B5A?style=flat-square">
@@ -75,7 +75,7 @@ The app is distributed as a signed APK, not through the Play Store.
 | | |
 |---|---|
 | Package | `com.tazk.tazk` |
-| Version | `2.7.0` |
+| Version | `2.7.1` |
 | Min SDK | `29` (Android 10) |
 | Target SDK | `36` |
 | Size | 56 MB (arm + arm64, single APK) |
@@ -199,7 +199,7 @@ Claims in this README match what has been measured, not what was intended.
 | `flutter test` | 863 tests, all green |
 | CI (GitHub Actions) | passing on `main` |
 | Landing gates | contrast AA light and dark, 0 horizontal overflow 320 to 1440, reduced motion honored, page under budget |
-| Device run | v2.0 installed on a Galaxy A52 (Android 14); update check, profile, level-up celebration, widget taps, and the delete-task XP refund exercised by hand. The Flutter 3.50.4 build was tested on the same phone as Tazk Dev, including five widgets, reminders, and a reboot. For 2.7.0 a Tazk Dev build ran on the same phone: forms, tabs, both themes, all six widgets, and habit reminders. Updating from 2.6.0, a reboot, and a focus session with the app closed have not been tried on a phone yet |
+| Device run | v2.0 installed on a Galaxy A52 (Android 14); update check, profile, level-up celebration, widget taps, and the delete-task XP refund exercised by hand. The Flutter 3.50.4 build was tested on the same phone as Tazk Dev, including five widgets, reminders, and a reboot. For 2.7.0 a Tazk Dev build ran on the same phone: forms, tabs, both themes, all six widgets, and habit reminders. A reboot and a focus session with the app closed have not been tried on a phone yet. 2.7.1 has only been covered by tests so far |
 | APK integrity | published SHA-256 matches the uploaded artifact |
 | Security review | Strix pentest, findings closed: non-exported widget receiver, 10 MB backup import cap, download host allowlist |
 

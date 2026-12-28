@@ -31,7 +31,7 @@ npm run check:i18n     # pastikan kamus id/en identik strukturnya
 
 - `img/lembah/`: langit, bukit jauh, dan tepi sungai untuk tiga waktu, versi lebar dan tegak, serta matahari dan bulan.
 - `img/maskot/`: pose maskot, benih, tanah, tunas, papan, dan tanaman. Semuanya transparan.
-- `img/layar/{id,en}/`: layar app asli dengan data contoh, dirender dari kode Flutter. Ambil ulang saat tampilan app berubah, lalu cocokkan letak angka di `Live.astro`. Akhiran `-270` pada nama file adalah versi app yang digambar.
+- `img/layar/{id,en}/`: layar app asli dengan data contoh, dirender dari kode Flutter. Ambil ulang saat tampilan app berubah, lalu cocokkan letak angka di `Live.astro`. Akhiran `-271` pada nama file adalah versi app yang digambar.
 
 Browser menyimpan isi `/img/` selama setahun. Jika gambar yang sudah tayang diganti, beri nama file baru.
 ## Deploy
@@ -52,7 +52,7 @@ Rilis APK memerlukan izin Bos.
 6. Uji alamat pratinjau, lalu gabungkan ke `main`.
 7. Unduh APK dari web live dan cocokkan SHA-256-nya dengan `version.json`.
 
-**Rilis terkini: v2.7.0 (versionCode 2070)**, tayang 2026-12-28 di `https://tazk-manager-mfdu.vercel.app`.
+**Rilis terkini: v2.7.1 (versionCode 2071)**, tayang 2026-12-28 di `https://tazk-manager-mfdu.vercel.app`.
 
 ## Gate
 

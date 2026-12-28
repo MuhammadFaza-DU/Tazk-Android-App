@@ -4,7 +4,7 @@
 > Design system kanonik: [`DESIGN.md`](./DESIGN.md). Posisi kerja terkini: [`CHECKPOINTS.md`](./CHECKPOINTS.md).
 > PRD v1 diarsipkan di `archive/v1/PRD-v1.md`.
 
-Tanggal: 2026-10-30 · Status: **v2.7.0 tayang 2026-12-28**. Bagian yang belum ada di app tercatat di §3.14.
+Tanggal: 2026-10-30 · Status: **v2.7.1 tayang 2026-12-28**. Bagian yang belum ada di app tercatat di §3.14.
 
 ---
 
@@ -205,12 +205,12 @@ Cek update (US-U2) berjalan manual dari Pengaturan, sehingga tidak ada pilihan u
 ### 3.15 Catatan uang
 Disetujui owner pada 2026-12-27, setelah v2.0.
 - **Isi:** sisa uang, uang masuk, uang keluar, dan catatan per hari untuk bulan yang dipilih. Satu catatan tanpa dompet, rupiah bulat, tanpa XP.
-- **Uang awal** diisi sekali. Sisa uang terbawa ke bulan berikutnya dan boleh minus.
+- **Sisa uang** dihitung hanya dari catatan, terbawa ke bulan berikutnya, dan boleh minus. Sebelum catatan pertama isinya Rp0. Uang yang sudah dimiliki dicatat sebagai uang masuk (sejak v2.7.1, uang awal dihapus).
 - **Mencatat** di satu layar: jenis, kategori, nominal, tanggal, dan catatan singkat. Simpan, ubah, dan hapus bisa diurungkan.
 - **Kategori:** 10 bawaan untuk uang keluar, 5 untuk uang masuk, dan kategori buatan pengguna dengan ikon serta warna pilihan. Kategori yang dihapus hilang dari pilihan, tetapi catatan lamanya tetap bernama.
-- **Rekap:** donat dan daftar per kategori, lalu batang masuk dan keluar enam bulan terakhir.
+- **Rekap:** donat dan daftar per kategori, lalu batang masuk dan keluar enam bulan terakhir. Total di tengah donat disingkat sampai dua desimal tanpa dibulatkan.
 - **Widget catat cepat (4×2):** tombol Catat dan tiga kategori keluar yang paling sering dipakai dalam 30 hari. Ketukan membuka layar mencatat, jadi widget ini tidak menulis ke database.
-- **Cadangan JSON** memuat catatan uang, kategori buatan pengguna, dan uang awal. Cadangan lama tetap bisa dipulihkan.
+- **Cadangan JSON** memuat catatan uang dan kategori buatan pengguna. Cadangan lama tetap bisa dipulihkan, dan uang awal di dalamnya menjadi catatan uang masuk.
 - **Di luar cakupan:** anggaran, analisis belanja, dompet, catatan rutin otomatis, utang, dan mata uang lain.
 
 ### 3.16 Revisi v2.7.0
@@ -296,7 +296,7 @@ Perubahan besar: `core/theme/*` diganti ke token `DESIGN.md`; widget kit baru; g
 
 ## 8. Risiko & Roadmap
 
-### 8.1 Roadmap (16 tahap — v2.0 tayang 2026-11-10, v2.0.1 tayang 2026-11-14, v2.5.1 tayang 2026-12-27, v2.6.0 dan v2.7.0 tayang 2026-12-28)
+### 8.1 Roadmap (16 tahap — v2.0 tayang 2026-11-10, v2.0.1 tayang 2026-11-14, v2.5.1 tayang 2026-12-27, v2.6.0, v2.7.0, dan v2.7.1 tayang 2026-12-28)
 | Tahap | Isi | Status |
 |---|---|---|
 | T0 | Fondasi & jaring aman (test, .gitignore, docs) | 🟢 selesai |
@@ -315,7 +315,7 @@ Perubahan besar: `core/theme/*` diganti ke token `DESIGN.md`; widget kit baru; g
 | T13 | Bug audit & hardening | 🟢 selesai |
 | T14 | Ikon & logo + aset | 🟢 selesai |
 | T15 | Landing page (Astro) + distribusi | 🟢 tayang `tazk-manager-mfdu.vercel.app` |
-| T16 | Docs final + rilis | 🟢 v2.7.0 (2070) tayang |
+| T16 | Docs final + rilis | 🟢 v2.7.1 (2071) tayang |
 
 **Urutan eksekusi:** **T1 → T2 → T3 → T4** dulu (fondasi performa sebelum animasi), lalu T5–T16 bertahap. Setiap tahap berakhir: `dart analyze` bersih → `flutter test` hijau → verifikasi HP → ringkasan → tawaran checkpoint git (`stable-YYYY-MM-DD-vN`).
 

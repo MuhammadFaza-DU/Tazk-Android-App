@@ -4,20 +4,18 @@
 
 **Diperbarui:** 28 Desember 2026
 
-**Fokus:** Tazk 2.7.0 (2070), revisi dari 12 poin audit Bos ditambah audit
-menyeluruh. App sudah rilis, dan gambar layar serta demo di web sudah
-disamakan.
+**Fokus:** Tazk 2.7.1 (2071), perbaikan atas lima keluhan Bos saat memakai
+2.7.0 di HP. App sudah rilis, dan gambar layar di web sudah disamakan.
 
-- **Menunggu Bos:** mencoba 2.7.0 lewat tombol update di Pengaturan dan
-  menilai lama geraknya.
-- **Langkah berikutnya:** tindak lanjuti penilaian Bos atas 2.7.0. Tidak ada
+- **Menunggu Bos:** mencoba 2.7.1 lewat tombol update di Pengaturan.
+- **Langkah berikutnya:** tindak lanjuti penilaian Bos atas 2.7.1. Tidak ada
   pekerjaan lain yang terbuka.
 - **Sudah terbukti di HP lewat Tazk Dev:** onboarding menutup keyboard,
   semua tombol +, tab, lembar, dan ganti hari berjalan sekitar 60 bingkai
   per detik, tema gelap, keenam widget, centang dari widget, dan pengingat
   habit yang diam jika sudah dicentang. Tazk Dev sudah dihapus dari HP.
-- **Belum diuji di HP:** pembaruan dari 2.6.0 beserta migrasi v10 ke v11,
-  widget setelah HP dinyalakan ulang, sesi fokus dan pengingat saat app
+- **Belum diuji di HP:** pembaruan dari 2.7.0 beserta migrasi v11 ke v12,
+  gerak yang disela, widget setelah HP dinyalakan ulang, sesi fokus dan pengingat saat app
   benar-benar mati, pergantian tema yang baru, dan keyboard yang tidak
   muncul lagi setelah lembar ditutup. Semuanya hanya terbukti lewat tes.
 - **Web, belum diuji:** HP sungguhan dan Safari.
@@ -35,8 +33,12 @@ disamakan.
 - **Cadangan Google:** sejak 2.5.1 data Tazk tidak lagi disalin ke akun
   Google, sesuai keputusan Bos. Pindah langsung antar-HP di Android 12
   ke atas tetap diperbolehkan.
-- **HP Bos:** Tazk 2.6.0 (2060) terpasang saat diperiksa pada 28 Desember.
+- **HP Bos:** memakai Tazk 2.7.0 pada 28 Desember, berbahasa Inggris dan
+  bertema gelap.
 - **Keputusan Bos, 28 Desember 2026:**
+  - Semua uang diatur lewat tombol Catat. Uang awal dan ikon pensil
+    dihapus.
+  - Total di donat ditulis sampai dua desimal, tidak dibulatkan.
   - Halaman izin "Alarm & pengingat" yang terbuka setiap app dinyalakan
     dibiarkan, seperti app lain.
   - `design.pen` adalah acuan lama. Patokan tampilan memakai app yang
@@ -53,6 +55,22 @@ disamakan.
   jadi biarkan sampai Bos memutuskan.
 
 ## Riwayat penting
+
+### 28 Desember 2026 - Tazk 2.7.1
+
+- **Perubahan:** perpindahan Masuk dan Keluar di Rekap tidak meloncat dan
+  isinya rata tengah, panah di samping nama bulan dan minggu dihapus
+  (namanya tetap bisa ditekan), total donat dua desimal dengan lingkaran
+  lebih besar, dan uang awal menjadi catatan uang masuk (skema v12).
+- **Ditemukan saat menyisir:** keterangan grafik enam bulan bergeser saat
+  bulan diganti, kartu Statistik berganti tinggi seketika, papan angka
+  meloncat di layar mendatar, dan maskot Tasks yang kosong menempel ke atas.
+- **Hasil dan bukti:** `dart analyze` tanpa masalah dan 872 tes lulus. Tes
+  untuk tiap perbaikan perilaku gagal sebelum kodenya diubah. APK memakai
+  kunci dan izin yang sama dengan 2.7.0.
+- **Rilis:** tag `stable-2026-12-28-v4`.
+- **Dibiarkan:** nominal miliaran di layar sempit masih berpindah baris saat
+  bulan diganti.
 
 ### 28 Desember 2026 - Tazk 2.7.0
 
