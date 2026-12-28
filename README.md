@@ -196,7 +196,7 @@ Claims in this README match what has been measured, not what was intended.
 | Check | Result |
 |---|---|
 | `dart analyze` | 0 issues |
-| `flutter test` | 863 tests, all green |
+| `flutter test` | 872 tests, all green |
 | CI (GitHub Actions) | passing on `main` |
 | Landing gates | contrast AA light and dark, 0 horizontal overflow 320 to 1440, reduced motion honored, page under budget |
 | Device run | v2.0 installed on a Galaxy A52 (Android 14); update check, profile, level-up celebration, widget taps, and the delete-task XP refund exercised by hand. The Flutter 3.50.4 build was tested on the same phone as Tazk Dev, including five widgets, reminders, and a reboot. For 2.7.0 a Tazk Dev build ran on the same phone: forms, tabs, both themes, all six widgets, and habit reminders. A reboot and a focus session with the app closed have not been tried on a phone yet. 2.7.1 has only been covered by tests so far |
