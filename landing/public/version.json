@@ -1,6 +1,6 @@
 {
-  "version": "2.5.1",
+  "version": "2.6.0",
   "downloadUrl": "https://tazk-manager-mfdu.vercel.app/#pindah",
-  "notes": "Tazk 2.5.1 menambah tab Uang untuk mencatat uang masuk dan keluar, dengan rekap bulanan, kategori sendiri, dan widget catat cepat. Data Tazk juga tidak lagi ikut tersalin ke cadangan Google. Versi ini tidak bisa dipasang di atas Tazk 2.0.1. Jangan hapus Tazk dulu. Buat cadangan, lalu ikuti panduan pindah di halaman unduhan.",
-  "sha256": "312fb09bfd70305be741e9c366fd682b0b8d73f8765c57edc7fc1342c902c685"
+  "notes": "Tazk 2.6.0: geser tugas ke kanan untuk menyelesaikannya atau ke kiri untuk menghapusnya, dan hapusan bisa diurungkan. Pengingat cadangan muncul di Home setelah 30 hari. Maskot hadir di widget Tasks, Habits, Hari Ini, dan Streak. Dari 2.5.1, langsung pasang tanpa menghapus Tazk. Dari 2.0.1, ikuti panduan pindah di halaman unduhan.",
+  "sha256": "16a7d06a4a473dce0f5424809295dbf87817396de5882c9f6b38dd802bc58164"
 }

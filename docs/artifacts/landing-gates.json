@@ -1,5 +1,5 @@
 {
-  "base": "http://127.0.0.1:4322",
+  "base": "http://localhost:4322",
   "contrast": {
     "light": [
       {
@@ -261,7 +261,7 @@
     "allLinesVisible": true
   },
   "jsOff": {
-    "htmlBytes": 15500,
+    "htmlBytes": 15616,
     "containsHeadline": true,
     "containsAllSectionTitles": true,
     "captionsApart": true,
@@ -271,7 +271,7 @@
     "count": 21,
     "encodedKB": 631.3,
     "byInitiatorKB": {
-      "link": 92.6,
+      "link": 92.7,
       "img": 521.6,
       "script": 5,
       "css": 9.6,

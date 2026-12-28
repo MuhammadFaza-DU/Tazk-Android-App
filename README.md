@@ -15,7 +15,7 @@
 <p align="center">
   <a href="https://tazk-manager-mfdu.vercel.app"><img alt="Download" src="https://img.shields.io/badge/Download-APK-4A5A44?style=flat-square&logo=android&logoColor=white"></a>
   <a href="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.5.1-4A5A44?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.6.0-4A5A44?style=flat-square">
   <img alt="Min SDK" src="https://img.shields.io/badge/Android-10%2B-4A5A44?style=flat-square&logo=android&logoColor=white">
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-C97B5A?style=flat-square">
@@ -53,7 +53,7 @@ Tazk covers the short daily check-in: see what matters today, tick it off, keep 
 
 | Area | What you get |
 |---|---|
-| **Tasks** | Priority (high 15 / medium 10 / low 5 XP), date, time, location, subtasks you can drag into order and that can auto-complete the parent |
+| **Tasks** | Priority (high 15 / medium 10 / low 5 XP), date, time, location, subtasks you can drag into order and that can auto-complete the parent. Swipe right to complete, left to delete with Undo |
 | **Habits** | Daily, weekly, monthly, or custom schedules with per-date logs, so the calendar and today view never disagree |
 | **Pomodoro** | 15/25/45/60 minute presets, editable durations (1 to 180 minutes), optional habit link |
 | **Calendar** | Tasks and habits in one view, with a per-day detail panel |
@@ -62,7 +62,7 @@ Tazk covers the short daily check-in: see what matters today, tick it off, keep 
 | **Gamification** | XP, levels, streaks, freezes, badges, cosmetic unlocks |
 | **Reminders** | Tasks, habits, streak warnings, and finished focus sessions |
 | **Widgets** | Five home screen variants with scrollable lists, plus a quick-add button for money. All follow the app theme |
-| **Backup** | JSON export and import with a SHA-256 checksum |
+| **Backup** | JSON export and import with a SHA-256 checksum, and a reminder on Home after 30 days without one |
 | **Languages** | Indonesian and English, chosen during onboarding |
 | **Update check** | Manual, from Settings. No background polling |
 
@@ -75,7 +75,7 @@ The app is distributed as a signed APK, not through the Play Store.
 | | |
 |---|---|
 | Package | `com.tazk.tazk` |
-| Version | `2.5.1` |
+| Version | `2.6.0` |
 | Min SDK | `29` (Android 10) |
 | Target SDK | `36` |
 | Size | 56 MB (arm + arm64, single APK) |
@@ -83,7 +83,7 @@ The app is distributed as a signed APK, not through the Play Store.
 
 **[Download from the website](https://tazk-manager-mfdu.vercel.app)** and check the SHA-256 shown on that page against the file you received.
 
-On the phone: open the APK, and allow install from the browser or file manager when asked. Tazk Dev builds install next to it. Tazk 2.0.1 and older were signed with a different key, so they have to be uninstalled first. Uninstalling deletes the data: export a backup from Settings before you do, then restore it in the new version. The website has the [step-by-step guide](https://tazk-manager-mfdu.vercel.app/en/#pindah).
+On the phone: open the APK, and allow install from the browser or file manager when asked. Tazk Dev builds install next to it. Coming from 2.5.1 or later, install over the current app and your data stays. Tazk 2.0.1 and older were signed with a different key, so they have to be uninstalled first. Uninstalling deletes the data: export a backup from Settings before you do, then restore it in the new version. The website has the [step-by-step guide](https://tazk-manager-mfdu.vercel.app/en/#pindah).
 
 ---
 
@@ -114,7 +114,7 @@ Full text: [privacy page](https://tazk-manager-mfdu.vercel.app/privasi/).
 |---|---|
 | Framework | Flutter 3.50.4 / Dart 3.14.4 |
 | State | Riverpod 2.6 |
-| Storage | Drift + SQLite, schema v9, every migration covered by a test |
+| Storage | Drift + SQLite, schema v10, every migration covered by a test |
 | Notifications | flutter_local_notifications + timezone, exact alarms |
 | Widgets | home_widget + Kotlin RemoteViewsService, own broadcast receiver for taps |
 | Calendar | table_calendar |
@@ -196,7 +196,7 @@ Claims in this README match what has been measured, not what was intended.
 | Check | Result |
 |---|---|
 | `dart analyze` | 0 issues |
-| `flutter test` | 701 tests, all green |
+| `flutter test` | 764 tests, all green |
 | CI (GitHub Actions) | passing on `main` |
 | Landing gates | contrast AA light and dark, 0 horizontal overflow 320 to 1440, reduced motion honored, page under budget |
 | Device run | v2.0 installed on a Galaxy A52 (Android 14); update check, profile, level-up celebration, widget taps, and the delete-task XP refund exercised by hand. The Flutter 3.50.4 build was tested on the same phone as Tazk Dev, including five widgets, reminders, and a reboot. Money tracking and its widget have not been tried on a phone yet |

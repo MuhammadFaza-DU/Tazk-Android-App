@@ -38,7 +38,7 @@ Browser menyimpan isi `/img/` selama setahun. Jika gambar yang sudah tayang diga
 
 Setiap push ke `main` memperbarui web lewat Vercel. Root Directory proyek `tazk-manager` harus `landing`. Deploy manual dijalankan dari akar repo dengan `vercel deploy --prod`.
 
-APK disimpan di GitHub Releases. `vercel.json` mengalihkan `/downloads/tazk.apk` ke file rilis, sedangkan tombol dan checksum di halaman membaca `public/version.json`. Tombol Unduh di dalam app membuka `downloadUrl` di `version.json`. Alamatnya mengarah ke `/#pindah` supaya pengguna 2.0.1 membaca panduan pindah sebelum menghapus app, karena kunci APK sejak 2.5.1 berbeda. App hanya menerima host `tazk-manager-mfdu.vercel.app`.
+APK disimpan di GitHub Releases. `vercel.json` mengalihkan `/downloads/tazk.apk` ke file rilis, sedangkan tombol dan checksum di halaman membaca `public/version.json`. Tombol Unduh di dalam app membuka `downloadUrl` di `version.json`. Alamatnya mengarah ke `/#pindah` karena di sana ada dua petunjuk: pengguna 2.5.1 ke atas cukup memasang APK baru, sedangkan pengguna 2.0.1 harus pindah lewat cadangan sebab kunci APK sejak 2.5.1 berbeda. App hanya menerima host `tazk-manager-mfdu.vercel.app`.
 
 ### Merilis versi baru
 
@@ -52,7 +52,7 @@ Rilis APK memerlukan izin Bos.
 6. Uji alamat pratinjau, lalu gabungkan ke `main`.
 7. Unduh APK dari web live dan cocokkan SHA-256-nya dengan `version.json`.
 
-**Rilis terkini: v2.5.1 (versionCode 2051)**, tayang 2026-12-27 di `https://tazk-manager-mfdu.vercel.app`.
+**Rilis terkini: v2.6.0 (versionCode 2060)**, tayang 2026-12-28 di `https://tazk-manager-mfdu.vercel.app`.
 
 ## Gate
 
