@@ -294,6 +294,7 @@ class BackupRepository {
     await _insertAll(_db.moneySettings, [
       for (final row in _rows(data, 'moneySettings')) _moneySettingFrom(row),
     ]);
+    await _db.startingMoneyToEntry();
   }
 
   Future<void> _insertAll<D extends DataClass>(

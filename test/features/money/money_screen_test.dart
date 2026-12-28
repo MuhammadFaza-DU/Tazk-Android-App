@@ -12,7 +12,6 @@ import 'package:tazk/features/money/money_category_grid.dart';
 import 'package:tazk/features/money/money_keypad.dart';
 import 'package:tazk/features/money/money_recap.dart';
 import 'package:tazk/features/money/money_screen.dart';
-import 'package:tazk/features/money/money_starting_sheet.dart';
 
 import 'money_harness.dart';
 
@@ -23,9 +22,7 @@ void main() {
   testWidgets('sisa uang dan daftar mengikuti bulan yang dipilih',
       (tester) async {
     final h = await MoneyHarness.pump(tester, seed: (db) async {
-      await db.into(db.moneySettings).insert(
-            const MoneySettingsCompanion(startingBalance: Value(100000)),
-          );
+      await seedEntry(db, 'gaji', 100000, DateTime(2026, 11, 1, 8));
       await seedEntry(db, 'makan', 30000, DateTime(2026, 11, 30, 8));
       await seedEntry(db, 'gaji', 50000, DateTime(2026, 12, 27, 9, 15));
       await seedEntry(db, 'jajan', 20000, DateTime(2026, 12, 26, 9));
@@ -86,6 +83,25 @@ void main() {
     expect(find.text('Maret 2024'), findsOneWidget);
     expect(find.text('−Rp30.000'), findsWidgets);
     expect(find.byKey(moneyNextMonthKey).hitTestable(), findsOneWidget);
+    await h.dispose();
+  });
+
+  testWidgets('nama bulan tanpa panah tetap dibacakan sebagai tombol', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final h = await MoneyHarness.pump(tester);
+    expect(find.byIcon(Icons.expand_more_rounded), findsNothing);
+    expect(
+      tester.getSemantics(find.byKey(moneyMonthLabelKey)),
+      isSemantics(
+        label: 'Desember 2026',
+        hint: 'Pilih bulan',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
     await h.dispose();
   });
 
@@ -154,21 +170,31 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('uang awal: diisi dari keadaan kosong, lalu terisi saat dibuka '
-      'lagi', (tester) async {
-    final h = await MoneyHarness.pump(tester);
-    expect(find.text('Belum ada catatan di Desember'), findsOneWidget);
+  testWidgets('sisa uang hanya mengikuti catatan', (tester) async {
+    final h = await MoneyHarness.pump(
+      tester,
+      seed: (db) => seedEntry(db, 'gaji', 1050000, DateTime(2026, 12, 27, 9)),
+    );
+    expect(balance(tester), 'Rp1.050.000');
+    expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    await h.tap(find.byKey(moneyPreviousMonthKey));
+    expect(balance(tester), 'Rp0');
+    await h.dispose();
+  });
 
-    await h.tap(find.text('Isi uang awal'));
-    await tester.enterText(find.byKey(moneyStartingFieldKey), '350000');
-    await h.tap(find.byKey(moneyStartingSaveKey));
-
-    expect(find.byKey(moneyStartingFieldKey), findsNothing);
-    expect(balance(tester), 'Rp350.000');
-    expect(find.text('Isi uang awal'), findsNothing);
-
-    await h.tap(find.byKey(moneyStartingButtonKey));
-    expect(find.text('Rp350.000'), findsNWidgets(2));
+  testWidgets('keterangan grafik tidak bergeser saat bulan diganti', (
+    tester,
+  ) async {
+    final h = await MoneyHarness.pump(
+      tester,
+      seed: (db) => seedEntry(db, 'gaji', 1050000, DateTime(2026, 12, 27, 9)),
+      size: const Size(700, 1600),
+    );
+    await h.tap(find.text('Rekap'));
+    double left() => tester.getTopLeft(find.text('Keluar').last).dx;
+    final before = left();
+    await h.tap(find.byKey(moneyChartMonthKey(DateTime(2026, 11))));
+    expect(left(), before);
     await h.dispose();
   });
 

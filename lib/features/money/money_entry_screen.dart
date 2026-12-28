@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/money_format.dart';
 import '../../core/utils/money_labels.dart';
@@ -360,9 +361,15 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
               child: Column(
                 children: [
                   kinds,
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                    child: grid,
+                  AnimatedSize(
+                    duration: context.motion(AppMotion.base),
+                    curve: AppMotion.easeStandard,
+                    alignment: Alignment.topCenter,
+                    clipBehavior: Clip.none,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                      child: grid,
+                    ),
                   ),
                   pad,
                 ],

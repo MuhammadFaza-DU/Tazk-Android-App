@@ -7,6 +7,7 @@ import 'package:tazk/core/motion/slide_switcher.dart';
 import 'package:tazk/core/motion/sliding_pill.dart';
 import 'package:tazk/core/motion/swap_text.dart';
 import 'package:tazk/core/motion/touch_surface.dart';
+import 'package:tazk/core/motion/wave.dart';
 import 'package:tazk/core/theme/app_motion.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_dialog.dart';
@@ -71,7 +72,7 @@ class _OpenerState extends State<_Opener> {
 
 Rect _growth(WidgetTester tester) {
   final clip = tester.widget<ClipRRect>(find.byKey(pageGrowthKey));
-  return clip.clipper!.getClip(const Size(800, 600)).outerRect;
+  return clip.clipper!.getClip(const Size(800, 500)).outerRect;
 }
 
 NavigatorState _nav(WidgetTester tester) =>
@@ -95,7 +96,7 @@ void main() {
       expect(midway.height, lessThan(600));
 
       await tester.pumpAndSettle();
-      expect(_growth(tester), const Rect.fromLTWH(0, 0, 800, 600));
+      expect(_growth(tester), const Rect.fromLTWH(0, 0, 800, 500));
     });
 
     testWidgets('turns back from where it is when closed halfway', (
@@ -239,6 +240,113 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Hari 3'), findsOneWidget);
       expect(find.text('Hari 2'), findsNothing);
+    });
+
+    /// A view of a given height inside a card, with something below it.
+    Widget card(int order, double height) => _app(
+      Scaffold(
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SlideSwitcher(
+              order: order,
+              child: SizedBox(
+                height: height,
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Wave(child: Text('Isi $order')),
+                ),
+              ),
+            ),
+            const Text('Bawah'),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('gives the view the full width', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: ListView(
+              children: const [
+                SlideSwitcher(order: 0, child: Column(children: [Text('Isi')])),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(tester.getCenter(find.text('Isi')).dx, closeTo(400, .5));
+    });
+
+    testWidgets('sets off from where everything was', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: ListView(
+              children: const [
+                SlideSwitcher(order: 0, child: Column(children: [Text('Isi')])),
+              ],
+            ),
+          ),
+        ),
+      );
+      final before = tester.getTopLeft(find.text('Isi'));
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: ListView(
+              children: const [
+                SlideSwitcher(order: 1, child: Column(children: [Text('Baru')])),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(tester.getTopLeft(find.text('Isi')), before);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('moves what is below along with the height', (tester) async {
+      double below() => tester.getTopLeft(find.text('Bawah')).dy;
+
+      await tester.pumpWidget(card(1, 100));
+      await tester.pumpWidget(card(2, 300));
+      expect(below(), 100);
+      await tester.pump(AppMotion.base ~/ 5);
+      expect(below(), inExclusiveRange(100, 300));
+
+      // Back again halfway: from where it is, not from either end.
+      final halfway = below();
+      await tester.pumpWidget(card(1, 100));
+      expect(below(), closeTo(halfway, .5));
+      await tester.pumpAndSettle();
+      expect(below(), 100);
+    });
+
+    testWidgets('changes height at once with reduced motion', (tester) async {
+      Widget still(int order, double height) => _app(
+        still: true,
+        Column(
+          children: [
+            SlideSwitcher(order: order, child: SizedBox(height: height)),
+            const Text('Bawah'),
+          ],
+        ),
+      );
+      await tester.pumpWidget(still(1, 100));
+      await tester.pumpWidget(still(2, 300));
+      expect(tester.getTopLeft(find.text('Bawah')).dy, 300);
+    });
+
+    testWidgets('its rows do not jump when switched halfway', (tester) async {
+      await tester.pumpWidget(card(1, 500));
+      await tester.pumpWidget(card(2, 500));
+      await tester.pump(AppMotion.base ~/ 6);
+      final before = tester.getTopLeft(find.text('Isi 2')).dx;
+      await tester.pumpWidget(card(3, 500));
+      expect(tester.getTopLeft(find.text('Isi 2')).dx, closeTo(before, .5));
+      await tester.pumpAndSettle();
     });
   });
 

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tazk/core/widgets/app_scaffold.dart';
 import 'package:tazk/core/widgets/completion_checkbox.dart';
+import 'package:tazk/core/widgets/empty_state.dart';
 import 'package:tazk/core/widgets/leave_guard.dart';
 import 'package:tazk/core/widgets/search_header.dart';
 import 'package:tazk/core/widgets/skeleton_list.dart';
@@ -190,6 +191,11 @@ void main() {
   testWidgets('without tasks there is a way to add one', (tester) async {
     final app = await AppHarness.pump(tester, const TasksScreen());
     expect(find.text('Belum ada tugas'), findsOneWidget);
+    // In the middle, like the empty Habits tab.
+    expect(
+      tester.getCenter(find.byType(EmptyState)).dy,
+      moreOrLessEquals(tester.getCenter(find.byType(ListView)).dy, epsilon: 1),
+    );
     await app.tap(find.text('Tambah tugas'));
     expect(find.byType(TaskFormScreen), findsOneWidget);
     await app.close();

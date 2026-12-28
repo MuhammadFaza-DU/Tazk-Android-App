@@ -13,15 +13,16 @@ void main() {
     expect(formatMoney(kMoneyMaxAmount, 'id'), 'Rp9.999.999.999');
   });
 
-  test('rupiah ringkas naik satuan tepat di batasnya', () {
+  test('rupiah ringkas memuat dua desimal tanpa dibulatkan', () {
     expect(formatMoneyShort(999999, 'id'), 'Rp999.999');
     expect(formatMoneyShort(1000000, 'id'), 'Rp1 jt');
-    expect(formatMoneyShort(1096000, 'id'), 'Rp1,1 jt');
-    expect(formatMoneyShort(1096000, 'en'), 'Rp1.1M');
-    expect(formatMoneyShort(999949999, 'id'), 'Rp999,9 jt');
-    expect(formatMoneyShort(999950000, 'id'), 'Rp1 M');
-    expect(formatMoneyShort(7847067891, 'id'), 'Rp7,8 M');
-    expect(formatMoneyShort(7847067891, 'en'), 'Rp7.8B');
+    expect(formatMoneyShort(1050000, 'id'), 'Rp1,05 jt');
+    expect(formatMoneyShort(1050000, 'en'), 'Rp1.05M');
+    expect(formatMoneyShort(1099999, 'id'), 'Rp1,09 jt');
+    expect(formatMoneyShort(999999999, 'id'), 'Rp999,99 jt');
+    expect(formatMoneyShort(1000000000, 'id'), 'Rp1 M');
+    expect(formatMoneyShort(7847067891, 'id'), 'Rp7,84 M');
+    expect(formatMoneyShort(7847067891, 'en'), 'Rp7.84B');
     expect(formatMoneyShort(1234500000000, 'id'), 'Rp1.234,5 M');
     expect(formatMoneyShort(-2500000, 'id'), '−Rp2,5 jt');
   });

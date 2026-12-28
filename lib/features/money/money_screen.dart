@@ -26,13 +26,11 @@ import 'money_entries.dart';
 import 'money_entry_screen.dart';
 import 'money_icon.dart';
 import 'money_recap.dart';
-import 'money_starting_sheet.dart';
 
 export 'money_entries.dart' show moneyEntryKey;
 
 const Key moneyAddButtonKey = ValueKey('money-add');
 const Key moneyBalanceKey = ValueKey('money-balance');
-const Key moneyStartingButtonKey = ValueKey('money-starting');
 const Key moneyPreviousMonthKey = ValueKey('money-previous-month');
 const Key moneyNextMonthKey = ValueKey('money-next-month');
 const Key moneyMonthLabelKey = ValueKey('money-month');
@@ -69,7 +67,6 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
   void _retry() {
     ref.invalidate(moneyEntriesProvider);
     ref.invalidate(moneyBalanceProvider);
-    ref.invalidate(moneyStartingBalanceProvider);
     ref.invalidate(moneyCustomCategoriesProvider);
   }
 
@@ -79,10 +76,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     final shown = ref.watch(moneyEntriesProvider);
     final balance = ref.watch(moneyBalanceProvider);
     final custom = ref.watch(moneyCustomCategoriesProvider);
-    // The starting sheet reads this one, so it has to be loaded before the
-    // button that opens the sheet appears.
-    final starting = ref.watch(moneyStartingBalanceProvider);
-    final all = [shown, balance, custom, starting];
+    final all = [shown, balance, custom];
     final failed = all.any((value) => value.hasError);
     final ready = all.every((value) => value.hasValue);
     final searching = _query.isNotEmpty && ready && !failed;
@@ -277,33 +271,28 @@ class _MonthRow extends ConsumerWidget {
           child: TouchSurface(
             child: Material(
               type: MaterialType.transparency,
-              child: InkWell(
-                key: moneyMonthLabelKey,
-                onTap: pick,
-                borderRadius: BorderRadius.circular(10),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: SwapText(
-                            l10n.monthAndYear(month),
-                            maxLines: 2,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.labelLarge
-                                ?.copyWith(color: colors.ink),
-                          ),
+              child: Semantics(
+                button: true,
+                hint: l10n.moneyPickMonth,
+                child: InkWell(
+                  key: moneyMonthLabelKey,
+                  onTap: pick,
+                  borderRadius: BorderRadius.circular(10),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: SwapText(
+                          l10n.monthAndYear(month),
+                          maxLines: 2,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(color: colors.ink),
                         ),
-                        Icon(
-                          Icons.expand_more_rounded,
-                          size: 20,
-                          color: colors.ink,
-                          semanticLabel: l10n.moneyPickMonth,
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -401,43 +390,15 @@ class _Hero extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Semantics(
-                  button: true,
-                  label: '$label. ${l10n.moneyStartingAction}',
-                  excludeSemantics: true,
-                  onTap: () => showMoneyStartingSheet(context, ref),
-                  child: TouchSurface(
-                    radius: 24,
-                    child: InkWell(
-                      key: moneyStartingButtonKey,
-                      onTap: () => showMoneyStartingSheet(context, ref),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: SwapText(
-                                  label,
-                                  maxLines: null,
-                                  style: textTheme.labelLarge?.money.copyWith(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                    color: colors.onPrimary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Icon(
-                                Icons.edit_outlined,
-                                size: 18,
-                                color: colors.onPrimary,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+                  child: SwapText(
+                    label,
+                    maxLines: null,
+                    style: textTheme.labelLarge?.money.copyWith(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: colors.onPrimary,
                     ),
                   ),
                 ),

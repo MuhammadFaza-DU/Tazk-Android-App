@@ -7,21 +7,24 @@ import '../../data/models/money.dart';
 String formatMoney(int amount, String languageCode) =>
     '${amount < 0 ? '−' : ''}Rp${groupDigits(amount.abs(), languageCode)}';
 
-/// Compact form for tight spots such as the donut: `Rp1,7 jt`, `Rp2,4 M`
-/// (Indonesian) or `Rp1.7M`, `Rp2.4B` (English). Below a million it is exact.
+/// Compact form for tight spots such as the donut: `Rp1,05 jt`, `Rp2,4 M`
+/// (Indonesian) or `Rp1.05M`, `Rp2.4B` (English). Below a million it is exact.
+/// Never rounded: digits past the second decimal are left out.
 String formatMoneyShort(int amount, String languageCode) {
   final english = languageCode == 'en';
   final abs = amount.abs();
-  // Round to one decimal first, so 999.960.000 becomes 1 M, not 1.000 jt.
-  final millionTenths = (abs / 100000).round();
   if (abs < 1000000) return formatMoney(amount, languageCode);
 
-  final (tenths, unit) = millionTenths >= 10000
-      ? ((abs / 100000000).round(), english ? 'B' : ' M')
-      : (millionTenths, english ? 'M' : ' jt');
-  final whole = groupDigits(tenths ~/ 10, languageCode);
-  final decimal = tenths % 10 == 0 ? '' : '${english ? '.' : ','}${tenths % 10}';
-  return '${amount < 0 ? '−' : ''}Rp$whole$decimal$unit';
+  final (hundredths, unit) = abs < 1000000000
+      ? (abs ~/ 10000, english ? 'M' : ' jt')
+      : (abs ~/ 10000000, english ? 'B' : ' M');
+  final whole = groupDigits(hundredths ~/ 100, languageCode);
+  final decimals = (hundredths % 100)
+      .toString()
+      .padLeft(2, '0')
+      .replaceFirst(RegExp(r'0+$'), '');
+  final point = decimals.isEmpty ? '' : (english ? '.' : ',');
+  return '${amount < 0 ? '−' : ''}Rp$whole$point$decimals$unit';
 }
 
 String groupDigits(int value, String languageCode) {

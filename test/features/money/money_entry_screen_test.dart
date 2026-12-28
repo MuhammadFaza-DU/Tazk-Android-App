@@ -56,6 +56,22 @@ void main() {
     ]);
   }
 
+  testWidgets('papan angka tidak meloncat saat jenis diganti di layar pendek', (
+    tester,
+  ) async {
+    final h = await MoneyHarness.pump(tester, size: const Size(844, 360));
+    await h.tap(find.byKey(moneyAddButtonKey));
+    double top() => tester.getTopLeft(find.byKey(moneyAmountKey)).dy;
+    final before = top();
+    await tester.tap(find.text('Uang masuk').hitTestable());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 8));
+    expect(top(), moreOrLessEquals(before, epsilon: 6));
+    await h.settle();
+    expect(top(), lessThan(before - 40));
+    await h.dispose();
+  });
+
   testWidgets('tombol simpan menyebut apa yang kurang, lalu mencatat dan bisa '
       'diurungkan', (tester) async {
     final h = await MoneyHarness.pump(tester);

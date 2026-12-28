@@ -179,9 +179,6 @@ Future<void> _seedRich(AppDatabase db) async {
         note: const Value('Pesanan "A" & B'),
         createdAt: Value(DateTime(2026, 11, 2, 9)),
       ));
-  await db.into(db.moneySettings).insert(
-        const MoneySettingsCompanion(startingBalance: Value(350000)),
-      );
 }
 
 /// Small pre-existing state so "unchanged" means "not wiped", not "still empty".
@@ -412,10 +409,13 @@ void main() {
         final before = await _dump(target);
 
         final data = _dataOf(envelope);
-        final rows = _rowsOf(data, table);
+        // Only backups from before 2.7.1 have money settings.
+        final row = table == 'moneySettings'
+            ? {'id': 1, 'startingBalance': 350000}
+            : _rowsOf(data, table).single;
         data[table] = [
-          ...rows,
-          Map<String, dynamic>.from(rows.single)..['id'] = 99,
+          row,
+          Map<String, dynamic>.from(row)..['id'] = 99,
         ];
 
         await expectLater(
@@ -501,6 +501,27 @@ void main() {
       expect(await target.select(target.moneySettings).get(), isEmpty);
       final profile = (await target.select(target.userProfile).get()).single;
       expect(profile.createdAt, DateTime(2026, 7, 12));
+    });
+
+    test('turns the starting money of an older backup into an entry',
+        () async {
+      final source = _newDb();
+      final target = _newDb();
+      await _seedRich(source);
+      final envelope = _decode(await BackupRepository(source).exportBackupJson());
+      final data = _dataOf(envelope)
+        ..['moneySettings'] = [
+          {'id': 1, 'startingBalance': 350000},
+        ];
+      final before = _rowsOf(data, 'moneyEntries').length;
+
+      await BackupRepository(target).importBackupJson(_encode(envelope, data));
+
+      final entries = await target.select(target.moneyEntries).get();
+      expect(entries, hasLength(before + 1));
+      expect(entries.last.amount, 350000);
+      expect(entries.last.isIncome, isTrue);
+      expect(await target.select(target.moneySettings).get(), isEmpty);
     });
 
     test('importWouldDropMoney only warns when money would really be lost',

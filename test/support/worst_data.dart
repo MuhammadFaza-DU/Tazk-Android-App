@@ -109,11 +109,13 @@ Future<void> seedWorstData(AppDatabase db) async {
     }
   }
   await db
-      .into(db.moneySettings)
-      .insertOnConflictUpdate(
-        const MoneySettingsCompanion(
-          id: Value(1),
-          startingBalance: Value(-987654321),
+      .into(db.moneyEntries)
+      .insert(
+        MoneyEntriesCompanion.insert(
+          category: 'lain',
+          isIncome: false,
+          amount: 987654321,
+          occurredAt: DateTime(2020, 1, 1),
         ),
       );
   await db

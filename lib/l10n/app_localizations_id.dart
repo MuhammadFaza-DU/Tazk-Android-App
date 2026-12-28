@@ -1051,17 +1051,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get moneyEmptyBody =>
-      'Mulai dari yang terakhir kamu beli. Cukup kategori dan nominal.';
-
-  @override
-  String get moneyStartingAction => 'Isi uang awal';
-
-  @override
-  String get moneyStartingTitle => 'Uang awal';
-
-  @override
-  String get moneyStartingBody =>
-      'Uang yang kamu punya sebelum mulai mencatat. Dipakai untuk menghitung sisa uang.';
+      'Catat uang yang kamu punya sekarang atau yang terakhir kamu beli. Cukup kategori dan nominal.';
 
   @override
   String get moneyRecapOutTitle => 'Uang habis ke mana';

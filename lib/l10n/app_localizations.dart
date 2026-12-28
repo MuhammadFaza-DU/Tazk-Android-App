@@ -2000,26 +2000,8 @@ abstract class AppLocalizations {
   /// No description provided for @moneyEmptyBody.
   ///
   /// In id, this message translates to:
-  /// **'Mulai dari yang terakhir kamu beli. Cukup kategori dan nominal.'**
+  /// **'Catat uang yang kamu punya sekarang atau yang terakhir kamu beli. Cukup kategori dan nominal.'**
   String get moneyEmptyBody;
-
-  /// No description provided for @moneyStartingAction.
-  ///
-  /// In id, this message translates to:
-  /// **'Isi uang awal'**
-  String get moneyStartingAction;
-
-  /// No description provided for @moneyStartingTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Uang awal'**
-  String get moneyStartingTitle;
-
-  /// No description provided for @moneyStartingBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Uang yang kamu punya sebelum mulai mencatat. Dipakai untuk menghitung sisa uang.'**
-  String get moneyStartingBody;
 
   /// No description provided for @moneyRecapOutTitle.
   ///

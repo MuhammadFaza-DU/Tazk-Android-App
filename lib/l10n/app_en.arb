@@ -403,10 +403,7 @@
       }
     }
   },
-  "moneyEmptyBody": "Start with the last thing you bought. A category and an amount is enough.",
-  "moneyStartingAction": "Set starting money",
-  "moneyStartingTitle": "Starting money",
-  "moneyStartingBody": "The money you had before you started tracking. It is used to work out what you have left.",
+  "moneyEmptyBody": "Add the money you have now or the last thing you bought. A category and an amount is enough.",
   "moneyRecapOutTitle": "Where your money goes",
   "moneyRecapInTitle": "Where your money comes from",
   "moneyRecapTotal": "{month} total",

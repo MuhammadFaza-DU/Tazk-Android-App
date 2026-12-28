@@ -1060,17 +1060,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moneyEmptyBody =>
-      'Start with the last thing you bought. A category and an amount is enough.';
-
-  @override
-  String get moneyStartingAction => 'Set starting money';
-
-  @override
-  String get moneyStartingTitle => 'Starting money';
-
-  @override
-  String get moneyStartingBody =>
-      'The money you had before you started tracking. It is used to work out what you have left.';
+      'Add the money you have now or the last thing you bought. A category and an amount is enough.';
 
   @override
   String get moneyRecapOutTitle => 'Where your money goes';

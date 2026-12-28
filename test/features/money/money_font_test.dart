@@ -1,11 +1,9 @@
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tazk/core/theme/app_typography.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/features/money/money_keypad.dart';
 import 'package:tazk/features/money/money_screen.dart';
-import 'package:tazk/features/money/money_starting_sheet.dart';
 
 import 'money_harness.dart';
 
@@ -36,9 +34,6 @@ void main() {
   }
 
   Future<void> seed(AppDatabase db) async {
-    await db.into(db.moneySettings).insert(
-          const MoneySettingsCompanion(startingBalance: Value(100000)),
-        );
     await seedEntry(db, 'gaji', 50000, moneyTestNow);
     await seedEntry(db, 'makan', 20000, moneyTestNow);
   }
@@ -81,24 +76,6 @@ void main() {
       ),
     );
     expect(digit.style?.fontFamily, AppTypography.titleFont);
-    await h.dispose();
-  });
-
-  testWidgets('isian uang awal memakai font judul, termasuk contohnya',
-      (tester) async {
-    final h = await MoneyHarness.pump(tester);
-    await h.tap(find.byKey(moneyStartingButtonKey));
-    final field = tester.widget<EditableText>(
-      find.descendant(
-        of: find.byKey(moneyStartingFieldKey),
-        matching: find.byType(EditableText),
-      ),
-    );
-    expect(field.style.fontFamily, AppTypography.titleFont);
-    expect(
-      painted(tester).lastWhere((t) => t.$1 == 'Rp0').$2,
-      AppTypography.titleFont,
-    );
     await h.dispose();
   });
 }

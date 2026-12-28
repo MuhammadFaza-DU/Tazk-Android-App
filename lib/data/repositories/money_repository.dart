@@ -12,8 +12,7 @@ bool _sameDay(DateTime a, DateTime b) =>
 bool moneyEntryHasTime(MoneyEntry entry) =>
     _sameDay(entry.occurredAt, entry.createdAt);
 
-/// Data layer for money tracking: entries, the starting balance, and the
-/// user's own categories.
+/// Data layer for money tracking: entries and the user's own categories.
 class MoneyRepository {
   MoneyRepository(this._db, {DateTime Function()? clock, this.onChanged})
       : _clock = clock ?? DateTime.now;
@@ -26,39 +25,20 @@ class MoneyRepository {
 
   // ---------------------------------------------------------------- balance
 
-  /// Starting balance plus everything recorded up to the end of [month].
+  /// Everything recorded up to the end of [month].
   Stream<int> watchBalance(DateTime month) {
     return _db
         .customSelect(
           'SELECT '
-          'COALESCE((SELECT starting_balance FROM money_settings LIMIT 1), 0) + '
           'COALESCE((SELECT SUM(CASE WHEN is_income THEN amount ELSE -amount END) '
           'FROM money_entries WHERE occurred_at < ?), 0) AS balance',
           variables: [
             Variable<DateTime>(DateTime(month.year, month.month + 1)),
           ],
-          readsFrom: {_db.moneyEntries, _db.moneySettings},
+          readsFrom: {_db.moneyEntries},
         )
         .watchSingle()
         .map((row) => row.read<int>('balance'));
-  }
-
-  Stream<int> watchStartingBalance() {
-    return _db
-        .select(_db.moneySettings)
-        .watchSingleOrNull()
-        .map((row) => row?.startingBalance ?? 0);
-  }
-
-  Future<void> setStartingBalance(int amount) async {
-    if (amount < 0 || amount > kMoneyMaxAmount) {
-      throw ArgumentError.value(amount, 'amount', 'Out of range');
-    }
-    await _db.transaction(() async {
-      final row = MoneySettingsCompanion(startingBalance: Value(amount));
-      final updated = await _db.update(_db.moneySettings).write(row);
-      if (updated == 0) await _db.into(_db.moneySettings).insert(row);
-    });
   }
 
   // ---------------------------------------------------------------- entries
@@ -117,14 +97,6 @@ class MoneyRepository {
           ),
       ];
     });
-  }
-
-  /// Oldest entry, which bounds how far back the month picker goes.
-  Stream<DateTime?> watchFirstEntryAt() {
-    final first = _db.moneyEntries.occurredAt.min();
-    return (_db.selectOnly(_db.moneyEntries)..addColumns([first]))
-        .watchSingle()
-        .map((row) => row.read(first));
   }
 
   Future<MoneyEntry> addEntry({

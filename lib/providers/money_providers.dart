@@ -41,14 +41,6 @@ final moneyBalanceProvider = StreamProvider<int>((ref) {
       .watchBalance(ref.watch(moneyMonthProvider));
 });
 
-final moneyStartingBalanceProvider = StreamProvider<int>((ref) {
-  return ref.watch(moneyRepositoryProvider).watchStartingBalance();
-});
-
-final moneyFirstEntryProvider = StreamProvider<DateTime?>((ref) {
-  return ref.watch(moneyRepositoryProvider).watchFirstEntryAt();
-});
-
 /// Last month of the six-month chart: the current one, or the month on screen
 /// once that is too old to fit.
 final moneyTotalsEndProvider = Provider<DateTime>((ref) {

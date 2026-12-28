@@ -313,7 +313,7 @@ class _Donut extends StatelessWidget {
   final int total;
   final String label;
 
-  static const double _size = 188;
+  static const double _size = 208;
   static const int _named = 5;
 
   @override
@@ -354,7 +354,7 @@ class _Donut extends StatelessWidget {
           child: Center(
             child: SizedBox(
               // Narrower than the hole, so large text stays off the ring.
-              width: 92,
+              width: 112,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -416,7 +416,7 @@ class _DonutPainter extends CustomPainter {
 
   final List<(Color, double)> slices;
 
-  static const double _radius = 70;
+  static const double _radius = 81;
   static const double _gap = 4 / _radius;
 
   @override
@@ -427,7 +427,7 @@ class _DonutPainter extends CustomPainter {
     );
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 28;
+      ..strokeWidth = 26;
     var start = -math.pi / 2;
     for (final (color, share) in slices) {
       if (share <= 0) continue;
@@ -600,23 +600,29 @@ class _SixMonths extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 16,
-            runSpacing: 4,
-            children: [
-              _legend(
-                context,
-                palette.barIn,
-                l10n.moneyKindIn,
-                formatMoney(selected.income, l10n.localeName),
-              ),
-              _legend(
-                context,
-                palette.barOut,
-                l10n.moneyKindOut,
-                formatMoney(selected.expense, l10n.localeName),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, box) => Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                for (final (color, label, amount) in [
+                  (palette.barIn, l10n.moneyKindIn, selected.income),
+                  (palette.barOut, l10n.moneyKindOut, selected.expense),
+                ])
+                  // Half each, so one amount does not push the other around.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: (box.maxWidth - 12) / 2,
+                    ),
+                    child: _legend(
+                      context,
+                      color,
+                      label,
+                      formatMoney(amount, l10n.localeName),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),

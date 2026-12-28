@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,8 +76,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             ),
           ),
         ),
-        AsyncValue(:final value?) => _list(
-          searching ? _found(value, l10n) : _grouped(value, l10n),
+        AsyncValue(:final value?) => LayoutBuilder(
+          builder: (context, box) => _list(
+            searching
+                ? _found(value, l10n)
+                : _grouped(value, l10n, height: box.maxHeight),
+          ),
         ),
         // A search answers within a frame or two. No skeleton in between.
         _ when searching => _list(const []),
@@ -111,7 +117,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     ),
   );
 
-  List<GlideItem> _grouped(List<Task> tasks, AppLocalizations l10n) {
+  List<GlideItem> _grouped(
+    List<Task> tasks,
+    AppLocalizations l10n, {
+    required double height,
+  }) {
     final colors = context.colors;
     final today = ref.watch(currentDateProvider);
     final tomorrow = DateTime(today.year, today.month, today.day + 1);
@@ -131,13 +141,19 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       return [
         GlideItem(
           const ValueKey('empty'),
-          EmptyState(
-            mascot: 'otter-sleep',
-            title: l10n.stateEmptyTasksTitle,
-            message: l10n.stateEmptyTasksSubtitle,
-            action: AppButton.primary(
-              label: l10n.stateEmptyTasksAction,
-              onPressed: () => openTaskForm(context),
+          Container(
+            // The list leaves 24 below, so 24 above puts this in the middle.
+            padding: const EdgeInsets.only(top: 24),
+            constraints: BoxConstraints(minHeight: math.max(0, height - 24)),
+            alignment: Alignment.center,
+            child: EmptyState(
+              mascot: 'otter-sleep',
+              title: l10n.stateEmptyTasksTitle,
+              message: l10n.stateEmptyTasksSubtitle,
+              action: AppButton.primary(
+                label: l10n.stateEmptyTasksAction,
+                onPressed: () => openTaskForm(context),
+              ),
             ),
           ),
         ),

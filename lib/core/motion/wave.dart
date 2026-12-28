@@ -1,9 +1,9 @@
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A view on its way in: how far along it is, and the side it comes from
-/// (1 for the right, -1 for the left, 0 when it does not move).
-typedef WaveSource = ({Animation<double> progress, int side});
+/// A view on its way: how far along it is, and how far its rows trail behind
+/// at the start (1 on the right, -1 on the left, 0 when they do not).
+typedef WaveSource = ({Animation<double> progress, double side});
 
 /// Tells the rows of an arriving view how far along it is. A view inside
 /// another one passes on both movements.
@@ -16,7 +16,7 @@ class WaveScope extends StatelessWidget {
   });
 
   final Animation<double> progress;
-  final int side;
+  final double side;
   final Widget child;
 
   static List<WaveSource> of(BuildContext context) =>

@@ -554,10 +554,7 @@
       }
     }
   },
-  "moneyEmptyBody": "Mulai dari yang terakhir kamu beli. Cukup kategori dan nominal.",
-  "moneyStartingAction": "Isi uang awal",
-  "moneyStartingTitle": "Uang awal",
-  "moneyStartingBody": "Uang yang kamu punya sebelum mulai mencatat. Dipakai untuk menghitung sisa uang.",
+  "moneyEmptyBody": "Catat uang yang kamu punya sekarang atau yang terakhir kamu beli. Cukup kategori dan nominal.",
   "moneyRecapOutTitle": "Uang habis ke mana",
   "moneyRecapInTitle": "Uang datang dari mana",
   "moneyRecapTotal": "Total {month}",

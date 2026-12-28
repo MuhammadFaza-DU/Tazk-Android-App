@@ -247,34 +247,28 @@ class _WeekHeader extends StatelessWidget {
           child: TouchSurface(
             child: Material(
               type: MaterialType.transparency,
-              child: InkWell(
-                key: habitsWeekLabelKey,
-                onTap: onPick,
-                borderRadius: BorderRadius.circular(10),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Flexible(
-                        child: SwapText(
-                          l10n.weekRange(
-                            l10n.dayAndMonth(monday),
-                            l10n.dayAndMonth(sunday),
-                          ),
-                          maxLines: 2,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelLarge
-                              ?.copyWith(color: colors.ink),
+              child: Semantics(
+                button: true,
+                hint: l10n.pickDate,
+                child: InkWell(
+                  key: habitsWeekLabelKey,
+                  onTap: onPick,
+                  borderRadius: BorderRadius.circular(10),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Center(
+                      heightFactor: 1,
+                      child: SwapText(
+                        l10n.weekRange(
+                          l10n.dayAndMonth(monday),
+                          l10n.dayAndMonth(sunday),
                         ),
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(color: colors.ink),
                       ),
-                      Icon(
-                        Icons.expand_more_rounded,
-                        size: 20,
-                        color: colors.ink,
-                        semanticLabel: l10n.pickDate,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),

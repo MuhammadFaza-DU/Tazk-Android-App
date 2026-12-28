@@ -41,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -147,8 +147,40 @@ class AppDatabase extends _$AppDatabase {
                 'AND created_at >= (SELECT MIN(date) FROM habit_logs '
                 'WHERE habit_id = habits.id AND is_completed = 1) + 86400;');
           }
+          if (from < 12) await startingMoneyToEntry();
         },
       );
+
+  /// Up to 2.7.0 the money from before the first entry was kept apart, and so
+  /// it also filled every month before that entry. It becomes an entry on the
+  /// same day, or today if there is none.
+  Future<void> startingMoneyToEntry() async {
+    final setting = await select(moneySettings).getSingleOrNull();
+    if (setting == null) return;
+    if (setting.startingBalance > 0) {
+      final day = moneyEntries.occurredAt.min();
+      final first = await (selectOnly(moneyEntries)..addColumns([day]))
+          .map((row) => row.read(day))
+          .getSingle();
+      final language = await (selectOnly(appSettings)
+            ..addColumns([appSettings.language])
+            ..limit(1))
+          .map((row) => row.readWithConverter(appSettings.language))
+          .getSingleOrNull();
+      final now = DateTime.now();
+      await into(moneyEntries).insert(MoneyEntriesCompanion.insert(
+        category: 'masuklain',
+        isIncome: true,
+        amount: setting.startingBalance,
+        occurredAt: first ?? now,
+        note: Value(
+          language == AppLanguage.english ? 'Starting money' : 'Uang awal',
+        ),
+        createdAt: Value(now),
+      ));
+    }
+    await delete(moneySettings).go();
+  }
 
   Future<void> _createTableIfMissing(
     Migrator migrator,

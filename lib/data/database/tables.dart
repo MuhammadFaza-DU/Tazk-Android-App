@@ -199,7 +199,8 @@ class MoneyCategories extends Table {
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
 }
 
-/// Single row, like `AppSettings`.
+/// Empty since 2.7.1. Older databases and backups still bring a row along,
+/// which `AppDatabase.startingMoneyToEntry` turns into an entry.
 @DataClassName('MoneySetting')
 class MoneySettings extends Table {
   IntColumn get id => integer().autoIncrement()();

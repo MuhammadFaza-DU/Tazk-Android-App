@@ -11,7 +11,6 @@ import '../../core/theme/money_palette.dart';
 import '../../core/utils/day_label.dart';
 import '../../core/utils/money_format.dart';
 import '../../core/utils/money_labels.dart';
-import '../../core/widgets/app_button.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/group_heading.dart';
@@ -23,7 +22,6 @@ import '../../providers/current_date_provider.dart';
 import '../../providers/money_providers.dart';
 import 'money_entry_screen.dart';
 import 'money_icon.dart';
-import 'money_starting_sheet.dart';
 
 Key moneyEntryKey(int id) => ValueKey('money-entry-$id');
 
@@ -187,9 +185,6 @@ class _Empty extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
-    final first = ref.watch(moneyFirstEntryProvider);
-    final starting = ref.watch(moneyStartingBalanceProvider).valueOrNull;
-    final isBrandNew = first.hasValue && first.value == null && starting == 0;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 28, 12, 0),
@@ -210,14 +205,6 @@ class _Empty extends ConsumerWidget {
               color: context.colors.inkMuted,
             ),
           ),
-          if (isBrandNew) ...[
-            const SizedBox(height: 16),
-            AppButton.secondary(
-              label: l10n.moneyStartingAction,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              onPressed: () => showMoneyStartingSheet(context, ref),
-            ),
-          ],
         ],
       ),
     );

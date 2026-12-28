@@ -42,16 +42,15 @@ void main() {
   });
 
   group('sisa uang', () {
-    test('terbawa lintas bulan dan tahun, termasuk uang awal', () async {
-      await repo.setStartingBalance(350000);
+    test('terbawa lintas bulan dan tahun, dan kosong sebelum catatan pertama', () async {
       await add('kiriman', 1200000, DateTime(2025, 12, 31));
       await add('makan', 200000, DateTime(2026, 11, 30));
       await add('kos', 650000, DateTime(2026, 12, 2));
 
-      expect(await repo.watchBalance(DateTime(2025, 11)).first, 350000);
-      expect(await repo.watchBalance(DateTime(2025, 12)).first, 1550000);
-      expect(await repo.watchBalance(DateTime(2026, 11)).first, 1350000);
-      expect(await repo.watchBalance(DateTime(2026, 12)).first, 700000);
+      expect(await repo.watchBalance(DateTime(2025, 11)).first, 0);
+      expect(await repo.watchBalance(DateTime(2025, 12)).first, 1200000);
+      expect(await repo.watchBalance(DateTime(2026, 11)).first, 1000000);
+      expect(await repo.watchBalance(DateTime(2026, 12)).first, 350000);
     });
 
     test('boleh minus', () async {
@@ -67,13 +66,6 @@ void main() {
         await repo.watchBalance(DateTime(2026, 12)).first,
         3 * kMoneyMaxAmount,
       );
-    });
-
-    test('mengganti uang awal tidak membuat baris kedua', () async {
-      await repo.setStartingBalance(1);
-      await repo.setStartingBalance(2);
-      expect(await db.select(db.moneySettings).get(), hasLength(1));
-      expect(await repo.watchStartingBalance().first, 2);
     });
   });
 
@@ -163,14 +155,6 @@ void main() {
     expect(totals[1].expense, 200);
     expect(totals[2].income + totals[2].expense, 0);
     expect(totals.last.expense, 70);
-  });
-
-  test('bulan pertama mengikuti catatan paling lama', () async {
-    expect(await repo.watchFirstEntryAt().first, isNull);
-    await add('makan', 1, now);
-    await add('makan', 1, DateTime(2024, 2, 3));
-    final first = await repo.watchFirstEntryAt().first;
-    expect((first!.year, first.month), (2024, 2));
   });
 
   group('kategori sendiri', () {

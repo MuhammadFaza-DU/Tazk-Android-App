@@ -172,7 +172,13 @@ class StatsScreen extends ConsumerWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _StatRow(l10n: l10n, period: period, summary: summary),
+                AnimatedSize(
+                  duration: context.motion(AppMotion.base),
+                  curve: AppMotion.easeStandard,
+                  alignment: Alignment.topCenter,
+                  clipBehavior: Clip.none,
+                  child: _StatRow(l10n: l10n, period: period, summary: summary),
+                ),
                 const SizedBox(height: _blockGap),
                 _XpCard(xp: xp, xpTitle: _xpTitle(period, l10n), l10n: l10n),
                 const SizedBox(height: _blockGap),
@@ -376,34 +382,29 @@ class _XpCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12), // spacing.md
-          AnimatedSize(
-            duration: context.motion(AppMotion.base),
-            curve: AppMotion.easeStandard,
-            alignment: Alignment.topCenter,
-            child: ClipRect(
-              clipper: const _InsideCard(),
-              child: SlideSwitcher(
-                // Dari datanya, yang datang sedikit sesudah periodenya dipilih.
-                order: const {7: 0, 30: 1, 12: 2}[xp.length] ?? 0,
-                child: allZero
-                    ? Text(
-                        l10n.statsXpEmpty,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.inkMuted,
-                        ),
-                      )
-                    : BarChart(
-                        key: statsBarChartKey,
-                        data: [
-                          for (final b in xp)
-                            BarDatum(
-                              label: b.label(l10n.localeName),
-                              value: b.value,
-                              highlight: b.isToday,
-                            ),
-                        ],
+          ClipRect(
+            clipper: const _InsideCard(),
+            child: SlideSwitcher(
+              // Dari datanya, yang datang sedikit sesudah periodenya dipilih.
+              order: const {7: 0, 30: 1, 12: 2}[xp.length] ?? 0,
+              child: allZero
+                  ? Text(
+                      l10n.statsXpEmpty,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.inkMuted,
                       ),
-              ),
+                    )
+                  : BarChart(
+                      key: statsBarChartKey,
+                      data: [
+                        for (final b in xp)
+                          BarDatum(
+                            label: b.label(l10n.localeName),
+                            value: b.value,
+                            highlight: b.isToday,
+                          ),
+                      ],
+                    ),
             ),
           ),
         ],

@@ -443,7 +443,7 @@ void main() {
       expect(taskCategoryKey.read<String>('on_delete'), 'SET NULL');
 
       final versionRow = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 11);
+      expect(versionRow.read<int>('user_version'), db.schemaVersion);
 
       // The enum order is the stored contract: pin the raw ints, not the symbols.
       const expectedColorInts = <String, int>{
@@ -639,7 +639,7 @@ void main() {
       expect(settings.notifyFreezeUsed, isTrue);
 
       final versionRow = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 11);
+      expect(versionRow.read<int>('user_version'), db.schemaVersion);
     } finally {
       await db.close();
       await tempDir.delete(recursive: true);
@@ -729,7 +729,7 @@ void main() {
 
       final versionRow =
           await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 11);
+      expect(versionRow.read<int>('user_version'), db.schemaVersion);
     } finally {
       await db.close();
       await tempDir.delete(recursive: true);
@@ -898,13 +898,84 @@ void main() {
           isNull,
         );
         final version = await db.customSelect('PRAGMA user_version').getSingle();
-        expect(version.read<int>('user_version'), 11);
+        expect(version.read<int>('user_version'), db.schemaVersion);
       } finally {
         await db.close();
       }
     } finally {
       await tempDir.delete(recursive: true);
     }
+  });
+
+  group('opens a version 11 database: starting money becomes an entry '
+      '(schema v12)', () {
+    Future<List<MoneyEntry>> upgrade(
+      Future<void> Function(AppDatabase db) fill,
+    ) async {
+      final tempDir =
+          await Directory.systemTemp.createTemp('tazk_db_migration_');
+      final dbFile =
+          File('${tempDir.path}${Platform.pathSeparator}tazk.sqlite');
+      try {
+        final seed = AppDatabase.forTesting(NativeDatabase(dbFile));
+        await fill(seed);
+        await seed.customStatement('PRAGMA user_version = 11');
+        await seed.close();
+        final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+        try {
+          final entries = await db.select(db.moneyEntries).get();
+          expect(await db.select(db.moneySettings).get(), isEmpty);
+          return entries;
+        } finally {
+          await db.close();
+        }
+      } finally {
+        await tempDir.delete(recursive: true);
+      }
+    }
+
+    Future<void> start(AppDatabase db, int amount) => db
+        .into(db.moneySettings)
+        .insert(MoneySettingsCompanion(startingBalance: Value(amount)));
+
+    test('on the day of the first entry', () async {
+      final entries = await upgrade((db) async {
+        await start(db, 1050000);
+        for (final day in [20, 5]) {
+          await db.into(db.moneyEntries).insert(MoneyEntriesCompanion.insert(
+                category: 'makan',
+                isIncome: false,
+                amount: 15000,
+                occurredAt: DateTime(2026, 11, day, 12),
+              ));
+        }
+      });
+      expect(entries, hasLength(3));
+      final moved = entries.last;
+      expect(moved.amount, 1050000);
+      expect(moved.isIncome, isTrue);
+      expect(moved.category, 'masuklain');
+      expect(moved.note, 'Uang awal');
+      expect(moved.occurredAt, DateTime(2026, 11, 5, 12));
+    });
+
+    test('today when nothing was recorded, in the language of the app',
+        () async {
+      final before = DateTime.now().subtract(const Duration(seconds: 2));
+      final entries = await upgrade((db) async {
+        await start(db, 1050000);
+        await db.into(db.appSettings).insert(
+              const AppSettingsCompanion(language: Value(AppLanguage.english)),
+            );
+      });
+      expect(entries.single.note, 'Starting money');
+      expect(entries.single.occurredAt.isAfter(before), isTrue);
+    });
+
+    test('nothing for an empty one', () async {
+      expect(await upgrade((db) => start(db, 0)), isEmpty);
+      expect(await upgrade((db) async {}), isEmpty);
+    });
   });
 
   test('fresh database defaults notify_focus_session to true', () async {
