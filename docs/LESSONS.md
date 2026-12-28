@@ -602,3 +602,25 @@
 - **Dampak:** Pengguna 2.5.1 bisa menghapus app dan kehilangan data, padahal versi baru bisa langsung dipasang. Ini ditemukan sebelum 2.6.0 tayang.
 - **Aturan baru:** Sebelum rilis, buka alamat `downloadUrl` sebagai pengguna setiap versi yang masih dipakai dan ikuti petunjuknya sampai selesai.
 - **Verifikasi:** Halaman sekarang menyebut kedua keadaan dan terlihat bersama tombol unduh pada lebar 320, 412, dan 1366. Pembaruan dari 2.5.1 di HP belum diuji.
+
+## Nilai komposisi web di ukuran layar Bos sebelum menyerahkannya
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku mau menyatakan sebuah halaman web sudah rapi.
+- **Salah:** Aku menganggap web lolos karena gate otomatis lulus, padahal beberapa bagian berat sebelah dan tombolnya hampir tidak bereaksi.
+- **Bukti:** Bos mengirim tujuh tangkapan layar. Pada lebar 1536, sisi kiri Questions dan sisi kanan "No account" kosong. Tiga dari empat tombol unduh hanya melompat ke bagian yang sama.
+- **Dampak:** Bos harus menemukan sendiri masalah yang seharusnya kulihat, lalu menunda audit app.
+- **Aturan baru:** Gulir seluruh halaman di lebar 1536 dan 1920, lihat tiap bagian sebagai gambar utuh, lalu klik setiap tombol dan tanyakan apakah tujuannya masuk akal. Gate hanya memeriksa kontras, luapan, dan ukuran.
+- **Verifikasi:** Belum diuji. Cara mengujinya: jalankan pemeriksaan ini pada pratinjau web berikutnya sebelum ditunjukkan ke Bos.
+
+## Cocokkan ide baru dengan isi halaman sebelum menawarkannya
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku mengusulkan ide untuk halaman atau app yang sudah berisi.
+- **Salah:** Aku menawarkan kartu tugas yang bisa dicentang untuk layar pembuka dan menyebutnya paling khas.
+- **Bukti:** Bagian widget di halaman yang sama sudah punya centang, maskot melompat, dan XP naik.
+- **Dampak:** Bos menolak dan merasa idenya tidak kreatif. Satu putaran pertanyaan terbuang.
+- **Aturan baru:** Daftar dulu interaksi yang sudah ada di setiap bagian. Buang ide yang mengulanginya sebelum bertanya.
+- **Verifikasi:** Putaran kedua memakai empat ide yang tidak ada di halaman, dan Bos memilih salah satunya.
