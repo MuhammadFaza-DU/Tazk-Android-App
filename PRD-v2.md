@@ -4,7 +4,7 @@
 > Design system kanonik: [`DESIGN.md`](./DESIGN.md). Posisi kerja terkini: [`CHECKPOINTS.md`](./CHECKPOINTS.md).
 > PRD v1 diarsipkan di `archive/v1/PRD-v1.md`.
 
-Tanggal: 2026-10-30 · Status: **v2.6.0 tayang 2026-12-28**. Bagian yang belum ada di app tercatat di §3.14.
+Tanggal: 2026-10-30 · Status: **v2.7.0 tayang 2026-12-28**. Bagian yang belum ada di app tercatat di §3.14.
 
 ---
 
@@ -177,7 +177,7 @@ Lihat §9 (KPI). Ringkas: semua angka performa T1 tercapai + widget centang inst
 - Lihat US-U2 (`version.json` di landing page).
 
 ### 3.12 Animasi & motion
-- Motion token (di `DESIGN.md`): fast 150ms · base 220ms · slow 320ms · celebration 600–900ms · `easeStandard` · `easeGentle` · `springPop`.
+- Motion token mengikuti `DESIGN.md`.
 - Momen: centang pop + coret + micro-confetti · full-screen celebration milestone · XP bar fill smooth + glow + scale-bounce level up · unlock (card flip/shine sweep) · empty state & onboarding.
 - **→ Gesture:** swipe selesai/hapus + drag reorder.
 - **→ Reduced motion:** hormati `MediaQuery.disableAnimations`.
@@ -212,6 +212,18 @@ Disetujui owner pada 2026-12-27, setelah v2.0.
 - **Widget catat cepat (4×2):** tombol Catat dan tiga kategori keluar yang paling sering dipakai dalam 30 hari. Ketukan membuka layar mencatat, jadi widget ini tidak menulis ke database.
 - **Cadangan JSON** memuat catatan uang, kategori buatan pengguna, dan uang awal. Cadangan lama tetap bisa dipulihkan.
 - **Di luar cakupan:** anggaran, analisis belanja, dompet, catatan rutin otomatis, utang, dan mata uang lain.
+
+### 3.16 Revisi v2.7.0
+Disetujui owner pada 2026-12-28 dari audit atas v2.6.0. Bagian ini mengalahkan §3 yang lebih lama.
+- **Tasks:** dibagi menjadi Terlambat, Hari ini, Besok, dan Nanti.
+- **Habits:** tampilan Per hari dan Semua habit. Jadwalnya tiap hari, hari tertentu, tiap beberapa hari, atau tiap bulan, dengan tanggal mulai. Hari sebelum tanggal mulai tidak ikut terisi.
+- **Menghapus habit** menanyakan apakah hanya hari itu atau hari itu dan seterusnya.
+- **Pencarian** ada di Tasks, Habits, dan Uang. Uang mencari di semua bulan.
+- **Uang:** bulan bisa diganti lewat panah atau pemilih bulan, dan rekap mengikuti bulan itu.
+- **Pengingat habit** diam jika habit hari itu sudah dicentang.
+- **Sesi fokus** tetap tercatat saat app tertutup. Habit selesai setelah target menitnya tercapai.
+- **Formulir** bertanya sebelum isian yang belum disimpan ditinggalkan.
+- **Widget** Kalender, Hari Ini, Tasks, dan Habits memakai satu daftar berisi yang belum selesai, dengan penanda saat memuat.
 
 ---
 
@@ -284,7 +296,7 @@ Perubahan besar: `core/theme/*` diganti ke token `DESIGN.md`; widget kit baru; g
 
 ## 8. Risiko & Roadmap
 
-### 8.1 Roadmap (16 tahap — v2.0 tayang 2026-11-10, v2.0.1 tayang 2026-11-14, v2.5.1 tayang 2026-12-27, v2.6.0 tayang 2026-12-28)
+### 8.1 Roadmap (16 tahap — v2.0 tayang 2026-11-10, v2.0.1 tayang 2026-11-14, v2.5.1 tayang 2026-12-27, v2.6.0 dan v2.7.0 tayang 2026-12-28)
 | Tahap | Isi | Status |
 |---|---|---|
 | T0 | Fondasi & jaring aman (test, .gitignore, docs) | 🟢 selesai |
@@ -303,7 +315,7 @@ Perubahan besar: `core/theme/*` diganti ke token `DESIGN.md`; widget kit baru; g
 | T13 | Bug audit & hardening | 🟢 selesai |
 | T14 | Ikon & logo + aset | 🟢 selesai |
 | T15 | Landing page (Astro) + distribusi | 🟢 tayang `tazk-manager-mfdu.vercel.app` |
-| T16 | Docs final + rilis | 🟢 v2.6.0 (2060) tayang |
+| T16 | Docs final + rilis | 🟢 v2.7.0 (2070) tayang |
 
 **Urutan eksekusi:** **T1 → T2 → T3 → T4** dulu (fondasi performa sebelum animasi), lalu T5–T16 bertahap. Setiap tahap berakhir: `dart analyze` bersih → `flutter test` hijau → verifikasi HP → ringkasan → tawaran checkpoint git (`stable-YYYY-MM-DD-vN`).
 

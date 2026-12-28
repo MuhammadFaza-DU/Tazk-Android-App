@@ -1,6 +1,6 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "downloadUrl": "https://tazk-manager-mfdu.vercel.app/#pindah",
-  "notes": "Tazk 2.6.0: geser tugas ke kanan untuk menyelesaikannya atau ke kiri untuk menghapusnya, dan hapusan bisa diurungkan. Pengingat cadangan muncul di Home setelah 30 hari. Maskot hadir di widget Tasks, Habits, Hari Ini, dan Streak. Dari 2.5.1, langsung pasang tanpa menghapus Tazk. Dari 2.0.1, ikuti panduan pindah di halaman unduhan.",
-  "sha256": "16a7d06a4a473dce0f5424809295dbf87817396de5882c9f6b38dd802bc58164"
+  "notes": "Tazk 2.7.0: habit tertata per hari dan per jadwal, punya tanggal mulai, dan bisa dihapus untuk satu hari saja. Tugas, habit, dan uang punya pencarian sendiri. Bulan di Uang bisa diganti. Widget dirancang ulang dan perpindahan layar lebih cepat. Dari 2.5.1 atau lebih baru, langsung pasang tanpa menghapus Tazk. Dari 2.0.1, ikuti panduan pindah di halaman unduhan.",
+  "sha256": "b11cdadd4674bdcef9d3e269948be6e10ff5e59139e49ead5b9e7b26f9dff7cc"
 }

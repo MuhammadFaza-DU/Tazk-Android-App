@@ -4,24 +4,25 @@
 
 **Diperbarui:** 28 Desember 2026
 
-**Fokus:** perombakan web sudah tayang. Bos mengaudit app Tazk 2.6.0 di HP
-mulai dari unduhan. Jika ada yang perlu diperbaiki, Jack memperbaiki dan
-menaikkan versi, lalu Bos memperbarui lewat Pengaturan di Tazk.
+**Fokus:** Tazk 2.7.0 (2070), revisi dari 12 poin audit Bos ditambah audit
+menyeluruh. Sesudah app rilis, gambar layar dan demo di web disamakan.
 
+- **Menunggu Bos:** mencoba 2.7.0 lewat tombol update di Pengaturan dan
+  menilai lama geraknya.
+- **Langkah berikutnya:** ganti gambar layar, demo widget, dan teks di
+  `landing/`, jalankan gate, lalu periksa web live.
+- **Sudah terbukti di HP lewat Tazk Dev:** onboarding menutup keyboard,
+  semua tombol +, tab, lembar, dan ganti hari berjalan sekitar 60 bingkai
+  per detik, tema gelap, keenam widget, centang dari widget, dan pengingat
+  habit yang diam jika sudah dicentang. Tazk Dev sudah dihapus dari HP.
+- **Belum diuji di HP:** pembaruan dari 2.6.0 beserta migrasi v10 ke v11,
+  widget setelah HP dinyalakan ulang, sesi fokus dan pengingat saat app
+  benar-benar mati, pergantian tema yang baru, dan keyboard yang tidak
+  muncul lagi setelah lembar ditutup. Semuanya hanya terbukti lewat tes.
 - **Web, belum diuji:** HP sungguhan dan Safari.
-- **App, sudah terbukti:** APK 2.6.0 (2060) ada di GitHub Releases dan hash
-  unduhan dari web cocok. Kunci dan izinnya sama dengan 2.5.1. Analyze
-  bersih, 764 tes, dan gate web lulus.
-- **Belum diuji di HP:** seluruh perubahan 2.6.0, yaitu geser tugas,
-  Urungkan, pengingat cadangan, maskot di widget, pembaruan dari 2.5.1,
-  dan migrasi database v9 ke v10. Perbaikan lencana streak dan pesan
-  cadangan juga belum.
 - **Belum pasti sejak rilis sebelumnya:** menyimpan cadangan ke Google
-  Drive lalu mengambilnya lagi. Safari. Unduhan lewat tombol di app 2.0.1.
-  Migrasi database v8 ke v9 di HP. Bahasa di widget Kalender, Tasks,
-  Habits, dan Streak. Notifikasi streak putus pada hari bolong nyata.
-  Geser urutan subtugas, buka Maps, dan pencarian belum punya catatan uji
-  HP.
+  Drive lalu mengambilnya lagi, notifikasi streak putus pada hari bolong
+  nyata, geser urutan subtugas, dan buka Maps.
 - **Batas izin:** deploy manual, rilis APK, dan setelan Vercel
   memerlukan izin Bos. Pada 28 Desember 2026 Bos mengizinkan rilis 2.6.0
   dan versi perbaikan atas masalah yang Bos laporkan dari uji cobanya.
@@ -33,20 +34,41 @@ menaikkan versi, lalu Bos memperbarui lewat Pengaturan di Tazk.
 - **Cadangan Google:** sejak 2.5.1 data Tazk tidak lagi disalin ke akun
   Google, sesuai keputusan Bos. Pindah langsung antar-HP di Android 12
   ke atas tetap diperbolehkan.
-- **HP Bos:** Tazk 2.5.1 terpasang dan kosong saat terakhir diperiksa
-  pada 27 Desember.
+- **HP Bos:** Tazk 2.6.0 (2060) terpasang saat diperiksa pada 28 Desember.
 - **Keputusan Bos, 28 Desember 2026:**
   - Halaman izin "Alarm & pengingat" yang terbuka setiap app dinyalakan
     dibiarkan, seperti app lain.
   - `design.pen` adalah acuan lama. Patokan tampilan memakai app yang
     berjalan sekarang dan `DESIGN.md`.
   - Tema yang mengikuti setelan HP tidak dibangun.
-- **Menunggu HP tersambung:** hapus `tazk.apk` dan `tazk (1).apk` lama di
-  folder Download setelah isinya dipastikan. Bos bisa saja sudah mengunduh
-  2.6.0 dengan nama serupa. Foto ulang pratinjau widget jika tampilan
-  aslinya berbeda dari gambar yang sekarang.
+  - Gerak: tombol + dan perpindahan harus cepat tetapi tetap halus. Lamanya
+    ada di `DESIGN.md`.
+  - Rancangan revisi mengikuti prototipe di
+    `docs/superpowers/mockups/revisi/` (hanya di laptop).
+  - Pengujian di HP dilakukan Bos lewat pembaruan app. Jangan memakai
+    emulator.
+- **Folder Download HP:** ada `tazk.apk` (11 November), `tazk (1).apk`
+  (14 November), dan `tazk (2).apk` (28 Desember). Ketiganya unduhan Bos,
+  jadi biarkan sampai Bos memutuskan.
 
 ## Riwayat penting
+
+### 28 Desember 2026 - Tazk 2.7.0
+
+- **Perubahan:** daftar habit per hari dan per jadwal dengan tanggal mulai,
+  hapus habit untuk satu hari atau seterusnya, tugas dibagi menurut waktu,
+  pencarian di tiga tab, bulan di Uang bisa diganti, widget satu daftar
+  dengan penanda memuat, sesi fokus yang bertahan saat app tertutup, dan
+  gerak baru (skema v11). Rinciannya di `PRD-v2.md` bagian 3.16.
+- **Ditemukan saat audit:** isian checklist hilang, Simpan dua kali membuat
+  data ganda, XP dobel, pengingat habit saling menghapus, keyboard muncul
+  sendiri setelah lembar ditutup, dan habit yang sudah dihapus ikut
+  tercentang oleh sesi fokus. Semuanya punya tes.
+- **Hasil dan bukti:** `dart analyze` tanpa masalah dan 863 tes lulus.
+  Database buatan kode 2.6.0 dibuka oleh 2.7.0 dan isi semua tabel lamanya
+  tetap sama. APK ditandatangani kunci yang sama dengan 2.6.0, tanpa
+  tambahan izin atau komponen terbuka.
+- **Batas bukti:** lihat "Belum diuji di HP" di atas.
 
 ### 28 Desember 2026 - Perombakan web tayang
 

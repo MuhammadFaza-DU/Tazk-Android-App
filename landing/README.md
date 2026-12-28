@@ -52,7 +52,7 @@ Rilis APK memerlukan izin Bos.
 6. Uji alamat pratinjau, lalu gabungkan ke `main`.
 7. Unduh APK dari web live dan cocokkan SHA-256-nya dengan `version.json`.
 
-**Rilis terkini: v2.6.0 (versionCode 2060)**, tayang 2026-12-28 di `https://tazk-manager-mfdu.vercel.app`.
+**Rilis terkini: v2.7.0 (versionCode 2070)**, tayang 2026-12-28 di `https://tazk-manager-mfdu.vercel.app`.
 
 ## Gate
 

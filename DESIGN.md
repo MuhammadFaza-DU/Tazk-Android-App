@@ -186,7 +186,7 @@ Spacing follows the scale above. Related content groups at `sm` or `md`; distinc
 
 App content sits in a single wrapper whose horizontal padding is applied once, with vertical rhythm from the wrapper's gap rather than spacer elements. Touch targets are at least 48×48 dp.
 
-Home-screen widgets keep a fixed grid height even when they hold one item, and cap loaded items at 20. Scrollable widget lists mark themselves with a half-clipped final row plus a downward-chevron hint; the calendar's dates never scroll with the list.
+Home-screen widgets show one list of what is still open: tasks first, then habits, in the same order as the app. Rows are 40dp tall, with a square for a task, a circle for a habit, and the time on the right. The header counts what is left. A tick shows at once and the row leaves when the app has saved it. In the calendar widget the dates never scroll with the list, and habits on days to come cannot be ticked. An empty list says why it is empty, and a widget still waiting for its data says that it is loading.
 
 ## Shapes
 
@@ -220,13 +220,18 @@ The token schema has no motion category, so these normative values live here.
 
 | Token | Value | Applied to |
 |---|---|---|
-| `fast` | 150ms | Button press, toggle |
-| `base` | 220ms | Screen transition, sheet open |
-| `slow` | 320ms | Card expansion |
-| `celebration` | 600–900ms | Level up, badge unlock, streak milestone |
-| `easeStandard` | `cubic-bezier(0.2, 0, 0, 1)` | Default |
-| `easeGentle` | `cubic-bezier(0.4, 0, 0.2, 1)` | Enter and exit |
+| `pressDown` | 80ms | Anything touched, going down |
+| `pressUp` | 180ms | Anything touched, coming back |
+| `quick` | 200ms | Small answers to a tap: colors, switches, choices, swapped text |
+| `base` | 300ms | What travels: pages, tabs, sheets, rows, ticks |
+| `closing` | 220ms | The way back |
+| `fill` | 600ms | Progress and charts filling up, the sprout on a tick |
+| `celebration` | 1800ms | Level up, badge unlock, streak milestone |
+| `easeStandard` | `cubic-bezier(0.4, 0.1, 0.1, 1)` | Default |
+| `easeGentle` | `cubic-bezier(0.4, 0, 0.2, 1)` | Loops that go back and forth |
 | `springPop` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Rare reward moments only (complete pop, badge unlock) |
+
+Everything that can be tapped shrinks a little inside `TouchSurface`, and that is the only touch effect: no ripple. A screen grows out of what was tapped, and can be turned back halfway. While it moves, the screen that is not changing is drawn as a still picture (`FrozenWhile`), and a theme change fades from a picture of the old theme (`ThemeFade`).
 
 Entrances use `easeStandard`; `ease-in` never appears in UI motion. Honor `MediaQuery.disableAnimations` by replacing celebration with an instant state change. No ticker runs while the app is idle.
 
@@ -234,7 +239,7 @@ Entrances use `easeStandard`; `ease-in` never appears in UI motion. Honor `Media
 
 The mascot is a 3D clay-rendered otter with a sprout on its head. `otter-portrait` fills avatars, empty states, and square icons; `otter-waving` appears in onboarding and celebration; `otter-with-sprout` carries the splash. The horizontal wordmark never sits in a square container, where it crops.
 
-The mascot appears in empty states, celebration, onboarding, profile, and in-app banners, and in every home-screen widget except the calendar. Widgets use `otter-peek` beside the title, `otter-flame` for an active streak, `otter-sleep` for a streak of zero or an empty Tasks widget, and `otter-water` for an empty Habits widget.
+The mascot appears in empty states, celebration, onboarding, profile, and in-app banners, and in every home-screen widget except the calendar. Widgets use `otter-peek` beside the title, `otter-flame` for an active streak, `otter-sleep` for a streak of zero or an empty Tasks widget, and `otter-water` for an empty Habits widget. While a list is loading, `otter-peek` waits in its place.
 
 ## Navigation
 

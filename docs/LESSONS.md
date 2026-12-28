@@ -668,3 +668,102 @@
 - **Dampak:** Web tayang dengan judul yang tertimpa di sembilan ukuran layar, dan Bos menerima gambaran yang terlalu ringan.
 - **Aturan baru:** Ukur jarak antara tepi hiasan dan huruf lewat skrip di semua ukuran, bahasa, dan tema. Sebut besarnya masalah setelah diukur.
 - **Verifikasi:** Setelah letaknya mengikuti lebar judul, jarak terkecil 12 px di 20 ukuran layar, dua bahasa, dan dua tema.
+
+## Coba lagi layar berikutnya selagi pesan Urungkan masih tampil
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku menambah pesan di bawah layar yang punya tombol, misalnya Urungkan.
+- **Salah:** Di 2.6.0 aku hanya menguji tombol Urungkan di layar tempat pesan itu muncul.
+- **Bukti:** Tes menunjukkan pesan itu terbawa ke layar catat uang berikutnya dan menutupi tombol 000. Menekan 000 justru menghapus catatan sebelumnya.
+- **Dampak:** Catatan uang Bos bisa hilang tanpa disadari. Ini kemungkinan besar ikut membuat rekap terlihat tidak berubah.
+- **Aturan baru:** Setelah memunculkan pesan bertombol, buka layar berikutnya sebelum pesannya hilang dan pastikan tidak ada kontrol yang tertutup atau salah tertekan.
+- **Verifikasi:** Pesan sekarang dibuang saat layar baru dibuka. Tesnya gagal sebelum perbaikan dan lulus sesudahnya. Belum diuji di HP.
+
+## Uji setiap formulir dengan urutan yang tidak rapi
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku menguji layar yang meminta isian, sebelum menyebutnya siap dirilis.
+- **Salah:** Aku hanya menguji jalur rapi: isi, tekan Simpan sekali, selesai. Bug berikut lolos ke 2.6.0.
+- **Bukti:** Perkenalan macet di "Selesai" jika keyboard sudah ditutup. Item checklist yang ditambah saat mengedit hilang. Dua ketukan cepat pada Simpan membuat dua tugas. Semuanya terbukti lewat tes yang gagal lebih dulu.
+- **Dampak:** Isian pengguna hilang atau tercatat dua kali, dan Bos yang pertama kali menemukan app terasa banyak kurangnya.
+- **Aturan baru:** Untuk setiap formulir, coba juga: ketuk Simpan dua kali, tutup keyboard dulu, kembali saat sedang menyimpan, dan simpan selagi masih ada teks yang belum ditambahkan.
+- **Verifikasi:** Keempatnya sudah dites di `test/features/form_save_test.dart` dan lulus. Belum diuji di HP.
+
+## Periksa gerak pada bingkai tengahnya sebelum menunjukkannya
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku membuat perpindahan layar, tab, atau daftar.
+- **Salah:** Aku hampir menyerahkan prototipe setelah hanya melihat awal dan akhir geraknya.
+- **Bukti:** Saat gerak dibekukan di 10, 25, dan 40 persen, teks tab lama dan baru bertumpuk, isi halaman tidak ikut naik bersama kartunya, dan durasi 1,5 detik sudah hampir selesai di 0,3 detik.
+- **Dampak:** Bos bisa menerima gerak yang keruh dan tetap terasa mendadak, padahal itu persis keluhannya.
+- **Aturan baru:** Bekukan setiap gerak di beberapa titik, periksa gambarnya, lalu coba balik di tengah jalan sebelum menunjukkannya.
+- **Verifikasi:** Setelah diperbaiki, bingkai yang sama tidak lagi bertumpuk. Menutup halaman di tengah gerak melanjutkan dari posisi terakhir tanpa meloncat.
+
+## Rasakan lama gerak di HP sebelum menerapkannya ke seluruh app
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat Bos dan aku menentukan berapa lama perpindahan atau animasi berjalan.
+- **Salah:** Aku menerapkan 2,2 detik ke semua perpindahan setelah Bos menyetujuinya di prototipe laptop. Aku tidak meminta Bos merasakannya di HP lebih dulu.
+- **Bukti:** Begitu versi uji ada di HP, Bos langsung berkata "kelamaan". Di HP satu layar dibuka berkali-kali, sedangkan di prototipe hanya dilihat sekali.
+- **Dampak:** Semua layar terasa lambat dan pengujian gerak harus diulang.
+- **Aturan baru:** Pasang satu contoh gerak di HP dan minta Bos merasakannya sebelum lamanya dipakai di semua layar. Ingatkan Bos bahwa gerak yang sering diulang terasa lebih lama.
+- **Verifikasi:** Percobaan 0,7 detik masih disebut lemot oleh Bos. Lama gerak sekarang dibagi menurut fungsinya: 0,2 detik untuk jawaban kecil, 0,3 detik untuk perpindahan, dan 0,6 detik untuk grafik. Menunggu penilaian Bos di 2.7.0.
+
+## Pakai satu respons sentuh untuk setiap elemen
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku menambah efek tekan pada tombol, kartu, atau baris.
+- **Salah:** Aku menambah efek mengecil, tetapi riak abu-abu bawaan Material dibiarkan menyala di bawahnya. Aku juga menyebut semua elemen sudah seragam padahal sebagian belum kuubah.
+- **Bukti:** Rekaman di HP menunjukkan tombol hijau di layar Uang berubah abu-abu saat ditekan. Pencarian di kode menemukan elemen yang belum memakai `TouchSurface`.
+- **Dampak:** Bos melihat dua efek bertabrakan dan tombol yang responsnya berbeda-beda.
+- **Aturan baru:** Cari semua elemen yang bisa ditekan lewat pencarian kode, pastikan hanya satu efek yang aktif, lalu rekam satu tekanan panjang di HP sebelum menyebutnya seragam.
+- **Verifikasi:** Riak dimatikan di tema app. Rekaman ulang di HP tidak lagi menunjukkan perubahan warna abu-abu.
+
+## Coba setiap layar dengan data terburuk sebelum menyerahkannya
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat sebuah layar menampilkan nama, angka, atau teks yang bisa panjang.
+- **Salah:** Aku menilai tampilan dengan nama pendek, angka kecil, dan ukuran huruf biasa.
+- **Bukti:** Di layar 320 dan huruf 160%, streak 1284 tampil sebagai "12…", waktu fokus "16h …", kata "Konsistensi" patah di tengah, dan nama panjang memakan lima baris di Home.
+- **Dampak:** Pengguna dengan huruf besar atau streak panjang tidak bisa membaca angkanya.
+- **Aturan baru:** Jalankan `test/features/worst_data_test.dart` untuk layar baru, lalu lihat gambarnya. Tes hanya menangkap isi yang meluap, bukan angka yang terpotong.
+- **Verifikasi:** 33 tes lulus di dua ukuran layar, dan gambar ulangnya menampilkan semua angka secara utuh.
+
+## Ukur kelancaran gerak di HP, bukan hanya lamanya
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat Bos bilang sebuah animasi terasa lemot atau patah.
+- **Salah:** Aku memendekkan lama gerak dan menganggap keluhan selesai tanpa mengukur apakah HP sanggup menggambarnya.
+- **Bukti:** Data SurfaceFlinger di HP Bos menunjukkan 10 sampai 17 bingkai telat setiap kali + Catat dibuka, karena dua layar penuh digambar ulang di setiap bingkai.
+- **Dampak:** Tombol + tetap terasa lemot walau durasinya sudah dipangkas dari 2,2 menjadi 0,7 detik.
+- **Aturan baru:** Ukur jarak antarbingkai lewat `dumpsys SurfaceFlinger --latency` tanpa merekam layar. Jika ada yang telat, ringankan gambarnya bersamaan dengan mengatur lamanya.
+- **Verifikasi:** Setelah layar yang diam dibekukan lewat `FrozenWhile`, tiga kali buka + Catat hanya mencatat satu bingkai telat. Pergantian tema lewat `ThemeFade` belum diukur di HP.
+
+## Bersihkan HP Bos sebelum mempersilakannya dicabut
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat Bos menanyakan apakah HP masih kupakai atau ingin memakainya sendiri.
+- **Salah:** Aku menjawab aman dicabut, padahal Tazk Dev, enam widget, dan data ujinya masih ada di HP. Sesudah Bos bilang akan menguji sendiri, aku malah mencari emulator.
+- **Bukti:** Bos harus bertanya tiga kali, lalu menyuruhku membersihkan hasil tes.
+- **Dampak:** Waktu Bos terpotong dan sisa pekerjaanku menjadi beban Bos.
+- **Aturan baru:** Saat HP diminta, hentikan pengujian, uninstal versi uji, periksa sisanya, lalu jawab dalam satu kalimat bahwa HP boleh dicabut. Jika Bos mengambil alih pengujian, lanjutkan build dan rilis tanpa mencari perangkat pengganti.
+- **Verifikasi:** Daftar paket hanya memuat Tazk asli 2.6.0, dan log Android mencatat keenam widget uji sudah dihapus.
+
+## Jangan tulis tanggal hari ini di dalam tes
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat aku menulis tes untuk kode yang membaca jam HP.
+- **Salah:** Aku menulis 28 Desember 2026 sebagai "hari ini", sedangkan kode yang dites memakai tanggal sebenarnya.
+- **Bukti:** Tes XP sesi fokus hanya memberi 15 XP jika dijalankan pada 28 Desember 2026.
+- **Dampak:** Tes akan gagal sendiri keesokan harinya, dan CI ikut merah tanpa ada perubahan kode.
+- **Aturan baru:** Ambil tanggal dari `DateTime.now()` atau berikan jam tiruan ke kode yang dites. Sebelum rilis, jalankan semua tes di salinan proyek yang tanggalnya dimajukan.
+- **Verifikasi:** Tiga tes gagal di salinan yang tanggalnya dimajukan empat hari. Tes XP sesi fokus diperbaiki dan lulus di salinan bertanggal maju. Dua lainnya hanya gagal di salinan, karena jam SQLite tidak ikut dimajukan.
