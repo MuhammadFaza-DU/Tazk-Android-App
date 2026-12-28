@@ -22,6 +22,7 @@ class StreakHistoryDay extends StatelessWidget {
     required this.isToday,
     required this.activeLabel,
     required this.missedLabel,
+    this.frozenLabel,
   });
 
   final DateTime date;
@@ -30,16 +31,22 @@ class StreakHistoryDay extends StatelessWidget {
   final String activeLabel;
   final String missedLabel;
 
+  /// Diisi kalau harinya kosong tetapi streak-nya dijaga freeze.
+  final String? frozenLabel;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
     final weekday = _weekdayLabel(context, date);
+    final isFrozen = frozenLabel != null && !isActive;
 
     return Semantics(
       // Status tidak boleh hanya dibedakan warna (DESIGN.md): sel aktif memakai
       // centang, sel kosong memakai cincin, dan semantik menyebut statusnya.
-      label: '$weekday, ${isActive ? activeLabel : missedLabel}',
+      label:
+          '$weekday, '
+          '${isActive ? activeLabel : frozenLabel ?? missedLabel}',
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -61,16 +68,24 @@ class StreakHistoryDay extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isActive ? colors.primary : Colors.transparent,
+              color: isActive
+                  ? colors.primary
+                  : isFrozen
+                  ? colors.primaryContainer
+                  : Colors.transparent,
               border: Border.all(
                 color: isActive
                     ? colors.primary
+                    : isFrozen
+                    ? colors.primaryContainer
                     : (isToday ? colors.primary : colors.border),
                 width: isToday ? 2 : 1,
               ),
             ),
             child: isActive
                 ? Icon(Icons.check_rounded, size: 16, color: colors.onPrimary)
+                : isFrozen
+                ? Icon(Icons.ac_unit_rounded, size: 16, color: colors.primary)
                 : null,
           ),
         ],
@@ -106,6 +121,15 @@ class StreakHistoryStrip extends ConsumerWidget {
       for (final day in active ?? const <DateTime>[]) _dateOnly(day),
     };
 
+    // Streak hanya dihitung dari hari yang aktif. Hari kosong di antara
+    // hari-hari itu berarti dilewati dengan freeze.
+    final streak = ref.watch(streakStateProvider).valueOrNull?.currentStreak;
+    final counted = (activeDays.toList()..sort()).reversed
+        .take(streak ?? 0)
+        .lastOrNull;
+    bool isFrozen(DateTime day) =>
+        counted != null && day.isAfter(counted) && day.isBefore(today);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -130,6 +154,9 @@ class StreakHistoryStrip extends ConsumerWidget {
                         isToday: i == 0,
                         activeLabel: l10n.streakHistoryActive,
                         missedLabel: l10n.streakHistoryMissed,
+                        frozenLabel: isFrozen(_addDays(today, -i))
+                            ? l10n.streakHistoryFrozen
+                            : null,
                       ),
               ),
           ],

@@ -8,6 +8,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tazk/core/widgets/completion_checkbox.dart';
+import 'package:tazk/core/widgets/app_switch.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
@@ -162,7 +164,7 @@ Future<void> _openForm(
 
   await tester.tap(find.text('buka form'));
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 400)); // route transition
+  await tester.pump(const Duration(milliseconds: 2400)); // route transition
   await tester.pump(); // stream snapshot lands
 }
 
@@ -173,7 +175,7 @@ Future<void> _closeForm(WidgetTester tester) async {
   await tester.pump();
 }
 
-Switch _switch(WidgetTester tester) => tester.widget<Switch>(find.byType(Switch));
+AppSwitch _switch(WidgetTester tester) => tester.widget<AppSwitch>(find.byType(AppSwitch));
 
 /// Kotak kartu baris checklist yang benar-benar digambar (Container bergaris),
 /// bukan pita sentuh 48dp di sekelilingnya.
@@ -237,6 +239,7 @@ void main() {
     );
     expect(after.map((s) => s.position), [1, 2, 3],
         reason: 'posisi 1-based berurutan setelah geser');
+    await tester.pumpAndSettle();
     // Tampilan ikut urutan baru, bukan state lokal: baris pertama turun.
     expect(
       tester.getTopLeft(find.text(before[0].title)).dy,
@@ -389,7 +392,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(ValueKey<int>(only.id)),
-        matching: find.byType(Checkbox),
+        matching: find.byType(CompletionCheckbox),
       ),
     );
     await tester.pump();
@@ -415,7 +418,7 @@ void main() {
       greaterThanOrEqualTo(48),
     );
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(AppSwitch));
     await tester.pump();
     expect(_switch(tester).value, isTrue);
 

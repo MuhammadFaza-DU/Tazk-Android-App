@@ -1,9 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tazk/data/database/database.dart';
-import 'package:tazk/data/models/enums.dart';
-import 'package:tazk/widgets/home_widget_service.dart';
 
 void main() {
   test('launcher taps reach our own receiver, not a JobScheduler service', () {
@@ -87,94 +84,43 @@ void main() {
       );
     }
     expect(layout, isNot(contains('@+id/calendar_day_7"')));
-    expect(layout, contains('android:id="@+id/widget_tasks_list"'));
-    expect(layout, contains('android:id="@+id/widget_habits_list"'));
+    // One list, so nothing competes with it for room.
+    expect('<ListView'.allMatches(layout), hasLength(1));
 
     final provider = File(
       'android/app/src/main/kotlin/com/tazk/tazk/TazkCalendarTasksHabitsWidgetProvider.kt',
     ).readAsStringSync();
-    expect(provider, contains(r'tazk_calendar_day_${index}_dow'));
     expect(provider, isNot(contains('R.id.calendar_day_7')));
   });
 
-  test('calendar widget chrome stays slim around the week strip', () {
+  test('calendar widget chrome leaves room for list rows', () {
     final layout = File(
       'android/app/src/main/res/layout/widget_calendar_tasks_habits.xml',
     ).readAsStringSync();
+    int dp(String pattern) =>
+        int.parse(RegExp(pattern).firstMatch(layout)!.group(1)!);
 
-    expect(layout, contains('android:padding="4dp"'));
-    expect(layout, isNot(contains('android:padding="5dp"')));
-    expect(layout, isNot(contains('android:layout_height="14dp"')));
-    expect(
-      RegExp(r'android:layout_height="30dp"').allMatches(layout).length,
-      8,
-      reason: 'the week strip plus its seven day cells',
+    final header = dp(
+      r'android:layout_height="(\d+)dp"\s+android:orientation="horizontal"',
     );
-    expect(
-      RegExp(r'android:textSize="12sp"').allMatches(layout).length,
-      7,
-      reason: 'one day-number label per cell',
-    );
-  });
-
-  test('calendar widget chrome trim leaves room for list rows', () {
-    final layout = File(
-      'android/app/src/main/res/layout/widget_calendar_tasks_habits.xml',
-    ).readAsStringSync();
-
-    final headerHeight = RegExp(
-      r'android:layout_height="(\d+)dp"[^>]*?android:orientation="horizontal"[^>]*?android:gravity="center_vertical"',
-    ).firstMatch(layout)?.group(1);
-    expect(headerHeight, '20', reason: 'header row is 20dp');
-
-    final weekStripHeight = RegExp(
+    final strip = dp(
       r'@\+id/calendar_week_strip"[^>]*android:layout_height="(\d+)dp"',
-    ).firstMatch(layout)?.group(1);
-    expect(weekStripHeight, '30', reason: 'week strip is 30dp');
-
-    final goToAppHeight = RegExp(
-      r'@\+id/calendar_go_to_app"[^>]*android:layout_height="(\d+)dp"',
-    ).firstMatch(layout)?.group(1);
-    expect(goToAppHeight, '16', reason: 'go to app button is 16dp');
-
-    final rootPadding = RegExp(
-      r'android:padding="(\d+)dp"',
-    ).firstMatch(layout)?.group(1);
-    expect(rootPadding, '4', reason: 'root padding is 4dp');
-
-    final goToAppBlock = RegExp(
-      r'@\+id/calendar_go_to_app"[^>]*>',
-    ).firstMatch(layout)?.group(0) ?? '';
-    expect(
-      goToAppBlock,
-      isNot(contains('android:layout_marginTop')),
-      reason: 'go to app button has no top margin',
     );
-
-    final chrome = int.parse(headerHeight!) +
-        int.parse(weekStripHeight!) +
-        int.parse(goToAppHeight!) +
-        int.parse(rootPadding!) * 2;
-    expect(
-      chrome,
-      lessThanOrEqualTo(78),
-      reason: 'chrome (header + week strip + button + padding) is $chrome dp',
-    );
+    final padding =
+        dp(r'android:paddingTop="(\d+)dp"') +
+        dp(r'android:paddingBottom="(\d+)dp"');
+    // Two rows of 40dp have to fit in a 4 x 2 widget, about 180dp tall.
+    expect(header + strip + padding, lessThanOrEqualTo(92));
   });
 
-  test('calendar widget has a dedicated go to app button instead of background launch', () {
-    final layout = File(
-      'android/app/src/main/res/layout/widget_calendar_tasks_habits.xml',
-    ).readAsStringSync();
+  test('the date in the calendar widget opens the app', () {
     final provider = File(
       'android/app/src/main/kotlin/com/tazk/tazk/TazkCalendarTasksHabitsWidgetProvider.kt',
     ).readAsStringSync();
-
-    expect(layout, contains('android:id="@+id/calendar_go_to_app"'));
-    expect(layout, contains('android:text="@string/widget_open_app"'));
-    expect(provider, contains('HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java)'));
-    expect(provider, contains('R.id.calendar_go_to_app'));
-    expect(provider, isNot(contains('R.id.calendar_widget_container')));
+    expect(
+      provider,
+      contains('setOnClickPendingIntent(R.id.calendar_header, openApp(context))'),
+    );
   });
 
   test('home widget background callback registers plugins in its isolate', () {
@@ -183,86 +129,10 @@ void main() {
     expect(callback, contains('DartPluginRegistrant.ensureInitialized();'));
   });
 
-  test('home widget background callback handles Android lowercased URI hosts', () {
+  test('the callback knows every address the widgets send', () {
     final callback = File('lib/widgets/home_widget_callback.dart').readAsStringSync();
-
-    expect(callback, contains('final host = uri.host.toLowerCase();'));
-    expect(callback, contains("case 'calendarpreviousweek':"));
-    expect(callback, contains("case 'calendarnextweek':"));
-    expect(callback, contains("case 'calendarnextmonth':"));
-    expect(callback, contains("case 'calendarselectdate':"));
-    expect(callback, contains("case 'calendarcompletetask':"));
-    expect(callback, contains("case 'calendarcompletehabit':"));
+    for (final host in ['refresh', 'calendar', 'task', 'habit']) {
+      expect(callback, contains("case '$host'"));
+    }
   });
-
-  test('calendar widget task list orders pending first and keeps completed trailing', () {
-    final selected = DateTime(2026, 7, 12);
-    final tasks = [
-      _task(
-        id: 1,
-        title: 'completed',
-        date: selected,
-        priority: TaskPriority.high,
-        time: DateTime(2026, 7, 12, 5),
-        completed: true,
-      ),
-      _task(
-        id: 2,
-        title: 'low early',
-        date: selected,
-        priority: TaskPriority.low,
-        time: DateTime(2026, 7, 12, 4),
-      ),
-      _task(
-        id: 3,
-        title: 'high late',
-        date: selected,
-        priority: TaskPriority.high,
-        time: DateTime(2026, 7, 12, 23),
-      ),
-      _task(
-        id: 4,
-        title: 'medium no time',
-        date: selected,
-        priority: TaskPriority.medium,
-      ),
-      _task(
-        id: 5,
-        title: 'medium timed',
-        date: selected,
-        priority: TaskPriority.medium,
-        time: DateTime(2026, 7, 12, 6),
-      ),
-    ];
-
-    final ordered = HomeWidgetService.calendarTaskRowsForDate(tasks, selected);
-
-    expect(ordered.map((task) => task.title), [
-      'high late',
-      'medium no time',
-      'medium timed',
-      'low early',
-      'completed',
-    ]);
-  });
-}
-
-Task _task({
-  required int id,
-  required String title,
-  required DateTime date,
-  required TaskPriority priority,
-  DateTime? time,
-  bool completed = false,
-}) {
-  return Task(
-    id: id,
-    title: title,
-    date: date,
-    time: time,
-    priority: priority,
-    isCompleted: completed,
-    autoCompleteSubtasks: true,
-    createdAt: DateTime(2026),
-  );
 }

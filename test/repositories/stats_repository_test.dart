@@ -40,15 +40,31 @@ Future<int> _insertXp(AppDatabase db, DateTime createdAt, int amount) {
       );
 }
 
-Future<int> _insertHabit(AppDatabase db, String name) {
+Future<int> _insertHabit(
+  AppDatabase db,
+  String name, {
+  DateTime? since,
+  HabitFrequency frequency = HabitFrequency.daily,
+}) {
   return db.into(db.habits).insert(
         HabitsCompanion.insert(
           name: name,
-          frequency: HabitFrequency.daily,
+          frequency: frequency,
+          createdAt: Value(since ?? DateTime(2026, 7)),
           isActive: const Value(true),
         ),
       );
 }
+
+Future<void> _finish(AppDatabase db, int habit, DateTime day) => db
+    .into(db.habitLogs)
+    .insert(
+      HabitLogsCompanion.insert(
+        habitId: habit,
+        date: day,
+        isCompleted: const Value(true),
+      ),
+    );
 
 void main() {
   setUpAll(() => initializeDateFormatting('id'));
@@ -75,6 +91,8 @@ void main() {
       expect(r.end, today.add(const Duration(days: 1)));
       expect(r.end.difference(r.start).inDays, 6);
       expect(r.previousStart, DateTime(2026, 10, 19));
+      // Senin sampai Sabtu diadu dengan Senin sampai Sabtu.
+      expect(r.previousEnd, DateTime(2026, 10, 25));
     });
 
     test('month: start = today - 29 hari, end = today + 1', () {
@@ -84,15 +102,20 @@ void main() {
       expect(r.end, today.add(const Duration(days: 1)));
       expect(r.end.difference(r.start).inDays, 30);
       expect(r.previousStart, r.start.subtract(const Duration(days: 30)));
+      expect(r.previousEnd, r.start);
     });
 
-    test('year: start = 1 Januari, end = 1 Januari tahun berikutnya, '
-        'previousStart = 1 Januari tahun sebelumnya', () {
+    test('year: 1 Januari sampai hari ini, diadu dengan 1 Januari sampai '
+        'tanggal yang sama tahun lalu', () {
       final r = StatsRange.of(StatsPeriod.year, now);
       expect(r.start, DateTime(2026, 1, 1));
-      expect(r.end, DateTime(2027, 1, 1));
-      expect(r.end.difference(r.start).inDays, 365);
+      expect(r.end, DateTime(2026, 11, 1));
       expect(r.previousStart, DateTime(2025, 1, 1));
+      expect(r.previousEnd, DateTime(2025, 11, 1));
+      expect(
+        StatsRange.of(StatsPeriod.year, DateTime(2028, 2, 29)).previousEnd,
+        DateTime(2027, 3, 1),
+      );
     });
   });
 
@@ -137,7 +160,21 @@ void main() {
     });
   });
 
+  test('tahun: tugas yang belum waktunya tidak menurunkan persentase', () async {
+    await _insertTask(db, date: DateTime(2026, 10, 1), completed: true);
+    await _insertTask(db, date: DateTime(2026, 12, 1));
+    await _insertTask(db, date: DateTime(2025, 12, 1));
+    final s = await repo.watchCompletionRate(StatsPeriod.year, now: now).first;
+    expect((s.rate, s.previousRate), (1, null));
+  });
+
   group('watchFocusMinutes (week)', () {
+    test('hari yang belum sampai tidak ikut jadi pembanding', () async {
+      await _insertFocus(db, DateTime(2026, 10, 25, 9), 40); // Minggu lalu
+      final s = await repo.watchFocusMinutes(StatsPeriod.week, now: now).first;
+      expect(s.previousMinutes, 0);
+    });
+
     test('25 + 30 di periode, 40 di periode sebelumnya', () async {
       await _insertFocus(db, DateTime(2026, 10, 28, 8), 25);
       await _insertFocus(db, DateTime(2026, 10, 30, 9), 30);
@@ -220,8 +257,8 @@ void main() {
   });
 
   group('watchHabitHeatmap', () {
-    test('13 kolom × 7 baris, level capped 3, hari setelah hari ini = 0, '
-        'jendela berakhir hari ini', () async {
+    test('13 kolom × 7 baris, level = bagian yang selesai, hari setelah hari '
+        'ini = 0, jendela berakhir hari ini', () async {
       final n = DateTime(2026, 10, 31, 9); // Sabtu
       final today = DateTime(2026, 10, 31);
       // Senin 12 pekan (84 hari) sebelum pekan berjalan = 2026-08-03.
@@ -254,9 +291,9 @@ void main() {
 
       expect(grid.length, 13);
       expect(grid.every((col) => col.length == 7), isTrue);
-      // Kolom 0 baris 0 = hari pertama → level 3 (capped).
+      // Kolom 0 baris 0 = hari pertama, ketiganya selesai → 3.
       expect(grid[0][0], 3);
-      // Hari ini = Sabtu → baris 5 kolom 12.
+      // Hari ini = Sabtu → baris 5 kolom 12, satu dari tiga.
       expect(grid[12][5], 1);
       // Hari dalam pekan ini yang masih di masa depan (Minggu = baris 6) = 0.
       expect(grid[12][6], 0);
@@ -265,9 +302,37 @@ void main() {
     });
   });
 
+  test('satu habit yang selesai sudah berarti hari penuh', () async {
+    final id = await _insertHabit(db, 'A');
+    await _finish(db, id, DateTime(2026, 10, 30));
+    final grid = await repo.watchHabitHeatmap(now: now).first;
+    expect(grid[12].sublist(3), [0, 3, 0, 0]);
+  });
+
   group('insight', () {
     test('tanpa data → null', () async {
-      expect(await repo.insight(StatsPeriod.week, now: now), isNull);
+      expect(await repo.insight(now: now), isNull);
+    });
+
+    test('habit mingguan tanpa bolong mengalahkan harian yang sering bolong',
+        () async {
+      final weekly = await _insertHabit(
+        db,
+        'Olahraga',
+        since: DateTime(2026, 10, 3), // Sabtu
+        frequency: HabitFrequency.weekly,
+      );
+      final daily = await _insertHabit(db, 'Minum air');
+      for (final day in [3, 10, 17, 24]) {
+        await _finish(db, weekly, DateTime(2026, 10, day));
+      }
+      for (var day = 1; day <= 12; day++) {
+        await _finish(db, daily, DateTime(2026, 10, day));
+      }
+      expect(
+        (await repo.insight(now: now))!.consistentHabitName,
+        'Olahraga',
+      );
     });
 
     test('dengan data → productiveWeekday benar + consistentHabitName', () async {
@@ -301,7 +366,7 @@ void main() {
             ),
           );
 
-      final s = await repo.insight(StatsPeriod.week, now: now);
+      final s = await repo.insight(now: now);
 
       expect(s, isNotNull);
       expect(s!.productiveWeekday, 5);

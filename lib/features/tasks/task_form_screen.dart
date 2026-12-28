@@ -1,21 +1,34 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/motion/glide_color.dart';
+import '../../core/motion/glide_items.dart';
+import '../../core/motion/swap_text.dart';
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
+import '../../core/utils/day_label.dart';
 import '../../core/utils/geo_uri.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_dialog.dart';
+import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/app_scaffold.dart';
+import '../../core/widgets/app_snackbar.dart';
+import '../../core/widgets/app_switch.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/category_picker.dart';
 import '../../core/widgets/completion_checkbox.dart';
+import '../../core/widgets/leave_guard.dart';
+import '../../core/widgets/strike_text.dart';
 import '../../data/database/database.dart';
 import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
+import '../../providers/current_date_provider.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/task_providers.dart';
+import 'task_card.dart';
 
 /// Key grup pemilih prioritas (board `10 Task Form`: tiga kotak sejajar).
 const Key taskFormPrioritySelectorKey = ValueKey('task-form-priority-selector');
@@ -34,6 +47,10 @@ const Key taskFormSaveButtonKey = ValueKey('task-form-save');
 /// Key input "Tambah item" di bawah baris checklist.
 const Key taskFormAddItemFieldKey = ValueKey('task-form-add-item-field');
 
+/// Key tombol hapus satu item checklist yang sudah tersimpan.
+Key taskFormRemoveSubtaskKey(int subtaskId) =>
+    ValueKey('task-form-remove-subtask-$subtaskId');
+
 /// Key field lokasi (free text; dibuka ke aplikasi maps lewat ikon di kanan).
 const Key taskFormLocationFieldKey = ValueKey('task-form-location-field');
 
@@ -42,10 +59,12 @@ const Key taskFormOpenMapsKey = ValueKey('task-form-open-maps');
 
 /// Key tombol hapus task di header form (hanya muncul saat mengedit).
 const Key taskFormDeleteButtonKey = ValueKey('task-form-delete');
+const Key taskFormDeleteConfirmKey = ValueKey('task-form-delete-confirm');
 
 /// Key baris sakelar "tandai tugas selesai saat semua subtask beres".
-const Key taskFormAutoCompleteSwitchKey =
-    ValueKey('task-form-auto-complete-switch');
+const Key taskFormAutoCompleteSwitchKey = ValueKey(
+  'task-form-auto-complete-switch',
+);
 
 /// Gutter kiri/kanan. Board `10` mengukur 20dp; instruksi task menetapkan 16
 /// dan `AppScaffold.gutter` (header) sudah 16, jadi dipakai 16 agar tepi field
@@ -64,19 +83,22 @@ const double _rowGap = 8;
 /// `rounded.md` — dipakai semua kotak field, chip, dan baris checklist.
 const double _radius = 14;
 
-/// Tinggi kotak tanggal/jam (board 42dp).
-const double _boxHeight = 42;
+/// Tinggi kotak tanggal, jam, dan prioritas: target sentuh terkecil.
+const double _boxHeight = 48;
 
-/// Tinggi baris checklist & segmen prioritas (board 39dp, dibulatkan ke 40).
+/// Tinggi baris checklist (board 39dp, dibulatkan ke 40).
 const double _rowHeight = 40;
 
 const BorderRadius _boxRadius = BorderRadius.all(Radius.circular(_radius));
 
 class TaskFormScreen extends ConsumerStatefulWidget {
-  const TaskFormScreen({super.key, this.task});
+  const TaskFormScreen({super.key, this.task, this.date});
 
   /// Null means "create new task"; non-null means "edit existing task".
   final Task? task;
+
+  /// The day a new task starts on. Today when it is not given.
+  final DateTime? date;
 
   @override
   ConsumerState<TaskFormScreen> createState() => _TaskFormScreenState();
@@ -98,8 +120,23 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   /// lama tanpa nilai eksplisit memakai `true`, sama dengan default skema.
   late bool _autoCompleteSubtasks;
 
-  final List<String> _newSubtaskTitles = [];
+  /// Items of a task that is not saved yet, each with a key of its own.
+  final List<({Key key, String title})> _newSubtasks = [];
   final _subtaskInputController = TextEditingController();
+  bool _saving = false;
+
+  Object get _formNow => (
+    _titleController.text.trim(),
+    _locationController.text.trim(),
+    _subtaskInputController.text.trim(),
+    _date,
+    _time,
+    _priority,
+    _categoryId,
+    _autoCompleteSubtasks,
+    _newSubtasks.length,
+  );
+  late final Object _formAtOpen;
 
   bool get _isEditing => widget.task != null;
 
@@ -109,11 +146,14 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     final task = widget.task;
     _titleController = TextEditingController(text: task?.title ?? '');
     _locationController = TextEditingController(text: task?.location ?? '');
-    _date = task?.date ?? DateTime.now();
+    _date = dateOnly(
+      task?.date ?? widget.date ?? ref.read(currentDateProvider),
+    );
     _time = task?.time != null ? TimeOfDay.fromDateTime(task!.time!) : null;
     _priority = task?.priority ?? TaskPriority.medium;
     _categoryId = task?.categoryId;
     _autoCompleteSubtasks = task?.autoCompleteSubtasks ?? true;
+    _formAtOpen = _formNow;
   }
 
   @override
@@ -125,8 +165,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
+    final picked = await pickAppDate(
+      context,
       initialDate: _date,
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
@@ -135,25 +175,43 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
+    final picked = await pickAppTime(
+      context,
       initialTime: _time ?? TimeOfDay.now(),
     );
     if (picked != null) setState(() => _time = picked);
   }
 
-  void _addSubtaskField() {
+  /// An existing task shows its stored checklist, so a new item is stored
+  /// right away; a new task keeps its items here until it is saved.
+  Future<void> _addSubtask() async {
     final title = _subtaskInputController.text.trim();
     if (title.isEmpty) return;
-    setState(() {
-      _newSubtaskTitles.add(title);
-      _subtaskInputController.clear();
-    });
+    _subtaskInputController.clear();
+    final task = widget.task;
+    if (task == null) {
+      setState(() => _newSubtasks.add((key: UniqueKey(), title: title)));
+      return;
+    }
+    try {
+      await ref.read(taskRepositoryProvider).addSubtask(task.id, title);
+    } catch (error) {
+      debugPrint('TaskFormScreen: addSubtask failed: $error');
+      if (!mounted) return;
+      _subtaskInputController.text = title;
+      showAppSnackbar(context, AppLocalizations.of(context)!.saveFailed);
+    }
   }
 
   DateTime? get _combinedTime {
     if (_time == null) return null;
-    return DateTime(_date.year, _date.month, _date.day, _time!.hour, _time!.minute);
+    return DateTime(
+      _date.year,
+      _date.month,
+      _date.day,
+      _time!.hour,
+      _time!.minute,
+    );
   }
 
   /// Serah-terima ke aplikasi maps yang terpasang. Lokasi hanya teks, jadi URI
@@ -171,19 +229,37 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       debugPrint('launchUrl failed: $error');
     }
     if (!launched && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.openInMapsFailedMessage),
-        ),
+      showAppSnackbar(
+        context,
+        AppLocalizations.of(context)!.openInMapsFailedMessage,
       );
     }
   }
 
+  /// One save at a time, and a failure keeps the form open with its content.
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_saving || !_formKey.currentState!.validate()) return;
+    _saving = true;
+    try {
+      await _write();
+    } catch (error) {
+      debugPrint('TaskFormScreen: save failed: $error');
+      if (mounted) {
+        showAppSnackbar(context, AppLocalizations.of(context)!.saveFailed);
+      }
+      return;
+    } finally {
+      _saving = false;
+    }
+    // Back may have closed the form while it was saving.
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    Navigator.of(context).pop();
+  }
 
+  Future<void> _write() async {
+    // An item still being typed is part of the task too.
+    await _addSubtask();
     final repo = ref.read(taskRepositoryProvider);
-    final categoryRepo = ref.read(categoryRepositoryProvider);
     final title = _titleController.text.trim();
     final location = _locationController.text.trim();
 
@@ -195,29 +271,21 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
         priority: _priority,
         location: Value(location.isEmpty ? null : location),
         autoCompleteSubtasks: _autoCompleteSubtasks,
+        categoryId: Value(_categoryId),
       );
       await repo.updateTask(updated);
-      // `Task.categoryId` sengaja tidak ikut `copyWith` di atas: satu-satunya
-      // jalur tulis kategori adalah repository kategori (yang juga memvalidasi
-      // id-nya masih ada).
-      await categoryRepo.setTaskCategory(widget.task!.id, _categoryId);
     } else {
-      final newId = await repo.createTask(
+      await repo.createTask(
         title: title,
         date: _date,
         time: _combinedTime,
         priority: _priority,
         location: location.isEmpty ? null : location,
         autoCompleteSubtasks: _autoCompleteSubtasks,
+        categoryId: _categoryId,
+        subtasks: [for (final item in _newSubtasks) item.title],
       );
-      await categoryRepo.setTaskCategory(newId, _categoryId);
-      for (final subtaskTitle in _newSubtaskTitles) {
-        await repo.addSubtask(newId, subtaskTitle);
-      }
     }
-
-    if (!mounted) return;
-    Navigator.of(context).pop();
   }
 
   /// Edit mode only: confirm, then delete the task and leave the form.
@@ -225,35 +293,32 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     final task = widget.task;
     if (task == null) return;
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.deleteTaskTitle),
-        content: Text(l10n.deleteTaskBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancelButton),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.deleteButton),
-          ),
-        ],
-      ),
+    final confirmed = await showAppDialog<bool>(
+      context,
+      title: l10n.deleteTaskTitle,
+      content: Text(l10n.deleteTaskBody),
+      actions: [
+        AppButton.ghost(
+          label: l10n.cancelButton,
+          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+        ),
+        AppButton.danger(
+          key: taskFormDeleteConfirmKey,
+          label: l10n.deleteButton,
+          onPressed: () => Navigator.of(context, rootNavigator: true).pop(true),
+        ),
+      ],
     );
     if (confirmed != true || !mounted) return;
-    await ref.read(taskRepositoryProvider).deleteTask(task.id);
-    if (!mounted) return;
-    Navigator.of(context).pop();
-  }
-  String _dateLabel(BuildContext context) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    try {
-      return DateFormat('d MMM yyyy', locale).format(_date);
-    } catch (_) {
-      return DateFormat('d MMM yyyy', 'en').format(_date);
-    }
+    _saving = true;
+    final navigator = Navigator.of(context);
+    final deleted = await deleteTaskFrom(
+      navigator.context,
+      ref.read(taskRepositoryProvider),
+      task,
+    );
+    _saving = false;
+    if (deleted && mounted) navigator.pop();
   }
 
   @override
@@ -262,195 +327,209 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     final colors = context.colors;
     final theme = Theme.of(context);
 
-    return AppScaffold(
-      title: _isEditing ? l10n.editTaskTitle : l10n.addTaskTitle,
-      actions: [
-        if (_isEditing)
-          IconButton(
-            key: taskFormDeleteButtonKey,
-            icon: const Icon(Icons.delete_outline_rounded),
-            tooltip: l10n.deleteButton,
-            onPressed: _delete,
+    final date = l10n.fullDay(_date);
+    final time = _time;
+    final clock = time?.format(context);
+
+    return LeaveGuard(
+      isDirty: () => !_saving && _formNow != _formAtOpen,
+      fields: [_titleController, _locationController, _subtaskInputController],
+      child: AppScaffold(
+        title: _isEditing ? l10n.editTaskTitle : l10n.addTaskTitle,
+        actions: [
+          if (_isEditing)
+            AppIconButton(
+              key: taskFormDeleteButtonKey,
+              icon: const Icon(Icons.delete_outline_rounded),
+              tooltip: l10n.deleteButton,
+              onPressed: _delete,
+            ),
+        ],
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(_gutter, 8, _gutter, 16),
+            children: [
+              // 1. Judul
+              _FieldLabel(l10n.fieldTitleLabel),
+              const SizedBox(height: _labelGap),
+              Semantics(
+                label: l10n.fieldTitleLabel,
+                child: AppTextField(
+                  controller: _titleController,
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? l10n.taskTitleRequiredError
+                      : null,
+                ),
+              ),
+              const SizedBox(height: _groupGap),
+
+              // 2. Tanggal + jam, dua kotak berdampingan.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _FieldLabel(l10n.fieldDateLabel),
+                        const SizedBox(height: _labelGap),
+                        _ValueBox(
+                          key: taskFormDateBoxKey,
+                          semanticsLabel: '${l10n.fieldDateLabel}, $date',
+                          text: date,
+                          onTap: _pickDate,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _FieldLabel(l10n.fieldTimeOptionalLabel),
+                        const SizedBox(height: _labelGap),
+                        _ValueBox(
+                          key: taskFormTimeBoxKey,
+                          semanticsLabel: clock == null
+                              ? l10n.fieldTimeOptionalLabel
+                              : '${l10n.fieldTimeOptionalLabel}, $clock',
+                          text: clock ?? l10n.habitPickTime,
+                          placeholder: clock == null,
+                          onTap: _pickTime,
+                          trailing: time == null
+                              ? null
+                              : _ClearTimeButton(
+                                  onPressed: () => setState(() => _time = null),
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: _groupGap),
+
+              // 3. Prioritas — segmented tiga kotak, bukan radio.
+              _FieldLabel(l10n.fieldPriorityLabel),
+              const SizedBox(height: _labelGap),
+              _PrioritySelector(
+                value: _priority,
+                onChanged: (value) => setState(() => _priority = value),
+              ),
+              const SizedBox(height: _groupGap),
+
+              // 3b. Kategori (tidak ada di board `10`; kebutuhan produk T7).
+              _FieldLabel(l10n.fieldCategoryOptionalLabel),
+              const SizedBox(height: _labelGap),
+              CategoryPicker(
+                value: _categoryId,
+                onChanged: (value) => setState(() => _categoryId = value),
+              ),
+              const SizedBox(height: _groupGap),
+
+              // 4. Lokasi (tidak ada di board; dipertahankan agar field DB tetap
+              // bisa diisi — lihat laporan deviasi). Ikon kanan membuka label ini
+              // di aplikasi maps lewat URI `geo:`.
+              _FieldLabel(l10n.fieldLocationOptionalLabel),
+              const SizedBox(height: _labelGap),
+              Semantics(
+                label: l10n.fieldLocationOptionalLabel,
+                child: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _locationController,
+                  builder: (context, value, _) {
+                    // Hidup saat diketik, bukan saat disimpan: tombolnya langsung
+                    // aktif begitu ada isi yang bisa dicari.
+                    final canOpenMaps = value.text.trim().isNotEmpty;
+                    return AppTextField(
+                      key: taskFormLocationFieldKey,
+                      controller: _locationController,
+                      suffixIcon: AppIconButton(
+                        key: taskFormOpenMapsKey,
+                        icon: const Icon(Icons.map_outlined),
+                        tooltip: l10n.openInMapsTooltip,
+                        color: colors.primary,
+                        // `inkMuted`, bukan `border`: saat mati ikonnya harus
+                        // masih terbaca sebagai affordance, hanya tidak aktif.
+                        disabledColor: colors.inkMuted,
+                        onPressed: canOpenMaps ? _openLocationInMaps : null,
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: _groupGap),
+
+              // 5. Checklist/subtask.
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.checklistOptionalLabel,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colors.inkMuted,
+                      ),
+                    ),
+                  ),
+                  _ChecklistCounter(
+                    taskId: _isEditing ? widget.task!.id : null,
+                    newCount: _newSubtasks.length,
+                  ),
+                ],
+              ),
+              const SizedBox(height: _rowGap),
+              _AutoCompleteSubtasksRow(
+                key: taskFormAutoCompleteSwitchKey,
+                value: _autoCompleteSubtasks,
+                onChanged: (value) =>
+                    setState(() => _autoCompleteSubtasks = value),
+              ),
+              // Baris tersimpan sudah membawa 4dp atas di dalam pita sentuhnya
+              // sendiri, jadi gap depan dikurangi supaya tetap 8dp — sama dengan
+              // daftar draft di bawah.
+              SizedBox(
+                height: _isEditing ? _rowGap - _subtaskHitPadding : _rowGap,
+              ),
+              if (_isEditing)
+                _ExistingSubtasksList(taskId: widget.task!.id)
+              else
+                GlideItems(
+                  builder: (context, children) => Column(children: children),
+                  items: [
+                    for (final item in _newSubtasks)
+                      GlideItem(
+                        item.key as LocalKey,
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: _rowGap),
+                          child: _SubtaskRow(
+                            title: item.title,
+                            checkbox: const _StaticSubtaskCheckbox(),
+                            trailing: _RemoveSubtaskButton(
+                              onPressed: () =>
+                                  setState(() => _newSubtasks.remove(item)),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              _AddItemRow(
+                controller: _subtaskInputController,
+                hintText: l10n.addItemHint,
+                onAdd: _addSubtask,
+              ),
+              const SizedBox(height: 16),
+
+              // 6. Simpan.
+              AppButton.primary(
+                key: taskFormSaveButtonKey,
+                label: l10n.saveButton,
+                onPressed: _save,
+                expanded: true,
+              ),
+            ],
           ),
-      ],
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(_gutter, 8, _gutter, 16),
-          children: [
-            // 1. Judul
-            _FieldLabel(l10n.fieldTitleLabel),
-            const SizedBox(height: _labelGap),
-            Semantics(
-              label: l10n.fieldTitleLabel,
-              child: AppTextField(
-                controller: _titleController,
-                validator: (value) => (value == null || value.trim().isEmpty)
-                    ? l10n.taskTitleRequiredError
-                    : null,
-              ),
-            ),
-            const SizedBox(height: _groupGap),
-
-            // 2. Tanggal + jam, dua kotak berdampingan.
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _FieldLabel(l10n.fieldDateLabel),
-                      const SizedBox(height: _labelGap),
-                      _ValueBox(
-                        key: taskFormDateBoxKey,
-                        semanticsLabel:
-                            '${l10n.fieldDateLabel}, ${_dateLabel(context)}',
-                        text: _dateLabel(context),
-                        onTap: _pickDate,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _FieldLabel(l10n.fieldTimeOptionalLabel),
-                      const SizedBox(height: _labelGap),
-                      _ValueBox(
-                        key: taskFormTimeBoxKey,
-                        semanticsLabel: _time == null
-                            ? l10n.fieldTimeOptionalLabel
-                            : '${l10n.fieldTimeOptionalLabel}, '
-                                '${_time!.format(context)}',
-                        text: _time == null ? '-' : _time!.format(context),
-                        placeholder: _time == null,
-                        onTap: _pickTime,
-                        trailing: _time == null
-                            ? null
-                            : _ClearTimeButton(
-                                onPressed: () => setState(() => _time = null),
-                              ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: _groupGap),
-
-            // 3. Prioritas — segmented tiga kotak, bukan radio.
-            _FieldLabel(l10n.fieldPriorityLabel),
-            const SizedBox(height: _labelGap),
-            _PrioritySelector(
-              value: _priority,
-              onChanged: (value) => setState(() => _priority = value),
-            ),
-            const SizedBox(height: _groupGap),
-
-            // 3b. Kategori (tidak ada di board `10`; kebutuhan produk T7).
-            _FieldLabel(l10n.fieldCategoryOptionalLabel),
-            const SizedBox(height: _labelGap),
-            CategoryPicker(
-              value: _categoryId,
-              onChanged: (value) => setState(() => _categoryId = value),
-            ),
-            const SizedBox(height: _groupGap),
-
-            // 4. Lokasi (tidak ada di board; dipertahankan agar field DB tetap
-            // bisa diisi — lihat laporan deviasi). Ikon kanan membuka label ini
-            // di aplikasi maps lewat URI `geo:`.
-            _FieldLabel(l10n.fieldLocationOptionalLabel),
-            const SizedBox(height: _labelGap),
-            Semantics(
-              label: l10n.fieldLocationOptionalLabel,
-              child: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _locationController,
-                builder: (context, value, _) {
-                  // Hidup saat diketik, bukan saat disimpan: tombolnya langsung
-                  // aktif begitu ada isi yang bisa dicari.
-                  final canOpenMaps = value.text.trim().isNotEmpty;
-                  return AppTextField(
-                    key: taskFormLocationFieldKey,
-                    controller: _locationController,
-                    suffixIcon: IconButton(
-                      key: taskFormOpenMapsKey,
-                      icon: const Icon(Icons.map_outlined),
-                      tooltip: l10n.openInMapsTooltip,
-                      color: colors.primary,
-                      // `inkMuted`, bukan `border`: saat mati ikonnya harus
-                      // masih terbaca sebagai affordance, hanya tidak aktif.
-                      disabledColor: colors.inkMuted,
-                      onPressed: canOpenMaps ? _openLocationInMaps : null,
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: _groupGap),
-
-            // 5. Checklist/subtask.
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.checklistOptionalLabel,
-                    style: theme.textTheme.labelLarge
-                        ?.copyWith(color: colors.inkMuted),
-                  ),
-                ),
-                _ChecklistCounter(
-                  taskId: _isEditing ? widget.task!.id : null,
-                  newCount: _newSubtaskTitles.length,
-                ),
-              ],
-            ),
-            const SizedBox(height: _rowGap),
-            _AutoCompleteSubtasksRow(
-              key: taskFormAutoCompleteSwitchKey,
-              value: _autoCompleteSubtasks,
-              onChanged: (value) =>
-                  setState(() => _autoCompleteSubtasks = value),
-            ),
-            // Baris tersimpan sudah membawa 4dp atas di dalam pita sentuhnya
-            // sendiri, jadi gap depan dikurangi supaya tetap 8dp — sama dengan
-            // daftar draft di bawah.
-            SizedBox(
-              height: _isEditing ? _rowGap - _subtaskHitPadding : _rowGap,
-            ),
-            if (_isEditing)
-              _ExistingSubtasksList(taskId: widget.task!.id)
-            else
-              for (var i = 0; i < _newSubtaskTitles.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: _rowGap),
-                  child: _SubtaskRow(
-                    title: _newSubtaskTitles[i],
-                    checkbox: const _StaticSubtaskCheckbox(),
-                    trailing: _RemoveSubtaskButton(
-                      onPressed: () => setState(
-                        () => _newSubtaskTitles.remove(_newSubtaskTitles[i]),
-                      ),
-                    ),
-                  ),
-                ),
-            _AddItemRow(
-              controller: _subtaskInputController,
-              hintText: l10n.addItemHint,
-              onAdd: _addSubtaskField,
-            ),
-            const SizedBox(height: 16),
-
-            // 6. Simpan.
-            AppButton.primary(
-              key: taskFormSaveButtonKey,
-              label: l10n.saveButton,
-              onPressed: _save,
-              expanded: true,
-            ),
-          ],
         ),
       ),
     );
@@ -473,9 +552,7 @@ class _FieldLabel extends StatelessWidget {
         text,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: Theme.of(context)
-            .textTheme
-            .labelLarge
+        style: Theme.of(context).textTheme.labelLarge
             ?.copyWith(color: context.colors.inkMuted),
       ),
     );
@@ -511,33 +588,34 @@ class _ValueBox extends StatelessWidget {
       button: true,
       label: semanticsLabel,
       excludeSemantics: true,
-      child: Material(
-        color: colors.surface,
-        borderRadius: _boxRadius,
-        child: InkWell(
-          onTap: onTap,
+      child: TouchSurface(
+        child: Material(
+          color: colors.surface,
           borderRadius: _boxRadius,
-          child: Container(
-            height: _boxHeight,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: _boxRadius,
-              border: Border.all(color: colors.border),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: placeholder ? colors.inkMuted : colors.ink,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: _boxRadius,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: _boxHeight),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                borderRadius: _boxRadius,
+                border: Border.all(color: colors.border),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SwapText(
+                      text,
+                      maxLines: 2,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: placeholder ? colors.inkMuted : colors.ink,
+                      ),
                     ),
                   ),
-                ),
-                ?trailing,
-              ],
+                  ?trailing,
+                ],
+              ),
             ),
           ),
         ),
@@ -559,14 +637,21 @@ class _ClearTimeButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: MaterialLocalizations.of(context).deleteButtonTooltip,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(999),
-        child: SizedBox(
-          width: 32,
-          height: 32,
-          child: Center(
-            child: Icon(Icons.close_rounded, size: 16, color: colors.inkMuted),
+      child: TouchSurface(
+        radius: 999,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(999),
+          child: SizedBox(
+            width: 40,
+            height: 40,
+            child: Center(
+              child: Icon(
+                Icons.close_rounded,
+                size: 18,
+                color: colors.inkMuted,
+              ),
+            ),
           ),
         ),
       ),
@@ -635,28 +720,36 @@ class _PrioritySegment extends StatelessWidget {
       selected: selected,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: selected ? colors.honeyContainer : colors.surface,
-        borderRadius: _boxRadius,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: _boxRadius,
-          child: Container(
-            height: _rowHeight,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: _boxRadius,
-              border: Border.all(
-                color: selected ? colors.honey : colors.border,
-                width: selected ? 1.5 : 1,
+      child: TouchSurface(
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: _boxRadius,
+            child: AnimatedContainer(
+              duration: context.motion(AppMotion.quick),
+              curve: AppMotion.easeStandard,
+              constraints: const BoxConstraints(minHeight: _boxHeight),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                color: selected ? colors.honeyContainer : colors.surface,
+                borderRadius: _boxRadius,
+                border: Border.all(
+                  color: selected ? colors.honey : colors.border,
+                  width: 1.5,
+                ),
               ),
-            ),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: selected ? colors.warningStrong : colors.inkMuted,
+              child: GlideColor(
+                selected ? colors.warningStrong : colors.inkMuted,
+                builder: (context, color) => FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: theme.textTheme.labelLarge?.copyWith(color: color),
+                  ),
+                ),
               ),
             ),
           ),
@@ -682,13 +775,13 @@ class _ChecklistCounter extends ConsumerWidget {
 
     if (taskId == null) {
       if (newCount == 0) return const SizedBox.shrink();
-      return Text('0/$newCount', style: style);
+      return SwapText('0/$newCount', style: style);
     }
 
     final subtasks = ref.watch(taskSubtasksProvider(taskId!)).valueOrNull;
     if (subtasks == null || subtasks.isEmpty) return const SizedBox.shrink();
     final done = subtasks.where((subtask) => subtask.isCompleted).length;
-    return Text('$done/${subtasks.length}', style: style);
+    return SwapText('$done/${subtasks.length}', style: style);
   }
 }
 
@@ -724,21 +817,14 @@ class _SubtaskRow extends StatelessWidget {
           checkbox,
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: StrikeText(
               title,
+              done: completed,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                // Board: selesai = `ink-muted`. Status juga ditandai bentuk
-                // (checkbox terisi), bukan warna saja (`DESIGN.md`).
-                color: completed ? colors.inkMuted : colors.ink,
-              ),
+              style: theme.textTheme.bodyLarge?.copyWith(color: colors.ink),
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 8),
-            trailing!,
-          ],
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
         ],
       ),
     );
@@ -765,58 +851,23 @@ class _StaticSubtaskCheckbox extends StatelessWidget {
   }
 }
 
-/// Checkbox interaktif (mode edit) — bentuknya disamakan dengan board:
-/// radius 6, garis 2px `ink-muted`, isian `primary` + centang `on-primary`.
-class _SubtaskCheckbox extends StatelessWidget {
-  const _SubtaskCheckbox({
-    required this.value,
-    required this.onComplete,
-    required this.onUncomplete,
-  });
-
-  final bool value;
-  final Future<void> Function() onComplete;
-  final Future<void> Function() onUncomplete;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return CheckboxTheme(
-      data: CheckboxThemeData(
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.compact,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        side: BorderSide(color: colors.inkMuted, width: 2),
-        fillColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? colors.primary
-              : colors.surface,
-        ),
-        checkColor: WidgetStatePropertyAll(colors.onPrimary),
-      ),
-      child: CompletionCheckbox(
-        value: value,
-        onComplete: onComplete,
-        onUncomplete: onUncomplete,
-      ),
-    );
-  }
-}
-
 class _RemoveSubtaskButton extends StatelessWidget {
-  const _RemoveSubtaskButton({required this.onPressed});
+  const _RemoveSubtaskButton({super.key, required this.onPressed});
 
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return AppIconButton(
       icon: const Icon(Icons.close_rounded, size: 16),
       color: context.colors.inkMuted,
       tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
       visualDensity: VisualDensity.compact,
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
       onPressed: onPressed,
     );
   }
@@ -854,14 +905,21 @@ class _AddItemRow extends StatelessWidget {
           Semantics(
             button: true,
             label: hintText,
-            child: InkWell(
-              onTap: onAdd,
-              borderRadius: BorderRadius.circular(999),
-              child: SizedBox(
-                width: 32,
-                height: 32,
-                child: Center(
-                  child: Icon(Icons.add_rounded, size: 18, color: colors.primary),
+            child: TouchSurface(
+              radius: 999,
+              child: InkWell(
+                onTap: onAdd,
+                borderRadius: BorderRadius.circular(999),
+                child: SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: Center(
+                    child: Icon(
+                      Icons.add_rounded,
+                      size: 18,
+                      color: colors.primary,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -877,8 +935,9 @@ class _AddItemRow extends StatelessWidget {
               cursorColor: colors.primary,
               decoration: InputDecoration.collapsed(
                 hintText: hintText,
-                hintStyle:
-                    theme.textTheme.bodyLarge?.copyWith(color: colors.inkMuted),
+                hintStyle: theme.textTheme.bodyLarge?.copyWith(
+                  color: colors.inkMuted,
+                ),
               ),
             ),
           ),
@@ -912,24 +971,26 @@ class _AutoCompleteSubtasksRow extends StatelessWidget {
     // Satu node pembaca layar: label + nilai sakelar, bukan dua target fokus
     // terpisah untuk baris dan thumb.
     return MergeSemantics(
-      child: InkWell(
-        onTap: () => onChanged(!value),
-        borderRadius: _boxRadius,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  AppLocalizations.of(context)!.autoCompleteSubtasksLabel,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.inkMuted,
+      child: TouchSurface(
+        child: InkWell(
+          onTap: () => onChanged(!value),
+          borderRadius: _boxRadius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context)!.autoCompleteSubtasksLabel,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.inkMuted,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Switch(value: value, onChanged: onChanged),
-            ],
+                const SizedBox(width: 8),
+                AppSwitch(value: value, onChanged: onChanged),
+              ],
+            ),
           ),
         ),
       ),
@@ -972,6 +1033,18 @@ class _ExistingSubtasksList extends ConsumerWidget {
       }
     }
 
+    Future<void> removeSubtask(Subtask subtask) async {
+      final deleted = await repo.deleteSubtask(subtask.id);
+      if (deleted == null || !context.mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      showAppSnackbar(
+        context,
+        l10n.checklistItemDeleted,
+        actionLabel: l10n.moneyUndo,
+        onAction: () => repo.restoreSubtask(deleted),
+      );
+    }
+
     return subtasksAsync.when(
       data: (subtasks) {
         // Daftar kosong tidak menggambar baris apa pun, tapi 4dp atas tadi
@@ -989,10 +1062,8 @@ class _ExistingSubtasksList extends ConsumerWidget {
           // memakai bayangan elevasi bawaan Material. `Material` transparan
           // tetap diperlukan: proxy drag hidup di Overlay, di luar `Scaffold`,
           // dan widget Material (Checkbox) butuh leluhur Material.
-          proxyDecorator: (child, index, animation) => Material(
-            type: MaterialType.transparency,
-            child: child,
-          ),
+          proxyDecorator: (child, index, animation) =>
+              Material(type: MaterialType.transparency, child: child),
           itemCount: subtasks.length,
           itemBuilder: (context, index) {
             final subtask = subtasks[index];
@@ -1010,7 +1081,9 @@ class _ExistingSubtasksList extends ConsumerWidget {
               child: ReorderableDelayedDragStartListener(
                 index: index,
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: _subtaskTapTarget),
+                  constraints: const BoxConstraints(
+                    minHeight: _subtaskTapTarget,
+                  ),
                   // `Listener` bawaan ReorderableDelayedDragStartListener
                   // memakai `HitTestBehavior.deferToChild`, jadi pita 48dp baru
                   // ikut hit-test kalau ada RenderObject buram di dalamnya.
@@ -1024,14 +1097,26 @@ class _ExistingSubtasksList extends ConsumerWidget {
                       child: _SubtaskRow(
                         title: subtask.title,
                         completed: subtask.isCompleted,
-                        checkbox: _SubtaskCheckbox(
+                        checkbox: CompletionCheckbox(
+                          label: subtask.title,
+                          tapSize: const Size(36, _rowHeight - 2),
                           value: subtask.isCompleted,
                           onComplete: () =>
                               repo.toggleSubtask(subtask.id, true),
                           onUncomplete: () =>
                               repo.toggleSubtask(subtask.id, false),
                         ),
-                        trailing: const _DragHandle(),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _RemoveSubtaskButton(
+                              key: taskFormRemoveSubtaskKey(subtask.id),
+                              onPressed: () => removeSubtask(subtask),
+                            ),
+                            const SizedBox(width: 4),
+                            const _DragHandle(),
+                          ],
+                        ),
                       ),
                     ),
                   ),

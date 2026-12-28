@@ -5,9 +5,9 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../core/utils/habit_due.dart';
 import '../data/database/database.dart';
 import '../data/models/enums.dart';
-import '../data/repositories/habit_repository.dart';
 
 /// Wraps [FlutterLocalNotificationsPlugin] for Tazk's reminder system.
 class NotificationService {
@@ -23,6 +23,11 @@ class NotificationService {
   static const _habitIdBase = 200000;
   static const _idRangeSize = 100000;
 
+  /// Ids kept for one habit: its next [_habitSlots] days are scheduled one by
+  /// one, and they must not run into the next habit's.
+  static const _habitIdStride = 10;
+  static const _habitSlots = 7;
+
   static const streakWarningNotificationId = 900001;
   static const freezeUsedNotificationId = 900002;
   static const focusSessionNotificationId = 900003;
@@ -36,7 +41,8 @@ class NotificationService {
 
   int taskNotificationId(int taskId) => _taskIdBase + taskId;
 
-  int habitNotificationId(int habitId) => _habitIdBase + habitId;
+  int habitNotificationId(int habitId) =>
+      _habitIdBase + habitId * _habitIdStride;
 
   Future<void> initialize() async {
     if (_initialized) return;
@@ -187,73 +193,52 @@ class NotificationService {
 
   Future<void> cancelAllTaskReminders() => _cancelIdRange(_taskIdBase);
 
+  /// Schedules the next [_habitSlots] days of [habit], leaving today out when
+  /// it is already done.
+  ///
+  /// A daily habit without an end repeats each of them weekly, so it keeps
+  /// ringing for someone who never opens the app. Only the nearest seven days
+  /// may repeat: for a later day Android would ring on the nearest matching
+  /// weekday instead.
   Future<void> scheduleHabitReminder({
-    required int habitId,
     required String title,
     required String body,
-    DateTime? scheduledTime,
-    required HabitRepository habitRepository,
     required Habit habit,
+    bool doneToday = false,
   }) async {
-    await cancelHabitReminder(habitId);
+    await cancelHabitReminder(habit.id);
     final now = DateTime.now();
+    final today = _dateOnly(now);
+    final repeats =
+        habit.frequency == HabitFrequency.daily && habit.endDate == null;
 
-    if (habit.frequency == HabitFrequency.daily) {
-      var scheduled =
-          resolveReminderTime(DateTime(now.year, now.month, now.day), scheduledTime);
-      if (!scheduled.isAfter(now)) {
-        scheduled = scheduled.add(const Duration(days: 1));
-      }
-
+    DateTime? day = doneToday
+        ? DateTime(today.year, today.month, today.day + 1)
+        : today;
+    if (!resolveReminderTime(day, habit.scheduledTime).isAfter(now)) {
+      day = DateTime(today.year, today.month, today.day + 1);
+    }
+    for (var slot = 0; slot < _habitSlots; slot++) {
+      day = nextHabitDate(habit, day!);
+      if (day == null) return;
+      final isNear =
+          day.isBefore(DateTime(today.year, today.month, today.day + 7));
       await _zonedSchedule(
-        id: habitNotificationId(habitId),
+        id: habitNotificationId(habit.id) + slot,
         title: title,
         body: body,
-        scheduledDate: scheduled,
+        scheduledDate: resolveReminderTime(day, habit.scheduledTime),
         channelId: _habitChannelId,
         channelName: 'Habit Reminders',
-        matchDateTimeComponents: DateTimeComponents.time,
+        matchDateTimeComponents:
+            repeats && isNear ? DateTimeComponents.dayOfWeekAndTime : null,
       );
-      return;
+      day = DateTime(day.year, day.month, day.day + 1);
     }
-
-    final dueDates = _getNextDueDates(habit, habitRepository, now, 7);
-    for (var i = 0; i < dueDates.length; i++) {
-      final scheduled = resolveReminderTime(dueDates[i], scheduledTime);
-      if (!scheduled.isAfter(now)) continue;
-
-      await _zonedSchedule(
-        id: habitNotificationId(habitId) + i,
-        title: title,
-        body: body,
-        scheduledDate: scheduled,
-        channelId: _habitChannelId,
-        channelName: 'Habit Reminders',
-      );
-    }
-  }
-
-  List<DateTime> _getNextDueDates(
-    Habit habit,
-    HabitRepository repo,
-    DateTime fromDate,
-    int count,
-  ) {
-    final dates = <DateTime>[];
-    var current = _dateOnly(fromDate);
-    final endSearch = current.add(const Duration(days: 60));
-
-    while (dates.length < count && current.isBefore(endSearch)) {
-      if (repo.isDueOnDate(habit, current)) {
-        dates.add(current);
-      }
-      current = current.add(const Duration(days: 1));
-    }
-    return dates;
   }
 
   Future<void> cancelHabitReminder(int habitId) async {
-    for (var i = 0; i < 7; i++) {
+    for (var i = 0; i < _habitSlots; i++) {
       await _cancel(habitNotificationId(habitId) + i);
     }
   }

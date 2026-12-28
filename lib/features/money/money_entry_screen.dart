@@ -5,16 +5,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/money_format.dart';
 import '../../core/utils/money_labels.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_page_route.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/leave_guard.dart';
 import '../../core/widgets/list_row.dart';
 import '../../core/widgets/pill_segmented.dart';
 import '../../data/database/database.dart';
@@ -98,7 +101,7 @@ Future<void> openMoneyEntry(
             : await repo.restoreEntry(before);
       } catch (error) {
         debugPrint('money undo failed: $error');
-        if (context.mounted) showAppSnackbar(context, l10n.moneySaveFailed);
+        if (context.mounted) showAppSnackbar(context, l10n.saveFailed);
       }
     },
   );
@@ -140,6 +143,19 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
   /// Keeps the note field alive when the layout switches as the keyboard opens.
   final _padKey = GlobalKey();
 
+  /// The day it started with. Midnight may pass while the form is open.
+  late final DateTime _firstDay = _day;
+
+  bool get _isDirty {
+    if (_busy) return false;
+    final entry = widget.entry;
+    return _amount != (entry?.amount ?? 0) ||
+        _note.text.trim() != (entry?.note ?? '') ||
+        _day != _firstDay ||
+        // Picking a category alone is a single tap, not something to lose.
+        (entry != null && _category != entry.category);
+  }
+
   /// True from the first save or delete until it fails. It stays true after a
   /// success, so a second tap during the exit transition does nothing.
   bool _busy = false;
@@ -154,6 +170,7 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
     _day = DateUtils.dateOnly(
       entry?.occurredAt ?? ref.read(currentDateProvider),
     );
+    _firstDay;
     _note = TextEditingController(text: entry?.note ?? '');
   }
 
@@ -196,7 +213,7 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
       debugPrint('money entry write failed: $error');
       if (!mounted) return;
       setState(() => _busy = false);
-      showAppSnackbar(context, AppLocalizations.of(context)!.moneySaveFailed);
+      showAppSnackbar(context, AppLocalizations.of(context)!.saveFailed);
     }
   }
 
@@ -256,7 +273,6 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.colors;
     final entry = widget.entry;
     // Read above the Scaffold, which hides the inset from its body.
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -305,56 +321,55 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
       ),
     );
 
-    return AppScaffold(
-      title: entry == null ? l10n.moneyEntryTitle : l10n.moneyEntryEditTitle,
-      actions: [
-        if (entry != null)
-          TextButton(
-            key: moneyDeleteButtonKey,
-            style: TextButton.styleFrom(
-              foregroundColor: colors.danger,
-              minimumSize: const Size(48, 48),
-              textStyle: Theme.of(context).textTheme.labelLarge,
+    return LeaveGuard(
+      isDirty: () => _isDirty,
+      fields: [_note],
+      child: AppScaffold(
+        title: entry == null ? l10n.moneyEntryTitle : l10n.moneyEntryEditTitle,
+        actions: [
+          if (entry != null)
+            AppButton.ghostDanger(
+              key: moneyDeleteButtonKey,
+              onPressed: _busy ? null : () => _delete(entry),
+              label: l10n.moneyDelete,
             ),
-            onPressed: _busy ? null : () => _delete(entry),
-            child: Text(l10n.moneyDelete),
-          ),
-      ],
-      body: LayoutBuilder(
-        builder: (context, box) {
-          // The pad stays put while the categories scroll. When the screen is
-          // too short for both, everything scrolls together instead.
-          final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
-          final padHeight = (keyboardOpen ? 200 : 370) + 60 * (scale - 1);
-          if (box.maxHeight >= 56 + 120 + padHeight) {
-            return Column(
-              children: [
-                kinds,
-                Expanded(
-                  child: _FadingBottom(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                      child: grid,
+        ],
+        body: LayoutBuilder(
+          builder: (context, box) {
+            // The pad stays put while the categories scroll. When the screen is
+            // too short for both, everything scrolls together instead.
+            final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+            final padHeight = (keyboardOpen ? 200 : 370) + 60 * (scale - 1);
+            if (box.maxHeight >= 56 + 120 + padHeight) {
+              return Column(
+                children: [
+                  kinds,
+                  Expanded(
+                    child: _FadingBottom(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                        child: grid,
+                      ),
                     ),
                   ),
-                ),
-                pad,
-              ],
+                  pad,
+                ],
+              );
+            }
+            return SingleChildScrollView(
+              child: Column(
+                children: [
+                  kinds,
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                    child: grid,
+                  ),
+                  pad,
+                ],
+              ),
             );
-          }
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                kinds,
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                  child: grid,
-                ),
-                pad,
-              ],
-            ),
-          );
-        },
+          },
+        ),
       ),
     );
   }
@@ -371,30 +386,32 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
     final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    final dayButton = Material(
-      color: colors.surfaceAlt,
-      borderRadius: BorderRadius.circular(14), // rounded.md
-      child: InkWell(
-        key: moneyDateButtonKey,
-        borderRadius: BorderRadius.circular(14),
-        onTap: _pickDay,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            child: Center(
-              widthFactor: 1,
-              heightFactor: 1,
-              child: Text(
-                moneyRelativeDay(l10n, _day, today) ??
-                    DateFormat(
-                      _day.year == today.year ? 'd MMM' : 'd MMM yyyy',
-                      l10n.localeName,
-                    ).format(_day),
-                semanticsLabel:
-                    '${l10n.moneyDateTitle}: '
-                    '${DateFormat('d MMMM yyyy', l10n.localeName).format(_day)}',
-                style: textTheme.labelLarge,
+    final dayButton = TouchSurface(
+      child: Material(
+        color: colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(14), // rounded.md
+        child: InkWell(
+          key: moneyDateButtonKey,
+          borderRadius: BorderRadius.circular(14),
+          onTap: _pickDay,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: Text(
+                  moneyRelativeDay(l10n, _day, today) ??
+                      DateFormat(
+                        _day.year == today.year ? 'd MMM' : 'd MMM yyyy',
+                        l10n.localeName,
+                      ).format(_day),
+                  semanticsLabel:
+                      '${l10n.moneyDateTitle}: '
+                      '${DateFormat('d MMMM yyyy', l10n.localeName).format(_day)}',
+                  style: textTheme.labelLarge,
+                ),
               ),
             ),
           ),
@@ -546,8 +563,8 @@ class _DaySheet extends StatelessWidget {
                   check(isOther) ??
                   Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
               onTap: () async {
-                final picked = await showDatePicker(
-                  context: context,
+                final picked = await pickAppDate(
+                  context,
                   initialDate: selected,
                   firstDate: DateTime(2000),
                   lastDate: today,

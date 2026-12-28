@@ -85,7 +85,7 @@ void main() {
         reason: 'splash must leave its own route within the bounded time');
 
     // Let the replacement transition finish so the old splash route is removed.
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 2400));
     await tester.pump();
     expect(find.byType(SplashScreen), findsNothing);
     // An empty profile name routes to OnboardingScreen.

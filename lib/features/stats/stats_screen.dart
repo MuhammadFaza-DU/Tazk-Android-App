@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/motion/slide_switcher.dart';
+import '../../core/motion/swap_text.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/bar_chart.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/fit_line.dart';
 import '../../core/widgets/heatmap.dart';
 import '../../core/widgets/skeleton_list.dart';
 import '../../data/repositories/stats_repository.dart';
@@ -35,16 +39,16 @@ String formatDuration(int minutes, AppLocalizations l10n) {
 }
 
 String _xpTitle(StatsPeriod period, AppLocalizations l10n) => switch (period) {
-      StatsPeriod.week => l10n.statsXpWeek,
-      StatsPeriod.month => l10n.statsXpMonth,
-      StatsPeriod.year => l10n.statsXpYear,
-    };
+  StatsPeriod.week => l10n.statsXpWeek,
+  StatsPeriod.month => l10n.statsXpMonth,
+  StatsPeriod.year => l10n.statsXpYear,
+};
 
 String _vsLabel(StatsPeriod period, AppLocalizations l10n) => switch (period) {
-      StatsPeriod.week => l10n.statsVsLastWeek,
-      StatsPeriod.month => l10n.statsVsLastMonth,
-      StatsPeriod.year => l10n.statsVsLastYear,
-    };
+  StatsPeriod.week => l10n.statsVsLastWeek,
+  StatsPeriod.month => l10n.statsVsLastMonth,
+  StatsPeriod.year => l10n.statsVsLastYear,
+};
 
 String _emptyTitle(StatsPeriod period, AppLocalizations l10n) =>
     switch (period) {
@@ -54,15 +58,15 @@ String _emptyTitle(StatsPeriod period, AppLocalizations l10n) =>
     };
 
 String _dayName(int weekday, AppLocalizations l10n) => switch (weekday) {
-      1 => l10n.dayMonday,
-      2 => l10n.dayTuesday,
-      3 => l10n.dayWednesday,
-      4 => l10n.dayThursday,
-      5 => l10n.dayFriday,
-      6 => l10n.daySaturday,
-      7 => l10n.daySunday,
-      _ => '',
-    };
+  1 => l10n.dayMonday,
+  2 => l10n.dayTuesday,
+  3 => l10n.dayWednesday,
+  4 => l10n.dayThursday,
+  5 => l10n.dayFriday,
+  6 => l10n.daySaturday,
+  7 => l10n.daySunday,
+  _ => '',
+};
 
 /// Layar Statistik (board `07 Statistik`): periode, kartu task selesai,
 /// kartu waktu fokus, XP per periode, heatmap habit, dan kartu insight.
@@ -97,7 +101,7 @@ class StatsScreen extends ConsumerWidget {
             onChanged: (p) => ref.read(statsPeriodProvider.notifier).state = p,
           ),
           const SizedBox(height: _blockGap),
-          ..._buildDataBlocks(
+          _buildDataBlocks(
             context,
             l10n,
             period,
@@ -113,7 +117,7 @@ class StatsScreen extends ConsumerWidget {
     );
   }
 
-  List<Widget> _buildDataBlocks(
+  Widget _buildDataBlocks(
     BuildContext context,
     AppLocalizations l10n,
     StatsPeriod period,
@@ -122,21 +126,17 @@ class StatsScreen extends ConsumerWidget {
     AsyncValue<List<List<int>>> heatmapAsync,
     WidgetRef ref,
   ) {
-    if (summaryAsync.hasError ||
-        xpAsync.hasError ||
-        heatmapAsync.hasError) {
-      return [
-        ErrorState(
-          title: l10n.stateErrorTitle,
-          message: l10n.stateErrorMessage,
-          onRetry: () {
-            ref.invalidate(statsSummaryProvider);
-            ref.invalidate(xpPerDayProvider);
-            ref.invalidate(habitHeatmapProvider);
-            ref.invalidate(insightProvider);
-          },
-        ),
-      ];
+    if (summaryAsync.hasError || xpAsync.hasError || heatmapAsync.hasError) {
+      return ErrorState(
+        title: l10n.stateErrorTitle,
+        message: l10n.stateErrorMessage,
+        onRetry: () {
+          ref.invalidate(statsSummaryProvider);
+          ref.invalidate(xpPerDayProvider);
+          ref.invalidate(habitHeatmapProvider);
+          ref.invalidate(insightProvider);
+        },
+      );
     }
 
     final summary = summaryAsync.valueOrNull;
@@ -145,37 +145,41 @@ class StatsScreen extends ConsumerWidget {
 
     // Loading pertama: jangan tampilkan isi data sebelum stream punya nilai.
     if (summary == null || xp == null || heatmap == null) {
-      return const [
-        SkeletonList(key: ValueKey('stats-loading'), rows: 3),
-      ];
+      return const SkeletonList(key: ValueKey('stats-loading'), rows: 3);
     }
 
     // Tidak ada data sama sekali: satu EmptyState menggantikan blok 2-4.
     // Data habit & XP ikut dihitung — pengguna yang hanya memakai habit tetap
     // harus melihat heatmap-nya walau belum ada task/sesi fokus pekan ini.
     final hasXp = xp.any((bucket) => bucket.value != 0);
-    final hasHeatmap =
-        heatmap.any((column) => column.any((level) => level != 0));
-    if (!summary.completion.hasData &&
+    final hasHeatmap = heatmap.any(
+      (column) => column.any((level) => level != 0),
+    );
+    final isEmpty =
+        !summary.completion.hasData &&
         !summary.focus.hasData &&
         !hasXp &&
-        !hasHeatmap) {
-      return [
-        EmptyState(
-          key: statsEmptyKey,
-          title: _emptyTitle(period, l10n),
-          message: l10n.statsEmptyHint,
-        ),
-      ];
-    }
+        !hasHeatmap;
 
-    return [
-      _StatRow(l10n: l10n, period: period, summary: summary),
-      const SizedBox(height: _blockGap),
-      _XpCard(xp: xp, xpTitle: _xpTitle(period, l10n), l10n: l10n),
-      const SizedBox(height: _blockGap),
-      _HeatmapCard(heatmap: heatmap, l10n: l10n),
-    ];
+    return SlideSwitcher(
+      order: isEmpty ? 0 : 1,
+      child: isEmpty
+          ? EmptyState(
+              key: statsEmptyKey,
+              title: _emptyTitle(period, l10n),
+              message: l10n.statsEmptyHint,
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _StatRow(l10n: l10n, period: period, summary: summary),
+                const SizedBox(height: _blockGap),
+                _XpCard(xp: xp, xpTitle: _xpTitle(period, l10n), l10n: l10n),
+                const SizedBox(height: _blockGap),
+                _HeatmapCard(heatmap: heatmap, l10n: l10n),
+              ],
+            ),
+    );
   }
 }
 
@@ -212,6 +216,7 @@ class _StatRow extends StatelessWidget {
               delta: completion.hasData
                   ? _completionDelta(completion.deltaPoints, vsLabel, l10n)
                   : l10n.statsNoComparison,
+              change: completion.deltaPoints,
             ),
           ),
           const SizedBox(width: 8), // spacing.sm
@@ -225,6 +230,7 @@ class _StatRow extends StatelessWidget {
               delta: focus.hasData
                   ? _focusDelta(focus.deltaMinutes, vsLabel, l10n)
                   : l10n.statsNoComparison,
+              change: focus.hasData ? focus.deltaMinutes : null,
             ),
           ),
         ],
@@ -242,9 +248,8 @@ class _StatRow extends StatelessWidget {
   }
 
   String _focusDelta(int delta, String vsLabel, AppLocalizations l10n) {
-    final sign = delta >= 0 ? '+' : '-';
-    // Board menampilkan delta fokus dalam MENIT saja (nilai `4j 20m`, delta `+35m`).
-    return '$sign${l10n.statsDurationMinutes(delta.abs())} $vsLabel';
+    final sign = delta > 0 ? '+' : (delta < 0 ? '-' : '');
+    return '$sign${formatDuration(delta.abs(), l10n)} $vsLabel';
   }
 }
 
@@ -255,54 +260,69 @@ class _StatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.delta,
+    required this.change,
   });
 
   final String label;
   final String value;
   final String delta;
 
+  /// Naik, turun, atau tetap. Null kalau tidak ada pembandingnya.
+  final int? change;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
+    final valueStyle = theme.textTheme.displayLarge?.copyWith(
+      color: colors.ink,
+      height: 1.05,
+    );
 
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.fade,
-            softWrap: false,
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
+          FitLine(
+            style: theme.textTheme.bodySmall,
+            child: Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.inkMuted,
+              ),
+            ),
           ),
           const SizedBox(height: 4), // spacing.xs
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.fade,
-            softWrap: false,
-            style: theme.textTheme.displayLarge?.copyWith(
-              color: colors.ink,
-              height: 1.05,
-            ),
+          FitLine(
+            style: valueStyle,
+            child: SwapText(value, softWrap: false, style: valueStyle),
           ),
           const SizedBox(height: 4), // spacing.xs
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.arrow_outward_rounded, size: 14, color: colors.inkMuted),
-              const SizedBox(width: 2),
+              if (change case final change?) ...[
+                AnimatedRotation(
+                  // Miring ke atas, mendatar, atau miring ke bawah.
+                  turns: change.sign * -.125,
+                  duration: context.motion(AppMotion.fill),
+                  curve: AppMotion.easeStandard,
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 14,
+                    color: colors.inkMuted,
+                  ),
+                ),
+                const SizedBox(width: 2),
+              ],
               Expanded(
-                child: Text(
+                child: SwapText(
                   delta,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: true,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: colors.inkMuted),
+                  maxLines: 3,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.inkMuted,
+                  ),
                 ),
               ),
             ],
@@ -315,11 +335,7 @@ class _StatCard extends StatelessWidget {
 
 /// Kartu XP per periode: judul + total XP + BarChart (atau pesan kosong).
 class _XpCard extends StatelessWidget {
-  const _XpCard({
-    required this.xp,
-    required this.xpTitle,
-    required this.l10n,
-  });
+  const _XpCard({required this.xp, required this.xpTitle, required this.l10n});
 
   final List<XpBucket> xp;
   final String xpTitle;
@@ -340,46 +356,73 @@ class _XpCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: SwapText(
                   xpTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(color: colors.ink),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.ink,
+                  ),
                 ),
               ),
               const SizedBox(width: 12), // spacing.md
               // Tanpa XP, angka "0 XP" di samping "Belum ada XP" saling
               // bertentangan: sembunyikan total, biarkan baris kosongnya bicara.
               if (!allZero)
-                Text(
+                SwapText(
                   '$totalXp XP',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: colors.inkMuted),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.inkMuted,
+                  ),
                 ),
             ],
           ),
           const SizedBox(height: 12), // spacing.md
-          if (allZero)
-            Text(
-              l10n.statsXpEmpty,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
-            )
-          else
-            BarChart(
-              key: statsBarChartKey,
-              data: [
-                for (final b in xp)
-                  BarDatum(
-                    label: b.label(l10n.localeName),
-                    value: b.value,
-                    highlight: b.isToday,
-                  ),
-              ],
+          AnimatedSize(
+            duration: context.motion(AppMotion.base),
+            curve: AppMotion.easeStandard,
+            alignment: Alignment.topCenter,
+            child: ClipRect(
+              clipper: const _InsideCard(),
+              child: SlideSwitcher(
+                // Dari datanya, yang datang sedikit sesudah periodenya dipilih.
+                order: const {7: 0, 30: 1, 12: 2}[xp.length] ?? 0,
+                child: allZero
+                    ? Text(
+                        l10n.statsXpEmpty,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.inkMuted,
+                        ),
+                      )
+                    : BarChart(
+                        key: statsBarChartKey,
+                        data: [
+                          for (final b in xp)
+                            BarDatum(
+                              label: b.label(l10n.localeName),
+                              value: b.value,
+                              highlight: b.isToday,
+                            ),
+                        ],
+                      ),
+              ),
             ),
+          ),
         ],
       ),
     );
   }
+}
+
+/// Memotong grafik yang bergeser di tepi kartu. Label ujungnya boleh sedikit
+/// melewati batang, jadi batasnya masuk ke bantalan kartu.
+class _InsideCard extends CustomClipper<Rect> {
+  const _InsideCard();
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(-14, 0, size.width + 14, size.height);
+
+  @override
+  bool shouldReclip(_InsideCard old) => false;
 }
 
 /// Kartu konsistensi habit: judul + hitungan hari + heatmap + legenda.
@@ -407,15 +450,18 @@ class _HeatmapCard extends StatelessWidget {
                   l10n.statsHabitConsistency,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(color: colors.ink),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.ink,
+                  ),
                 ),
               ),
               const SizedBox(width: 12), // spacing.md
               // Board menulis "90 hari" tapi grid 13x7 = 91 sel; pakai 91 (jujur).
               Text(
                 l10n.statsDaysCount(91),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: colors.inkMuted),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.inkMuted,
+                ),
               ),
             ],
           ),
@@ -423,7 +469,9 @@ class _HeatmapCard extends StatelessWidget {
           if (allZero)
             Text(
               l10n.statsHeatmapEmpty,
-              style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.inkMuted,
+              ),
             )
           else
             HabitHeatmap(key: statsHeatmapKey, weeks: heatmap),
@@ -453,15 +501,16 @@ class _InsightCard extends StatelessWidget {
     // Saat masih loading kita jangan mengklaim "belum ada insight": tampilkan
     // placeholder kosong setinggi satu baris.
     final Widget textChild;
-    if (insight.isLoading) {
+    if (insight.isLoading && !insight.hasValue) {
       textChild = Text(
         '',
         key: const ValueKey('stats-insight-loading'),
         style: theme.textTheme.bodySmall?.copyWith(color: colors.ink),
       );
     } else {
-      textChild = Text(
+      textChild = SwapText(
         _insightText,
+        maxLines: null,
         style: theme.textTheme.bodySmall?.copyWith(color: colors.ink),
       );
     }
@@ -478,9 +527,7 @@ class _InsightCard extends StatelessWidget {
         children: [
           Icon(Icons.lightbulb_outline, size: 20, color: colors.ink),
           const SizedBox(width: 8),
-          Expanded(
-            child: textChild,
-          ),
+          Expanded(child: textChild),
         ],
       ),
     );

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tazk/core/motion/slide_pages.dart';
+import 'package:tazk/core/motion/sliding_pill.dart';
 import 'package:tazk/core/theme/app_colors.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_shell.dart';
@@ -51,10 +53,11 @@ Future<void> _disposeShell(WidgetTester tester) async {
 
 /// Latar indikator pill milik satu item bar.
 Color? _indicatorColor(WidgetTester tester, Finder item) {
-  final indicator = tester.widget<AnimatedContainer>(
-    find.descendant(of: item, matching: find.byType(AnimatedContainer)),
-  );
-  return (indicator.decoration as BoxDecoration?)?.color;
+  final pill = tester.widget<SlidingPill>(find.byKey(shellTabIndicatorKey));
+  final active = find.byKey(shellTabItemKey(pill.index!));
+  return tester.element(active) == tester.element(item)
+      ? pill.color
+      : Colors.transparent;
 }
 
 void main() {
@@ -89,12 +92,12 @@ void main() {
       (tester) async {
     await _pumpShell(tester);
 
-    expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, 0);
+    expect(tester.widget<SlidePages>(find.byType(SlidePages)).index, 0);
 
     await tester.tap(find.byKey(shellTabItemKey(1)));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, 1);
+    expect(tester.widget<SlidePages>(find.byType(SlidePages)).index, 1);
     expect(
       _indicatorColor(tester, find.byKey(shellTabItemKey(1))),
       AppColors.light.primaryContainer,
@@ -112,7 +115,7 @@ void main() {
 
     await tester.tap(find.text('Lainnya'));
     await tester.pump(); // sheet begins entering
-    await tester.pump(const Duration(milliseconds: 300)); // enter animation
+    await tester.pumpAndSettle(); // enter animation
 
     expect(find.text('Profil'), findsOneWidget);
     expect(find.text('Pengaturan'), findsOneWidget);
@@ -127,11 +130,11 @@ void main() {
 
     await tester.tap(find.byKey(shellTabMoreKey));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
 
     // Sheet terbuka, tapi tab yang aktif tetap Home.
     expect(find.text('Profil'), findsOneWidget);
-    expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, 0);
+    expect(tester.widget<SlidePages>(find.byType(SlidePages)).index, 0);
     expect(
       _indicatorColor(tester, find.byKey(shellTabItemKey(0))),
       AppColors.light.primaryContainer,

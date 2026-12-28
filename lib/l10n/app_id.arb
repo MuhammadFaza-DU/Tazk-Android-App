@@ -1,25 +1,24 @@
 {
   "@@locale": "id",
-
   "appTitle": "Tazk",
   "navHome": "Home",
   "navTasks": "Tasks",
   "navHabits": "Habits",
   "navCalendar": "Kalender",
-  "navPomodoro": "Pomodoro",
   "navProfile": "Profil",
   "navSettings": "Pengaturan",
   "navMore": "Lainnya",
   "navAbout": "Tentang",
-
-  "comingSoonMessage": "{title} — segera hadir",
+  "comingSoonMessage": "{title} segera hadir",
   "@comingSoonMessage": {
-    "placeholders": { "title": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
-
   "cancelButton": "Batal",
   "saveButton": "Simpan",
-
   "habitTotalDoneLabel": "Total selesai",
   "habitConsistencyLabel": "Konsistensi",
   "habitReminderLabel": "Pengingat",
@@ -27,7 +26,9 @@
   "habitMinutesPerDay": "{minutes} menit / hari",
   "@habitMinutesPerDay": {
     "placeholders": {
-      "minutes": { "type": "int" }
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "habitHistoryWindowTitle": "Histori 4 minggu",
@@ -43,9 +44,6 @@
   "deleteTaskTitle": "Hapus task ini?",
   "deleteTaskBody": "Task ini akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.",
   "startButton": "Mulai",
-  "yesLabel": "Ya",
-  "noLabel": "Tidak",
-
   "onboardingWelcome": "Halo! Aku Tazk",
   "onboardingAskName": "Aku akan bantu kamu menyelesaikan hal kecil setiap hari. Siapa namamu?",
   "onboardingNameLabel": "Nama kamu",
@@ -59,86 +57,93 @@
   "onboardingStepProgress": "{current} dari {total}",
   "@onboardingStepProgress": {
     "placeholders": {
-      "current": { "type": "int" },
-      "total": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "fieldNameLabel": "Nama",
   "onboardingNameEmptyError": "Nama tidak boleh kosong",
-
   "homeGreeting": "Halo, {name}",
   "@homeGreeting": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "homeTasksToday": "Tugas Hari Ini",
-  "homeNoTasksToday": "Belum ada task hari ini",
-  "errorLoadingTasks": "Gagal memuat task: {error}",
-  "@errorLoadingTasks": {
-    "placeholders": { "error": { "type": "String" } }
-  },
   "homeHabitsToday": "Habits Hari Ini",
   "homeNoActiveHabits": "Belum ada habit aktif",
-  "errorLoadingHabits": "Gagal memuat habit: {error}",
-  "@errorLoadingHabits": {
-    "placeholders": { "error": { "type": "String" } }
-  },
   "homeStartPomodoroButton": "Mulai sesi fokus",
   "homeTasksRemaining": "{count} sisa",
   "@homeTasksRemaining": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "homeHabitsProgress": "{done} dari {total}",
   "@homeHabitsProgress": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
-  "homeNoTime": "Tanpa jam",
   "homeStreakDays": "{count} hari",
   "@homeStreakDays": {
-    "placeholders": { "count": { "type": "int" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "homeHabitMinutes": "{current} / {target} mnt",
   "@homeHabitMinutes": {
     "placeholders": {
-      "current": { "type": "int" },
-      "target": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
     }
   },
   "homeXpMeta": "{xp} / {needed} XP · {rank}",
   "@homeXpMeta": {
     "placeholders": {
-      "xp": { "type": "int" },
-      "needed": { "type": "int" },
-      "rank": { "type": "String" }
+      "xp": {
+        "type": "int"
+      },
+      "needed": {
+        "type": "int"
+      },
+      "rank": {
+        "type": "String"
+      }
     }
   },
   "levelLabel": "Level {level}",
   "@levelLabel": {
-    "placeholders": { "level": { "type": "int" } }
-  },
-  "xpProgress": "{xp}/{needed} XP",
-  "@xpProgress": {
     "placeholders": {
-      "xp": { "type": "int" },
-      "needed": { "type": "int" }
+      "level": {
+        "type": "int"
+      }
     }
   },
-  "streakSummary": "🔥 Streak {days} hari · {rank}",
-  "@streakSummary": {
-    "placeholders": {
-      "days": { "type": "int" },
-      "rank": { "type": "String" }
-    }
-  },
-
-  "tasksScreenTitle": "Tasks — Hari Ini",
+  "tasksScreenTitle": "Tasks",
   "taskDuplicateTooltip": "Duplikat",
   "priorityLowShort": "Low",
   "priorityMedShort": "Med",
   "priorityHighShort": "High",
-
   "editTaskTitle": "Edit Task",
   "addTaskTitle": "Tambah Task",
   "fieldTitleLabel": "Judul",
@@ -155,26 +160,18 @@
   "autoCompleteSubtasksLabel": "Tandai tugas selesai saat semua subtask beres",
   "openInMapsTooltip": "Buka di Maps",
   "openInMapsFailedMessage": "Belum ada aplikasi maps di HP ini yang bisa membuka lokasi itu.",
-  "noTimeLabel": "Tanpa jam",
-  "tasksPendingHeader": "Belum selesai",
-  "tasksDoneHeader": "Selesai",
   "subtaskProgress": "{done}/{total} subtask",
   "@subtaskProgress": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
-
   "habitsScreenTitle": "Habits",
-  "habitProgressLabel": "{current}/{target} menit",
-  "@habitProgressLabel": {
-    "placeholders": {
-      "current": { "type": "int" },
-      "target": { "type": "int" }
-    }
-  },
-
   "editHabitTitle": "Edit Habit",
   "addHabitTitle": "Tambah Habit",
   "habitNameRequiredError": "Nama wajib diisi",
@@ -183,112 +180,33 @@
   "frequencyWeekly": "Mingguan",
   "frequencyMonthly": "Bulanan",
   "frequencyCustom": "Custom",
-  "customFrequencyConfigTitle": "Pengaturan frekuensi kustom",
-  "customFrequencyTypeLabel": "Jenis frekuensi kustom",
-  "customTypeWeeklyDays": "Hari tertentu tiap minggu",
-  "customTypeIntervalDays": "Setiap N hari",
-  "customTypeMonthlyDay": "Tanggal tertentu tiap bulan",
-  "customDaysOfWeekLabel": "Pilih hari",
   "customDaysRequiredError": "Pilih minimal satu hari",
-  "customIntervalLabel": "Interval (hari)",
-  "customIntervalHelper": "cth: 2 = setiap 2 hari",
-  "customIntervalInvalidError": "Masukkan interval valid (1+)",
-  "customDayOfMonthLabel": "Tanggal",
-  "customDayOfMonthHelper": "1-31 (dilewati jika bulan tidak punya tanggal ini)",
+  "customIntervalInvalidError": "Isi angka 2 sampai 365",
+  "customDayOfMonthHelper": "Bulan yang lebih pendek memakai tanggal terakhirnya.",
   "customDayOfMonthInvalidError": "Masukkan tanggal valid (1-31)",
-  "weekdayMonShort": "Sen",
-  "weekdayTueShort": "Sel",
-  "weekdayWedShort": "Rab",
-  "weekdayThuShort": "Kam",
-  "weekdayFriShort": "Jum",
-  "weekdaySatShort": "Sab",
-  "weekdaySunShort": "Min",
-
   "fieldScheduledTimeOptionalLabel": "Waktu (opsional)",
   "hasProgressLabel": "Progress bertahap?",
   "targetMinutesLabel": "Target waktu (menit)",
   "targetMinutesInvalidError": "Masukkan target menit yang valid",
-
-  "frequencyDisplay": "Frekuensi: {frequency}",
-  "@frequencyDisplay": {
-    "placeholders": { "frequency": { "type": "String" } }
-  },
-  "streakContributionDisplay": "Streak kontribusi: {status}",
-  "@streakContributionDisplay": {
-    "placeholders": { "status": { "type": "String" } }
-  },
-  "streakContributionActive": "aktif",
-  "streakContributionInactive": "belum hari ini",
-  "historyTitle": "Histori",
-  "errorLoadingHistory": "Gagal memuat histori: {error}",
-  "@errorLoadingHistory": {
-    "placeholders": { "error": { "type": "String" } }
-  },
-  "deleteHabitDialogTitle": "Hapus habit?",
-  "deleteHabitDialogContent": "Histori dan streak \"{name}\" tetap tersimpan, tapi habit ini tidak akan aktif lagi.",
-  "@deleteHabitDialogContent": {
-    "placeholders": { "name": { "type": "String" } }
-  },
-  "weekdayMon": "Sen",
-  "weekdayTue": "Sel",
-  "weekdayWed": "Rab",
-  "weekdayThu": "Kam",
-  "weekdayFri": "Jum",
-  "weekdaySat": "Sab",
-  "weekdaySun": "Min",
-
-  "calendarScreenTitle": "Kalender — {month} {year}",
-  "@calendarScreenTitle": {
-    "placeholders": {
-      "month": { "type": "String" },
-      "year": { "type": "int" }
-    }
-  },
-  "errorLoadingCalendar": "Gagal memuat: {error}",
-  "@errorLoadingCalendar": {
-    "placeholders": { "error": { "type": "String" } }
-  },
   "taskMovedMessage": "\"{title}\" dipindah ke {date}",
   "@taskMovedMessage": {
     "placeholders": {
-      "title": { "type": "String" },
-      "date": { "type": "String" }
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
     }
   },
   "noTasksHabitsThisDate": "Tidak ada task/habit di tanggal ini",
-  "tasksLabel": "Tasks",
-  "dailyHabitsLabel": "Habits (harian)",
-  "dailyHabitInfo": "Habit harian berlaku setiap hari — lihat status di halaman Habits.",
-  "monthJanuary": "Januari",
-  "monthFebruary": "Februari",
-  "monthMarch": "Maret",
-  "monthApril": "April",
-  "monthMay": "Mei",
-  "monthJune": "Juni",
-  "monthJuly": "Juli",
-  "monthAugust": "Agustus",
-  "monthSeptember": "September",
-  "monthOctober": "Oktober",
-  "monthNovember": "November",
-  "monthDecember": "Desember",
-
   "pomodoroScreenTitle": "Pomodoro",
-  "modeLabel": "Mode",
   "modeHabitLinked": "Terkait Habit",
   "modeFreeStanding": "Bebas Mandiri",
   "selectHabitLabel": "Pilih Habit",
-  "durationMinutesLabel": "Durasi (menit)",
-  "durationHelperText": "Kustomisasi bebas",
   "pauseButton": "Pause",
   "resumeButton": "Lanjutkan",
-  "cancelSessionButton": "Batalkan",
   "sessionCompleteTitle": "Sesi selesai!",
-  "sessionCompleteHabitMessage": "Progress \"{name}\" tercatat.",
-  "@sessionCompleteHabitMessage": {
-    "placeholders": { "name": { "type": "String" } }
-  },
-  "sessionCompleteFreeMessage": "Sesi fokus bebas selesai.",
-
   "profileScreenTitle": "Profil",
   "changeAvatarTooltip": "Ganti Avatar",
   "editNameTooltip": "Edit Nama",
@@ -300,43 +218,38 @@
   "badgesUnlockedCount": "{unlocked} dari {total}",
   "@badgesUnlockedCount": {
     "placeholders": {
-      "unlocked": { "type": "int" },
-      "total": { "type": "int" }
+      "unlocked": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
-  },
-  "errorLoadingBadges": "Gagal memuat badge: {error}",
-  "@errorLoadingBadges": {
-    "placeholders": { "error": { "type": "String" } }
   },
   "avatarCollectionTitle": "Kosmetik",
   "cosmeticsUnlockedCount": "{count} terbuka",
   "@cosmeticsUnlockedCount": {
-    "placeholders": { "count": { "type": "int" } }
-  },
-  "errorLoadingAvatars": "Gagal memuat avatar: {error}",
-  "@errorLoadingAvatars": {
-    "placeholders": { "error": { "type": "String" } }
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "editNameDialogTitle": "Edit Nama",
-
   "splashTagline": "Satu langkah kecil setiap hari",
-
   "rankPerintis": "Perintis",
   "rankPetarung": "Petarung",
   "rankPenakluk": "Penakluk",
   "rankSangAhli": "Sang Ahli",
   "rankSangMaster": "Sang Master",
   "rankLegenda": "Legenda",
-
   "celebrationRankTitle": "Rank Baru!",
   "celebrationContinueAction": "Lanjutkan",
-
   "settingsScreenTitle": "Pengaturan",
   "settingsNotifications": "Notifikasi",
-  "settingsNotificationsSubtitle": "Task, Habit, Streak Warning, Freeze",
   "settingsAppearance": "Tampilan",
-  "themeLight": "Light",
-  "themeDark": "Dark",
+  "themeLight": "Terang",
+  "themeDark": "Gelap",
   "settingsLanguage": "Bahasa",
   "languageIndonesian": "Indonesia",
   "languageEnglish": "English",
@@ -362,42 +275,49 @@
   "widgetStreakDaysSuffix": "hari",
   "widgetTasksEmpty": "Belum ada tugas",
   "widgetHabitsEmpty": "Belum ada habit",
-  "streakDaySingular": "hari",
   "exactAlarmBannerMessage": "Izin alarm presisi dimatikan. Pengingat bisa telat hingga 15 menit.",
   "exactAlarmBannerAction": "Aktifkan",
   "exactAlarmSettingsTitle": "Alarm presisi",
   "exactAlarmActive": "Aktif",
-  "exactAlarmInactive": "Mati — pengingat bisa telat",
+  "exactAlarmInactive": "Mati, pengingat bisa telat",
   "aboutScreenTitle": "Tentang Tazk",
   "aboutVersionLabel": "Versi {version}",
   "@aboutVersionLabel": {
-    "placeholders": { "version": { "type": "String" } }
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   },
   "aboutDescription": "Task, habit, dan fokus dalam satu tempat. Semua data tersimpan di HP-mu.",
-
   "notifTaskReminderTitle": "Waktunya: {title}",
   "@notifTaskReminderTitle": {
-    "placeholders": { "title": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "notifTaskReminderBody": "Task ini dijadwalkan sekarang. Yuk selesaikan!",
   "notifHabitReminderTitle": "Waktunya: {name}",
   "@notifHabitReminderTitle": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "notifHabitReminderBody": "Habit ini dijadwalkan sekarang. Jaga streak kamu!",
   "notifStreakWarningTitle": "Jangan putus streak kamu!",
   "notifStreakWarningBody": "Belum ada task/habit yang selesai hari ini. Selesaikan sebelum tengah malam ya!",
   "notifFreezeUsedTitle": "Freeze terpakai!",
   "notifFreezeUsedBody": "Streak kamu tetap aman karena freeze otomatis dipakai untuk hari yang terlewat.",
-
-  "stateEmptyTasksTitle": "Belum ada tugas hari ini",
-  "stateEmptyTasksSubtitle": "Santai dulu, atau tambah satu tugas kecil untuk mulai.",
+  "stateEmptyTasksTitle": "Belum ada tugas",
+  "stateEmptyTasksSubtitle": "Tugas yang kamu buat muncul di sini.",
   "stateEmptyTasksAction": "Tambah tugas",
-  "stateLoadingLabel": "Memuat data",
   "stateErrorTitle": "Gagal memuat data",
   "stateErrorMessage": "Coba lagi sebentar. Data lokalmu tetap aman.",
   "stateRetryAction": "Coba lagi",
-
   "navStats": "Statistik",
   "statsPeriodWeek": "Minggu",
   "statsPeriodMonth": "Bulan",
@@ -407,22 +327,34 @@
   "statsDurationHoursMinutes": "{hours}j {minutes}m",
   "@statsDurationHoursMinutes": {
     "placeholders": {
-      "hours": { "type": "int" },
-      "minutes": { "type": "int" }
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "statsDurationMinutes": "{minutes}m",
   "@statsDurationMinutes": {
-    "placeholders": { "minutes": { "type": "int" } }
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
-  "statsValueDash": "\u2013",
+  "statsValueDash": "–",
   "statsXpWeek": "XP mingguan",
   "statsXpMonth": "XP bulanan",
   "statsXpYear": "XP tahunan",
   "statsHabitConsistency": "Konsistensi habit",
   "statsDaysCount": "{days} hari",
   "@statsDaysCount": {
-    "placeholders": { "days": { "type": "int" } }
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   },
   "statsLegendRare": "jarang",
   "statsLegendFrequent": "rutin",
@@ -433,17 +365,23 @@
   "statsEmptyMonth": "Belum ada data bulan ini",
   "statsEmptyYear": "Belum ada data tahun ini",
   "statsEmptyHint": "Selesaikan tugas atau jalankan sesi fokus, lalu kembali ke sini.",
-  "statsFocusEmpty": "Belum ada sesi fokus",
   "statsXpEmpty": "Belum ada XP",
   "statsHeatmapEmpty": "Belum ada catatan habit",
-  "statsInsightTitle": "Insight",
   "statsInsightProductive": "Kamu paling produktif hari {day}.",
   "@statsInsightProductive": {
-    "placeholders": { "day": { "type": "String" } }
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   },
   "statsInsightConsistentHabit": "{habit} paling konsisten belakangan ini.",
   "@statsInsightConsistentHabit": {
-    "placeholders": { "habit": { "type": "String" } }
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
   },
   "statsInsightEmpty": "Insight muncul setelah kamu menyelesaikan beberapa tugas dan habit.",
   "statsNoComparison": "belum ada pembanding",
@@ -454,34 +392,20 @@
   "dayFriday": "Jumat",
   "daySaturday": "Sabtu",
   "daySunday": "Minggu",
-
-  "habitsSummaryHeadline": "{done} dari {total} habit hari ini",
-  "@habitsSummaryHeadline": {
-    "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
-    }
-  },
-  "habitsSummaryStart": "Mulai satu habit untuk menjaga ritme",
-  "habitsSummaryAllDone": "Semua habit hari ini selesai",
-  "habitsSummaryOnTrack": "Jaga ritme, kamu sedang on-track",
-
   "aboutPrivacyTitle": "Kebijakan privasi",
   "aboutPrivacyBody": "Tazk bekerja sepenuhnya di HP-mu. Tidak ada akun, tidak ada server kami, dan data tidak pernah meninggalkan HP-mu. Aplikasi tidak meminta izin kamera, mikrofon, lokasi, atau penyimpanan. Semua catatan tugas, habit, dan sesi fokus tersimpan di database lokal perangkatmu. Kamu bisa membuat cadangan kapan saja dengan mengekspor file JSON ke tempat yang kamu pilih sendiri. Menghapus aplikasi menghapus seluruh data lokal.",
   "aboutLicensesTitle": "Lisensi open source",
   "aboutFooter": "Dibuat dengan Flutter. Gratis, tanpa iklan, tanpa akun.",
-
   "pomodoroStatusIdle": "Siap fokus",
   "pomodoroStatusRunning": "Fokus berjalan",
   "pomodoroStatusPaused": "Dijeda",
-  "pomodoroDurationHint": "Ketuk angka waktu untuk mengubah durasi",
+  "pomodoroDurationHint": "Ketuk waktu untuk mengubah durasi",
   "customDurationTitle": "Atur durasi",
   "customDurationFieldLabel": "Menit",
   "customDurationHint": "1 sampai 180 menit",
   "customDurationInvalid": "Masukkan 1 sampai 180 menit",
-  "presetEditTitle": "Ubah chip durasi",
-  "presetEditHint": "Tekan lama chip untuk mengubah nilainya",
-
+  "presetEditTitle": "Ubah pilihan durasi",
+  "presetEditHint": "Tekan lama angka untuk mengubahnya.",
   "fieldCategoryOptionalLabel": "Kategori (opsional)",
   "categoryNoneLabel": "Tanpa kategori",
   "settingsCategories": "Kategori",
@@ -494,13 +418,12 @@
   "categoryColorLabel": "Warna",
   "saveCategoryLabel": "Simpan kategori",
   "deleteCategoryTitle": "Hapus kategori?",
-  "deleteCategoryBody": "Tugas dan habit di kategori ini tetap ada — hanya kategorinya yang dilepas.",
+  "deleteCategoryBody": "Tugas dan habit di kategori ini tetap ada. Hanya kategorinya yang dilepas.",
   "deleteCategoryConfirm": "Hapus",
   "categoryEmptyTitle": "Belum ada kategori",
   "categoryEmptyBody": "Buat kategori untuk mengelompokkan tugas dan habit.",
   "categoryEmptyAction": "Buat kategori",
   "categoryNameDuplicateError": "Nama kategori itu sudah dipakai",
-  "categoryNameRequiredError": "Nama kategori tidak boleh kosong",
   "categorySaveFailedMessage": "Kategori belum tersimpan. Coba lagi.",
   "categoryColorSage": "Sage",
   "categoryColorHoney": "Madu",
@@ -508,7 +431,6 @@
   "categoryColorSky": "Langit",
   "categoryColorPlum": "Plum",
   "categoryColorSand": "Pasir",
-
   "settingsData": "Data",
   "settingsBackupLabel": "Cadangkan & pulihkan",
   "settingsBackupSubtitle": "Ekspor atau impor file JSON",
@@ -523,38 +445,22 @@
   "backupConfirmTitle": "Timpa data lokal?",
   "backupConfirmBody": "Data lokal saat ini akan diganti dengan isi backup. Tindakan ini tidak bisa dibatalkan.",
   "backupConfirmAction": "Ya, timpa",
-
-  "searchScreenTitle": "Pencarian",
-  "searchFieldHint": "Cari tugas dan habit",
-  "searchPromptBody": "Mencocokkan judul, lokasi, dan nama kategori saat kamu mengetik.",
-  "searchFilterAll": "Semua",
-  "searchFilterHabits": "Habit",
-  "searchFilterCompleted": "Selesai",
   "searchNoResultsTitle": "Tidak ada hasil",
-  "searchNoResultsBody": "Tidak ada yang cocok dengan \"{query}\". Coba kata lain atau ganti filter.",
-  "@searchNoResultsBody": {
-    "placeholders": {
-      "query": { "type": "String" }
-    }
-  },
-  "searchClearTooltip": "Hapus pencarian",
-  "searchTypeTask": "Task",
-  "searchTypeHabit": "Habit",
-  "searchCompletedLabel": "selesai",
   "batteryTitle": "Izinkan Tazk tetap berjalan",
   "batteryBody": "Android menunda pekerjaan app yang lama tidak dibuka, sehingga centang di widget bisa tertahan. Beri pengecualian optimasi baterai agar widget dan pengingat tetap tepat waktu.",
   "batteryAllow": "Izinkan",
   "batteryLater": "Nanti saja",
   "batterySettingsTitle": "Jangan optimalkan baterai",
   "batterySettingsOn": "Widget dan pengingat tetap sinkron",
-  "batterySettingsOff": "Android bisa menahan sinkronisasi saat app lama tidak dibuka",
-
+  "batterySettingsOff": "Pengingat bisa terlambat saat HP menghemat baterai",
   "updateCheckLabel": "Pemeriksaan pembaruan",
   "updateCheckSubtitle": "Periksa versi terbaru secara manual",
   "updateBannerTitle": "Versi {version} tersedia",
   "@updateBannerTitle": {
     "placeholders": {
-      "version": { "type": "String" }
+      "version": {
+        "type": "String"
+      }
     }
   },
   "updateBannerAction": "Unduh",
@@ -564,7 +470,9 @@
   "profileJoinedMonths": "Bergabung {months} bulan lalu",
   "@profileJoinedMonths": {
     "placeholders": {
-      "months": { "type": "int" }
+      "months": {
+        "type": "int"
+      }
     }
   },
   "profileJoinedThisMonth": "Bergabung bulan ini",
@@ -576,25 +484,31 @@
   "freezeAvailableLabel": "{count} freeze tersedia",
   "@freezeAvailableLabel": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "freezeProgressLabel": "{days} hari menuju freeze berikutnya",
   "@freezeProgressLabel": {
     "placeholders": {
-      "days": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "levelUpTitle": "Naik ke level {level}!",
   "@levelUpTitle": {
     "placeholders": {
-      "level": { "type": "int" }
+      "level": {
+        "type": "int"
+      }
     }
   },
-  "widgetTodayTitle": "Tazk — Hari Ini",
-  "widgetTasksTitle": "Tazk — Tasks Hari Ini",
-  "widgetHabitsTitle": "Tazk — Habits Hari Ini",
-  "widgetOpenApp": "Buka aplikasi",
+  "widgetLoading": "Memuat…",
+  "widgetTodayTitle": "Hari ini",
+  "widgetTasksTitle": "Tasks hari ini",
+  "widgetHabitsTitle": "Habits hari ini",
   "widgetMarkDone": "Tandai selesai",
   "widgetMarkUndone": "Tandai belum selesai",
   "tileLockedLabel": "Terkunci",
@@ -604,7 +518,9 @@
   "moneyBalanceEndOf": "Sisa uang akhir {month}",
   "@moneyBalanceEndOf": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneyIncome": "Uang masuk",
@@ -633,7 +549,9 @@
   "moneyEmptyTitle": "Belum ada catatan di {month}",
   "@moneyEmptyTitle": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneyEmptyBody": "Mulai dari yang terakhir kamu beli. Cukup kategori dan nominal.",
@@ -645,28 +563,48 @@
   "moneyRecapTotal": "Total {month}",
   "@moneyRecapTotal": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneyRecapEmptyOut": "Belum ada uang keluar di {month}.",
   "@moneyRecapEmptyOut": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneyRecapEmptyIn": "Belum ada uang masuk di {month}.",
   "@moneyRecapEmptyIn": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneySixMonths": "Enam bulan terakhir",
+  "moneySixMonthsUntil": "Enam bulan sampai {month}",
+  "@moneySixMonthsUntil": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "moneyMonthSummary": "{month}: masuk {income}, keluar {expense}",
   "@moneyMonthSummary": {
     "placeholders": {
-      "month": { "type": "String" },
-      "income": { "type": "String" },
-      "expense": { "type": "String" }
+      "month": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
     }
   },
   "moneyPickCategory": "Pilih kategori",
@@ -679,13 +617,17 @@
   "moneySaved": "{category} {amount} tercatat",
   "@moneySaved": {
     "placeholders": {
-      "category": { "type": "String" },
-      "amount": { "type": "String" }
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "moneyUpdated": "Perubahan tersimpan",
   "moneyDeleted": "Catatan dihapus",
-  "moneySaveFailed": "Belum tersimpan. Coba lagi.",
+  "saveFailed": "Belum tersimpan. Coba lagi.",
   "moneyCategoryAddTile": "Tambah",
   "moneyCategoryOwnTitle": "Kategori buatanmu",
   "moneyCategoryNew": "Kategori baru",
@@ -720,8 +662,373 @@
   "backupConfirmDropsMoney": "File ini dibuat sebelum Tazk punya catatan uang, jadi semua catatan uang di HP ini akan hilang.",
   "taskSwipeDone": "Selesai",
   "taskSwipeReopen": "Buka lagi",
+  "checklistItemDeleted": "Item dihapus",
   "taskDeleted": "Tugas dihapus",
   "backupReminderMessage": "Sudah 30 hari lebih datamu belum dicadangkan. Kalau HP hilang atau rusak, datanya ikut hilang.",
   "backupReminderAction": "Cadangkan",
-  "backupReminderLater": "Nanti"
+  "backupReminderLater": "Nanti",
+  "dayTodayLower": "hari ini",
+  "dayTomorrowLower": "besok",
+  "dayInDays": "{count} hari lagi",
+  "@dayInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "habitsByDay": "Per hari",
+  "habitsAll": "Semua habit",
+  "habitsSearchHint": "Cari habit",
+  "partMorning": "Pagi",
+  "partAfternoon": "Siang dan sore",
+  "partEvening": "Malam",
+  "partAnytime": "Kapan saja",
+  "habitsNext": "Berikutnya",
+  "habitsNoneTitle": "Tidak ada jadwal",
+  "habitsNoneOn": "Tidak ada habit di {day}.",
+  "@habitsNoneOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsNotYet": "{day} belum tiba, jadi belum bisa dicentang.",
+  "@habitsNotYet": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsAllDone": "Semua beres. Istirahat dulu.",
+  "habitsSomeDone": "Lanjutkan, sudah mulai jalan.",
+  "habitsNoneDone": "Mulai dari yang paling ringan.",
+  "habitsPastDone": "Semua beres hari itu.",
+  "habitsPastLeft": "Masih bisa dicentang kalau ada yang lupa dicatat.",
+  "habitTimesInRow": "{count} kali beruntun",
+  "@habitTimesInRow": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "habitGroupDaily": "Tiap hari",
+  "habitGroupWeekdays": "Hari tertentu",
+  "habitGroupInterval": "Tiap beberapa hari",
+  "habitGroupMonthly": "Tiap bulan",
+  "habitsCount": "{count} habit",
+  "@habitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitEveryDays": "Tiap {count} hari",
+  "@habitEveryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMonthDate": "Tiap tanggal {day}",
+  "@habitMonthDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMonthEnd": "Akhir bulan",
+  "habitStartsOn": "Mulai {day}",
+  "@habitStartsOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsLeftOn": "{day}, masih ada habit",
+  "@habitsLeftOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsMonthNote": "Titik menandai habit yang tidak tiap hari.",
+  "weekPrevious": "Pekan sebelumnya",
+  "weekNext": "Pekan berikutnya",
+  "pickDate": "Pilih tanggal",
+  "weekRange": "{from} sampai {to}",
+  "@weekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFound": "{count} ditemukan",
+  "@searchFound": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "searchClose": "Tutup pencarian",
+  "searchNoMatch": "Tidak ada yang cocok dengan \"{query}\".",
+  "@searchNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsEmptyBody": "Mulai satu saja dulu.",
+  "habitDeleteTitle": "Hapus {name}?",
+  "@habitDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteOnly": "Hanya {day}",
+  "@habitDeleteOnly": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteOnlyNote": "Jadwal lainnya tetap ada.",
+  "habitDeleteFrom": "{day} dan seterusnya",
+  "@habitDeleteFrom": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteFromNote": "Catatan sebelum tanggal ini tetap tersimpan.",
+  "habitDeleteAllNote": "Habit ini hilang seluruhnya.",
+  "habitSkipped": "{name} dilewati pada {day}",
+  "@habitSkipped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitEnded": "{name} berhenti mulai {day}",
+  "@habitEnded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleted": "{name} dihapus",
+  "@habitDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitUpcoming": "Jadwal berikutnya",
+  "habitNoUpcoming": "Tidak ada jadwal lagi.",
+  "habitDaysLabel": "Hari",
+  "habitEveryLabel": "Tiap berapa hari",
+  "habitMonthDateLabel": "Tanggal berapa",
+  "habitStartLabel": "Mulai",
+  "habitStartToday": "Hari ini, {day}",
+  "@habitStartToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitFirstInfo": "Pertama kali muncul {day}. Hari sebelumnya tidak ikut terisi.",
+  "@habitFirstInfo": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitChangeInfo": "Jadwal baru berlaku mulai {day}. Catatan sebelumnya tetap.",
+  "@habitChangeInfo": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitPickTime": "Pilih jam",
+  "habitSavedFrom": "Tersimpan. Mulai {day}",
+  "@habitSavedFrom": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "discardTitle": "Buang perubahan?",
+  "discardBody": "Isian yang belum disimpan akan hilang.",
+  "discardKeep": "Lanjut mengisi",
+  "discardLeave": "Buang",
+  "habitStopsOn": "Berhenti mulai {day}",
+  "@habitStopsOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitGoOn": "Lanjutkan",
+  "habitProgressLabel": "{current}/{target} menit",
+  "@habitProgressLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksSearchHint": "Cari tugas",
+  "moneySearchHint": "Cari catatan",
+  "tasksLate": "Terlambat",
+  "tasksToday": "Hari ini",
+  "tasksTomorrow": "Besok",
+  "tasksLater": "Nanti",
+  "tasksGroupDone": "beres",
+  "taskFinished": "{title} selesai",
+  "@taskFinished": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoTasksTitle": "Belum ada tugas hari ini",
+  "homeNoTasksBody": "Santai dulu, atau tambah satu tugas kecil untuk mulai.",
+  "moneyPickMonth": "Pilih bulan",
+  "yearPrevious": "Tahun sebelumnya",
+  "yearNext": "Tahun berikutnya",
+  "calendarItems": "{count} item",
+  "@calendarItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarEmptyBody": "Tambah tugas kalau ada yang mau dikerjakan.",
+  "calendarMoveHint": "Tekan lama tugas untuk memindahkannya ke tanggal lain.",
+  "calendarLeftOn": "{day}, masih ada yang belum selesai",
+  "@calendarLeftOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "focusDoneFree": "{minutes} menit fokus tercatat.",
+  "@focusDoneFree": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusDoneHabit": "{minutes} menit tercatat untuk \"{name}\". Target hari itu tercapai.",
+  "@focusDoneHabit": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focusDonePartly": "{minutes} menit tercatat untuk \"{name}\". Tinggal {left} menit lagi.",
+  "@focusDonePartly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "focusBackToSession": "Kembali ke sesi fokus",
+  "focusStopped": "Sesi dihentikan. Waktunya tidak dicatat.",
+  "focusStop": "Hentikan sesi",
+  "focusNoHabits": "Tidak ada habit bertarget menit yang tersisa hari ini.",
+  "habitMinutes": "{minutes} menit",
+  "@habitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "updateOpenFailed": "Tautan unduhan tidak bisa dibuka. Pastikan ada browser di HP ini.",
+  "avatarMascot": "Maskot Tazk",
+  "streakHistoryFrozen": "dilindungi freeze",
+  "widgetNothingPlanned": "Tidak ada rencana",
+  "widgetAllDone": "Semua beres",
+  "widgetLeft": "{count} lagi",
+  "@widgetLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeXpProgress": "{xp} / {needed} XP",
+  "@homeXpProgress": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "needed": {
+        "type": "int"
+      }
+    }
+  },
+  "profileJoinedYears": "{years, plural, other{Bergabung {years} tahun lalu}}",
+  "@profileJoinedYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  }
 }

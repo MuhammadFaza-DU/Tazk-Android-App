@@ -36,7 +36,7 @@ void main() {
   Future<void> openSheet(WidgetTester tester) async {
     await tester.tap(find.byKey(shellTabMoreKey));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 2400));
   }
 
   Future<void> disposeShell(WidgetTester tester) async {
@@ -66,12 +66,12 @@ void main() {
 
     await tester.tap(find.text('Kalender'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 2400));
     expect(find.byType(CalendarScreen), findsOneWidget);
 
     await tester.tap(find.byKey(appScaffoldBackKey));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 2400));
     expect(find.byType(CalendarScreen), findsNothing);
 
     await disposeShell(tester);
@@ -85,7 +85,7 @@ void main() {
 
     await tester.tap(find.text('Statistik'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 2400));
 
     expect(find.byType(StatsScreen), findsOneWidget);
 

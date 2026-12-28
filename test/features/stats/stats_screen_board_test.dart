@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tazk/core/motion/sliding_pill.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_card.dart';
 import 'package:tazk/core/widgets/bar_chart.dart';
@@ -98,8 +99,10 @@ Future<void> _pumpScreen(
       ),
     ),
   );
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 400));
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.pump(const Duration(milliseconds: 2400));
 }
 
 Future<void> _disposeScreen(WidgetTester tester) async {
@@ -170,8 +173,9 @@ void main() {
       // F3: tinggi kartu stat bergantung isi (delta 1/2 baris); assertion angka
       // 103 tidak jujur lagi. Pastikan keduanya sama tinggi (IntrinsicHeight) dan
       // berada di rentang wajar (board 102.5 tercapai saat delta muat 1 baris).
+      // Huruf tes lebih lebar, jadi di sini delta memakai tiga baris.
       expect(leftCard.height, closeTo(rightCard.height, 0.01));
-      expect(leftCard.height, inInclusiveRange(100, 140));
+      expect(leftCard.height, inInclusiveRange(100, 145));
 
       await _disposeScreen(tester);
     });
@@ -272,12 +276,16 @@ void main() {
 
       await tester.tap(find.byKey(statsSegmentKey(StatsPeriod.month)));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 2400));
+      await tester.pump();
       expect(chart().data.length, 30);
 
       await tester.tap(find.byKey(statsSegmentKey(StatsPeriod.year)));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 2400));
+      await tester.pump();
       expect(chart().data.length, 12);
 
       await _disposeScreen(tester);
@@ -296,7 +304,9 @@ void main() {
 
       await tester.tap(find.byKey(statsSegmentKey(StatsPeriod.month)));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 2400));
+      await tester.pump();
 
       expect(find.text('XP bulanan'), findsOneWidget);
 
@@ -399,8 +409,8 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('F2: pil segmented memakai transform (composite-only), '
-        'bukan margin', (tester) async {
+    testWidgets('F2: pil segmented berada di rentang yang dipilih',
+        (tester) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -408,14 +418,13 @@ void main() {
 
       await _pumpScreen(tester, db);
 
-      final pill = tester.widget<AnimatedContainer>(
+      final pill = tester.widget<SlidingPill>(
         find.descendant(
           of: find.byKey(statsSegmentedKey),
-          matching: find.byType(AnimatedContainer),
+          matching: find.byType(SlidingPill),
         ),
       );
-      expect(pill.transform, isNotNull);
-      expect(pill.margin, isNull);
+      expect((pill.index, pill.count), (0, 3));
 
       await _disposeScreen(tester);
     });
@@ -464,7 +473,9 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 2400));
+      await tester.pump();
 
       expect(
         find.byKey(const ValueKey('stats-insight-loading')),

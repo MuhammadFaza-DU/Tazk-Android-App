@@ -24,6 +24,7 @@ class TazkMoneyWidgetProvider : HomeWidgetProvider() {
       appWidgetIds: IntArray,
       widgetData: SharedPreferences
   ) {
+    refreshIfOutdated(context, widgetData, "tazk_money_widget")
     if (appWidgetIds.isEmpty()) return
     val dark = WidgetTheme.isDark(widgetData)
     val content = MoneyWidgetContent.read(widgetData) ?: MoneyWidgetContent.defaults(context, dark)

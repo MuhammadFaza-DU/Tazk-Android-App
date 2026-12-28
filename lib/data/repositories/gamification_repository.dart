@@ -8,6 +8,9 @@ import '../database/database.dart';
 import '../models/enums.dart';
 import 'settings_repository.dart';
 
+/// Hari berturut-turut untuk mendapat satu freeze.
+const int freezeEveryDays = 3;
+
 class GamificationRepository {
   GamificationRepository(
     this._db,
@@ -199,7 +202,7 @@ class GamificationRepository {
     var freezeProgressDays =
         continuesStreak ? state.freezeProgressDays + 1 : 0;
     var freezeCount = state.freezeCount;
-    if (freezeProgressDays >= 3) {
+    if (freezeProgressDays >= freezeEveryDays) {
       freezeCount += 1;
       freezeProgressDays = 0;
     }

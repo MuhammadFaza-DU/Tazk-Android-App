@@ -28,10 +28,10 @@ class _SkeletonListState extends State<SkeletonList>
     value: 1,
   );
 
-  late final Animation<double> _pulse = Tween<double>(begin: 1, end: 0.45)
-      .animate(
-        CurvedAnimation(parent: _controller, curve: AppMotion.easeGentle),
-      );
+  late final Animation<double> _pulse = Tween<double>(
+    begin: 1,
+    end: 0.45,
+  ).animate(CurvedAnimation(parent: _controller, curve: AppMotion.easeGentle));
 
   @override
   void didChangeDependencies() {
@@ -56,15 +56,19 @@ class _SkeletonListState extends State<SkeletonList>
 
     return FadeTransition(
       opacity: reduced ? const AlwaysStoppedAnimation<double>(1) : _pulse,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < widget.rows; i++)
-            Padding(
-              padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
-              child: const _SkeletonCard(),
-            ),
-        ],
+      // Rows that do not fit are cut off instead of overflowing.
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < widget.rows; i++)
+              Padding(
+                padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
+                child: const _SkeletonCard(),
+              ),
+          ],
+        ),
       ),
     );
   }

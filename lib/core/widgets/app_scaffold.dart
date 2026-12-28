@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../motion/touch_surface.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_motion.dart';
+import 'search_header.dart';
 
 /// Key area tap tombol back (48×48 dp).
 const Key appScaffoldBackKey = ValueKey('app-scaffold-back');
@@ -30,12 +31,19 @@ class AppScaffold extends StatelessWidget {
     required this.body,
     this.actions,
     this.floatingActionButton,
+    this.searchHint,
+    this.onSearch,
   });
 
   final String title;
   final Widget body;
   final List<Widget>? actions;
   final Widget? floatingActionButton;
+
+  /// With [onSearch] the header gets a magnifying glass that opens into a
+  /// search box with this hint.
+  final String? searchHint;
+  final ValueChanged<String>? onSearch;
 
   /// Gutter kiri/kanan header: `spacing.lg`, sama dengan gutter body layar
   /// (`TasksScreen._gutter`) supaya tombol back sejajar tepi kartu di bawahnya.
@@ -62,48 +70,59 @@ class AppScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
-    final canPop = Navigator.canPop(context);
+    // Asks this screen's own route. `Navigator.canPop` answers for the whole
+    // stack, so a tab that rebuilt under an open form grew a back button.
+    final canPop = ModalRoute.of(context)?.canPop ?? false;
     final hasActions = actions != null && actions!.isNotEmpty;
 
+    final onSearch = this.onSearch;
+
     return Scaffold(
-      appBar: AppBar(
-        // Board: header menyatu dengan canvas, tanpa bayangan, tanpa garis
-        // bawah, dan tanpa tint M3 saat body di-scroll di bawahnya.
-        backgroundColor: colors.canvas,
-        foregroundColor: colors.ink,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
-        centerTitle: false,
-        automaticallyImplyLeading: false,
-        // Lebar leading = gutter + lingkaran + gap, judul mulai tepat di 68.
-        leadingWidth: canPop ? gutter + backDiameter + titleGap : null,
-        leading: canPop
-            ? const Padding(
-                padding: EdgeInsets.only(left: gutter),
-                child: _BackCircleButton(),
-              )
-            : null,
-        titleSpacing: canPop ? 0 : gutter,
-        title: Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            title,
-            key: appScaffoldTitleKey,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            // Fredoka w600 `ink`; board mengukur ~24px (cap 16.5dp).
-            style: theme.textTheme.headlineLarge?.copyWith(
-              fontSize: titleFontSize,
-              color: colors.ink,
+      appBar: onSearch != null
+          ? SearchHeader(
+              title: title,
+              hint: searchHint ?? '',
+              onChanged: onSearch,
+              actions: actions ?? const [],
+            )
+          : AppBar(
+              // Board: header menyatu dengan canvas, tanpa bayangan, tanpa garis
+              // bawah, dan tanpa tint M3 saat body di-scroll di bawahnya.
+              backgroundColor: colors.canvas,
+              foregroundColor: colors.ink,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              surfaceTintColor: Colors.transparent,
+              centerTitle: false,
+              automaticallyImplyLeading: false,
+              // Lebar leading = gutter + lingkaran + gap, judul mulai tepat di 68.
+              leadingWidth: canPop ? gutter + backDiameter + titleGap : null,
+              leading: canPop
+                  ? const Padding(
+                      padding: EdgeInsets.only(left: gutter),
+                      child: _BackCircleButton(),
+                    )
+                  : null,
+              titleSpacing: canPop ? 0 : gutter,
+              title: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  title,
+                  key: appScaffoldTitleKey,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  // Fredoka w600 `ink`; board mengukur ~24px (cap 16.5dp).
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    fontSize: titleFontSize,
+                    color: colors.ink,
+                  ),
+                ),
+              ),
+              actions: actions,
+              actionsPadding: hasActions
+                  ? const EdgeInsets.only(right: gutter)
+                  : null,
             ),
-          ),
-        ),
-        actions: actions,
-        actionsPadding: hasActions
-            ? const EdgeInsets.only(right: gutter)
-            : null,
-      ),
       body: body,
       floatingActionButton: floatingActionButton,
     );
@@ -113,23 +132,9 @@ class AppScaffold extends StatelessWidget {
 /// Tombol back board: lingkaran `pill` berisi chevron `ink`, garis 1px
 /// `border`, isian `canvas` (board `06`/`08`: bukan `surface`).
 ///
-/// Feedback tekan = scale 0.96 (`AppMotion.fast`, `easeStandard`) seperti
-/// [AppButton]; nol saat reduced-motion. Ripple tetap dari [InkWell] supaya
-/// keyboard/`TalkBack` dapat affordance standar.
-class _BackCircleButton extends StatefulWidget {
+/// Respons tekannya dari [TouchSurface], sama dengan semua elemen lain.
+class _BackCircleButton extends StatelessWidget {
   const _BackCircleButton();
-
-  @override
-  State<_BackCircleButton> createState() => _BackCircleButtonState();
-}
-
-class _BackCircleButtonState extends State<_BackCircleButton> {
-  bool _pressed = false;
-
-  void _setPressed(bool value) {
-    if (_pressed == value) return;
-    setState(() => _pressed = value);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -150,17 +155,12 @@ class _BackCircleButtonState extends State<_BackCircleButton> {
           child: SizedBox(
             width: AppScaffold.tapTarget,
             height: AppScaffold.tapTarget,
-            child: AnimatedScale(
-              scale: _pressed && !context.reduceMotion ? 0.96 : 1,
-              duration: context.motion(AppMotion.fast),
-              curve: AppMotion.easeStandard,
+            child: TouchSurface(
+              radius: 999,
               child: Material(
                 type: MaterialType.transparency,
                 child: InkWell(
                   onTap: () => Navigator.maybePop(context),
-                  onTapDown: (_) => _setPressed(true),
-                  onTapUp: (_) => _setPressed(false),
-                  onTapCancel: () => _setPressed(false),
                   customBorder: const CircleBorder(),
                   child: Center(
                     child: Ink(
@@ -169,7 +169,9 @@ class _BackCircleButtonState extends State<_BackCircleButton> {
                       height: AppScaffold.backDiameter,
                       decoration: BoxDecoration(
                         color: colors.canvas,
-                        borderRadius: BorderRadius.circular(999), // rounded.pill
+                        borderRadius: BorderRadius.circular(
+                          999,
+                        ), // rounded.pill
                         border: Border.all(color: colors.border),
                       ),
                       // Board: glyph chevron 5×9dp → 18dp icon box (12/24 em).

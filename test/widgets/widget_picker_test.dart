@@ -38,7 +38,7 @@ void main() {
 
   // Shown until the app pushes text in the language chosen inside Tazk.
   test('widget layouts take their wording from string resources', () {
-    const neutral = {'TASKS', 'HABITS', '-', '&#8249;', '&#8250;'};
+    const neutral = {'-'};
     for (final layout in Directory('$res/layout').listSync().cast<File>()) {
       if (!layout.path.contains('widget_')) continue;
       final hardcoded = RegExp(r'android:text="([^"]*)"')

@@ -7,6 +7,7 @@ import 'package:tazk/core/theme/app_colors.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_button.dart';
 import 'package:tazk/core/widgets/app_shell.dart';
+import 'package:tazk/core/widgets/pill_segmented.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
 import 'package:tazk/features/onboarding/onboarding_screen.dart';
@@ -205,6 +206,22 @@ void main() {
       await _disposeScreen(tester);
     });
 
+    testWidgets('keyboard tertutup saat pindah ke langkah tema', (
+      tester,
+    ) async {
+      await _pumpScreen(tester);
+
+      await tester.enterText(find.byType(TextFormField), 'Fazal');
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.tap(find.widgetWithText(AppButton, 'Mulai'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pilih tema'), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse);
+
+      await _disposeScreen(tester);
+    });
+
     testWidgets('langkah terakhir menyimpan profil lalu masuk app shell', (
       tester,
     ) async {
@@ -226,6 +243,24 @@ void main() {
       await _disposeScreen(tester);
     });
 
+    testWidgets('tetap bisa selesai bila keyboard ditutup lebih dulu', (
+      tester,
+    ) async {
+      await _pumpScreen(tester);
+
+      await tester.enterText(find.byType(TextFormField), 'Fazal');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      for (final label in ['Mulai', 'Lanjut', 'Selesai']) {
+        await tester.tap(find.widgetWithText(AppButton, label));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.byType(AppShell), findsOneWidget);
+
+      await _disposeScreen(tester);
+    });
+
     testWidgets('tema & bahasa memakai segmented control bertema', (
       tester,
     ) async {
@@ -235,22 +270,21 @@ void main() {
       await tester.tap(find.widgetWithText(AppButton, 'Mulai'));
       await tester.pumpAndSettle();
 
-      final segmented = tester.widget<SegmentedButton<AppThemeMode>>(
-        find.byType(SegmentedButton<AppThemeMode>),
+      final segmented = tester.widget<PillSegmented<AppThemeMode>>(
+        find.byType(PillSegmented<AppThemeMode>),
       );
-      expect(segmented.showSelectedIcon, isFalse);
-      expect(segmented.selected, {AppThemeMode.light});
-      expect(find.text('Light'), findsOneWidget);
-      expect(find.text('Dark'), findsOneWidget);
+      expect(segmented.value, AppThemeMode.light);
+      expect(find.text('Terang'), findsOneWidget);
+      expect(find.text('Gelap'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(AppButton, 'Lanjut'));
       await tester.pumpAndSettle();
 
       // Langkah 3 = bahasa, memakai kontrol yang sama.
-      final language = tester.widget<SegmentedButton<AppLanguage>>(
-        find.byType(SegmentedButton<AppLanguage>),
+      final language = tester.widget<PillSegmented<AppLanguage>>(
+        find.byType(PillSegmented<AppLanguage>),
       );
-      expect(language.selected, {AppLanguage.indonesian});
+      expect(language.value, AppLanguage.indonesian);
       expect(find.text('Indonesia'), findsOneWidget);
       expect(find.text('English'), findsOneWidget);
 

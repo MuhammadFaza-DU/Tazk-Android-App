@@ -6,7 +6,7 @@
     android:targetCellWidth="4"
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
-    android:initialLayout="@layout/widget_calendar_tasks_habits"
+    android:initialLayout="@layout/widget_loading_plain"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:previewImage="@drawable/widget_preview_calendar_tasks_habits"

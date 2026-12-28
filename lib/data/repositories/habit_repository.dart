@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../core/utils/habit_due.dart' as habit_due;
+import '../../core/utils/habit_due.dart';
 import '../../l10n/app_localizations.dart';
 import '../../notifications/notification_service.dart';
 import '../../widgets/home_widget_service.dart';
@@ -16,14 +18,16 @@ class HabitRepository {
     this._gamification,
     this._notifications,
     this._settings,
-    this._widget,
-  );
+    this._widget, {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final GamificationRepository _gamification;
   final NotificationService _notifications;
   final SettingsRepository _settings;
   final HomeWidgetService _widget;
+  final DateTime Function() _clock;
 
   Future<void> _scheduleReminder(Habit habit) async {
     final settings = await _settings.ensureSettings();
@@ -34,30 +38,25 @@ class HabitRepository {
     final l10n = lookupAppLocalizations(
       Locale(settings.language == AppLanguage.english ? 'en' : 'id'),
     );
+    final log = await _logOn(habit.id, _clock());
     await _notifications.scheduleHabitReminder(
-      habitId: habit.id,
       title: l10n.notifHabitReminderTitle(habit.name),
       body: l10n.notifHabitReminderBody,
-      scheduledTime: habit.scheduledTime,
-      habitRepository: this,
       habit: habit,
+      doneToday: log?.isCompleted ?? false,
     );
   }
+
+  Future<HabitLog?> _logOn(int habitId, DateTime date) =>
+      (_db.select(_db.habitLogs)
+            ..where((l) =>
+                l.habitId.equals(habitId) & l.date.equals(_dateOnly(date))))
+          .getSingleOrNull();
 
   Stream<List<Habit>> watchActiveHabits() {
     return (_db.select(_db.habits)..where((h) => h.isActive.equals(true)))
         .watch();
   }
-
-  Stream<HabitLog?> watchLogForDate(int habitId, DateTime date) {
-    final day = _dateOnly(date);
-    return (_db.select(_db.habitLogs)
-          ..where((l) => l.habitId.equals(habitId) & l.date.equals(day)))
-        .watchSingleOrNull();
-  }
-
-  Stream<HabitLog?> watchTodayLog(int habitId) =>
-      watchLogForDate(habitId, DateTime.now());
 
   Stream<List<HabitLog>> watchHistory(int habitId) {
     return (_db.select(_db.habitLogs)
@@ -68,10 +67,7 @@ class HabitRepository {
         .watch();
   }
 
-  Stream<List<HabitLog>> watchLogsForDate(DateTime date) {
-    final day = _dateOnly(date);
-    return (_db.select(_db.habitLogs)..where((l) => l.date.equals(day))).watch();
-  }
+  Stream<List<HabitLog>> watchAllLogs() => _db.select(_db.habitLogs).watch();
 
   Future<int> createHabit({
     required String name,
@@ -84,6 +80,8 @@ class HabitRepository {
     int? customInterval,
     int? customDayOfMonth,
     int? customFrequencyType,
+    int? categoryId,
+    DateTime? startDate,
   }) async {
     final id = await _db.into(_db.habits).insert(HabitsCompanion.insert(
           name: name,
@@ -95,67 +93,106 @@ class HabitRepository {
           customInterval: Value(customInterval),
           customDayOfMonth: Value(customDayOfMonth),
           customFrequencyType: Value(customFrequencyType),
+          categoryId: Value(categoryId),
+          startDate: Value(startDate),
         ));
     final habit = await (_db.select(_db.habits)..where((h) => h.id.equals(id))).getSingle();
     await _scheduleReminder(habit);
-    await _widget.refreshAll();
+    // The form closes without waiting for the home-screen widgets.
+    unawaited(_widget.refreshAll());
     return id;
   }
 
+  Future<Habit> _habit(int id) =>
+      (_db.select(_db.habits)..where((h) => h.id.equals(id))).getSingle();
+
+  /// New days apply from today, or from [Habit.startDate] when that is later.
+  /// Days before today keep the schedule they had.
   Future<void> updateHabit(Habit habit) async {
+    final old = await _habit(habit.id);
+    var next = habit;
+    if (!habit.hasSameSchedule(old)) {
+      final today = _dateOnly(_clock());
+      final start = habit.startDate ?? habit.createdAt;
+      if (start.isBefore(today)) next = habit.copyWith(startDate: Value(today));
+      next = old.withSchedule(next, today: today);
+    }
+    await restoreHabit(next);
+  }
+
+  /// Writes [habit] back exactly as given, for Undo.
+  Future<void> restoreHabit(Habit habit) async {
     await _db.update(_db.habits).replace(habit);
     if (habit.isActive) {
       await _scheduleReminder(habit);
     } else {
       await _notifications.cancelHabitReminder(habit.id);
     }
-    await _widget.refreshAll();
+    // The form closes without waiting for the home-screen widgets.
+    unawaited(_widget.refreshAll());
   }
 
-  Future<void> deactivateHabit(int id) async {
-    await (_db.update(_db.habits)..where((h) => h.id.equals(id)))
-        .write(const HabitsCompanion(isActive: Value(false)));
-    await _notifications.cancelHabitReminder(id);
-    await _widget.refreshAll();
+  Future<void> deactivateHabit(int id) async =>
+      restoreHabit((await _habit(id)).copyWith(isActive: false));
+
+  /// Takes the habit out of [date] only.
+  Future<void> skipHabitOn(int id, DateTime date) async {
+    final habit = await _habit(id);
+    await restoreHabit(
+      habit.copyWith(
+        skippedDates: Value(addSkippedDate(habit.skippedDates, date)),
+      ),
+    );
   }
 
-  bool isDueOnDate(Habit habit, DateTime date) => habit_due.isHabitDueOnDate(habit, date);
+  /// Takes the habit out of [date] and every day after it. Nothing is left of
+  /// it when [date] is its first day.
+  Future<void> endHabitFrom(int id, DateTime date) async {
+    final habit = await _habit(id);
+    final day = _dateOnly(date);
+    if (!habitFirstDay(habit).isBefore(day)) return deactivateHabit(id);
+    await restoreHabit(habit.copyWith(endDate: Value(day)));
+  }
+
+  bool isDueOnDate(Habit habit, DateTime date) => isHabitDueOnDate(habit, date);
 
   /// Check if a habit is due today based on its frequency and custom settings
   bool isDueToday(Habit habit) {
-    return isDueOnDate(habit, DateTime.now());
+    return isDueOnDate(habit, _clock());
   }
 
-  Future<void> logProgress(int habitId, int minutes) async {
-    final today = _dateOnly(DateTime.now());
-    final existing = await (_db.select(_db.habitLogs)
-          ..where((l) => l.habitId.equals(habitId) & l.date.equals(today)))
-        .getSingleOrNull();
-
-    if (existing == null) {
-      await _db.into(_db.habitLogs).insert(HabitLogsCompanion.insert(
-            habitId: habitId,
-            date: today,
-            progressMinutes: Value(minutes),
-          ));
-    } else {
+  /// Adds [minutes] to the day of [on], today by default. Returns the total of
+  /// that day.
+  Future<int> logProgress(int habitId, int minutes, {DateTime? on}) async {
+    final day = _dateOnly(on ?? _clock());
+    final total = await _db.transaction(() async {
+      final existing = await _logOn(habitId, day);
+      if (existing == null) {
+        await _db.into(_db.habitLogs).insert(HabitLogsCompanion.insert(
+              habitId: habitId,
+              date: day,
+              progressMinutes: Value(minutes),
+            ));
+        return minutes;
+      }
+      final sum = existing.progressMinutes + minutes;
       await (_db.update(_db.habitLogs)..where((l) => l.id.equals(existing.id)))
-          .write(
-        HabitLogsCompanion(
-          progressMinutes: Value(existing.progressMinutes + minutes),
-        ),
-      );
-    }
-    await _widget.refreshAll();
+          .write(HabitLogsCompanion(progressMinutes: Value(sum)));
+      return sum;
+    });
+    unawaited(_widget.refreshAll());
+    return total;
   }
 
   Future<void> completeHabitToday(int habitId) async {
-    await completeHabitOnDate(habitId, DateTime.now());
+    await completeHabitOnDate(habitId, _clock());
   }
 
+  /// A day that has not come yet cannot be completed.
   Future<void> completeHabitOnDate(int habitId, DateTime date) async {
     final targetDate = _dateOnly(date);
-    final today = _dateOnly(DateTime.now());
+    final today = _dateOnly(_clock());
+    if (targetDate.isAfter(today)) return;
     final shouldApplyGamification = targetDate == today;
     await _db.transaction(() async {
       final existing = await (_db.select(_db.habitLogs)
@@ -179,6 +216,7 @@ class HabitRepository {
     });
     if (shouldApplyGamification) {
       await _gamification.refreshStreakWarningNotification();
+      await _scheduleReminder(await _habit(habitId));
     }
     await _widget.refreshAll();
   }
@@ -191,36 +229,18 @@ class HabitRepository {
           ..where((l) => l.habitId.equals(habitId) & l.date.equals(targetDate)))
         .getSingleOrNull();
     if (existing == null || !existing.isCompleted) return;
+    final isToday = targetDate == _dateOnly(_clock());
     await _db.transaction(() async {
       await (_db.update(_db.habitLogs)..where((l) => l.id.equals(existing.id)))
           .write(const HabitLogsCompanion(isCompleted: Value(false)));
-      final today = _dateOnly(DateTime.now());
-      if (targetDate == today) {
-        await _gamification.onHabitUncompleted();
-      }
+      if (isToday) await _gamification.onHabitUncompleted();
     });
+    if (isToday) await _scheduleReminder(await _habit(habitId));
     await _widget.refreshAll();
   }
 
   Future<void> uncompleteHabitToday(int habitId) async {
-    await uncompleteHabitOnDate(habitId, DateTime.now());
-  }
-
-  /// Toggle used by the widgets: complete today's habit or undo it.
-  Future<void> toggleHabitToday(int habitId) =>
-      toggleHabitOnDate(habitId, DateTime.now());
-
-  /// Toggle used by the widgets: complete a habit for [date] or undo it.
-  Future<void> toggleHabitOnDate(int habitId, DateTime date) async {
-    final targetDate = _dateOnly(date);
-    final log = await (_db.select(_db.habitLogs)
-          ..where((l) => l.habitId.equals(habitId) & l.date.equals(targetDate)))
-        .getSingleOrNull();
-    if (log != null && log.isCompleted) {
-      await uncompleteHabitOnDate(habitId, date);
-    } else {
-      await completeHabitOnDate(habitId, date);
-    }
+    await uncompleteHabitOnDate(habitId, _clock());
   }
 
   DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
@@ -229,6 +249,8 @@ class HabitRepository {
   /// window forward so it never runs out of scheduled occurrences. Idempotent:
   /// [_scheduleReminder] cancels before scheduling.
   Future<void> rescheduleAllReminders() async {
+    // Also clears what earlier versions scheduled under other ids.
+    await _notifications.cancelAllHabitReminders();
     final habits = await (_db.select(_db.habits)
           ..where((h) => h.isActive.equals(true)))
         .get();

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -99,5 +100,43 @@ void main() {
 
     expect(find.text('Gagal memeriksa pembaruan'), findsOneWidget);
     expect(find.text('Coba lagi'), findsOneWidget);
+  });
+
+  testWidgets('Nanti menyembunyikan versi baru sampai diperiksa lagi', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(fetch: (_) async => _manifest(version: '2.5.0')),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Pemeriksaan pembaruan'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Nanti'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(find.text('Versi 2.5.0 tersedia'), findsNothing);
+    expect(find.text('Periksa versi terbaru secara manual'), findsOneWidget);
+  });
+
+  testWidgets('unduhan yang tidak bisa dibuka diberi tahu', (tester) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => false);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.pumpWidget(
+      _wrap(fetch: (_) async => _manifest(version: '2.5.0')),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Pemeriksaan pembaruan'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.tap(find.text('Unduh'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+
+    expect(find.textContaining('Pastikan ada browser'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 20));
   });
 }

@@ -3,10 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 // Widget rows inflate through RemoteViews, so TalkBack has no layout content to
-// infer meaning from. The factory must hand it meaningful descriptions: the
-// toggle *action* on the check icon (what the next tap will do) and the item
-// title on the row root. This contract reads the Kotlin source because the
-// behaviour lives in setContentDescription calls, not in any Dart-visible code.
+// infer meaning from. The row is one target, so it says everything at once: the
+// title, the time, and what the next tap will do.
 void main() {
   final factory = File(
     'android/app/src/main/kotlin/com/tazk/tazk/TazkRemoteViewsFactory.kt',
@@ -15,18 +13,12 @@ void main() {
     'android/app/src/main/res/values/strings.xml',
   ).readAsStringSync();
 
-  test('check icon exposes a content description', () {
-    expect(
-      factory,
-      matches(RegExp(r'setContentDescription\(\s*R\.id\.item_check\b')),
-    );
-  });
-
-  test('row root exposes a content description', () {
+  test('the row says its title, time, and action', () {
     expect(
       factory,
       matches(RegExp(r'setContentDescription\(\s*R\.id\.item_root\b')),
     );
+    expect(factory, contains('listOfNotNull(row.title, time.ifEmpty { null }, action)'));
   });
 
   test('check label maps the done state to mark done vs mark undone', () {

@@ -3,18 +3,25 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/motion/swap_text.dart';
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/utils/joined_label.dart';
+import '../../core/widgets/animated_xp_progress.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_dialog.dart';
+import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_sheet.dart';
+import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/app_text_field.dart';
-import '../../core/widgets/animated_xp_progress.dart';
+import '../../core/widgets/fit_line.dart';
 import '../../core/widgets/shine_sweep.dart';
+import '../../core/widgets/skeleton_list.dart';
 import '../../data/models/enums.dart';
+import '../../data/repositories/gamification_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/current_date_provider.dart';
 import '../../providers/gamification_providers.dart';
@@ -101,19 +108,21 @@ class ProfileScreen extends ConsumerWidget {
     return AppScaffold(
       title: l10n.profileScreenTitle,
       actions: [
-        IconButton(
+        AppIconButton(
           icon: const Icon(Icons.person_rounded),
           tooltip: l10n.changeAvatarTooltip,
           onPressed: profile == null
               ? null
               : () => _openAvatarPicker(
-                    context,
-                    ref,
-                    currentAvatarId: profile.avatarId,
-                    unlockedMilestones:
-                        cosmeticsAsync.valueOrNull?.map((c) => c.levelMilestone).toList() ??
-                            const [],
-                  ),
+                  context,
+                  ref,
+                  currentAvatarId: profile.avatarId,
+                  unlockedMilestones:
+                      cosmeticsAsync.valueOrNull
+                          ?.map((c) => c.levelMilestone)
+                          .toList() ??
+                      const [],
+                ),
         ),
       ],
       body: ListView(
@@ -125,6 +134,9 @@ class ProfileScreen extends ConsumerWidget {
         ),
         children: [
           _ProfileCard(
+            // Baru dihitung berubah setelah datanya ada, jadi membuka layar
+            // tidak menggerakkan nama dan level pengganti sementara.
+            key: ValueKey(profile == null),
             avatarId: avatarId,
             name: name,
             level: profile?.level ?? 1,
@@ -142,6 +154,7 @@ class ProfileScreen extends ConsumerWidget {
             children: [
               Expanded(
                 child: _StatTile(
+                  key: ValueKey(streak == null),
                   icon: Icons.local_fire_department_rounded,
                   value: '${streak?.currentStreak ?? 0}',
                   label: l10n.profileStreakDaysLabel,
@@ -150,6 +163,7 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(width: 8), // spacing.sm
               Expanded(
                 child: _StatTile(
+                  key: ValueKey(todayTasks == null),
                   icon: Icons.check_rounded,
                   value: '$completedToday',
                   label: l10n.profileTasksDoneTodayLabel,
@@ -158,6 +172,7 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(width: 8), // spacing.sm
               Expanded(
                 child: _StatTile(
+                  key: ValueKey(unlockedBadges == null),
                   icon: Icons.military_tech_rounded,
                   value: '${unlockedBadges?.length ?? 0}',
                   label: l10n.profileBadgesLabel,
@@ -188,11 +203,10 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: _headingGap),
           badgesAsync.when(
-            data: (badges) => _BadgeGrid(
-              unlockedRanks: badges.map((b) => b.rank).toSet(),
-            ),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Text(l10n.errorLoadingBadges(error.toString())),
+            data: (badges) =>
+                _BadgeGrid(unlockedRanks: badges.map((b) => b.rank).toSet()),
+            loading: () => const SkeletonList(rows: 2),
+            error: (_, _) => Text(l10n.stateErrorMessage),
           ),
           const SizedBox(height: _blockGap),
           _SectionHeading(
@@ -204,10 +218,12 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: _headingGap),
           cosmeticsAsync.when(
             data: (cosmetics) => _CosmeticGrid(
-              unlockedMilestones: cosmetics.map((c) => c.levelMilestone).toList(),
+              unlockedMilestones: cosmetics
+                  .map((c) => c.levelMilestone)
+                  .toList(),
             ),
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Text(l10n.errorLoadingAvatars(error.toString())),
+            loading: () => const SkeletonList(rows: 2),
+            error: (_, _) => Text(l10n.stateErrorMessage),
           ),
         ],
       ),
@@ -220,31 +236,54 @@ class ProfileScreen extends ConsumerWidget {
     String currentName,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: currentName);
+    final name = ValueNotifier(currentName);
+    final navigator = Navigator.of(context);
+    void submit() {
+      final trimmed = name.value.trim();
+      if (trimmed.isNotEmpty) navigator.pop(trimmed);
+    }
+
     final newName = await showAppDialog<String>(
       context,
       title: l10n.editNameDialogTitle,
       content: AppTextField(
-        controller: controller,
+        initialValue: currentName,
         autofocus: true,
         labelText: l10n.fieldNameLabel,
         textInputAction: TextInputAction.done,
-        onFieldSubmitted: (value) => Navigator.of(context).pop(value.trim()),
+        onChanged: (value) => name.value = value,
+        onFieldSubmitted: (_) => submit(),
       ),
       actions: [
-        AppButton.ghost(
-          label: l10n.cancelButton,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        AppButton.primary(
-          label: l10n.saveButton,
-          onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+        AppButton.ghost(label: l10n.cancelButton, onPressed: navigator.pop),
+        ValueListenableBuilder(
+          valueListenable: name,
+          builder: (context, value, _) => AppButton.primary(
+            label: l10n.saveButton,
+            onPressed: value.trim().isEmpty ? null : submit,
+          ),
         ),
       ],
     );
 
-    if (newName == null || newName.isEmpty) return;
-    await ref.read(gamificationRepositoryProvider).updateName(newName);
+    if (newName == null || newName == currentName || !context.mounted) return;
+    await _store(
+      context,
+      () => ref.read(gamificationRepositoryProvider).updateName(newName),
+    );
+  }
+
+  Future<void> _store(
+    BuildContext context,
+    Future<void> Function() write,
+  ) async {
+    try {
+      await write();
+    } catch (error) {
+      debugPrint('profile: saving failed: $error');
+      if (!context.mounted) return;
+      showAppSnackbar(context, AppLocalizations.of(context)!.saveFailed);
+    }
   }
 
   Future<void> _openAvatarPicker(
@@ -253,11 +292,14 @@ class ProfileScreen extends ConsumerWidget {
     required String currentAvatarId,
     required List<int> unlockedMilestones,
   }) async {
-    final options = ['default', ...unlockedMilestones.map(_avatarIdForMilestone)];
+    final options = [
+      'default',
+      ...unlockedMilestones.map(_avatarIdForMilestone),
+    ];
 
     final selected = await showAppSheet<String>(
       context,
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         child: Wrap(
           spacing: 12, // spacing.md
@@ -274,8 +316,11 @@ class ProfileScreen extends ConsumerWidget {
       ),
     );
 
-    if (selected == null) return;
-    await ref.read(gamificationRepositoryProvider).updateAvatar(selected);
+    if (selected == null || !context.mounted) return;
+    await _store(
+      context,
+      () => ref.read(gamificationRepositoryProvider).updateAvatar(selected),
+    );
   }
 }
 
@@ -288,6 +333,7 @@ class ProfileScreen extends ConsumerWidget {
 /// (bar level) memang lebih lapang daripada `AppCard` biasa.
 class _ProfileCard extends StatelessWidget {
   const _ProfileCard({
+    super.key,
     required this.avatarId,
     required this.name,
     required this.level,
@@ -336,11 +382,10 @@ class _ProfileCard extends StatelessWidget {
             children: [
               Center(child: _AvatarCircle(avatarId: avatarId)),
               const SizedBox(height: 12), // spacing.md
-              Text(
+              SwapText(
                 name,
+                maxLines: 2,
                 textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.headlineLarge?.copyWith(
                   color: colors.ink,
                 ),
@@ -364,7 +409,7 @@ class _ProfileCard extends StatelessWidget {
           Positioned(
             top: -8,
             right: -8,
-            child: IconButton(
+            child: AppIconButton(
               icon: Icon(Icons.edit_rounded, size: 18, color: colors.primary),
               tooltip: AppLocalizations.of(context)!.editNameTooltip,
               onPressed: onEditName,
@@ -387,29 +432,59 @@ class _AvatarCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isMascot = avatarId == 'default';
 
-    return Container(
+    return AnimatedContainer(
       key: profileMascotKey,
+      duration: context.motion(AppMotion.base),
+      curve: AppMotion.easeStandard,
       width: _ProfileCard.mascotDiameter,
       height: _ProfileCard.mascotDiameter,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isMascot ? colors.surfaceAlt : colors.primaryContainer,
+        color: avatarId == 'default'
+            ? colors.surfaceAlt
+            : colors.primaryContainer,
       ),
       child: ClipOval(
-        child: isMascot
-            ? Image.asset(
-                'assets/mascot/otter-portrait.png',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Icon(
-                  Icons.pets_rounded,
-                  size: 36,
-                  color: colors.inkMuted,
-                ),
-              )
-            : Icon(_avatarIconFor(avatarId), size: 40, color: colors.primary),
+        child: AnimatedSwitcher(
+          duration: context.motion(AppMotion.base),
+          child: _AvatarPicture(
+            key: ValueKey(avatarId),
+            avatarId,
+            size: _ProfileCard.mascotDiameter,
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// Isi avatar: potret berang-berang, atau ikon yang sudah terbuka.
+class _AvatarPicture extends StatelessWidget {
+  const _AvatarPicture(this.avatarId, {super.key, required this.size});
+
+  final String avatarId;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    if (avatarId != 'default') {
+      return Icon(
+        _avatarIconFor(avatarId),
+        size: size * .48,
+        color: colors.primary,
+      );
+    }
+    return Image.asset(
+      'assets/mascot/otter-portrait.png',
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+      cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
+      excludeFromSemantics: true,
+      errorBuilder: (context, error, stackTrace) =>
+          Icon(Icons.pets_rounded, size: size * .43, color: colors.inkMuted),
     );
   }
 }
@@ -435,29 +510,31 @@ class _LevelPill extends StatelessWidget {
         color: colors.primary,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
-        children: [
-          Flexible(
-            child: Text(
-              AppLocalizations.of(context)!.levelLabel(level),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: colors.onPrimary,
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          children: [
+            // Selebar teksnya saja, supaya bilahnya mengisi seluruh sisa baris.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth * .75),
+              child: SwapText(
+                AppLocalizations.of(context)!.levelLabel(level),
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: colors.onPrimary,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 12), // spacing.md
-          Expanded(
-            child: AnimatedXpProgress(
-              value: progress,
-              level: level,
-              height: 8, // progress-track
-              trackColor: colors.primarySoft,
-              fillColor: colors.honey,
+            const SizedBox(width: 12), // spacing.md
+            Expanded(
+              child: AnimatedXpProgress(
+                value: progress,
+                level: level,
+                height: 8, // progress-track
+                trackColor: colors.primarySoft,
+                fillColor: colors.honey,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -468,6 +545,7 @@ class _LevelPill extends StatelessWidget {
 /// (board mengukur 14 — sama dengan `AppCard`).
 class _StatTile extends StatelessWidget {
   const _StatTile({
+    super.key,
     required this.icon,
     required this.value,
     required this.label,
@@ -490,18 +568,23 @@ class _StatTile extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: colors.honey),
           const SizedBox(height: 4), // spacing.xs
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.headlineLarge?.copyWith(color: colors.ink),
+          FitLine(
+            style: theme.textTheme.headlineLarge,
+            child: SwapText(
+              value,
+              softWrap: false,
+              style: theme.textTheme.headlineLarge?.copyWith(color: colors.ink),
+            ),
           ),
           const SizedBox(height: 4), // spacing.xs
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
+          FitLine(
+            style: theme.textTheme.bodySmall,
+            child: Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.inkMuted,
+              ),
+            ),
           ),
         ],
       ),
@@ -536,7 +619,9 @@ class _FreezeInfo extends StatelessWidget {
           const SizedBox(height: 8), // spacing.sm
           _FreezeRow(
             icon: Icons.hourglass_empty_rounded,
-            text: l10n.freezeProgressLabel(freezeProgressDays),
+            text: l10n.freezeProgressLabel(
+              freezeEveryDays - freezeProgressDays,
+            ),
           ),
         ],
       ),
@@ -562,8 +647,6 @@ class _FreezeRow extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodyMedium?.copyWith(color: colors.ink),
           ),
         ),
@@ -600,7 +683,7 @@ class _SectionHeading extends StatelessWidget {
         ),
         if (trailing != null) ...[
           const SizedBox(width: 12), // spacing.md
-          Text(
+          SwapText(
             trailing,
             style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
           ),
@@ -679,16 +762,18 @@ class _CosmeticGrid extends StatelessWidget {
     final colors = context.colors;
     final sorted = [...unlockedMilestones]..sort();
     final lastUnlocked = sorted.isEmpty ? 0 : sorted.last;
-    final nextLocked = [lastUnlocked + 10, lastUnlocked + 20]
-        .where((m) => m <= 100)
-        .toList();
+    final nextLocked = [
+      lastUnlocked + 10,
+      lastUnlocked + 20,
+    ].where((m) => m <= 100).toList();
     const columns = 4;
 
     return LayoutBuilder(
       key: profileCosmeticsGridKey,
       builder: (context, constraints) {
         const gap = 8.0; // spacing.sm
-        final tileWidth = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        final tileWidth =
+            (constraints.maxWidth - gap * (columns - 1)) / columns;
 
         return Wrap(
           spacing: gap,
@@ -737,14 +822,10 @@ class _CosmeticGrid extends StatelessWidget {
 ///   boleh menyalakan seluruh koleksi.
 /// * Reduced motion → tidak pernah diisi, jadi tidak ada ticker sama sekali.
 /// * Shine adalah event sesaat: `_shining` dikosongkan lewat [Timer] setelah
-///   sapuan selesai (`AppMotion.slow` + jeda kecil), timer dibatalkan saat
+///   sapuan selesai (`AppMotion.fill` + jeda kecil), timer dibatalkan saat
 ///   dispose supaya tidak ada `setState` setelah unmount.
 class _ShineOnNew<T> extends StatefulWidget {
-  const _ShineOnNew({
-    super.key,
-    required this.unlocked,
-    required this.builder,
-  });
+  const _ShineOnNew({super.key, required this.unlocked, required this.builder});
 
   /// Himpunan yang relevan untuk widget ini (biasanya satu elemen).
   final Set<T> unlocked;
@@ -782,7 +863,7 @@ class _ShineOnNewState<T> extends State<_ShineOnNew<T>> {
 
     _shining.addAll(freshlyUnlocked);
     _timer?.cancel();
-    _timer = Timer(AppMotion.slow + const Duration(milliseconds: 80), () {
+    _timer = Timer(AppMotion.fill + const Duration(milliseconds: 80), () {
       if (!mounted) return;
       setState(_shining.clear);
     });
@@ -867,10 +948,7 @@ class _CollectionTile extends StatelessWidget {
           else
             SizedBox(
               height: labelAreaHeight,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: labelText,
-              ),
+              child: Align(alignment: Alignment.topCenter, child: labelText),
             ),
           const SizedBox(height: 2),
           Text(
@@ -907,36 +985,48 @@ class _AvatarOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14), // rounded.md
-      child: Container(
-        width: 56, // tap target >= 48
-        height: 56,
-        decoration: BoxDecoration(
-          color: selected ? colors.primaryContainer : colors.surfaceAlt,
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: avatarId == 'default'
+          ? AppLocalizations.of(context)!.avatarMascot
+          : 'Lv ${avatarId.replaceFirst('level', '')}',
+      child: TouchSurface(
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(14), // rounded.md
-          border: Border.all(
-            color: selected ? colors.primary : colors.border,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Stack(
-          children: [
-            Center(
-              child: Icon(_avatarIconFor(avatarId), size: 30, color: colors.primary),
-            ),
-            if (selected)
-              Positioned(
-                top: 2,
-                right: 2,
-                child: Icon(
-                  Icons.check_circle_rounded,
-                  size: 16,
-                  color: colors.primary,
-                ),
+          child: Container(
+            width: 56, // tap target >= 48
+            height: 56,
+            decoration: BoxDecoration(
+              color: selected ? colors.primaryContainer : colors.surfaceAlt,
+              borderRadius: BorderRadius.circular(14), // rounded.md
+              border: Border.all(
+                color: selected ? colors.primary : colors.border,
+                width: selected ? 2 : 1,
               ),
-          ],
+            ),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: _AvatarPicture(avatarId, size: 56),
+                  ),
+                ),
+                if (selected)
+                  Positioned(
+                    top: 2,
+                    right: 2,
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      size: 16,
+                      color: colors.primary,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

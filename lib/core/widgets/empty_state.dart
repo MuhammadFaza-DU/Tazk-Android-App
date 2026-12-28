@@ -21,6 +21,7 @@ class EmptyState extends StatelessWidget {
     this.title,
     required this.message,
     this.action,
+    this.mascot,
   });
 
   /// Judul Fredoka. `null` → mode lama (tanpa judul).
@@ -31,6 +32,10 @@ class EmptyState extends StatelessWidget {
 
   final Widget? action;
 
+  /// Name of an otter in `assets/mascot`. It stands on its own, without the
+  /// card and the circle around it.
+  final String? mascot;
+
   /// Diameter lingkaran maskot (board: ~96dp).
   static const double mascotDiameter = 96;
 
@@ -39,6 +44,13 @@ class EmptyState extends StatelessWidget {
     final colors = context.colors;
     final theme = Theme.of(context);
     final title = this.title;
+    final mascot = this.mascot;
+    final wrap = mascot == null
+        ? (Widget child) => AppCard(child: child)
+        : (Widget child) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+            child: child,
+          );
 
     return TweenAnimationBuilder<double>(
       key: const Key('empty_state_entrance'),
@@ -52,32 +64,40 @@ class EmptyState extends StatelessWidget {
           child: child,
         ),
       ),
-      child: AppCard(
-        child: Column(
+      child: wrap(
+        Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
-              child: Container(
-                width: mascotDiameter,
-                height: mascotDiameter,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.surfaceAlt,
-                ),
-                child: ClipOval(
-                  child: Image.asset(
-                    'assets/mascot/otter-portrait.png',
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Icon(
-                      Icons.pets_rounded,
-                      size: 40,
-                      color: colors.inkMuted,
+            if (mascot != null)
+              Image.asset(
+                'assets/mascot/$mascot.webp',
+                height: 110,
+                excludeFromSemantics: true,
+                errorBuilder: (_, _, _) => const SizedBox(height: 110),
+              )
+            else
+              Align(
+                child: Container(
+                  width: mascotDiameter,
+                  height: mascotDiameter,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: colors.surfaceAlt,
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/mascot/otter-portrait.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Icon(
+                        Icons.pets_rounded,
+                        size: 40,
+                        color: colors.inkMuted,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
             if (title != null) ...[
               const SizedBox(height: 16),
               Text(

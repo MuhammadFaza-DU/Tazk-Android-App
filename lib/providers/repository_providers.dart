@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/daily_maintenance_service.dart';
+import '../data/repositories/focus_repository.dart';
 import '../data/repositories/gamification_repository.dart';
 import '../data/repositories/habit_repository.dart';
 import '../data/repositories/money_repository.dart';
@@ -57,6 +58,14 @@ final habitRepositoryProvider = Provider<HabitRepository>((ref) {
     ref.watch(notificationServiceProvider),
     ref.watch(settingsRepositoryProvider),
     ref.watch(homeWidgetServiceProvider),
+  );
+});
+
+final focusRepositoryProvider = Provider<FocusRepository>((ref) {
+  return FocusRepository(
+    ref.watch(appDatabaseProvider),
+    ref.watch(settingsRepositoryProvider),
+    ref.watch(habitRepositoryProvider),
   );
 });
 

@@ -55,10 +55,52 @@ class TaskRepository {
           )
           ..orderBy([
             (t) => OrderingTerm(expression: t.priority, mode: OrderingMode.desc),
-            (t) => OrderingTerm(expression: t.time, mode: OrderingMode.asc),
+            (t) => OrderingTerm(expression: t.time, nulls: NullsOrder.last),
             (t) => OrderingTerm(expression: t.id, mode: OrderingMode.asc),
           ]))
         .watch();
+  }
+
+  static List<OrderingTerm Function($TasksTable)> get _dayOrder => [
+        (t) => OrderingTerm(expression: t.date),
+        (t) => OrderingTerm(expression: t.priority, mode: OrderingMode.desc),
+        (t) => OrderingTerm(expression: t.time, nulls: NullsOrder.last),
+        (t) => OrderingTerm(expression: t.id),
+      ];
+
+  /// Everything from [today] on, and what is left of the days before it.
+  Stream<List<Task>> watchOpenTasks(DateTime today) => (_db.select(_db.tasks)
+        ..where((t) =>
+            t.date.isBiggerOrEqualValue(today) | t.isCompleted.equals(false))
+        ..orderBy(_dayOrder))
+      .watch();
+
+  /// Tasks of any day with [text] in their title, place, or category. What is
+  /// left to do comes first, and `%` and `_` are ordinary characters.
+  Stream<List<Task>> watchTasksMatching(String text) {
+    final pattern = '%${text.replaceAllMapped(
+      RegExp(r'[\\%_]'),
+      (match) => '\\${match[0]}',
+    )}%';
+    Expression<bool> matches(Expression<String> column) =>
+        column.like(pattern, escapeChar: r'\');
+    final query = _db.select(_db.tasks).join([
+      leftOuterJoin(
+        _db.categories,
+        _db.categories.id.equalsExp(_db.tasks.categoryId),
+        useColumns: false,
+      ),
+    ])
+      ..where(matches(_db.tasks.title) |
+          matches(coalesce([_db.tasks.location, const Constant('')])) |
+          matches(coalesce([_db.categories.name, const Constant('')])))
+      ..orderBy([
+        OrderingTerm(expression: _db.tasks.isCompleted),
+        for (final order in _dayOrder) order(_db.tasks),
+      ]);
+    return query.watch().map(
+          (rows) => [for (final row in rows) row.readTable(_db.tasks)],
+        );
   }
 
   Stream<List<Task>> watchTasksInMonth(DateTime month) {
@@ -92,45 +134,58 @@ class TaskRepository {
     required TaskPriority priority,
     String? location,
     bool autoCompleteSubtasks = true,
+    int? categoryId,
+    List<String> subtasks = const [],
   }) async {
-    final id = await _db.into(_db.tasks).insert(TasksCompanion.insert(
+    final id = await _db.transaction(() async {
+      final id = await _db.into(_db.tasks).insert(TasksCompanion.insert(
           title: title,
           date: date,
           time: Value(time),
           priority: priority,
           location: Value(location),
           autoCompleteSubtasks: Value(autoCompleteSubtasks),
+          categoryId: Value(categoryId),
         ));
+      for (final subtask in subtasks) {
+        await addSubtask(id, subtask);
+      }
+      return id;
+    });
     final task = await (_db.select(_db.tasks)..where((t) => t.id.equals(id))).getSingle();
     if (!task.isCompleted) await _scheduleReminder(task);
-    await _widget.refreshAll();
+    // The form closes without waiting for the home-screen widgets.
+    unawaited(_widget.refreshAll());
     return id;
   }
 
+  /// Saves the details of [task]. Its completion is ignored: that belongs to
+  /// [completeTask] and [toggleSubtask], and a form may hold an older copy.
   Future<void> updateTask(Task task) async {
-    final existing =
-        await (_db.select(_db.tasks)..where((t) => t.id.equals(task.id)))
-            .getSingleOrNull();
-    await _db.transaction(() async {
-      await _db.update(_db.tasks).replace(task);
-      // Only a task that stays completed holds XP; a simultaneous
-      // completion change belongs to completeTask/uncompleteTask.
-      if (existing != null &&
-          existing.isCompleted &&
-          task.isCompleted &&
-          existing.priority != task.priority) {
+    final saved = await _db.transaction(() async {
+      final existing =
+          await (_db.select(_db.tasks)..where((t) => t.id.equals(task.id)))
+              .getSingleOrNull();
+      if (existing == null) return null;
+      final updated = task.copyWith(isCompleted: existing.isCompleted);
+      await _db.update(_db.tasks).replace(updated);
+      // Only a completed task holds XP.
+      if (existing.isCompleted && existing.priority != task.priority) {
         await _gamification.onTaskPriorityChanged(
           existing.priority,
           task.priority,
         );
       }
+      return updated;
     });
-    if (task.isCompleted) {
-      await _notifications.cancelTaskReminder(task.id);
+    if (saved == null) return;
+    if (saved.isCompleted) {
+      await _notifications.cancelTaskReminder(saved.id);
     } else {
-      await _scheduleReminder(task);
+      await _scheduleReminder(saved);
     }
-    await _widget.refreshAll();
+    // The form closes without waiting for the home-screen widgets.
+    unawaited(_widget.refreshAll());
   }
 
   /// Returns what was removed so [restoreTask] can undo it, or null when the
@@ -191,6 +246,17 @@ class TaskRepository {
           );
     });
   }
+
+  /// Returns what was removed so [restoreSubtask] can undo it.
+  Future<Subtask?> deleteSubtask(int id) async {
+    final deleted = await (_db.delete(_db.subtasks)
+          ..where((s) => s.id.equals(id)))
+        .goAndReturn();
+    return deleted.firstOrNull;
+  }
+
+  Future<void> restoreSubtask(Subtask subtask) =>
+      _db.into(_db.subtasks).insert(subtask);
 
   /// Positions are 1-based, assigned per list index, scoped so a row owned by
   /// another task is never touched.
@@ -278,6 +344,10 @@ class TaskRepository {
   }
 
   Future<Task> duplicateTask(Task task) async {
+    final subtasks = await (_db.select(_db.subtasks)
+          ..where((s) => s.taskId.equals(task.id))
+          ..orderBy(_subtaskOrder))
+        .get();
     final newId = await createTask(
       title: task.title,
       date: task.date,
@@ -285,14 +355,9 @@ class TaskRepository {
       priority: task.priority,
       location: task.location,
       autoCompleteSubtasks: task.autoCompleteSubtasks,
+      categoryId: task.categoryId,
+      subtasks: [for (final subtask in subtasks) subtask.title],
     );
-    final subtasks = await (_db.select(_db.subtasks)
-          ..where((s) => s.taskId.equals(task.id))
-          ..orderBy(_subtaskOrder))
-        .get();
-    for (final subtask in subtasks) {
-      await addSubtask(newId, subtask.title);
-    }
     return (_db.select(_db.tasks)..where((t) => t.id.equals(newId))).getSingle();
   }
 
@@ -327,19 +392,6 @@ class TaskRepository {
     // Incomplete again — re-arm its reminder if the date is still upcoming.
     await _scheduleReminder(task.copyWith(isCompleted: false));
     await _widget.refreshAll();
-  }
-
-  /// Toggle used by the widgets: complete a pending task or un-complete a
-  /// completed one, keeping the widget row visible with a checkmark either way.
-  Future<void> toggleTaskCompletion(int taskId) async {
-    final task = await (_db.select(_db.tasks)..where((t) => t.id.equals(taskId)))
-        .getSingleOrNull();
-    if (task == null) return;
-    if (task.isCompleted) {
-      await uncompleteTask(taskId);
-    } else {
-      await completeTask(taskId);
-    }
   }
 
   /// Re-arms reminders for every incomplete task from today onward. Idempotent:

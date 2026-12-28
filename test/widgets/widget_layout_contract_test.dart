@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 // `<SurfaceView>`, or a custom view) makes the launcher fail to inflate the
 // layout at runtime — a bug `dart analyze` and a successful build both miss
 // and only logcat catches (docs/LESSONS.md L-001). This contract locks the
-// supported set, the 48dp row tap target, and the 9sp text floor.
+// supported set, the height of what is tapped, and the 9sp text floor.
 const Set<String> _supportedTags = {
   'FrameLayout',
   'LinearLayout',
@@ -29,11 +29,11 @@ const Set<String> _supportedTags = {
   'include',
 };
 
-const List<String> _rowLayouts = [
-  'widget_task_item.xml',
-  'widget_habit_item.xml',
-  'widget_money_tile.xml',
-];
+// A list row fills the whole width, so 40dp is enough and a third row fits.
+const Map<String, int> _tapLayouts = {
+  'widget_item.xml': 40,
+  'widget_money_tile.xml': 48,
+};
 
 const String _layoutDir = 'android/app/src/main/res/layout';
 
@@ -80,14 +80,11 @@ void main() {
   test('contract covers every widget layout', () {
     final names = layouts.map((f) => f.uri.pathSegments.last).toSet();
     for (final expected in [
-      'widget_tasks_habits.xml',
-      'widget_tasks_only.xml',
-      'widget_habits_only.xml',
+      'widget_list.xml',
       'widget_streak.xml',
       'widget_calendar_tasks_habits.xml',
-      'widget_task_item.xml',
-      'widget_habit_item.xml',
-      'widget_empty_state.xml',
+      'widget_item.xml',
+      'widget_item_loading.xml',
       'widget_money.xml',
       'widget_money_tile.xml',
     ]) {
@@ -112,9 +109,9 @@ void main() {
     expect(violations, isEmpty, reason: 'unsupported RemoteViews tags found:\n${violations.join('\n')}');
   });
 
-  test('item rows keep a 48dp tap target on their root', () {
+  test('rows and tiles stay tall enough to tap', () {
     final violations = <String>[];
-    for (final name in _rowLayouts) {
+    for (final MapEntry(key: name, value: least) in _tapLayouts.entries) {
       final xml = File('$_layoutDir/$name').readAsStringSync();
       final root = _rootOpeningTag(xml);
       final minHeight = _minHeightPattern.firstMatch(root);
@@ -122,12 +119,12 @@ void main() {
         violations.add('$name root has no android:minHeight');
       } else {
         final dp = int.parse(minHeight.group(1)!);
-        if (dp < 48) {
-          violations.add('$name root minHeight is ${dp}dp (below 48dp)');
+        if (dp < least) {
+          violations.add('$name root minHeight is ${dp}dp (below ${least}dp)');
         }
       }
     }
-    expect(violations, isEmpty, reason: 'row tap targets below 48dp:\n${violations.join('\n')}');
+    expect(violations, isEmpty, reason: 'tap targets too low:\n${violations.join('\n')}');
   });
 
   test('no widget text sits below the 9sp floor', () {

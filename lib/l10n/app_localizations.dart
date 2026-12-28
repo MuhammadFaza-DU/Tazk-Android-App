@@ -125,12 +125,6 @@ abstract class AppLocalizations {
   /// **'Kalender'**
   String get navCalendar;
 
-  /// No description provided for @navPomodoro.
-  ///
-  /// In id, this message translates to:
-  /// **'Pomodoro'**
-  String get navPomodoro;
-
   /// No description provided for @navProfile.
   ///
   /// In id, this message translates to:
@@ -158,7 +152,7 @@ abstract class AppLocalizations {
   /// No description provided for @comingSoonMessage.
   ///
   /// In id, this message translates to:
-  /// **'{title} — segera hadir'**
+  /// **'{title} segera hadir'**
   String comingSoonMessage(String title);
 
   /// No description provided for @cancelButton.
@@ -281,18 +275,6 @@ abstract class AppLocalizations {
   /// **'Mulai'**
   String get startButton;
 
-  /// No description provided for @yesLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Ya'**
-  String get yesLabel;
-
-  /// No description provided for @noLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Tidak'**
-  String get noLabel;
-
   /// No description provided for @onboardingWelcome.
   ///
   /// In id, this message translates to:
@@ -383,18 +365,6 @@ abstract class AppLocalizations {
   /// **'Tugas Hari Ini'**
   String get homeTasksToday;
 
-  /// No description provided for @homeNoTasksToday.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum ada task hari ini'**
-  String get homeNoTasksToday;
-
-  /// No description provided for @errorLoadingTasks.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal memuat task: {error}'**
-  String errorLoadingTasks(String error);
-
   /// No description provided for @homeHabitsToday.
   ///
   /// In id, this message translates to:
@@ -406,12 +376,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada habit aktif'**
   String get homeNoActiveHabits;
-
-  /// No description provided for @errorLoadingHabits.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal memuat habit: {error}'**
-  String errorLoadingHabits(String error);
 
   /// No description provided for @homeStartPomodoroButton.
   ///
@@ -430,12 +394,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{done} dari {total}'**
   String homeHabitsProgress(int done, int total);
-
-  /// No description provided for @homeNoTime.
-  ///
-  /// In id, this message translates to:
-  /// **'Tanpa jam'**
-  String get homeNoTime;
 
   /// No description provided for @homeStreakDays.
   ///
@@ -461,22 +419,10 @@ abstract class AppLocalizations {
   /// **'Level {level}'**
   String levelLabel(int level);
 
-  /// No description provided for @xpProgress.
-  ///
-  /// In id, this message translates to:
-  /// **'{xp}/{needed} XP'**
-  String xpProgress(int xp, int needed);
-
-  /// No description provided for @streakSummary.
-  ///
-  /// In id, this message translates to:
-  /// **'🔥 Streak {days} hari · {rank}'**
-  String streakSummary(int days, String rank);
-
   /// No description provided for @tasksScreenTitle.
   ///
   /// In id, this message translates to:
-  /// **'Tasks — Hari Ini'**
+  /// **'Tasks'**
   String get tasksScreenTitle;
 
   /// No description provided for @taskDuplicateTooltip.
@@ -599,24 +545,6 @@ abstract class AppLocalizations {
   /// **'Belum ada aplikasi maps di HP ini yang bisa membuka lokasi itu.'**
   String get openInMapsFailedMessage;
 
-  /// No description provided for @noTimeLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Tanpa jam'**
-  String get noTimeLabel;
-
-  /// No description provided for @tasksPendingHeader.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum selesai'**
-  String get tasksPendingHeader;
-
-  /// No description provided for @tasksDoneHeader.
-  ///
-  /// In id, this message translates to:
-  /// **'Selesai'**
-  String get tasksDoneHeader;
-
   /// No description provided for @subtaskProgress.
   ///
   /// In id, this message translates to:
@@ -628,12 +556,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Habits'**
   String get habitsScreenTitle;
-
-  /// No description provided for @habitProgressLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'{current}/{target} menit'**
-  String habitProgressLabel(int current, int target);
 
   /// No description provided for @editHabitTitle.
   ///
@@ -683,76 +605,22 @@ abstract class AppLocalizations {
   /// **'Custom'**
   String get frequencyCustom;
 
-  /// No description provided for @customFrequencyConfigTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pengaturan frekuensi kustom'**
-  String get customFrequencyConfigTitle;
-
-  /// No description provided for @customFrequencyTypeLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Jenis frekuensi kustom'**
-  String get customFrequencyTypeLabel;
-
-  /// No description provided for @customTypeWeeklyDays.
-  ///
-  /// In id, this message translates to:
-  /// **'Hari tertentu tiap minggu'**
-  String get customTypeWeeklyDays;
-
-  /// No description provided for @customTypeIntervalDays.
-  ///
-  /// In id, this message translates to:
-  /// **'Setiap N hari'**
-  String get customTypeIntervalDays;
-
-  /// No description provided for @customTypeMonthlyDay.
-  ///
-  /// In id, this message translates to:
-  /// **'Tanggal tertentu tiap bulan'**
-  String get customTypeMonthlyDay;
-
-  /// No description provided for @customDaysOfWeekLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Pilih hari'**
-  String get customDaysOfWeekLabel;
-
   /// No description provided for @customDaysRequiredError.
   ///
   /// In id, this message translates to:
   /// **'Pilih minimal satu hari'**
   String get customDaysRequiredError;
 
-  /// No description provided for @customIntervalLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Interval (hari)'**
-  String get customIntervalLabel;
-
-  /// No description provided for @customIntervalHelper.
-  ///
-  /// In id, this message translates to:
-  /// **'cth: 2 = setiap 2 hari'**
-  String get customIntervalHelper;
-
   /// No description provided for @customIntervalInvalidError.
   ///
   /// In id, this message translates to:
-  /// **'Masukkan interval valid (1+)'**
+  /// **'Isi angka 2 sampai 365'**
   String get customIntervalInvalidError;
-
-  /// No description provided for @customDayOfMonthLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Tanggal'**
-  String get customDayOfMonthLabel;
 
   /// No description provided for @customDayOfMonthHelper.
   ///
   /// In id, this message translates to:
-  /// **'1-31 (dilewati jika bulan tidak punya tanggal ini)'**
+  /// **'Bulan yang lebih pendek memakai tanggal terakhirnya.'**
   String get customDayOfMonthHelper;
 
   /// No description provided for @customDayOfMonthInvalidError.
@@ -760,48 +628,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Masukkan tanggal valid (1-31)'**
   String get customDayOfMonthInvalidError;
-
-  /// No description provided for @weekdayMonShort.
-  ///
-  /// In id, this message translates to:
-  /// **'Sen'**
-  String get weekdayMonShort;
-
-  /// No description provided for @weekdayTueShort.
-  ///
-  /// In id, this message translates to:
-  /// **'Sel'**
-  String get weekdayTueShort;
-
-  /// No description provided for @weekdayWedShort.
-  ///
-  /// In id, this message translates to:
-  /// **'Rab'**
-  String get weekdayWedShort;
-
-  /// No description provided for @weekdayThuShort.
-  ///
-  /// In id, this message translates to:
-  /// **'Kam'**
-  String get weekdayThuShort;
-
-  /// No description provided for @weekdayFriShort.
-  ///
-  /// In id, this message translates to:
-  /// **'Jum'**
-  String get weekdayFriShort;
-
-  /// No description provided for @weekdaySatShort.
-  ///
-  /// In id, this message translates to:
-  /// **'Sab'**
-  String get weekdaySatShort;
-
-  /// No description provided for @weekdaySunShort.
-  ///
-  /// In id, this message translates to:
-  /// **'Min'**
-  String get weekdaySunShort;
 
   /// No description provided for @fieldScheduledTimeOptionalLabel.
   ///
@@ -827,108 +653,6 @@ abstract class AppLocalizations {
   /// **'Masukkan target menit yang valid'**
   String get targetMinutesInvalidError;
 
-  /// No description provided for @frequencyDisplay.
-  ///
-  /// In id, this message translates to:
-  /// **'Frekuensi: {frequency}'**
-  String frequencyDisplay(String frequency);
-
-  /// No description provided for @streakContributionDisplay.
-  ///
-  /// In id, this message translates to:
-  /// **'Streak kontribusi: {status}'**
-  String streakContributionDisplay(String status);
-
-  /// No description provided for @streakContributionActive.
-  ///
-  /// In id, this message translates to:
-  /// **'aktif'**
-  String get streakContributionActive;
-
-  /// No description provided for @streakContributionInactive.
-  ///
-  /// In id, this message translates to:
-  /// **'belum hari ini'**
-  String get streakContributionInactive;
-
-  /// No description provided for @historyTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Histori'**
-  String get historyTitle;
-
-  /// No description provided for @errorLoadingHistory.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal memuat histori: {error}'**
-  String errorLoadingHistory(String error);
-
-  /// No description provided for @deleteHabitDialogTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus habit?'**
-  String get deleteHabitDialogTitle;
-
-  /// No description provided for @deleteHabitDialogContent.
-  ///
-  /// In id, this message translates to:
-  /// **'Histori dan streak \"{name}\" tetap tersimpan, tapi habit ini tidak akan aktif lagi.'**
-  String deleteHabitDialogContent(String name);
-
-  /// No description provided for @weekdayMon.
-  ///
-  /// In id, this message translates to:
-  /// **'Sen'**
-  String get weekdayMon;
-
-  /// No description provided for @weekdayTue.
-  ///
-  /// In id, this message translates to:
-  /// **'Sel'**
-  String get weekdayTue;
-
-  /// No description provided for @weekdayWed.
-  ///
-  /// In id, this message translates to:
-  /// **'Rab'**
-  String get weekdayWed;
-
-  /// No description provided for @weekdayThu.
-  ///
-  /// In id, this message translates to:
-  /// **'Kam'**
-  String get weekdayThu;
-
-  /// No description provided for @weekdayFri.
-  ///
-  /// In id, this message translates to:
-  /// **'Jum'**
-  String get weekdayFri;
-
-  /// No description provided for @weekdaySat.
-  ///
-  /// In id, this message translates to:
-  /// **'Sab'**
-  String get weekdaySat;
-
-  /// No description provided for @weekdaySun.
-  ///
-  /// In id, this message translates to:
-  /// **'Min'**
-  String get weekdaySun;
-
-  /// No description provided for @calendarScreenTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Kalender — {month} {year}'**
-  String calendarScreenTitle(String month, int year);
-
-  /// No description provided for @errorLoadingCalendar.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal memuat: {error}'**
-  String errorLoadingCalendar(String error);
-
   /// No description provided for @taskMovedMessage.
   ///
   /// In id, this message translates to:
@@ -941,107 +665,11 @@ abstract class AppLocalizations {
   /// **'Tidak ada task/habit di tanggal ini'**
   String get noTasksHabitsThisDate;
 
-  /// No description provided for @tasksLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Tasks'**
-  String get tasksLabel;
-
-  /// No description provided for @dailyHabitsLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Habits (harian)'**
-  String get dailyHabitsLabel;
-
-  /// No description provided for @dailyHabitInfo.
-  ///
-  /// In id, this message translates to:
-  /// **'Habit harian berlaku setiap hari — lihat status di halaman Habits.'**
-  String get dailyHabitInfo;
-
-  /// No description provided for @monthJanuary.
-  ///
-  /// In id, this message translates to:
-  /// **'Januari'**
-  String get monthJanuary;
-
-  /// No description provided for @monthFebruary.
-  ///
-  /// In id, this message translates to:
-  /// **'Februari'**
-  String get monthFebruary;
-
-  /// No description provided for @monthMarch.
-  ///
-  /// In id, this message translates to:
-  /// **'Maret'**
-  String get monthMarch;
-
-  /// No description provided for @monthApril.
-  ///
-  /// In id, this message translates to:
-  /// **'April'**
-  String get monthApril;
-
-  /// No description provided for @monthMay.
-  ///
-  /// In id, this message translates to:
-  /// **'Mei'**
-  String get monthMay;
-
-  /// No description provided for @monthJune.
-  ///
-  /// In id, this message translates to:
-  /// **'Juni'**
-  String get monthJune;
-
-  /// No description provided for @monthJuly.
-  ///
-  /// In id, this message translates to:
-  /// **'Juli'**
-  String get monthJuly;
-
-  /// No description provided for @monthAugust.
-  ///
-  /// In id, this message translates to:
-  /// **'Agustus'**
-  String get monthAugust;
-
-  /// No description provided for @monthSeptember.
-  ///
-  /// In id, this message translates to:
-  /// **'September'**
-  String get monthSeptember;
-
-  /// No description provided for @monthOctober.
-  ///
-  /// In id, this message translates to:
-  /// **'Oktober'**
-  String get monthOctober;
-
-  /// No description provided for @monthNovember.
-  ///
-  /// In id, this message translates to:
-  /// **'November'**
-  String get monthNovember;
-
-  /// No description provided for @monthDecember.
-  ///
-  /// In id, this message translates to:
-  /// **'Desember'**
-  String get monthDecember;
-
   /// No description provided for @pomodoroScreenTitle.
   ///
   /// In id, this message translates to:
   /// **'Pomodoro'**
   String get pomodoroScreenTitle;
-
-  /// No description provided for @modeLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Mode'**
-  String get modeLabel;
 
   /// No description provided for @modeHabitLinked.
   ///
@@ -1061,18 +689,6 @@ abstract class AppLocalizations {
   /// **'Pilih Habit'**
   String get selectHabitLabel;
 
-  /// No description provided for @durationMinutesLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Durasi (menit)'**
-  String get durationMinutesLabel;
-
-  /// No description provided for @durationHelperText.
-  ///
-  /// In id, this message translates to:
-  /// **'Kustomisasi bebas'**
-  String get durationHelperText;
-
   /// No description provided for @pauseButton.
   ///
   /// In id, this message translates to:
@@ -1085,29 +701,11 @@ abstract class AppLocalizations {
   /// **'Lanjutkan'**
   String get resumeButton;
 
-  /// No description provided for @cancelSessionButton.
-  ///
-  /// In id, this message translates to:
-  /// **'Batalkan'**
-  String get cancelSessionButton;
-
   /// No description provided for @sessionCompleteTitle.
   ///
   /// In id, this message translates to:
   /// **'Sesi selesai!'**
   String get sessionCompleteTitle;
-
-  /// No description provided for @sessionCompleteHabitMessage.
-  ///
-  /// In id, this message translates to:
-  /// **'Progress \"{name}\" tercatat.'**
-  String sessionCompleteHabitMessage(String name);
-
-  /// No description provided for @sessionCompleteFreeMessage.
-  ///
-  /// In id, this message translates to:
-  /// **'Sesi fokus bebas selesai.'**
-  String get sessionCompleteFreeMessage;
 
   /// No description provided for @profileScreenTitle.
   ///
@@ -1163,12 +761,6 @@ abstract class AppLocalizations {
   /// **'{unlocked} dari {total}'**
   String badgesUnlockedCount(int unlocked, int total);
 
-  /// No description provided for @errorLoadingBadges.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal memuat badge: {error}'**
-  String errorLoadingBadges(String error);
-
   /// No description provided for @avatarCollectionTitle.
   ///
   /// In id, this message translates to:
@@ -1180,12 +772,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'{count} terbuka'**
   String cosmeticsUnlockedCount(int count);
-
-  /// No description provided for @errorLoadingAvatars.
-  ///
-  /// In id, this message translates to:
-  /// **'Gagal memuat avatar: {error}'**
-  String errorLoadingAvatars(String error);
 
   /// No description provided for @editNameDialogTitle.
   ///
@@ -1259,12 +845,6 @@ abstract class AppLocalizations {
   /// **'Notifikasi'**
   String get settingsNotifications;
 
-  /// No description provided for @settingsNotificationsSubtitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Task, Habit, Streak Warning, Freeze'**
-  String get settingsNotificationsSubtitle;
-
   /// No description provided for @settingsAppearance.
   ///
   /// In id, this message translates to:
@@ -1274,13 +854,13 @@ abstract class AppLocalizations {
   /// No description provided for @themeLight.
   ///
   /// In id, this message translates to:
-  /// **'Light'**
+  /// **'Terang'**
   String get themeLight;
 
   /// No description provided for @themeDark.
   ///
   /// In id, this message translates to:
-  /// **'Dark'**
+  /// **'Gelap'**
   String get themeDark;
 
   /// No description provided for @settingsLanguage.
@@ -1433,12 +1013,6 @@ abstract class AppLocalizations {
   /// **'Belum ada habit'**
   String get widgetHabitsEmpty;
 
-  /// No description provided for @streakDaySingular.
-  ///
-  /// In id, this message translates to:
-  /// **'hari'**
-  String get streakDaySingular;
-
   /// No description provided for @exactAlarmBannerMessage.
   ///
   /// In id, this message translates to:
@@ -1466,7 +1040,7 @@ abstract class AppLocalizations {
   /// No description provided for @exactAlarmInactive.
   ///
   /// In id, this message translates to:
-  /// **'Mati — pengingat bisa telat'**
+  /// **'Mati, pengingat bisa telat'**
   String get exactAlarmInactive;
 
   /// No description provided for @aboutScreenTitle.
@@ -1538,13 +1112,13 @@ abstract class AppLocalizations {
   /// No description provided for @stateEmptyTasksTitle.
   ///
   /// In id, this message translates to:
-  /// **'Belum ada tugas hari ini'**
+  /// **'Belum ada tugas'**
   String get stateEmptyTasksTitle;
 
   /// No description provided for @stateEmptyTasksSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Santai dulu, atau tambah satu tugas kecil untuk mulai.'**
+  /// **'Tugas yang kamu buat muncul di sini.'**
   String get stateEmptyTasksSubtitle;
 
   /// No description provided for @stateEmptyTasksAction.
@@ -1552,12 +1126,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tambah tugas'**
   String get stateEmptyTasksAction;
-
-  /// No description provided for @stateLoadingLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'Memuat data'**
-  String get stateLoadingLabel;
 
   /// No description provided for @stateErrorTitle.
   ///
@@ -1715,12 +1283,6 @@ abstract class AppLocalizations {
   /// **'Selesaikan tugas atau jalankan sesi fokus, lalu kembali ke sini.'**
   String get statsEmptyHint;
 
-  /// No description provided for @statsFocusEmpty.
-  ///
-  /// In id, this message translates to:
-  /// **'Belum ada sesi fokus'**
-  String get statsFocusEmpty;
-
   /// No description provided for @statsXpEmpty.
   ///
   /// In id, this message translates to:
@@ -1732,12 +1294,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Belum ada catatan habit'**
   String get statsHeatmapEmpty;
-
-  /// No description provided for @statsInsightTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Insight'**
-  String get statsInsightTitle;
 
   /// No description provided for @statsInsightProductive.
   ///
@@ -1805,30 +1361,6 @@ abstract class AppLocalizations {
   /// **'Minggu'**
   String get daySunday;
 
-  /// No description provided for @habitsSummaryHeadline.
-  ///
-  /// In id, this message translates to:
-  /// **'{done} dari {total} habit hari ini'**
-  String habitsSummaryHeadline(int done, int total);
-
-  /// No description provided for @habitsSummaryStart.
-  ///
-  /// In id, this message translates to:
-  /// **'Mulai satu habit untuk menjaga ritme'**
-  String get habitsSummaryStart;
-
-  /// No description provided for @habitsSummaryAllDone.
-  ///
-  /// In id, this message translates to:
-  /// **'Semua habit hari ini selesai'**
-  String get habitsSummaryAllDone;
-
-  /// No description provided for @habitsSummaryOnTrack.
-  ///
-  /// In id, this message translates to:
-  /// **'Jaga ritme, kamu sedang on-track'**
-  String get habitsSummaryOnTrack;
-
   /// No description provided for @aboutPrivacyTitle.
   ///
   /// In id, this message translates to:
@@ -1874,7 +1406,7 @@ abstract class AppLocalizations {
   /// No description provided for @pomodoroDurationHint.
   ///
   /// In id, this message translates to:
-  /// **'Ketuk angka waktu untuk mengubah durasi'**
+  /// **'Ketuk waktu untuk mengubah durasi'**
   String get pomodoroDurationHint;
 
   /// No description provided for @customDurationTitle.
@@ -1904,13 +1436,13 @@ abstract class AppLocalizations {
   /// No description provided for @presetEditTitle.
   ///
   /// In id, this message translates to:
-  /// **'Ubah chip durasi'**
+  /// **'Ubah pilihan durasi'**
   String get presetEditTitle;
 
   /// No description provided for @presetEditHint.
   ///
   /// In id, this message translates to:
-  /// **'Tekan lama chip untuk mengubah nilainya'**
+  /// **'Tekan lama angka untuk mengubahnya.'**
   String get presetEditHint;
 
   /// No description provided for @fieldCategoryOptionalLabel.
@@ -1988,7 +1520,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteCategoryBody.
   ///
   /// In id, this message translates to:
-  /// **'Tugas dan habit di kategori ini tetap ada — hanya kategorinya yang dilepas.'**
+  /// **'Tugas dan habit di kategori ini tetap ada. Hanya kategorinya yang dilepas.'**
   String get deleteCategoryBody;
 
   /// No description provided for @deleteCategoryConfirm.
@@ -2020,12 +1552,6 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Nama kategori itu sudah dipakai'**
   String get categoryNameDuplicateError;
-
-  /// No description provided for @categoryNameRequiredError.
-  ///
-  /// In id, this message translates to:
-  /// **'Nama kategori tidak boleh kosong'**
-  String get categoryNameRequiredError;
 
   /// No description provided for @categorySaveFailedMessage.
   ///
@@ -2153,77 +1679,11 @@ abstract class AppLocalizations {
   /// **'Ya, timpa'**
   String get backupConfirmAction;
 
-  /// No description provided for @searchScreenTitle.
-  ///
-  /// In id, this message translates to:
-  /// **'Pencarian'**
-  String get searchScreenTitle;
-
-  /// No description provided for @searchFieldHint.
-  ///
-  /// In id, this message translates to:
-  /// **'Cari tugas dan habit'**
-  String get searchFieldHint;
-
-  /// No description provided for @searchPromptBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Mencocokkan judul, lokasi, dan nama kategori saat kamu mengetik.'**
-  String get searchPromptBody;
-
-  /// No description provided for @searchFilterAll.
-  ///
-  /// In id, this message translates to:
-  /// **'Semua'**
-  String get searchFilterAll;
-
-  /// No description provided for @searchFilterHabits.
-  ///
-  /// In id, this message translates to:
-  /// **'Habit'**
-  String get searchFilterHabits;
-
-  /// No description provided for @searchFilterCompleted.
-  ///
-  /// In id, this message translates to:
-  /// **'Selesai'**
-  String get searchFilterCompleted;
-
   /// No description provided for @searchNoResultsTitle.
   ///
   /// In id, this message translates to:
   /// **'Tidak ada hasil'**
   String get searchNoResultsTitle;
-
-  /// No description provided for @searchNoResultsBody.
-  ///
-  /// In id, this message translates to:
-  /// **'Tidak ada yang cocok dengan \"{query}\". Coba kata lain atau ganti filter.'**
-  String searchNoResultsBody(String query);
-
-  /// No description provided for @searchClearTooltip.
-  ///
-  /// In id, this message translates to:
-  /// **'Hapus pencarian'**
-  String get searchClearTooltip;
-
-  /// No description provided for @searchTypeTask.
-  ///
-  /// In id, this message translates to:
-  /// **'Task'**
-  String get searchTypeTask;
-
-  /// No description provided for @searchTypeHabit.
-  ///
-  /// In id, this message translates to:
-  /// **'Habit'**
-  String get searchTypeHabit;
-
-  /// No description provided for @searchCompletedLabel.
-  ///
-  /// In id, this message translates to:
-  /// **'selesai'**
-  String get searchCompletedLabel;
 
   /// No description provided for @batteryTitle.
   ///
@@ -2264,7 +1724,7 @@ abstract class AppLocalizations {
   /// No description provided for @batterySettingsOff.
   ///
   /// In id, this message translates to:
-  /// **'Android bisa menahan sinkronisasi saat app lama tidak dibuka'**
+  /// **'Pengingat bisa terlambat saat HP menghemat baterai'**
   String get batterySettingsOff;
 
   /// No description provided for @updateCheckLabel.
@@ -2369,29 +1829,29 @@ abstract class AppLocalizations {
   /// **'Naik ke level {level}!'**
   String levelUpTitle(int level);
 
+  /// No description provided for @widgetLoading.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat…'**
+  String get widgetLoading;
+
   /// No description provided for @widgetTodayTitle.
   ///
   /// In id, this message translates to:
-  /// **'Tazk — Hari Ini'**
+  /// **'Hari ini'**
   String get widgetTodayTitle;
 
   /// No description provided for @widgetTasksTitle.
   ///
   /// In id, this message translates to:
-  /// **'Tazk — Tasks Hari Ini'**
+  /// **'Tasks hari ini'**
   String get widgetTasksTitle;
 
   /// No description provided for @widgetHabitsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Tazk — Habits Hari Ini'**
+  /// **'Habits hari ini'**
   String get widgetHabitsTitle;
-
-  /// No description provided for @widgetOpenApp.
-  ///
-  /// In id, this message translates to:
-  /// **'Buka aplikasi'**
-  String get widgetOpenApp;
 
   /// No description provided for @widgetMarkDone.
   ///
@@ -2597,6 +2057,12 @@ abstract class AppLocalizations {
   /// **'Enam bulan terakhir'**
   String get moneySixMonths;
 
+  /// No description provided for @moneySixMonthsUntil.
+  ///
+  /// In id, this message translates to:
+  /// **'Enam bulan sampai {month}'**
+  String moneySixMonthsUntil(String month);
+
   /// No description provided for @moneyMonthSummary.
   ///
   /// In id, this message translates to:
@@ -2663,11 +2129,11 @@ abstract class AppLocalizations {
   /// **'Catatan dihapus'**
   String get moneyDeleted;
 
-  /// No description provided for @moneySaveFailed.
+  /// No description provided for @saveFailed.
   ///
   /// In id, this message translates to:
   /// **'Belum tersimpan. Coba lagi.'**
-  String get moneySaveFailed;
+  String get saveFailed;
 
   /// No description provided for @moneyCategoryAddTile.
   ///
@@ -2873,6 +2339,12 @@ abstract class AppLocalizations {
   /// **'Buka lagi'**
   String get taskSwipeReopen;
 
+  /// No description provided for @checklistItemDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Item dihapus'**
+  String get checklistItemDeleted;
+
   /// No description provided for @taskDeleted.
   ///
   /// In id, this message translates to:
@@ -2896,6 +2368,600 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Nanti'**
   String get backupReminderLater;
+
+  /// No description provided for @dayTodayLower.
+  ///
+  /// In id, this message translates to:
+  /// **'hari ini'**
+  String get dayTodayLower;
+
+  /// No description provided for @dayTomorrowLower.
+  ///
+  /// In id, this message translates to:
+  /// **'besok'**
+  String get dayTomorrowLower;
+
+  /// No description provided for @dayInDays.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} hari lagi'**
+  String dayInDays(int count);
+
+  /// No description provided for @habitsByDay.
+  ///
+  /// In id, this message translates to:
+  /// **'Per hari'**
+  String get habitsByDay;
+
+  /// No description provided for @habitsAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua habit'**
+  String get habitsAll;
+
+  /// No description provided for @habitsSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari habit'**
+  String get habitsSearchHint;
+
+  /// No description provided for @partMorning.
+  ///
+  /// In id, this message translates to:
+  /// **'Pagi'**
+  String get partMorning;
+
+  /// No description provided for @partAfternoon.
+  ///
+  /// In id, this message translates to:
+  /// **'Siang dan sore'**
+  String get partAfternoon;
+
+  /// No description provided for @partEvening.
+  ///
+  /// In id, this message translates to:
+  /// **'Malam'**
+  String get partEvening;
+
+  /// No description provided for @partAnytime.
+  ///
+  /// In id, this message translates to:
+  /// **'Kapan saja'**
+  String get partAnytime;
+
+  /// No description provided for @habitsNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Berikutnya'**
+  String get habitsNext;
+
+  /// No description provided for @habitsNoneTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada jadwal'**
+  String get habitsNoneTitle;
+
+  /// No description provided for @habitsNoneOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada habit di {day}.'**
+  String habitsNoneOn(String day);
+
+  /// No description provided for @habitsNotYet.
+  ///
+  /// In id, this message translates to:
+  /// **'{day} belum tiba, jadi belum bisa dicentang.'**
+  String habitsNotYet(String day);
+
+  /// No description provided for @habitsAllDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua beres. Istirahat dulu.'**
+  String get habitsAllDone;
+
+  /// No description provided for @habitsSomeDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan, sudah mulai jalan.'**
+  String get habitsSomeDone;
+
+  /// No description provided for @habitsNoneDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai dari yang paling ringan.'**
+  String get habitsNoneDone;
+
+  /// No description provided for @habitsPastDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua beres hari itu.'**
+  String get habitsPastDone;
+
+  /// No description provided for @habitsPastLeft.
+  ///
+  /// In id, this message translates to:
+  /// **'Masih bisa dicentang kalau ada yang lupa dicatat.'**
+  String get habitsPastLeft;
+
+  /// No description provided for @habitTimesInRow.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kali beruntun'**
+  String habitTimesInRow(int count);
+
+  /// No description provided for @habitGroupDaily.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiap hari'**
+  String get habitGroupDaily;
+
+  /// No description provided for @habitGroupWeekdays.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari tertentu'**
+  String get habitGroupWeekdays;
+
+  /// No description provided for @habitGroupInterval.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiap beberapa hari'**
+  String get habitGroupInterval;
+
+  /// No description provided for @habitGroupMonthly.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiap bulan'**
+  String get habitGroupMonthly;
+
+  /// No description provided for @habitsCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} habit'**
+  String habitsCount(int count);
+
+  /// No description provided for @habitEveryDays.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiap {count} hari'**
+  String habitEveryDays(int count);
+
+  /// No description provided for @habitMonthDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiap tanggal {day}'**
+  String habitMonthDate(int day);
+
+  /// No description provided for @habitMonthEnd.
+  ///
+  /// In id, this message translates to:
+  /// **'Akhir bulan'**
+  String get habitMonthEnd;
+
+  /// No description provided for @habitStartsOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai {day}'**
+  String habitStartsOn(String day);
+
+  /// No description provided for @habitsLeftOn.
+  ///
+  /// In id, this message translates to:
+  /// **'{day}, masih ada habit'**
+  String habitsLeftOn(String day);
+
+  /// No description provided for @habitsMonthNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Titik menandai habit yang tidak tiap hari.'**
+  String get habitsMonthNote;
+
+  /// No description provided for @weekPrevious.
+  ///
+  /// In id, this message translates to:
+  /// **'Pekan sebelumnya'**
+  String get weekPrevious;
+
+  /// No description provided for @weekNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Pekan berikutnya'**
+  String get weekNext;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih tanggal'**
+  String get pickDate;
+
+  /// No description provided for @weekRange.
+  ///
+  /// In id, this message translates to:
+  /// **'{from} sampai {to}'**
+  String weekRange(String from, String to);
+
+  /// No description provided for @searchFound.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} ditemukan'**
+  String searchFound(int count);
+
+  /// No description provided for @searchClose.
+  ///
+  /// In id, this message translates to:
+  /// **'Tutup pencarian'**
+  String get searchClose;
+
+  /// No description provided for @searchNoMatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada yang cocok dengan \"{query}\".'**
+  String searchNoMatch(String query);
+
+  /// No description provided for @habitsEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai satu saja dulu.'**
+  String get habitsEmptyBody;
+
+  /// No description provided for @habitDeleteTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus {name}?'**
+  String habitDeleteTitle(String name);
+
+  /// No description provided for @habitDeleteOnly.
+  ///
+  /// In id, this message translates to:
+  /// **'Hanya {day}'**
+  String habitDeleteOnly(String day);
+
+  /// No description provided for @habitDeleteOnlyNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal lainnya tetap ada.'**
+  String get habitDeleteOnlyNote;
+
+  /// No description provided for @habitDeleteFrom.
+  ///
+  /// In id, this message translates to:
+  /// **'{day} dan seterusnya'**
+  String habitDeleteFrom(String day);
+
+  /// No description provided for @habitDeleteFromNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Catatan sebelum tanggal ini tetap tersimpan.'**
+  String get habitDeleteFromNote;
+
+  /// No description provided for @habitDeleteAllNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Habit ini hilang seluruhnya.'**
+  String get habitDeleteAllNote;
+
+  /// No description provided for @habitSkipped.
+  ///
+  /// In id, this message translates to:
+  /// **'{name} dilewati pada {day}'**
+  String habitSkipped(String name, String day);
+
+  /// No description provided for @habitEnded.
+  ///
+  /// In id, this message translates to:
+  /// **'{name} berhenti mulai {day}'**
+  String habitEnded(String name, String day);
+
+  /// No description provided for @habitDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'{name} dihapus'**
+  String habitDeleted(String name);
+
+  /// No description provided for @habitUpcoming.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal berikutnya'**
+  String get habitUpcoming;
+
+  /// No description provided for @habitNoUpcoming.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada jadwal lagi.'**
+  String get habitNoUpcoming;
+
+  /// No description provided for @habitDaysLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari'**
+  String get habitDaysLabel;
+
+  /// No description provided for @habitEveryLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tiap berapa hari'**
+  String get habitEveryLabel;
+
+  /// No description provided for @habitMonthDateLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal berapa'**
+  String get habitMonthDateLabel;
+
+  /// No description provided for @habitStartLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai'**
+  String get habitStartLabel;
+
+  /// No description provided for @habitStartToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari ini, {day}'**
+  String habitStartToday(String day);
+
+  /// No description provided for @habitFirstInfo.
+  ///
+  /// In id, this message translates to:
+  /// **'Pertama kali muncul {day}. Hari sebelumnya tidak ikut terisi.'**
+  String habitFirstInfo(String day);
+
+  /// No description provided for @habitChangeInfo.
+  ///
+  /// In id, this message translates to:
+  /// **'Jadwal baru berlaku mulai {day}. Catatan sebelumnya tetap.'**
+  String habitChangeInfo(String day);
+
+  /// No description provided for @habitPickTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih jam'**
+  String get habitPickTime;
+
+  /// No description provided for @habitSavedFrom.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersimpan. Mulai {day}'**
+  String habitSavedFrom(String day);
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Buang perubahan?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Isian yang belum disimpan akan hilang.'**
+  String get discardBody;
+
+  /// No description provided for @discardKeep.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjut mengisi'**
+  String get discardKeep;
+
+  /// No description provided for @discardLeave.
+  ///
+  /// In id, this message translates to:
+  /// **'Buang'**
+  String get discardLeave;
+
+  /// No description provided for @habitStopsOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Berhenti mulai {day}'**
+  String habitStopsOn(String day);
+
+  /// No description provided for @habitGoOn.
+  ///
+  /// In id, this message translates to:
+  /// **'Lanjutkan'**
+  String get habitGoOn;
+
+  /// No description provided for @habitProgressLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'{current}/{target} menit'**
+  String habitProgressLabel(int current, int target);
+
+  /// No description provided for @tasksSearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari tugas'**
+  String get tasksSearchHint;
+
+  /// No description provided for @moneySearchHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cari catatan'**
+  String get moneySearchHint;
+
+  /// No description provided for @tasksLate.
+  ///
+  /// In id, this message translates to:
+  /// **'Terlambat'**
+  String get tasksLate;
+
+  /// No description provided for @tasksToday.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari ini'**
+  String get tasksToday;
+
+  /// No description provided for @tasksTomorrow.
+  ///
+  /// In id, this message translates to:
+  /// **'Besok'**
+  String get tasksTomorrow;
+
+  /// No description provided for @tasksLater.
+  ///
+  /// In id, this message translates to:
+  /// **'Nanti'**
+  String get tasksLater;
+
+  /// No description provided for @tasksGroupDone.
+  ///
+  /// In id, this message translates to:
+  /// **'beres'**
+  String get tasksGroupDone;
+
+  /// No description provided for @taskFinished.
+  ///
+  /// In id, this message translates to:
+  /// **'{title} selesai'**
+  String taskFinished(String title);
+
+  /// No description provided for @homeNoTasksTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada tugas hari ini'**
+  String get homeNoTasksTitle;
+
+  /// No description provided for @homeNoTasksBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Santai dulu, atau tambah satu tugas kecil untuk mulai.'**
+  String get homeNoTasksBody;
+
+  /// No description provided for @moneyPickMonth.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih bulan'**
+  String get moneyPickMonth;
+
+  /// No description provided for @yearPrevious.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahun sebelumnya'**
+  String get yearPrevious;
+
+  /// No description provided for @yearNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Tahun berikutnya'**
+  String get yearNext;
+
+  /// No description provided for @calendarItems.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} item'**
+  String calendarItems(int count);
+
+  /// No description provided for @calendarEmptyBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah tugas kalau ada yang mau dikerjakan.'**
+  String get calendarEmptyBody;
+
+  /// No description provided for @calendarMoveHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Tekan lama tugas untuk memindahkannya ke tanggal lain.'**
+  String get calendarMoveHint;
+
+  /// No description provided for @calendarLeftOn.
+  ///
+  /// In id, this message translates to:
+  /// **'{day}, masih ada yang belum selesai'**
+  String calendarLeftOn(String day);
+
+  /// No description provided for @focusDoneFree.
+  ///
+  /// In id, this message translates to:
+  /// **'{minutes} menit fokus tercatat.'**
+  String focusDoneFree(int minutes);
+
+  /// No description provided for @focusDoneHabit.
+  ///
+  /// In id, this message translates to:
+  /// **'{minutes} menit tercatat untuk \"{name}\". Target hari itu tercapai.'**
+  String focusDoneHabit(int minutes, String name);
+
+  /// No description provided for @focusDonePartly.
+  ///
+  /// In id, this message translates to:
+  /// **'{minutes} menit tercatat untuk \"{name}\". Tinggal {left} menit lagi.'**
+  String focusDonePartly(int minutes, String name, int left);
+
+  /// No description provided for @focusBackToSession.
+  ///
+  /// In id, this message translates to:
+  /// **'Kembali ke sesi fokus'**
+  String get focusBackToSession;
+
+  /// No description provided for @focusStopped.
+  ///
+  /// In id, this message translates to:
+  /// **'Sesi dihentikan. Waktunya tidak dicatat.'**
+  String get focusStopped;
+
+  /// No description provided for @focusStop.
+  ///
+  /// In id, this message translates to:
+  /// **'Hentikan sesi'**
+  String get focusStop;
+
+  /// No description provided for @focusNoHabits.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada habit bertarget menit yang tersisa hari ini.'**
+  String get focusNoHabits;
+
+  /// No description provided for @habitMinutes.
+  ///
+  /// In id, this message translates to:
+  /// **'{minutes} menit'**
+  String habitMinutes(int minutes);
+
+  /// No description provided for @updateOpenFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Tautan unduhan tidak bisa dibuka. Pastikan ada browser di HP ini.'**
+  String get updateOpenFailed;
+
+  /// No description provided for @avatarMascot.
+  ///
+  /// In id, this message translates to:
+  /// **'Maskot Tazk'**
+  String get avatarMascot;
+
+  /// No description provided for @streakHistoryFrozen.
+  ///
+  /// In id, this message translates to:
+  /// **'dilindungi freeze'**
+  String get streakHistoryFrozen;
+
+  /// No description provided for @widgetNothingPlanned.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada rencana'**
+  String get widgetNothingPlanned;
+
+  /// No description provided for @widgetAllDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua beres'**
+  String get widgetAllDone;
+
+  /// No description provided for @widgetLeft.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} lagi'**
+  String widgetLeft(int count);
+
+  /// No description provided for @homeXpProgress.
+  ///
+  /// In id, this message translates to:
+  /// **'{xp} / {needed} XP'**
+  String homeXpProgress(int xp, int needed);
+
+  /// No description provided for @profileJoinedYears.
+  ///
+  /// In id, this message translates to:
+  /// **'{years, plural, other{Bergabung {years} tahun lalu}}'**
+  String profileJoinedYears(int years);
 }
 
 class _AppLocalizationsDelegate

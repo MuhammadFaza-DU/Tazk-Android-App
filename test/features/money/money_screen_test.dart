@@ -1,9 +1,15 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tazk/core/theme/app_motion.dart';
+import 'package:tazk/core/motion/swap_text.dart';
+import 'package:tazk/core/widgets/month_picker_sheet.dart';
+import 'package:tazk/core/widgets/search_header.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
 import 'package:tazk/data/models/money.dart';
+import 'package:tazk/features/money/money_category_grid.dart';
+import 'package:tazk/features/money/money_keypad.dart';
 import 'package:tazk/features/money/money_recap.dart';
 import 'package:tazk/features/money/money_screen.dart';
 import 'package:tazk/features/money/money_starting_sheet.dart';
@@ -12,7 +18,7 @@ import 'money_harness.dart';
 
 void main() {
   String balance(WidgetTester tester) =>
-      tester.widget<Text>(find.byKey(moneyBalanceKey)).data!;
+      tester.widget<SwapText>(find.byKey(moneyBalanceKey)).text;
 
   testWidgets('sisa uang dan daftar mengikuti bulan yang dipilih',
       (tester) async {
@@ -39,16 +45,112 @@ void main() {
     expect(find.text('−Rp30.000'), findsWidgets);
     expect(find.text('+Rp50.000'), findsNothing);
 
-    // Tidak ada catatan sebelum November, jadi berhenti di sini.
-    expect(
-      tester.widget<IconButton>(find.byKey(moneyPreviousMonthKey)).onPressed,
-      isNull,
-    );
+    // Bulan tanpa catatan tetap bisa dibuka.
+    await h.tap(find.byKey(moneyPreviousMonthKey));
+    expect(find.text('Belum ada catatan di Oktober'), findsOneWidget);
     await h.tap(find.byKey(moneyNextMonthKey));
+    await h.tap(find.byKey(moneyNextMonthKey));
+    expect(find.text('Sisa uang'), findsOneWidget);
+    await h.dispose();
+  });
+
+  testWidgets('pengguna baru bisa pindah bulan, dan tidak ada panah mati',
+      (tester) async {
+    final h = await MoneyHarness.pump(tester);
+    expect(find.byKey(moneyNextMonthKey).hitTestable(), findsNothing);
+
+    await h.tap(find.byKey(moneyPreviousMonthKey));
+    expect(find.text('Belum ada catatan di November'), findsOneWidget);
+
+    await h.tap(find.byKey(moneyNextMonthKey));
+    expect(find.text('Belum ada catatan di Desember'), findsOneWidget);
+    expect(find.byKey(moneyNextMonthKey).hitTestable(), findsNothing);
+    await h.dispose();
+  });
+
+  testWidgets('nama bulan membuka pilihan bulan dan tahun', (tester) async {
+    final h = await MoneyHarness.pump(
+      tester,
+      seed: (db) => seedEntry(db, 'makan', 30000, DateTime(2024, 3, 5)),
+    );
+    await h.tap(find.byKey(moneyMonthLabelKey));
+    // Tahun depan belum ada, jadi tidak bisa dibuka.
     expect(
-      tester.widget<IconButton>(find.byKey(moneyNextMonthKey)).onPressed,
+      tester.widget<IconButton>(find.byKey(monthPickerNextYearKey)).onPressed,
       isNull,
     );
+    await h.tap(find.byKey(monthPickerPreviousYearKey));
+    await h.tap(find.byKey(monthPickerPreviousYearKey));
+    await h.tap(find.byKey(monthPickerMonthKey(3)));
+
+    expect(find.text('Maret 2024'), findsOneWidget);
+    expect(find.text('−Rp30.000'), findsWidgets);
+    expect(find.byKey(moneyNextMonthKey).hitTestable(), findsOneWidget);
+    await h.dispose();
+  });
+
+  testWidgets('isi bulan lama keluar sambil bulan baru masuk', (tester) async {
+    final h = await MoneyHarness.pump(tester, seed: (db) async {
+      await seedEntry(db, 'makan', 30000, DateTime(2026, 11, 30, 8));
+      await seedEntry(db, 'jajan', 20000, DateTime(2026, 12, 26, 9));
+    });
+    await tester.tap(find.byKey(moneyPreviousMonthKey));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(AppMotion.base ~/ 15);
+    }
+    final old = tester.getTopLeft(find.text('Jajan')).dx;
+    final fresh = tester.getTopLeft(find.text('Makan')).dx;
+    expect(fresh, lessThan(old));
+    await h.settle();
+    expect(find.text('Jajan'), findsNothing);
+    await h.dispose();
+  });
+
+  testWidgets('pencarian menemukan catatan dari bulan mana pun', (
+    tester,
+  ) async {
+    final h = await MoneyHarness.pump(tester, seed: (db) async {
+      await seedEntry(
+        db,
+        'makan',
+        18000,
+        DateTime(2026, 12, 27, 9),
+        note: 'Nasi ayam',
+      );
+      await seedEntry(db, 'gaji', 50000, DateTime(2026, 12, 2));
+      await seedEntry(
+        db,
+        'jajan',
+        15000,
+        DateTime(2025, 3, 4),
+        note: 'Es krim AYAM jago',
+      );
+    });
+    Future<void> search(String text) async {
+      await tester.enterText(find.byKey(searchFieldKey).hitTestable(), text);
+      await h.settle();
+    }
+
+    await h.tap(find.byKey(searchOpenKey).hitTestable());
+    await search('ayam');
+    expect(find.text('Desember 2026'), findsOneWidget);
+    expect(find.text('Maret 2025'), findsOneWidget);
+    expect(find.text('Min, 27 Des · Nasi ayam'), findsOneWidget);
+    expect(find.text('Gaji'), findsNothing);
+
+    await search('gaji');
+    // Jumlah bulan itu, lalu kartunya.
+    expect(find.text('+Rp50.000'), findsNWidgets(2));
+    for (final amount in ['18.000', 'Rp18', '18000']) {
+      await search(amount);
+      expect(find.text('Makan'), findsOneWidget, reason: amount);
+      expect(find.text('Jajan'), findsNothing, reason: amount);
+    }
+    await search('zzz');
+    expect(find.text('Tidak ada yang cocok dengan "zzz".'), findsOneWidget);
+
+    await h.tap(find.byKey(searchCloseKey).hitTestable());
+    expect(find.byKey(moneyBalanceKey), findsOneWidget);
     await h.dispose();
   });
 
@@ -67,6 +169,27 @@ void main() {
 
     await h.tap(find.byKey(moneyStartingButtonKey));
     expect(find.text('Rp350.000'), findsNWidgets(2));
+    await h.dispose();
+  });
+
+  testWidgets('mencatat dua kali berturut-turut tidak menghapus yang pertama',
+      (tester) async {
+    final h = await MoneyHarness.pump(tester);
+    for (final category in ['makan', 'jajan']) {
+      await h.tap(find.byKey(moneyAddButtonKey));
+      // Tombol Urungkan milik catatan sebelumnya tidak boleh ikut ke sini,
+      // karena letaknya menutupi tombol 000.
+      expect(find.text('Urungkan'), findsNothing);
+      await h.tap(find.byKey(moneyCategoryTileKey(category)));
+      await h.tap(find.byKey(moneyPadKeyKey(MoneyPadKey.five)));
+      await h.tap(find.byKey(moneyPadKeyKey(MoneyPadKey.tripleZero)));
+      await h.tap(find.byKey(moneySaveKey));
+      expect(find.text('Urungkan'), findsOneWidget);
+    }
+    expect(
+      [for (final e in await h.entries()) (e.category, e.amount)],
+      [('makan', 5000), ('jajan', 5000)],
+    );
     await h.dispose();
   });
 
@@ -129,6 +252,50 @@ void main() {
           findsOneWidget);
       await h.dispose();
     });
+
+    testWidgets('mengikuti catatan baru, masuk maupun keluar', (tester) async {
+      final h = await MoneyHarness.pump(tester, size: const Size(390, 2000));
+      await h.tap(find.text('Rekap'));
+
+      Future<void> record(String category) async {
+        await h.tap(find.byKey(moneyAddButtonKey));
+        if (category == 'gaji') await h.tap(find.text('Uang masuk').last);
+        await h.tap(find.byKey(moneyCategoryTileKey(category)));
+        await h.tap(find.byKey(moneyPadKeyKey(MoneyPadKey.nine)));
+        await h.tap(find.byKey(moneyPadKeyKey(MoneyPadKey.tripleZero)));
+        await h.tap(find.byKey(moneySaveKey));
+      }
+
+      await record('gaji');
+      expect(find.byKey(moneyRecapRowKey('gaji')), findsOneWidget);
+      expect(find.text('Uang datang dari mana'), findsOneWidget);
+
+      await record('jajan');
+      expect(find.byKey(moneyRecapRowKey('jajan')), findsOneWidget);
+
+      // Pilihan pengguna tetap dihormati sampai ada catatan berikutnya.
+      await h.tap(find.text('Masuk').first);
+      expect(find.byKey(moneyRecapRowKey('gaji')), findsOneWidget);
+      await h.dispose();
+    });
+
+    testWidgets('grafik enam bulan memuat bulan lama yang sedang dibuka',
+        (tester) async {
+      final h = await MoneyHarness.pump(
+        tester,
+        size: const Size(390, 2000),
+        seed: (db) => seedEntry(db, 'makan', 25000, DateTime(2026, 5, 3)),
+      );
+      await h.tap(find.text('Rekap'));
+      expect(find.text('Enam bulan terakhir'), findsOneWidget);
+      for (var i = 0; i < 7; i++) {
+        await h.tap(find.byKey(moneyPreviousMonthKey));
+      }
+      expect(find.byKey(moneyChartMonthKey(DateTime(2026, 5))), findsOneWidget);
+      expect(find.byKey(moneyChartMonthKey(DateTime(2026, 12))), findsNothing);
+      expect(find.text('Enam bulan sampai Mei 2026'), findsOneWidget);
+      await h.dispose();
+    });
   });
 
   for (final language in ['id', 'en']) {
@@ -154,13 +321,13 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       await tester.drag(
-        find.byType(CustomScrollView).hitTestable(),
+        find.byType(Scrollable).hitTestable().first,
         const Offset(0, -4000),
       );
       await h.settle();
       expect(tester.takeException(), isNull);
       await tester.drag(
-        find.byType(CustomScrollView).hitTestable(),
+        find.byType(Scrollable).hitTestable().first,
         const Offset(0, 6000),
       );
       await h.settle();
@@ -169,4 +336,31 @@ void main() {
       await h.dispose();
     });
   }
+
+  testWidgets('a new user can move to an earlier month', (tester) async {
+    final h = await MoneyHarness.pump(tester);
+    final button =
+        tester.widget<IconButton>(find.byKey(moneyPreviousMonthKey));
+    expect(button.onPressed, isNotNull);
+    await h.dispose();
+  });
+
+  testWidgets('the recap follows a new expense', (tester) async {
+    final h = await MoneyHarness.pump(tester, size: const Size(390, 2000));
+    await h.tap(find.text('Rekap'));
+    await seedEntry(h.db, 'jajan', 18000, moneyTestNow);
+    await h.settle();
+    expect(find.byKey(moneyRecapRowKey('jajan')), findsOneWidget);
+    await h.dispose();
+  });
+
+  testWidgets('the recap shows a new income without switching by hand',
+      (tester) async {
+    final h = await MoneyHarness.pump(tester, size: const Size(390, 2000));
+    await h.tap(find.text('Rekap'));
+    await seedEntry(h.db, 'gaji', 500000, moneyTestNow);
+    await h.settle();
+    expect(find.byKey(moneyRecapRowKey('gaji')), findsOneWidget);
+    await h.dispose();
+  });
 }

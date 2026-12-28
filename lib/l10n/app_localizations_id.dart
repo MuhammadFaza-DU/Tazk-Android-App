@@ -25,9 +25,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get navCalendar => 'Kalender';
 
   @override
-  String get navPomodoro => 'Pomodoro';
-
-  @override
   String get navProfile => 'Profil';
 
   @override
@@ -41,7 +38,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String comingSoonMessage(String title) {
-    return '$title — segera hadir';
+    return '$title segera hadir';
   }
 
   @override
@@ -108,12 +105,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get startButton => 'Mulai';
 
   @override
-  String get yesLabel => 'Ya';
-
-  @override
-  String get noLabel => 'Tidak';
-
-  @override
   String get onboardingWelcome => 'Halo! Aku Tazk';
 
   @override
@@ -166,23 +157,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get homeTasksToday => 'Tugas Hari Ini';
 
   @override
-  String get homeNoTasksToday => 'Belum ada task hari ini';
-
-  @override
-  String errorLoadingTasks(String error) {
-    return 'Gagal memuat task: $error';
-  }
-
-  @override
   String get homeHabitsToday => 'Habits Hari Ini';
 
   @override
   String get homeNoActiveHabits => 'Belum ada habit aktif';
-
-  @override
-  String errorLoadingHabits(String error) {
-    return 'Gagal memuat habit: $error';
-  }
 
   @override
   String get homeStartPomodoroButton => 'Mulai sesi fokus';
@@ -196,9 +174,6 @@ class AppLocalizationsId extends AppLocalizations {
   String homeHabitsProgress(int done, int total) {
     return '$done dari $total';
   }
-
-  @override
-  String get homeNoTime => 'Tanpa jam';
 
   @override
   String homeStreakDays(int count) {
@@ -221,17 +196,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String xpProgress(int xp, int needed) {
-    return '$xp/$needed XP';
-  }
-
-  @override
-  String streakSummary(int days, String rank) {
-    return '🔥 Streak $days hari · $rank';
-  }
-
-  @override
-  String get tasksScreenTitle => 'Tasks — Hari Ini';
+  String get tasksScreenTitle => 'Tasks';
 
   @override
   String get taskDuplicateTooltip => 'Duplikat';
@@ -296,26 +261,12 @@ class AppLocalizationsId extends AppLocalizations {
       'Belum ada aplikasi maps di HP ini yang bisa membuka lokasi itu.';
 
   @override
-  String get noTimeLabel => 'Tanpa jam';
-
-  @override
-  String get tasksPendingHeader => 'Belum selesai';
-
-  @override
-  String get tasksDoneHeader => 'Selesai';
-
-  @override
   String subtaskProgress(int done, int total) {
     return '$done/$total subtask';
   }
 
   @override
   String get habitsScreenTitle => 'Habits';
-
-  @override
-  String habitProgressLabel(int current, int target) {
-    return '$current/$target menit';
-  }
 
   @override
   String get editHabitTitle => 'Edit Habit';
@@ -342,65 +293,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get frequencyCustom => 'Custom';
 
   @override
-  String get customFrequencyConfigTitle => 'Pengaturan frekuensi kustom';
-
-  @override
-  String get customFrequencyTypeLabel => 'Jenis frekuensi kustom';
-
-  @override
-  String get customTypeWeeklyDays => 'Hari tertentu tiap minggu';
-
-  @override
-  String get customTypeIntervalDays => 'Setiap N hari';
-
-  @override
-  String get customTypeMonthlyDay => 'Tanggal tertentu tiap bulan';
-
-  @override
-  String get customDaysOfWeekLabel => 'Pilih hari';
-
-  @override
   String get customDaysRequiredError => 'Pilih minimal satu hari';
 
   @override
-  String get customIntervalLabel => 'Interval (hari)';
-
-  @override
-  String get customIntervalHelper => 'cth: 2 = setiap 2 hari';
-
-  @override
-  String get customIntervalInvalidError => 'Masukkan interval valid (1+)';
-
-  @override
-  String get customDayOfMonthLabel => 'Tanggal';
+  String get customIntervalInvalidError => 'Isi angka 2 sampai 365';
 
   @override
   String get customDayOfMonthHelper =>
-      '1-31 (dilewati jika bulan tidak punya tanggal ini)';
+      'Bulan yang lebih pendek memakai tanggal terakhirnya.';
 
   @override
   String get customDayOfMonthInvalidError => 'Masukkan tanggal valid (1-31)';
-
-  @override
-  String get weekdayMonShort => 'Sen';
-
-  @override
-  String get weekdayTueShort => 'Sel';
-
-  @override
-  String get weekdayWedShort => 'Rab';
-
-  @override
-  String get weekdayThuShort => 'Kam';
-
-  @override
-  String get weekdayFriShort => 'Jum';
-
-  @override
-  String get weekdaySatShort => 'Sab';
-
-  @override
-  String get weekdaySunShort => 'Min';
 
   @override
   String get fieldScheduledTimeOptionalLabel => 'Waktu (opsional)';
@@ -415,69 +318,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get targetMinutesInvalidError => 'Masukkan target menit yang valid';
 
   @override
-  String frequencyDisplay(String frequency) {
-    return 'Frekuensi: $frequency';
-  }
-
-  @override
-  String streakContributionDisplay(String status) {
-    return 'Streak kontribusi: $status';
-  }
-
-  @override
-  String get streakContributionActive => 'aktif';
-
-  @override
-  String get streakContributionInactive => 'belum hari ini';
-
-  @override
-  String get historyTitle => 'Histori';
-
-  @override
-  String errorLoadingHistory(String error) {
-    return 'Gagal memuat histori: $error';
-  }
-
-  @override
-  String get deleteHabitDialogTitle => 'Hapus habit?';
-
-  @override
-  String deleteHabitDialogContent(String name) {
-    return 'Histori dan streak \"$name\" tetap tersimpan, tapi habit ini tidak akan aktif lagi.';
-  }
-
-  @override
-  String get weekdayMon => 'Sen';
-
-  @override
-  String get weekdayTue => 'Sel';
-
-  @override
-  String get weekdayWed => 'Rab';
-
-  @override
-  String get weekdayThu => 'Kam';
-
-  @override
-  String get weekdayFri => 'Jum';
-
-  @override
-  String get weekdaySat => 'Sab';
-
-  @override
-  String get weekdaySun => 'Min';
-
-  @override
-  String calendarScreenTitle(String month, int year) {
-    return 'Kalender — $month $year';
-  }
-
-  @override
-  String errorLoadingCalendar(String error) {
-    return 'Gagal memuat: $error';
-  }
-
-  @override
   String taskMovedMessage(String title, String date) {
     return '\"$title\" dipindah ke $date';
   }
@@ -486,56 +326,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get noTasksHabitsThisDate => 'Tidak ada task/habit di tanggal ini';
 
   @override
-  String get tasksLabel => 'Tasks';
-
-  @override
-  String get dailyHabitsLabel => 'Habits (harian)';
-
-  @override
-  String get dailyHabitInfo =>
-      'Habit harian berlaku setiap hari — lihat status di halaman Habits.';
-
-  @override
-  String get monthJanuary => 'Januari';
-
-  @override
-  String get monthFebruary => 'Februari';
-
-  @override
-  String get monthMarch => 'Maret';
-
-  @override
-  String get monthApril => 'April';
-
-  @override
-  String get monthMay => 'Mei';
-
-  @override
-  String get monthJune => 'Juni';
-
-  @override
-  String get monthJuly => 'Juli';
-
-  @override
-  String get monthAugust => 'Agustus';
-
-  @override
-  String get monthSeptember => 'September';
-
-  @override
-  String get monthOctober => 'Oktober';
-
-  @override
-  String get monthNovember => 'November';
-
-  @override
-  String get monthDecember => 'Desember';
-
-  @override
   String get pomodoroScreenTitle => 'Pomodoro';
-
-  @override
-  String get modeLabel => 'Mode';
 
   @override
   String get modeHabitLinked => 'Terkait Habit';
@@ -547,30 +338,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get selectHabitLabel => 'Pilih Habit';
 
   @override
-  String get durationMinutesLabel => 'Durasi (menit)';
-
-  @override
-  String get durationHelperText => 'Kustomisasi bebas';
-
-  @override
   String get pauseButton => 'Pause';
 
   @override
   String get resumeButton => 'Lanjutkan';
 
   @override
-  String get cancelSessionButton => 'Batalkan';
-
-  @override
   String get sessionCompleteTitle => 'Sesi selesai!';
-
-  @override
-  String sessionCompleteHabitMessage(String name) {
-    return 'Progress \"$name\" tercatat.';
-  }
-
-  @override
-  String get sessionCompleteFreeMessage => 'Sesi fokus bebas selesai.';
 
   @override
   String get profileScreenTitle => 'Profil';
@@ -602,21 +376,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String errorLoadingBadges(String error) {
-    return 'Gagal memuat badge: $error';
-  }
-
-  @override
   String get avatarCollectionTitle => 'Kosmetik';
 
   @override
   String cosmeticsUnlockedCount(int count) {
     return '$count terbuka';
-  }
-
-  @override
-  String errorLoadingAvatars(String error) {
-    return 'Gagal memuat avatar: $error';
   }
 
   @override
@@ -656,17 +420,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsNotifications => 'Notifikasi';
 
   @override
-  String get settingsNotificationsSubtitle =>
-      'Task, Habit, Streak Warning, Freeze';
-
-  @override
   String get settingsAppearance => 'Tampilan';
 
   @override
-  String get themeLight => 'Light';
+  String get themeLight => 'Terang';
 
   @override
-  String get themeDark => 'Dark';
+  String get themeDark => 'Gelap';
 
   @override
   String get settingsLanguage => 'Bahasa';
@@ -746,9 +506,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get widgetHabitsEmpty => 'Belum ada habit';
 
   @override
-  String get streakDaySingular => 'hari';
-
-  @override
   String get exactAlarmBannerMessage =>
       'Izin alarm presisi dimatikan. Pengingat bisa telat hingga 15 menit.';
 
@@ -762,7 +519,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get exactAlarmActive => 'Aktif';
 
   @override
-  String get exactAlarmInactive => 'Mati — pengingat bisa telat';
+  String get exactAlarmInactive => 'Mati, pengingat bisa telat';
 
   @override
   String get aboutScreenTitle => 'Tentang Tazk';
@@ -809,17 +566,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Streak kamu tetap aman karena freeze otomatis dipakai untuk hari yang terlewat.';
 
   @override
-  String get stateEmptyTasksTitle => 'Belum ada tugas hari ini';
+  String get stateEmptyTasksTitle => 'Belum ada tugas';
 
   @override
-  String get stateEmptyTasksSubtitle =>
-      'Santai dulu, atau tambah satu tugas kecil untuk mulai.';
+  String get stateEmptyTasksSubtitle => 'Tugas yang kamu buat muncul di sini.';
 
   @override
   String get stateEmptyTasksAction => 'Tambah tugas';
-
-  @override
-  String get stateLoadingLabel => 'Memuat data';
 
   @override
   String get stateErrorTitle => 'Gagal memuat data';
@@ -908,16 +661,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Selesaikan tugas atau jalankan sesi fokus, lalu kembali ke sini.';
 
   @override
-  String get statsFocusEmpty => 'Belum ada sesi fokus';
-
-  @override
   String get statsXpEmpty => 'Belum ada XP';
 
   @override
   String get statsHeatmapEmpty => 'Belum ada catatan habit';
-
-  @override
-  String get statsInsightTitle => 'Insight';
 
   @override
   String statsInsightProductive(String day) {
@@ -958,20 +705,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get daySunday => 'Minggu';
 
   @override
-  String habitsSummaryHeadline(int done, int total) {
-    return '$done dari $total habit hari ini';
-  }
-
-  @override
-  String get habitsSummaryStart => 'Mulai satu habit untuk menjaga ritme';
-
-  @override
-  String get habitsSummaryAllDone => 'Semua habit hari ini selesai';
-
-  @override
-  String get habitsSummaryOnTrack => 'Jaga ritme, kamu sedang on-track';
-
-  @override
   String get aboutPrivacyTitle => 'Kebijakan privasi';
 
   @override
@@ -995,7 +728,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get pomodoroStatusPaused => 'Dijeda';
 
   @override
-  String get pomodoroDurationHint => 'Ketuk angka waktu untuk mengubah durasi';
+  String get pomodoroDurationHint => 'Ketuk waktu untuk mengubah durasi';
 
   @override
   String get customDurationTitle => 'Atur durasi';
@@ -1010,10 +743,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get customDurationInvalid => 'Masukkan 1 sampai 180 menit';
 
   @override
-  String get presetEditTitle => 'Ubah chip durasi';
+  String get presetEditTitle => 'Ubah pilihan durasi';
 
   @override
-  String get presetEditHint => 'Tekan lama chip untuk mengubah nilainya';
+  String get presetEditHint => 'Tekan lama angka untuk mengubahnya.';
 
   @override
   String get fieldCategoryOptionalLabel => 'Kategori (opsional)';
@@ -1053,7 +786,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get deleteCategoryBody =>
-      'Tugas dan habit di kategori ini tetap ada — hanya kategorinya yang dilepas.';
+      'Tugas dan habit di kategori ini tetap ada. Hanya kategorinya yang dilepas.';
 
   @override
   String get deleteCategoryConfirm => 'Hapus';
@@ -1070,9 +803,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get categoryNameDuplicateError => 'Nama kategori itu sudah dipakai';
-
-  @override
-  String get categoryNameRequiredError => 'Nama kategori tidak boleh kosong';
 
   @override
   String get categorySaveFailedMessage =>
@@ -1142,43 +872,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get backupConfirmAction => 'Ya, timpa';
 
   @override
-  String get searchScreenTitle => 'Pencarian';
-
-  @override
-  String get searchFieldHint => 'Cari tugas dan habit';
-
-  @override
-  String get searchPromptBody =>
-      'Mencocokkan judul, lokasi, dan nama kategori saat kamu mengetik.';
-
-  @override
-  String get searchFilterAll => 'Semua';
-
-  @override
-  String get searchFilterHabits => 'Habit';
-
-  @override
-  String get searchFilterCompleted => 'Selesai';
-
-  @override
   String get searchNoResultsTitle => 'Tidak ada hasil';
-
-  @override
-  String searchNoResultsBody(String query) {
-    return 'Tidak ada yang cocok dengan \"$query\". Coba kata lain atau ganti filter.';
-  }
-
-  @override
-  String get searchClearTooltip => 'Hapus pencarian';
-
-  @override
-  String get searchTypeTask => 'Task';
-
-  @override
-  String get searchTypeHabit => 'Habit';
-
-  @override
-  String get searchCompletedLabel => 'selesai';
 
   @override
   String get batteryTitle => 'Izinkan Tazk tetap berjalan';
@@ -1201,7 +895,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get batterySettingsOff =>
-      'Android bisa menahan sinkronisasi saat app lama tidak dibuka';
+      'Pengingat bisa terlambat saat HP menghemat baterai';
 
   @override
   String get updateCheckLabel => 'Pemeriksaan pembaruan';
@@ -1266,16 +960,16 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get widgetTodayTitle => 'Tazk — Hari Ini';
+  String get widgetLoading => 'Memuat…';
 
   @override
-  String get widgetTasksTitle => 'Tazk — Tasks Hari Ini';
+  String get widgetTodayTitle => 'Hari ini';
 
   @override
-  String get widgetHabitsTitle => 'Tazk — Habits Hari Ini';
+  String get widgetTasksTitle => 'Tasks hari ini';
 
   @override
-  String get widgetOpenApp => 'Buka aplikasi';
+  String get widgetHabitsTitle => 'Habits hari ini';
 
   @override
   String get widgetMarkDone => 'Tandai selesai';
@@ -1394,6 +1088,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get moneySixMonths => 'Enam bulan terakhir';
 
   @override
+  String moneySixMonthsUntil(String month) {
+    return 'Enam bulan sampai $month';
+  }
+
+  @override
   String moneyMonthSummary(String month, String income, String expense) {
     return '$month: masuk $income, keluar $expense';
   }
@@ -1431,7 +1130,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get moneyDeleted => 'Catatan dihapus';
 
   @override
-  String get moneySaveFailed => 'Belum tersimpan. Coba lagi.';
+  String get saveFailed => 'Belum tersimpan. Coba lagi.';
 
   @override
   String get moneyCategoryAddTile => 'Tambah';
@@ -1538,6 +1237,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get taskSwipeReopen => 'Buka lagi';
 
   @override
+  String get checklistItemDeleted => 'Item dihapus';
+
+  @override
   String get taskDeleted => 'Tugas dihapus';
 
   @override
@@ -1549,4 +1251,392 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get backupReminderLater => 'Nanti';
+
+  @override
+  String get dayTodayLower => 'hari ini';
+
+  @override
+  String get dayTomorrowLower => 'besok';
+
+  @override
+  String dayInDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString hari lagi';
+  }
+
+  @override
+  String get habitsByDay => 'Per hari';
+
+  @override
+  String get habitsAll => 'Semua habit';
+
+  @override
+  String get habitsSearchHint => 'Cari habit';
+
+  @override
+  String get partMorning => 'Pagi';
+
+  @override
+  String get partAfternoon => 'Siang dan sore';
+
+  @override
+  String get partEvening => 'Malam';
+
+  @override
+  String get partAnytime => 'Kapan saja';
+
+  @override
+  String get habitsNext => 'Berikutnya';
+
+  @override
+  String get habitsNoneTitle => 'Tidak ada jadwal';
+
+  @override
+  String habitsNoneOn(String day) {
+    return 'Tidak ada habit di $day.';
+  }
+
+  @override
+  String habitsNotYet(String day) {
+    return '$day belum tiba, jadi belum bisa dicentang.';
+  }
+
+  @override
+  String get habitsAllDone => 'Semua beres. Istirahat dulu.';
+
+  @override
+  String get habitsSomeDone => 'Lanjutkan, sudah mulai jalan.';
+
+  @override
+  String get habitsNoneDone => 'Mulai dari yang paling ringan.';
+
+  @override
+  String get habitsPastDone => 'Semua beres hari itu.';
+
+  @override
+  String get habitsPastLeft =>
+      'Masih bisa dicentang kalau ada yang lupa dicatat.';
+
+  @override
+  String habitTimesInRow(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString kali beruntun';
+  }
+
+  @override
+  String get habitGroupDaily => 'Tiap hari';
+
+  @override
+  String get habitGroupWeekdays => 'Hari tertentu';
+
+  @override
+  String get habitGroupInterval => 'Tiap beberapa hari';
+
+  @override
+  String get habitGroupMonthly => 'Tiap bulan';
+
+  @override
+  String habitsCount(int count) {
+    return '$count habit';
+  }
+
+  @override
+  String habitEveryDays(int count) {
+    return 'Tiap $count hari';
+  }
+
+  @override
+  String habitMonthDate(int day) {
+    return 'Tiap tanggal $day';
+  }
+
+  @override
+  String get habitMonthEnd => 'Akhir bulan';
+
+  @override
+  String habitStartsOn(String day) {
+    return 'Mulai $day';
+  }
+
+  @override
+  String habitsLeftOn(String day) {
+    return '$day, masih ada habit';
+  }
+
+  @override
+  String get habitsMonthNote => 'Titik menandai habit yang tidak tiap hari.';
+
+  @override
+  String get weekPrevious => 'Pekan sebelumnya';
+
+  @override
+  String get weekNext => 'Pekan berikutnya';
+
+  @override
+  String get pickDate => 'Pilih tanggal';
+
+  @override
+  String weekRange(String from, String to) {
+    return '$from sampai $to';
+  }
+
+  @override
+  String searchFound(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString ditemukan';
+  }
+
+  @override
+  String get searchClose => 'Tutup pencarian';
+
+  @override
+  String searchNoMatch(String query) {
+    return 'Tidak ada yang cocok dengan \"$query\".';
+  }
+
+  @override
+  String get habitsEmptyBody => 'Mulai satu saja dulu.';
+
+  @override
+  String habitDeleteTitle(String name) {
+    return 'Hapus $name?';
+  }
+
+  @override
+  String habitDeleteOnly(String day) {
+    return 'Hanya $day';
+  }
+
+  @override
+  String get habitDeleteOnlyNote => 'Jadwal lainnya tetap ada.';
+
+  @override
+  String habitDeleteFrom(String day) {
+    return '$day dan seterusnya';
+  }
+
+  @override
+  String get habitDeleteFromNote =>
+      'Catatan sebelum tanggal ini tetap tersimpan.';
+
+  @override
+  String get habitDeleteAllNote => 'Habit ini hilang seluruhnya.';
+
+  @override
+  String habitSkipped(String name, String day) {
+    return '$name dilewati pada $day';
+  }
+
+  @override
+  String habitEnded(String name, String day) {
+    return '$name berhenti mulai $day';
+  }
+
+  @override
+  String habitDeleted(String name) {
+    return '$name dihapus';
+  }
+
+  @override
+  String get habitUpcoming => 'Jadwal berikutnya';
+
+  @override
+  String get habitNoUpcoming => 'Tidak ada jadwal lagi.';
+
+  @override
+  String get habitDaysLabel => 'Hari';
+
+  @override
+  String get habitEveryLabel => 'Tiap berapa hari';
+
+  @override
+  String get habitMonthDateLabel => 'Tanggal berapa';
+
+  @override
+  String get habitStartLabel => 'Mulai';
+
+  @override
+  String habitStartToday(String day) {
+    return 'Hari ini, $day';
+  }
+
+  @override
+  String habitFirstInfo(String day) {
+    return 'Pertama kali muncul $day. Hari sebelumnya tidak ikut terisi.';
+  }
+
+  @override
+  String habitChangeInfo(String day) {
+    return 'Jadwal baru berlaku mulai $day. Catatan sebelumnya tetap.';
+  }
+
+  @override
+  String get habitPickTime => 'Pilih jam';
+
+  @override
+  String habitSavedFrom(String day) {
+    return 'Tersimpan. Mulai $day';
+  }
+
+  @override
+  String get discardTitle => 'Buang perubahan?';
+
+  @override
+  String get discardBody => 'Isian yang belum disimpan akan hilang.';
+
+  @override
+  String get discardKeep => 'Lanjut mengisi';
+
+  @override
+  String get discardLeave => 'Buang';
+
+  @override
+  String habitStopsOn(String day) {
+    return 'Berhenti mulai $day';
+  }
+
+  @override
+  String get habitGoOn => 'Lanjutkan';
+
+  @override
+  String habitProgressLabel(int current, int target) {
+    return '$current/$target menit';
+  }
+
+  @override
+  String get tasksSearchHint => 'Cari tugas';
+
+  @override
+  String get moneySearchHint => 'Cari catatan';
+
+  @override
+  String get tasksLate => 'Terlambat';
+
+  @override
+  String get tasksToday => 'Hari ini';
+
+  @override
+  String get tasksTomorrow => 'Besok';
+
+  @override
+  String get tasksLater => 'Nanti';
+
+  @override
+  String get tasksGroupDone => 'beres';
+
+  @override
+  String taskFinished(String title) {
+    return '$title selesai';
+  }
+
+  @override
+  String get homeNoTasksTitle => 'Belum ada tugas hari ini';
+
+  @override
+  String get homeNoTasksBody =>
+      'Santai dulu, atau tambah satu tugas kecil untuk mulai.';
+
+  @override
+  String get moneyPickMonth => 'Pilih bulan';
+
+  @override
+  String get yearPrevious => 'Tahun sebelumnya';
+
+  @override
+  String get yearNext => 'Tahun berikutnya';
+
+  @override
+  String calendarItems(int count) {
+    return '$count item';
+  }
+
+  @override
+  String get calendarEmptyBody => 'Tambah tugas kalau ada yang mau dikerjakan.';
+
+  @override
+  String get calendarMoveHint =>
+      'Tekan lama tugas untuk memindahkannya ke tanggal lain.';
+
+  @override
+  String calendarLeftOn(String day) {
+    return '$day, masih ada yang belum selesai';
+  }
+
+  @override
+  String focusDoneFree(int minutes) {
+    return '$minutes menit fokus tercatat.';
+  }
+
+  @override
+  String focusDoneHabit(int minutes, String name) {
+    return '$minutes menit tercatat untuk \"$name\". Target hari itu tercapai.';
+  }
+
+  @override
+  String focusDonePartly(int minutes, String name, int left) {
+    return '$minutes menit tercatat untuk \"$name\". Tinggal $left menit lagi.';
+  }
+
+  @override
+  String get focusBackToSession => 'Kembali ke sesi fokus';
+
+  @override
+  String get focusStopped => 'Sesi dihentikan. Waktunya tidak dicatat.';
+
+  @override
+  String get focusStop => 'Hentikan sesi';
+
+  @override
+  String get focusNoHabits =>
+      'Tidak ada habit bertarget menit yang tersisa hari ini.';
+
+  @override
+  String habitMinutes(int minutes) {
+    return '$minutes menit';
+  }
+
+  @override
+  String get updateOpenFailed =>
+      'Tautan unduhan tidak bisa dibuka. Pastikan ada browser di HP ini.';
+
+  @override
+  String get avatarMascot => 'Maskot Tazk';
+
+  @override
+  String get streakHistoryFrozen => 'dilindungi freeze';
+
+  @override
+  String get widgetNothingPlanned => 'Tidak ada rencana';
+
+  @override
+  String get widgetAllDone => 'Semua beres';
+
+  @override
+  String widgetLeft(int count) {
+    return '$count lagi';
+  }
+
+  @override
+  String homeXpProgress(int xp, int needed) {
+    return '$xp / $needed XP';
+  }
+
+  @override
+  String profileJoinedYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: 'Bergabung $years tahun lalu',
+    );
+    return '$_temp0';
+  }
 }

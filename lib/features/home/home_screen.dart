@@ -4,17 +4,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/motion/glide_items.dart';
+import '../../core/motion/swap_text.dart';
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/day_label.dart';
 import '../../core/widgets/animated_xp_progress.dart';
 import '../../core/widgets/app_button.dart';
-import '../../core/widgets/app_card.dart';
-import '../../core/widgets/app_chip.dart';
 import '../../core/widgets/app_page_route.dart';
+import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/celebration_overlay.dart';
-import '../../core/widgets/completion_checkbox.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/exact_alarm_banner.dart';
+import '../../core/widgets/fit_line.dart';
 import '../../core/widgets/notification_permission_banner.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton_list.dart';
@@ -24,13 +27,15 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/current_date_provider.dart';
 import '../../providers/gamification_providers.dart';
 import '../../providers/habit_providers.dart';
-import '../../providers/repository_providers.dart';
 import '../../providers/task_providers.dart';
 import '../../widgets/battery_optimization.dart';
+import '../habits/habit_card.dart';
+import '../habits/habit_form_screen.dart';
+import '../pomodoro/pomodoro_controller.dart';
 import '../pomodoro/pomodoro_screen.dart';
 import '../profile/profile_screen.dart';
 import '../tasks/swipeable_task.dart';
-import '../tasks/task_form_screen.dart';
+import '../tasks/task_card.dart';
 import 'backup_reminder_card.dart';
 
 /// Jarak konten ke tepi layar di board `01 Home` (kartu, judul section, dan
@@ -39,9 +44,6 @@ const double _pagePadding = 20;
 
 /// Jarak antar section (board: kartu level → "Tugas Hari Ini" → "Habits …").
 const double _sectionGap = 24;
-
-/// Jarak antar kartu item dalam satu section.
-const double _itemGap = 12;
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -60,9 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       if (!mounted) return;
       if (!databaseRecoveredFromCorruption.value) return;
       databaseRecoveredFromCorruption.value = false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.dbResetMessage)),
-      );
+      showAppSnackbar(context, AppLocalizations.of(context)!.dbResetMessage);
     });
     // Asks once, only if Android is restricting this app: an idle app has its
     // background work deferred, which is what made widget taps look frozen.
@@ -79,10 +79,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final streak = ref.watch(streakStateProvider).valueOrNull;
     final tasksAsync = ref.watch(todayTasksProvider);
     final habitsAsync = ref.watch(activeHabitsProvider);
+    final today = ref.watch(currentDateProvider);
     final todayHabits = ref.watch(todayHabitsProvider);
-    final habitCompletion =
-        ref.watch(todayHabitLogCompletionProvider).valueOrNull ??
-            const <int, bool>{};
+    final habitRecords = ref.watch(habitRecordsProvider).valueOrNull;
 
     ref.listen(streakStateProvider, (previous, next) {
       final prevDays = previous?.valueOrNull?.currentStreak ?? 0;
@@ -118,8 +117,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     final tasks = tasksAsync.valueOrNull ?? const <Task>[];
     final remainingTasks = tasks.where((task) => !task.isCompleted).length;
-    final doneHabits =
-        todayHabits.where((habit) => habitCompletion[habit.id] ?? false).length;
+    final doneHabits = todayHabits
+        .where((habit) => habitRecords?[habit.id]?[today]?.done ?? false)
+        .length;
 
     final rawName = profile?.name.trim() ?? '';
     final displayName = rawName.isEmpty ? l10n.appTitle : rawName;
@@ -130,7 +130,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         child: CustomScrollView(
           slivers: [
             _box(
-              _HomeHeader(name: displayName, onAvatarTap: _openProfile),
+              _HomeHeader(
+                name: displayName,
+                today: today,
+                onAvatarTap: _openProfile,
+              ),
               top: 20,
               // Board: jarak sapaan → kartu level ~14dp (lebih rapat daripada
               // jarak antar section); pakai token `lg` (16).
@@ -150,40 +154,37 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            ..._taskSlivers(tasksAsync, l10n),
+            _tasks(tasksAsync, l10n),
             const SliverToBoxAdapter(child: SizedBox(height: _sectionGap)),
             _box(
               SectionHeader(
                 title: l10n.homeHabitsToday,
                 action: habitsAsync.hasValue
-                    ? _CountLabel(l10n.homeHabitsProgress(
-                        doneHabits,
-                        todayHabits.length,
-                      ))
+                    ? _CountLabel(
+                        l10n.homeHabitsProgress(doneHabits, todayHabits.length),
+                      )
                     : null,
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            ..._habitSlivers(
-              habitsAsync,
-              todayHabits,
-              habitCompletion,
-              l10n,
-            ),
+            _habits(habitsAsync, todayHabits, l10n),
             _box(
               Align(
                 alignment: Alignment.centerLeft,
                 child: AppButton.primary(
-                  label: l10n.homeStartPomodoroButton,
+                  label:
+                      ref.watch(
+                        pomodoroControllerProvider.select((c) => c.isEditable),
+                      )
+                      ? l10n.homeStartPomodoroButton
+                      : l10n.focusBackToSession,
                   onPressed: _openPomodoro,
                   height: 59,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 23,
                     vertical: 12,
                   ),
-                  labelStyle: Theme.of(context)
-                      .textTheme
-                      .labelLarge
+                  labelStyle: Theme.of(context).textTheme.labelLarge
                       ?.copyWith(fontSize: 15),
                 ),
               ),
@@ -206,122 +207,138 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   SliverPadding _box(Widget child, {double top = 0, double bottom = 0}) {
-    return _pad(SliverToBoxAdapter(child: child), top: top, bottom: bottom);
-  }
-
-  List<Widget> _taskSlivers(
-    AsyncValue<List<Task>> tasksAsync,
-    AppLocalizations l10n,
-  ) {
-    return tasksAsync.when(
-      data: (tasks) => tasks.isEmpty
-          ? [
-              _box(
-                EmptyState(
-                  title: l10n.stateEmptyTasksTitle,
-                  message: l10n.stateEmptyTasksSubtitle,
-                  action: AppButton.primary(
-                    label: l10n.stateEmptyTasksAction,
-                    onPressed: _openTaskForm,
-                  ),
-                ),
-              ),
-            ]
-          : [
-              _pad(
-                SliverList.builder(
-                  itemCount: tasks.length,
-                  itemBuilder: (context, i) => Padding(
-                    key: ValueKey(tasks[i].id),
-                    padding: EdgeInsets.only(
-                      bottom: i == tasks.length - 1 ? 0 : _itemGap,
-                    ),
-                    child: SwipeableTask(
-                      task: tasks[i],
-                      child: _TaskCard(task: tasks[i]),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-      loading: () => [_box(const SkeletonList())],
-      error: (error, _) => [
-        _box(
-          ErrorState(
-            title: l10n.stateErrorTitle,
-            message: l10n.errorLoadingTasks(error.toString()),
-            retryLabel: l10n.stateRetryAction,
-            onRetry: () => ref.invalidate(todayTasksProvider),
-          ),
-        ),
-      ],
+    return _pad(
+      SliverToBoxAdapter(child: child),
+      top: top,
+      bottom: bottom,
     );
   }
 
-  List<Widget> _habitSlivers(
+  Widget _list(List<GlideItem> items) => _pad(
+    GlideItems(
+      items: items,
+      builder: (context, children) => SliverList.list(children: children),
+    ),
+  );
+
+  GlideItem _item(Key key, Widget card) => GlideItem(
+    key as LocalKey,
+    Padding(padding: const EdgeInsets.only(bottom: 10), child: card),
+  );
+
+  Widget _error(AppLocalizations l10n, VoidCallback onRetry) => _box(
+    ErrorState(
+      title: l10n.stateErrorTitle,
+      message: l10n.stateErrorMessage,
+      retryLabel: l10n.stateRetryAction,
+      onRetry: onRetry,
+    ),
+  );
+
+  Widget _tasks(AsyncValue<List<Task>> tasksAsync, AppLocalizations l10n) =>
+      tasksAsync.when(
+        data: (tasks) => _list([
+          if (tasks.isEmpty)
+            _item(
+              const ValueKey('empty'),
+              EmptyState(
+                mascot: 'otter-sleep',
+                title: l10n.homeNoTasksTitle,
+                message: l10n.homeNoTasksBody,
+                action: AppButton.primary(
+                  label: l10n.stateEmptyTasksAction,
+                  onPressed: () => openTaskForm(context),
+                ),
+              ),
+            ),
+          for (final task in tasks)
+            _item(
+              ValueKey('task-${task.id}'),
+              SwipeableTask(
+                task: task,
+                child: TaskCard(
+                  key: Key('home_task_card_${task.id}'),
+                  task: task,
+                  canDuplicate: false,
+                ),
+              ),
+            ),
+        ]),
+        loading: () => _box(const SkeletonList()),
+        error: (_, _) => _error(l10n, () => ref.invalidate(todayTasksProvider)),
+      );
+
+  Widget _habits(
     AsyncValue<List<Habit>> habitsAsync,
     List<Habit> todayHabits,
-    Map<int, bool> habitCompletion,
     AppLocalizations l10n,
   ) {
-    return habitsAsync.when(
-      data: (_) => todayHabits.isEmpty
-          ? [_box(EmptyState(message: l10n.homeNoActiveHabits))]
-          : [
-              _pad(
-                SliverList.builder(
-                  itemCount: todayHabits.length,
-                  itemBuilder: (context, i) => Padding(
-                    padding: EdgeInsets.only(
-                      bottom: i == todayHabits.length - 1 ? 0 : _itemGap,
-                    ),
-                    child: _HabitCard(
-                      habit: todayHabits[i],
-                      isCompleted: habitCompletion[todayHabits[i].id] ?? false,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-      loading: () => [_box(const SkeletonList(rows: 2))],
-      error: (error, _) => [
-        _box(
-          ErrorState(
-            title: l10n.stateErrorTitle,
-            message: l10n.errorLoadingHabits(error.toString()),
-            retryLabel: l10n.stateRetryAction,
-            onRetry: () => ref.invalidate(activeHabitsProvider),
+    final today = ref.watch(currentDateProvider);
+    return switch ((habitsAsync, ref.watch(habitRecordsProvider))) {
+      (AsyncError(), _) || (_, AsyncError()) => _error(l10n, () {
+        ref.invalidate(activeHabitsProvider);
+        ref.invalidate(habitRecordsProvider);
+      }),
+      (AsyncData(value: final habits), AsyncData()) => _list([
+        if (todayHabits.isEmpty)
+          _item(
+            const ValueKey('empty'),
+            EmptyState(
+              mascot: 'otter-water',
+              title: habits.isEmpty
+                  ? l10n.homeNoActiveHabits
+                  : l10n.habitsNoneTitle,
+              message: habits.isEmpty
+                  ? l10n.habitsEmptyBody
+                  : l10n.habitsNoneOn(l10n.longDay(today)),
+              action: habits.isEmpty
+                  ? AppButton.primary(
+                      label: l10n.addHabitTitle,
+                      onPressed: () => Navigator.of(context).push(
+                        AppPageRoute<void>(
+                          builder: (_) => const HabitFormScreen(),
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
           ),
-        ),
-      ],
-    );
+        for (final habit in todayHabits)
+          _item(
+            ValueKey('habit-${habit.id}'),
+            HabitCard(
+              key: Key('home_habit_card_${habit.id}'),
+              habit: habit,
+              date: today,
+            ),
+          ),
+      ]),
+      _ => _box(const SkeletonList(rows: 2)),
+    };
   }
 
   void _openPomodoro() {
-    Navigator.of(context).push(
-      AppPageRoute(builder: (_) => const PomodoroScreen()),
-    );
-  }
-
-  void _openTaskForm() {
-    Navigator.of(context).push(
-      AppPageRoute(builder: (_) => const TaskFormScreen()),
-    );
+    Navigator.of(context)
+        .push(AppPageRoute(builder: (_) => const PomodoroScreen()));
   }
 
   void _openProfile() {
-    Navigator.of(context).push(
-      AppPageRoute(builder: (_) => const ProfileScreen()),
-    );
+    Navigator.of(context)
+        .push(AppPageRoute(builder: (_) => const ProfileScreen()));
   }
 }
 
 /// Header board `01 Home`: sapaan + tanggal hari ini di kiri, avatar inisial di
 /// kanan. Tidak ada ikon menu (DESIGN `Navigation`).
 class _HomeHeader extends StatelessWidget {
-  const _HomeHeader({required this.name, required this.onAvatarTap});
+  const _HomeHeader({
+    required this.name,
+    required this.today,
+    required this.onAvatarTap,
+  });
 
   final String name;
+  final DateTime today;
   final VoidCallback onAvatarTap;
 
   @override
@@ -340,14 +357,18 @@ class _HomeHeader extends StatelessWidget {
             children: [
               Text(
                 l10n.homeGreeting(name),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.displayLarge?.copyWith(
                   fontSize: 28,
                   color: colors.ink,
                 ),
               ),
               Text(
-                _todayLabel(context),
-                style: theme.textTheme.bodyMedium?.copyWith(color: colors.inkMuted),
+                DateFormat('EEEE, d MMMM', l10n.localeName).format(today),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.inkMuted,
+                ),
               ),
             ],
           ),
@@ -356,17 +377,6 @@ class _HomeHeader extends StatelessWidget {
         _ProfileAvatar(initial: _initialOf(name), onTap: onAvatarTap),
       ],
     );
-  }
-}
-
-/// Nama hari + tanggal hari ini mengikuti locale aktif ("Rabu, 29 Oktober").
-String _todayLabel(BuildContext context) {
-  final now = DateTime.now();
-  final locale = Localizations.localeOf(context).toLanguageTag();
-  try {
-    return DateFormat('EEEE, d MMMM', locale).format(now);
-  } catch (_) {
-    return DateFormat('EEEE, d MMMM', 'en').format(now);
   }
 }
 
@@ -394,20 +404,25 @@ class _ProfileAvatar extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10n.navProfile,
-      child: Material(
-        key: const Key('home_avatar'),
-        color: colors.honeyContainer,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            width: diameter,
-            height: diameter,
-            child: Center(
-              child: Text(
-                initial,
-                style: theme.textTheme.headlineSmall?.copyWith(color: colors.ink),
+      child: TouchSurface(
+        radius: 24,
+        child: Material(
+          key: const Key('home_avatar'),
+          color: colors.honeyContainer,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              width: diameter,
+              height: diameter,
+              child: Center(
+                child: Text(
+                  initial,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: colors.ink,
+                  ),
+                ),
               ),
             ),
           ),
@@ -435,8 +450,9 @@ class _LevelCard extends StatelessWidget {
     final xp = profile?.xp ?? 0;
     final needed = 100 * level;
     final streakDays = streak?.currentStreak ?? 0;
-    final rankLabel =
-        streakDays > 0 ? streakRankForDays(streakDays).label(context) : '-';
+    final rankLabel = streakDays > 0
+        ? streakRankForDays(streakDays).label(context)
+        : null;
 
     return Container(
       key: const Key('home_level_card'),
@@ -452,9 +468,15 @@ class _LevelCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.levelLabel(level),
-                  style: theme.textTheme.headlineLarge?.copyWith(color: colors.onPrimary),
+                child: FitLine(
+                  style: theme.textTheme.headlineLarge,
+                  child: SwapText(
+                    l10n.levelLabel(level),
+                    softWrap: false,
+                    style: theme.textTheme.headlineLarge?.copyWith(
+                      color: colors.onPrimary,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -470,9 +492,14 @@ class _LevelCard extends StatelessWidget {
             fillColor: colors.honey,
           ),
           const SizedBox(height: 8),
-          Text(
-            l10n.homeXpMeta(xp, needed, rankLabel),
-            style: theme.textTheme.bodySmall?.copyWith(color: colors.onPrimaryMuted),
+          SwapText(
+            rankLabel == null
+                ? l10n.homeXpProgress(xp, needed)
+                : l10n.homeXpMeta(xp, needed, rankLabel),
+            maxLines: null,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: colors.onPrimaryMuted,
+            ),
           ),
         ],
       ),
@@ -508,7 +535,7 @@ class _StreakPill extends StatelessWidget {
             color: colors.onHoney,
           ),
           const SizedBox(width: 4),
-          Text(
+          SwapText(
             l10n.homeStreakDays(days),
             style: theme.textTheme.labelLarge?.copyWith(color: colors.onHoney),
           ),
@@ -524,223 +551,9 @@ class _CountLabel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: Theme.of(context)
-          .textTheme
-          .bodyMedium
-          ?.copyWith(color: context.colors.inkMuted),
-    );
-  }
-}
-
-/// Satu task = satu kartu (`01 Home`), bukan satu kartu berisi divider.
-class _TaskCard extends ConsumerWidget {
-  const _TaskCard({required this.task});
-
-  final Task task;
-
-  String _priorityLabel(AppLocalizations l10n) => switch (task.priority) {
-        TaskPriority.low => l10n.priorityLowShort,
-        TaskPriority.medium => l10n.priorityMedShort,
-        TaskPriority.high => l10n.priorityHighShort,
-      };
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-
-    return AppCard(
-      key: Key('home_task_card_${task.id}'),
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          CompletionCheckbox(
-            value: task.isCompleted,
-            onComplete: () => ref.read(taskRepositoryProvider).completeTask(task.id),
-            onUncomplete: () =>
-                ref.read(taskRepositoryProvider).uncompleteTask(task.id),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: task.isCompleted ? colors.inkMuted : colors.ink,
-                    decoration:
-                        task.isCompleted ? TextDecoration.lineThrough : null,
-                    decorationColor: colors.inkMuted,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Row(
-                  children: [
-                    AppChip.priority(
-                      task.priority,
-                      label: _priorityLabel(l10n),
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        _timeLabel(task.time, l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: colors.inkMuted),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Jam 24 jam tanpa detik, sama seperti board ("08:00"). Tanpa jam → "Tanpa jam".
-String _timeLabel(DateTime? time, AppLocalizations l10n) {
-  if (time == null) return l10n.homeNoTime;
-  final hour = time.hour.toString().padLeft(2, '0');
-  final minute = time.minute.toString().padLeft(2, '0');
-  return '$hour:$minute';
-}
-
-/// Satu habit = satu kartu: judul + streak + (opsional) progress menit.
-class _HabitCard extends ConsumerWidget {
-  const _HabitCard({required this.habit, required this.isCompleted});
-
-  final Habit habit;
-  final bool isCompleted;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-
-    final today = ref.watch(currentDateProvider);
-    final history = ref.watch(habitHistoryProvider(habit.id)).valueOrNull ??
-        const <HabitLog>[];
-    final streakDays = _completedRun(history, today);
-    final targetMinutes = habit.targetMinutes;
-    final showMinutes = habit.hasProgress && targetMinutes != null;
-
-    return AppCard(
-      key: Key('home_habit_card_${habit.id}'),
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          CompletionCheckbox(
-            value: isCompleted,
-            onComplete: () =>
-                ref.read(habitRepositoryProvider).completeHabitToday(habit.id),
-            onUncomplete: () =>
-                ref.read(habitRepositoryProvider).uncompleteHabitToday(habit.id),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  habit.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: isCompleted ? colors.inkMuted : colors.ink,
-                    decoration:
-                        isCompleted ? TextDecoration.lineThrough : null,
-                    decorationColor: colors.inkMuted,
-                  ),
-                ),
-                if (streakDays > 0 || showMinutes) ...[
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      if (streakDays > 0) ...[
-                        Icon(
-                          Icons.local_fire_department_rounded,
-                          size: 14,
-                          color: colors.honey,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          l10n.homeStreakDays(streakDays),
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: colors.inkMuted),
-                        ),
-                      ],
-                      if (streakDays > 0 && showMinutes)
-                        const SizedBox(width: 12),
-                      if (showMinutes)
-                        Flexible(
-                          child: Text(
-                            l10n.homeHabitMinutes(
-                              _logOn(history, today)?.progressMinutes ?? 0,
-                              targetMinutes,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: colors.inkMuted),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-DateTime _dayOnly(DateTime date) =>
-    DateTime(date.year, date.month, date.day);
-
-DateTime _previousDay(DateTime day) =>
-    DateTime(day.year, day.month, day.day - 1);
-
-HabitLog? _logOn(List<HabitLog> logs, DateTime day) {
-  final key = _dayOnly(day);
-  for (final log in logs) {
-    if (_dayOnly(log.date) == key) return log;
-  }
-  return null;
-}
-
-/// Jumlah hari beruntun yang selesai untuk satu habit.
-///
-/// Murni tampilan (tidak menyentuh streak tersimpan milik gamifikasi): hari ini
-/// yang belum dicentang tidak memutus run sampai harinya benar-benar habis.
-int _completedRun(List<HabitLog> logs, DateTime today) {
-  final completed = <DateTime>{};
-  for (final log in logs) {
-    if (log.isCompleted) completed.add(_dayOnly(log.date));
-  }
-  var cursor = _dayOnly(today);
-  if (!completed.contains(cursor)) cursor = _previousDay(cursor);
-  var run = 0;
-  while (completed.contains(cursor)) {
-    run++;
-    cursor = _previousDay(cursor);
-  }
-  return run;
+  Widget build(BuildContext context) => SwapText(
+    text,
+    style: Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: context.colors.inkMuted),
+  );
 }

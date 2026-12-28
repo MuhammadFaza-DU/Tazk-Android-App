@@ -35,12 +35,12 @@ void main() {
     expect(find.byKey(const Key('shine_overlay')), findsOneWidget);
 
     final start = _bandX(tester);
-    await tester.pump(AppMotion.slow ~/ 2);
+    await tester.pump(AppMotion.fill ~/ 2);
     final mid = _bandX(tester);
     expect(mid, greaterThan(start)); // pita benar-benar bergerak
 
     // Selesaikan sapuan sekali jalan; tidak boleh mulai lagi (bukan repeat).
-    await tester.pump(AppMotion.slow);
+    await tester.pump(AppMotion.fill);
     await tester.pump(const Duration(milliseconds: 100));
 
     // Ticker berhenti sendiri: 0 transient callback = tidak ada ticker aktif.

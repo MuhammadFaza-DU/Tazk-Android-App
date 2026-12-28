@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/motion/glide_items.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_dialog.dart';
+import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/app_snackbar.dart';
@@ -13,6 +15,7 @@ import '../../core/widgets/category_color_options.dart';
 import '../../core/widgets/category_picker.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/leave_guard.dart';
 import '../../core/widgets/list_row.dart';
 import '../../core/widgets/skeleton_list.dart';
 import '../../data/database/database.dart';
@@ -67,7 +70,7 @@ class CategoriesScreen extends ConsumerWidget {
     return AppScaffold(
       title: l10n.categoriesScreenTitle,
       actions: [
-        IconButton(
+        AppIconButton(
           key: categoriesAddButtonKey,
           icon: const Icon(Icons.add_rounded),
           tooltip: l10n.addCategoryTitle,
@@ -131,17 +134,21 @@ class CategoriesScreen extends ConsumerWidget {
       children: [
         AppCard(
           padding: EdgeInsets.zero,
-          child: Column(
-            children: [
+          child: GlideItems(
+            items: [
               for (var i = 0; i < categories.length; i++)
-                _CategoryRow(
-                  category: categories[i],
-                  showDivider: i < categories.length - 1,
-                  onRename: () =>
-                      _openEditor(context, ref, category: categories[i]),
-                  onDelete: () => _confirmDelete(context, ref, categories[i]),
+                GlideItem(
+                  ValueKey(categories[i].id),
+                  _CategoryRow(
+                    category: categories[i],
+                    showDivider: i < categories.length - 1,
+                    onRename: () =>
+                        _openEditor(context, ref, category: categories[i]),
+                    onDelete: () => _confirmDelete(context, ref, categories[i]),
+                  ),
                 ),
             ],
+            builder: (context, rows) => Column(children: rows),
           ),
         ),
       ],
@@ -252,7 +259,7 @@ class _CategoryRow extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
+          AppIconButton(
             key: categoryRenameButtonKey(category.id),
             icon: const Icon(Icons.edit_outlined),
             iconSize: 20,
@@ -260,7 +267,7 @@ class _CategoryRow extends StatelessWidget {
             style: actionStyle,
             onPressed: onRename,
           ),
-          IconButton(
+          AppIconButton(
             key: categoryDeleteButtonKey(category.id),
             icon: const Icon(Icons.delete_outline_rounded),
             iconSize: 20,
@@ -369,7 +376,12 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
     final theme = Theme.of(context);
     final error = _error;
 
-    return Padding(
+    return LeaveGuard(
+      isDirty: () =>
+          _nameController.text.trim() != (widget.category?.name ?? '') ||
+          _color != (widget.category?.color ?? CategoryColor.sage),
+      fields: [_nameController],
+      child: SingleChildScrollView(
       // Sheet sudah mengangkat diri setinggi keyboard (`showAppSheet`), jadi di
       // sini cukup padding konten.
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
@@ -430,6 +442,7 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
             onPressed: _canSave ? _submit : null,
           ),
         ],
+      ),
       ),
     );
   }

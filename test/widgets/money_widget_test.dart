@@ -158,14 +158,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(MoneyEntryScreen), findsNothing);
 
-    for (var i = 0; i < 30; i++) {
+    for (var i = 0; i < 60; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byType(MoneyEntryScreen), findsOneWidget);
     expect(find.text('Isi nominal'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 25; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byType(MoneyEntryScreen), findsNothing);

@@ -1380,6 +1380,50 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startDate = GeneratedColumn<DateTime>(
+    'start_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endDateMeta = const VerificationMeta(
+    'endDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endDate = GeneratedColumn<DateTime>(
+    'end_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _skippedDatesMeta = const VerificationMeta(
+    'skippedDates',
+  );
+  @override
+  late final GeneratedColumn<String> skippedDates = GeneratedColumn<String>(
+    'skipped_dates',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pastSchedulesMeta = const VerificationMeta(
+    'pastSchedules',
+  );
+  @override
+  late final GeneratedColumn<String> pastSchedules = GeneratedColumn<String>(
+    'past_schedules',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1395,6 +1439,10 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     customInterval,
     customDayOfMonth,
     customFrequencyType,
+    startDate,
+    endDate,
+    skippedDates,
+    pastSchedules,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1500,6 +1548,36 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
         ),
       );
     }
+    if (data.containsKey('start_date')) {
+      context.handle(
+        _startDateMeta,
+        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
+      );
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(
+        _endDateMeta,
+        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
+    }
+    if (data.containsKey('skipped_dates')) {
+      context.handle(
+        _skippedDatesMeta,
+        skippedDates.isAcceptableOrUnknown(
+          data['skipped_dates']!,
+          _skippedDatesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('past_schedules')) {
+      context.handle(
+        _pastSchedulesMeta,
+        pastSchedules.isAcceptableOrUnknown(
+          data['past_schedules']!,
+          _pastSchedulesMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1563,6 +1641,22 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
         DriftSqlType.int,
         data['${effectivePrefix}custom_frequency_type'],
       ),
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start_date'],
+      ),
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}end_date'],
+      ),
+      skippedDates: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skipped_dates'],
+      ),
+      pastSchedules: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}past_schedules'],
+      ),
     );
   }
 
@@ -1589,6 +1683,18 @@ class Habit extends DataClass implements Insertable<Habit> {
   final int? customInterval;
   final int? customDayOfMonth;
   final int? customFrequencyType;
+
+  /// First day of the current schedule. Null means the day it was made.
+  final DateTime? startDate;
+
+  /// First day the habit no longer happens.
+  final DateTime? endDate;
+
+  /// Single days taken out, written by `addSkippedDate`.
+  final String? skippedDates;
+
+  /// Schedules before the current one, written by `HabitScheduleChange`.
+  final String? pastSchedules;
   const Habit({
     required this.id,
     required this.name,
@@ -1603,6 +1709,10 @@ class Habit extends DataClass implements Insertable<Habit> {
     this.customInterval,
     this.customDayOfMonth,
     this.customFrequencyType,
+    this.startDate,
+    this.endDate,
+    this.skippedDates,
+    this.pastSchedules,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1638,6 +1748,18 @@ class Habit extends DataClass implements Insertable<Habit> {
     if (!nullToAbsent || customFrequencyType != null) {
       map['custom_frequency_type'] = Variable<int>(customFrequencyType);
     }
+    if (!nullToAbsent || startDate != null) {
+      map['start_date'] = Variable<DateTime>(startDate);
+    }
+    if (!nullToAbsent || endDate != null) {
+      map['end_date'] = Variable<DateTime>(endDate);
+    }
+    if (!nullToAbsent || skippedDates != null) {
+      map['skipped_dates'] = Variable<String>(skippedDates);
+    }
+    if (!nullToAbsent || pastSchedules != null) {
+      map['past_schedules'] = Variable<String>(pastSchedules);
+    }
     return map;
   }
 
@@ -1670,6 +1792,18 @@ class Habit extends DataClass implements Insertable<Habit> {
       customFrequencyType: customFrequencyType == null && nullToAbsent
           ? const Value.absent()
           : Value(customFrequencyType),
+      startDate: startDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startDate),
+      endDate: endDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endDate),
+      skippedDates: skippedDates == null && nullToAbsent
+          ? const Value.absent()
+          : Value(skippedDates),
+      pastSchedules: pastSchedules == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pastSchedules),
     );
   }
 
@@ -1696,6 +1830,10 @@ class Habit extends DataClass implements Insertable<Habit> {
       customFrequencyType: serializer.fromJson<int?>(
         json['customFrequencyType'],
       ),
+      startDate: serializer.fromJson<DateTime?>(json['startDate']),
+      endDate: serializer.fromJson<DateTime?>(json['endDate']),
+      skippedDates: serializer.fromJson<String?>(json['skippedDates']),
+      pastSchedules: serializer.fromJson<String?>(json['pastSchedules']),
     );
   }
   @override
@@ -1717,6 +1855,10 @@ class Habit extends DataClass implements Insertable<Habit> {
       'customInterval': serializer.toJson<int?>(customInterval),
       'customDayOfMonth': serializer.toJson<int?>(customDayOfMonth),
       'customFrequencyType': serializer.toJson<int?>(customFrequencyType),
+      'startDate': serializer.toJson<DateTime?>(startDate),
+      'endDate': serializer.toJson<DateTime?>(endDate),
+      'skippedDates': serializer.toJson<String?>(skippedDates),
+      'pastSchedules': serializer.toJson<String?>(pastSchedules),
     };
   }
 
@@ -1734,6 +1876,10 @@ class Habit extends DataClass implements Insertable<Habit> {
     Value<int?> customInterval = const Value.absent(),
     Value<int?> customDayOfMonth = const Value.absent(),
     Value<int?> customFrequencyType = const Value.absent(),
+    Value<DateTime?> startDate = const Value.absent(),
+    Value<DateTime?> endDate = const Value.absent(),
+    Value<String?> skippedDates = const Value.absent(),
+    Value<String?> pastSchedules = const Value.absent(),
   }) => Habit(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1760,6 +1906,12 @@ class Habit extends DataClass implements Insertable<Habit> {
     customFrequencyType: customFrequencyType.present
         ? customFrequencyType.value
         : this.customFrequencyType,
+    startDate: startDate.present ? startDate.value : this.startDate,
+    endDate: endDate.present ? endDate.value : this.endDate,
+    skippedDates: skippedDates.present ? skippedDates.value : this.skippedDates,
+    pastSchedules: pastSchedules.present
+        ? pastSchedules.value
+        : this.pastSchedules,
   );
   Habit copyWithCompanion(HabitsCompanion data) {
     return Habit(
@@ -1792,6 +1944,14 @@ class Habit extends DataClass implements Insertable<Habit> {
       customFrequencyType: data.customFrequencyType.present
           ? data.customFrequencyType.value
           : this.customFrequencyType,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      skippedDates: data.skippedDates.present
+          ? data.skippedDates.value
+          : this.skippedDates,
+      pastSchedules: data.pastSchedules.present
+          ? data.pastSchedules.value
+          : this.pastSchedules,
     );
   }
 
@@ -1810,7 +1970,11 @@ class Habit extends DataClass implements Insertable<Habit> {
           ..write('customDaysOfWeek: $customDaysOfWeek, ')
           ..write('customInterval: $customInterval, ')
           ..write('customDayOfMonth: $customDayOfMonth, ')
-          ..write('customFrequencyType: $customFrequencyType')
+          ..write('customFrequencyType: $customFrequencyType, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('skippedDates: $skippedDates, ')
+          ..write('pastSchedules: $pastSchedules')
           ..write(')'))
         .toString();
   }
@@ -1830,6 +1994,10 @@ class Habit extends DataClass implements Insertable<Habit> {
     customInterval,
     customDayOfMonth,
     customFrequencyType,
+    startDate,
+    endDate,
+    skippedDates,
+    pastSchedules,
   );
   @override
   bool operator ==(Object other) =>
@@ -1847,7 +2015,11 @@ class Habit extends DataClass implements Insertable<Habit> {
           other.customDaysOfWeek == this.customDaysOfWeek &&
           other.customInterval == this.customInterval &&
           other.customDayOfMonth == this.customDayOfMonth &&
-          other.customFrequencyType == this.customFrequencyType);
+          other.customFrequencyType == this.customFrequencyType &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate &&
+          other.skippedDates == this.skippedDates &&
+          other.pastSchedules == this.pastSchedules);
 }
 
 class HabitsCompanion extends UpdateCompanion<Habit> {
@@ -1864,6 +2036,10 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
   final Value<int?> customInterval;
   final Value<int?> customDayOfMonth;
   final Value<int?> customFrequencyType;
+  final Value<DateTime?> startDate;
+  final Value<DateTime?> endDate;
+  final Value<String?> skippedDates;
+  final Value<String?> pastSchedules;
   const HabitsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -1878,6 +2054,10 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     this.customInterval = const Value.absent(),
     this.customDayOfMonth = const Value.absent(),
     this.customFrequencyType = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.skippedDates = const Value.absent(),
+    this.pastSchedules = const Value.absent(),
   });
   HabitsCompanion.insert({
     this.id = const Value.absent(),
@@ -1893,6 +2073,10 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     this.customInterval = const Value.absent(),
     this.customDayOfMonth = const Value.absent(),
     this.customFrequencyType = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.skippedDates = const Value.absent(),
+    this.pastSchedules = const Value.absent(),
   }) : name = Value(name),
        frequency = Value(frequency);
   static Insertable<Habit> custom({
@@ -1909,6 +2093,10 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Expression<int>? customInterval,
     Expression<int>? customDayOfMonth,
     Expression<int>? customFrequencyType,
+    Expression<DateTime>? startDate,
+    Expression<DateTime>? endDate,
+    Expression<String>? skippedDates,
+    Expression<String>? pastSchedules,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1925,6 +2113,10 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       if (customDayOfMonth != null) 'custom_day_of_month': customDayOfMonth,
       if (customFrequencyType != null)
         'custom_frequency_type': customFrequencyType,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (skippedDates != null) 'skipped_dates': skippedDates,
+      if (pastSchedules != null) 'past_schedules': pastSchedules,
     });
   }
 
@@ -1942,6 +2134,10 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Value<int?>? customInterval,
     Value<int?>? customDayOfMonth,
     Value<int?>? customFrequencyType,
+    Value<DateTime?>? startDate,
+    Value<DateTime?>? endDate,
+    Value<String?>? skippedDates,
+    Value<String?>? pastSchedules,
   }) {
     return HabitsCompanion(
       id: id ?? this.id,
@@ -1957,6 +2153,10 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       customInterval: customInterval ?? this.customInterval,
       customDayOfMonth: customDayOfMonth ?? this.customDayOfMonth,
       customFrequencyType: customFrequencyType ?? this.customFrequencyType,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      skippedDates: skippedDates ?? this.skippedDates,
+      pastSchedules: pastSchedules ?? this.pastSchedules,
     );
   }
 
@@ -2004,6 +2204,18 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     if (customFrequencyType.present) {
       map['custom_frequency_type'] = Variable<int>(customFrequencyType.value);
     }
+    if (startDate.present) {
+      map['start_date'] = Variable<DateTime>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<DateTime>(endDate.value);
+    }
+    if (skippedDates.present) {
+      map['skipped_dates'] = Variable<String>(skippedDates.value);
+    }
+    if (pastSchedules.present) {
+      map['past_schedules'] = Variable<String>(pastSchedules.value);
+    }
     return map;
   }
 
@@ -2022,7 +2234,11 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
           ..write('customDaysOfWeek: $customDaysOfWeek, ')
           ..write('customInterval: $customInterval, ')
           ..write('customDayOfMonth: $customDayOfMonth, ')
-          ..write('customFrequencyType: $customFrequencyType')
+          ..write('customFrequencyType: $customFrequencyType, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('skippedDates: $skippedDates, ')
+          ..write('pastSchedules: $pastSchedules')
           ..write(')'))
         .toString();
   }
@@ -3877,6 +4093,28 @@ class $AppSettingsTable extends AppSettings
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _focusSessionMeta = const VerificationMeta(
+    'focusSession',
+  );
+  @override
+  late final GeneratedColumn<String> focusSession = GeneratedColumn<String>(
+    'focus_session',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _focusPresetsMeta = const VerificationMeta(
+    'focusPresets',
+  );
+  @override
+  late final GeneratedColumn<String> focusPresets = GeneratedColumn<String>(
+    'focus_presets',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3890,6 +4128,8 @@ class $AppSettingsTable extends AppSettings
     checkUpdates,
     skippedUpdateVersion,
     backupRemindAt,
+    focusSession,
+    focusPresets,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3978,6 +4218,24 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('focus_session')) {
+      context.handle(
+        _focusSessionMeta,
+        focusSession.isAcceptableOrUnknown(
+          data['focus_session']!,
+          _focusSessionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('focus_presets')) {
+      context.handle(
+        _focusPresetsMeta,
+        focusPresets.isAcceptableOrUnknown(
+          data['focus_presets']!,
+          _focusPresetsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4035,6 +4293,14 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.dateTime,
         data['${effectivePrefix}backup_remind_at'],
       ),
+      focusSession: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}focus_session'],
+      ),
+      focusPresets: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}focus_presets'],
+      ),
     );
   }
 
@@ -4063,6 +4329,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
 
   /// When to next suggest a backup. Null means 30 days after joining.
   final DateTime? backupRemindAt;
+
+  /// The focus session in progress, so it survives the app being closed.
+  final String? focusSession;
+
+  /// Focus lengths the user changed, in minutes, separated by commas.
+  final String? focusPresets;
   const AppSetting({
     required this.id,
     required this.themeMode,
@@ -4075,6 +4347,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     required this.checkUpdates,
     this.skippedUpdateVersion,
     this.backupRemindAt,
+    this.focusSession,
+    this.focusPresets,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4102,6 +4376,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     if (!nullToAbsent || backupRemindAt != null) {
       map['backup_remind_at'] = Variable<DateTime>(backupRemindAt);
     }
+    if (!nullToAbsent || focusSession != null) {
+      map['focus_session'] = Variable<String>(focusSession);
+    }
+    if (!nullToAbsent || focusPresets != null) {
+      map['focus_presets'] = Variable<String>(focusPresets);
+    }
     return map;
   }
 
@@ -4122,6 +4402,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       backupRemindAt: backupRemindAt == null && nullToAbsent
           ? const Value.absent()
           : Value(backupRemindAt),
+      focusSession: focusSession == null && nullToAbsent
+          ? const Value.absent()
+          : Value(focusSession),
+      focusPresets: focusPresets == null && nullToAbsent
+          ? const Value.absent()
+          : Value(focusPresets),
     );
   }
 
@@ -4150,6 +4436,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
         json['skippedUpdateVersion'],
       ),
       backupRemindAt: serializer.fromJson<DateTime?>(json['backupRemindAt']),
+      focusSession: serializer.fromJson<String?>(json['focusSession']),
+      focusPresets: serializer.fromJson<String?>(json['focusPresets']),
     );
   }
   @override
@@ -4171,6 +4459,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'checkUpdates': serializer.toJson<bool>(checkUpdates),
       'skippedUpdateVersion': serializer.toJson<String?>(skippedUpdateVersion),
       'backupRemindAt': serializer.toJson<DateTime?>(backupRemindAt),
+      'focusSession': serializer.toJson<String?>(focusSession),
+      'focusPresets': serializer.toJson<String?>(focusPresets),
     };
   }
 
@@ -4186,6 +4476,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     bool? checkUpdates,
     Value<String?> skippedUpdateVersion = const Value.absent(),
     Value<DateTime?> backupRemindAt = const Value.absent(),
+    Value<String?> focusSession = const Value.absent(),
+    Value<String?> focusPresets = const Value.absent(),
   }) => AppSetting(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -4202,6 +4494,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     backupRemindAt: backupRemindAt.present
         ? backupRemindAt.value
         : this.backupRemindAt,
+    focusSession: focusSession.present ? focusSession.value : this.focusSession,
+    focusPresets: focusPresets.present ? focusPresets.value : this.focusPresets,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
@@ -4232,6 +4526,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       backupRemindAt: data.backupRemindAt.present
           ? data.backupRemindAt.value
           : this.backupRemindAt,
+      focusSession: data.focusSession.present
+          ? data.focusSession.value
+          : this.focusSession,
+      focusPresets: data.focusPresets.present
+          ? data.focusPresets.value
+          : this.focusPresets,
     );
   }
 
@@ -4248,7 +4548,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ..write('notifyFocusSession: $notifyFocusSession, ')
           ..write('checkUpdates: $checkUpdates, ')
           ..write('skippedUpdateVersion: $skippedUpdateVersion, ')
-          ..write('backupRemindAt: $backupRemindAt')
+          ..write('backupRemindAt: $backupRemindAt, ')
+          ..write('focusSession: $focusSession, ')
+          ..write('focusPresets: $focusPresets')
           ..write(')'))
         .toString();
   }
@@ -4266,6 +4568,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     checkUpdates,
     skippedUpdateVersion,
     backupRemindAt,
+    focusSession,
+    focusPresets,
   );
   @override
   bool operator ==(Object other) =>
@@ -4281,7 +4585,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           other.notifyFocusSession == this.notifyFocusSession &&
           other.checkUpdates == this.checkUpdates &&
           other.skippedUpdateVersion == this.skippedUpdateVersion &&
-          other.backupRemindAt == this.backupRemindAt);
+          other.backupRemindAt == this.backupRemindAt &&
+          other.focusSession == this.focusSession &&
+          other.focusPresets == this.focusPresets);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
@@ -4296,6 +4602,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<bool> checkUpdates;
   final Value<String?> skippedUpdateVersion;
   final Value<DateTime?> backupRemindAt;
+  final Value<String?> focusSession;
+  final Value<String?> focusPresets;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -4308,6 +4616,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.checkUpdates = const Value.absent(),
     this.skippedUpdateVersion = const Value.absent(),
     this.backupRemindAt = const Value.absent(),
+    this.focusSession = const Value.absent(),
+    this.focusPresets = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -4321,6 +4631,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.checkUpdates = const Value.absent(),
     this.skippedUpdateVersion = const Value.absent(),
     this.backupRemindAt = const Value.absent(),
+    this.focusSession = const Value.absent(),
+    this.focusPresets = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
     Expression<int>? id,
@@ -4334,6 +4646,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<bool>? checkUpdates,
     Expression<String>? skippedUpdateVersion,
     Expression<DateTime>? backupRemindAt,
+    Expression<String>? focusSession,
+    Expression<String>? focusPresets,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4350,6 +4664,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       if (skippedUpdateVersion != null)
         'skipped_update_version': skippedUpdateVersion,
       if (backupRemindAt != null) 'backup_remind_at': backupRemindAt,
+      if (focusSession != null) 'focus_session': focusSession,
+      if (focusPresets != null) 'focus_presets': focusPresets,
     });
   }
 
@@ -4365,6 +4681,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<bool>? checkUpdates,
     Value<String?>? skippedUpdateVersion,
     Value<DateTime?>? backupRemindAt,
+    Value<String?>? focusSession,
+    Value<String?>? focusPresets,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -4378,6 +4696,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       checkUpdates: checkUpdates ?? this.checkUpdates,
       skippedUpdateVersion: skippedUpdateVersion ?? this.skippedUpdateVersion,
       backupRemindAt: backupRemindAt ?? this.backupRemindAt,
+      focusSession: focusSession ?? this.focusSession,
+      focusPresets: focusPresets ?? this.focusPresets,
     );
   }
 
@@ -4423,6 +4743,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (backupRemindAt.present) {
       map['backup_remind_at'] = Variable<DateTime>(backupRemindAt.value);
     }
+    if (focusSession.present) {
+      map['focus_session'] = Variable<String>(focusSession.value);
+    }
+    if (focusPresets.present) {
+      map['focus_presets'] = Variable<String>(focusPresets.value);
+    }
     return map;
   }
 
@@ -4439,7 +4765,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           ..write('notifyFocusSession: $notifyFocusSession, ')
           ..write('checkUpdates: $checkUpdates, ')
           ..write('skippedUpdateVersion: $skippedUpdateVersion, ')
-          ..write('backupRemindAt: $backupRemindAt')
+          ..write('backupRemindAt: $backupRemindAt, ')
+          ..write('focusSession: $focusSession, ')
+          ..write('focusPresets: $focusPresets')
           ..write(')'))
         .toString();
   }
@@ -7426,6 +7754,10 @@ typedef $$HabitsTableCreateCompanionBuilder =
       Value<int?> customInterval,
       Value<int?> customDayOfMonth,
       Value<int?> customFrequencyType,
+      Value<DateTime?> startDate,
+      Value<DateTime?> endDate,
+      Value<String?> skippedDates,
+      Value<String?> pastSchedules,
     });
 typedef $$HabitsTableUpdateCompanionBuilder =
     HabitsCompanion Function({
@@ -7442,6 +7774,10 @@ typedef $$HabitsTableUpdateCompanionBuilder =
       Value<int?> customInterval,
       Value<int?> customDayOfMonth,
       Value<int?> customFrequencyType,
+      Value<DateTime?> startDate,
+      Value<DateTime?> endDate,
+      Value<String?> skippedDates,
+      Value<String?> pastSchedules,
     });
 
 final class $$HabitsTableReferences
@@ -7569,6 +7905,26 @@ class $$HabitsTableFilterComposer
 
   ColumnFilters<int> get customFrequencyType => $composableBuilder(
     column: $table.customFrequencyType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get skippedDates => $composableBuilder(
+    column: $table.skippedDates,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pastSchedules => $composableBuilder(
+    column: $table.pastSchedules,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7715,6 +8071,26 @@ class $$HabitsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get skippedDates => $composableBuilder(
+    column: $table.skippedDates,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pastSchedules => $composableBuilder(
+    column: $table.pastSchedules,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7795,6 +8171,22 @@ class $$HabitsTableAnnotationComposer
 
   GeneratedColumn<int> get customFrequencyType => $composableBuilder(
     column: $table.customFrequencyType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  GeneratedColumn<String> get skippedDates => $composableBuilder(
+    column: $table.skippedDates,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pastSchedules => $composableBuilder(
+    column: $table.pastSchedules,
     builder: (column) => column,
   );
 
@@ -7917,6 +8309,10 @@ class $$HabitsTableTableManager
                 Value<int?> customInterval = const Value.absent(),
                 Value<int?> customDayOfMonth = const Value.absent(),
                 Value<int?> customFrequencyType = const Value.absent(),
+                Value<DateTime?> startDate = const Value.absent(),
+                Value<DateTime?> endDate = const Value.absent(),
+                Value<String?> skippedDates = const Value.absent(),
+                Value<String?> pastSchedules = const Value.absent(),
               }) => HabitsCompanion(
                 id: id,
                 name: name,
@@ -7931,6 +8327,10 @@ class $$HabitsTableTableManager
                 customInterval: customInterval,
                 customDayOfMonth: customDayOfMonth,
                 customFrequencyType: customFrequencyType,
+                startDate: startDate,
+                endDate: endDate,
+                skippedDates: skippedDates,
+                pastSchedules: pastSchedules,
               ),
           createCompanionCallback:
               ({
@@ -7947,6 +8347,10 @@ class $$HabitsTableTableManager
                 Value<int?> customInterval = const Value.absent(),
                 Value<int?> customDayOfMonth = const Value.absent(),
                 Value<int?> customFrequencyType = const Value.absent(),
+                Value<DateTime?> startDate = const Value.absent(),
+                Value<DateTime?> endDate = const Value.absent(),
+                Value<String?> skippedDates = const Value.absent(),
+                Value<String?> pastSchedules = const Value.absent(),
               }) => HabitsCompanion.insert(
                 id: id,
                 name: name,
@@ -7961,6 +8365,10 @@ class $$HabitsTableTableManager
                 customInterval: customInterval,
                 customDayOfMonth: customDayOfMonth,
                 customFrequencyType: customFrequencyType,
+                startDate: startDate,
+                endDate: endDate,
+                skippedDates: skippedDates,
+                pastSchedules: pastSchedules,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -9171,6 +9579,8 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<bool> checkUpdates,
       Value<String?> skippedUpdateVersion,
       Value<DateTime?> backupRemindAt,
+      Value<String?> focusSession,
+      Value<String?> focusPresets,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -9185,6 +9595,8 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<bool> checkUpdates,
       Value<String?> skippedUpdateVersion,
       Value<DateTime?> backupRemindAt,
+      Value<String?> focusSession,
+      Value<String?> focusPresets,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -9252,6 +9664,16 @@ class $$AppSettingsTableFilterComposer
     column: $table.backupRemindAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get focusSession => $composableBuilder(
+    column: $table.focusSession,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get focusPresets => $composableBuilder(
+    column: $table.focusPresets,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AppSettingsTableOrderingComposer
@@ -9317,6 +9739,16 @@ class $$AppSettingsTableOrderingComposer
     column: $table.backupRemindAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get focusSession => $composableBuilder(
+    column: $table.focusSession,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get focusPresets => $composableBuilder(
+    column: $table.focusPresets,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -9376,6 +9808,16 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.backupRemindAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get focusSession => $composableBuilder(
+    column: $table.focusSession,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get focusPresets => $composableBuilder(
+    column: $table.focusPresets,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -9420,6 +9862,8 @@ class $$AppSettingsTableTableManager
                 Value<bool> checkUpdates = const Value.absent(),
                 Value<String?> skippedUpdateVersion = const Value.absent(),
                 Value<DateTime?> backupRemindAt = const Value.absent(),
+                Value<String?> focusSession = const Value.absent(),
+                Value<String?> focusPresets = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -9432,6 +9876,8 @@ class $$AppSettingsTableTableManager
                 checkUpdates: checkUpdates,
                 skippedUpdateVersion: skippedUpdateVersion,
                 backupRemindAt: backupRemindAt,
+                focusSession: focusSession,
+                focusPresets: focusPresets,
               ),
           createCompanionCallback:
               ({
@@ -9446,6 +9892,8 @@ class $$AppSettingsTableTableManager
                 Value<bool> checkUpdates = const Value.absent(),
                 Value<String?> skippedUpdateVersion = const Value.absent(),
                 Value<DateTime?> backupRemindAt = const Value.absent(),
+                Value<String?> focusSession = const Value.absent(),
+                Value<String?> focusPresets = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -9458,6 +9906,8 @@ class $$AppSettingsTableTableManager
                 checkUpdates: checkUpdates,
                 skippedUpdateVersion: skippedUpdateVersion,
                 backupRemindAt: backupRemindAt,
+                focusSession: focusSession,
+                focusPresets: focusPresets,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

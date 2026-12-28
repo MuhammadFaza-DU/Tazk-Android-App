@@ -56,6 +56,10 @@ class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: c.canvas,
       textTheme: AppTypography.textTheme(c.ink),
+      // `TouchSurface` answers every tap. A ripple would be a second effect on
+      // top of it, and it turned the green buttons grey.
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: c.ink.withValues(alpha: .06),
       fontFamily: AppTypography.bodyFont,
       appBarTheme: AppBarTheme(
         backgroundColor: c.canvas,

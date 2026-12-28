@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/app_page_route.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/exact_alarm_permission_provider.dart';
@@ -26,8 +27,6 @@ class SplashScreen extends ConsumerStatefulWidget {
 }
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
-  static const _transitionDuration = Duration(milliseconds: 450);
-
   /// Batas splash: navigasi tidak pernah menunggu lebih lama dari ini.
   static const _maxSplashDuration = Duration(milliseconds: 1200);
 
@@ -70,21 +69,38 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final notifications = ref.read(notificationServiceProvider);
     final maintenance = ref.read(dailyMaintenanceServiceProvider);
 
-    await notifications.initialize();
-    final granted = await notifications.requestPermission();
-    // PRD "Error States": surface a denied permission via the Home banner and
-    // the passive Settings indicator instead of failing silently.
-    ref
-        .read(notificationPermissionProvider.notifier)
-        .applyRequestResult(granted);
-    // Exact alarm status drives its own banner; surface revocation early.
-    ref.read(exactAlarmProvider.notifier).check();
-    await maintenance.runDailyRollover();
-    final profile = await gamification.ensureProfile();
+    // None of these may keep the user on the splash. A failed step is logged,
+    // and the screens show their own error with a retry.
+    await _attempt('notifications', () async {
+      await notifications.initialize();
+      final granted = await notifications.requestPermission();
+      // PRD "Error States": surface a denied permission via the Home banner
+      // and the passive Settings indicator instead of failing silently.
+      if (!mounted) return;
+      ref
+          .read(notificationPermissionProvider.notifier)
+          .applyRequestResult(granted);
+      // Exact alarm status drives its own banner; surface revocation early.
+      ref.read(exactAlarmProvider.notifier).check();
+    });
+    await _attempt('daily rollover', maintenance.runDailyRollover);
+    var isNew = false;
+    await _attempt('profile', () async {
+      isNew = (await gamification.ensureProfile()).name.trim().isEmpty;
+    });
 
-    return profile.name.trim().isEmpty
-        ? const OnboardingScreen()
-        : const AppShell();
+    return isNew ? const OnboardingScreen() : const AppShell();
+  }
+
+  static Future<void> _attempt(
+    String step,
+    Future<void> Function() run,
+  ) async {
+    try {
+      await run();
+    } catch (error) {
+      debugPrint('SplashScreen: $step failed: $error');
+    }
   }
 
   Future<void> _navigateNext() async {
@@ -94,13 +110,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     final nextScreen = await _nextScreenFuture;
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        transitionDuration: _transitionDuration,
-        pageBuilder: (_, _, _) => nextScreen,
-        transitionsBuilder: (_, animation, _, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-      ),
+      AppPageRoute<void>(builder: (_) => nextScreen, fades: true),
     );
   }
 

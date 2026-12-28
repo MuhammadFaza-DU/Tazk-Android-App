@@ -22,7 +22,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(CompletionCheckbox));
     // One frame + microtask flush. With the old 380ms delay, `called` is
     // still 0 here; with the fix it is 1.
     await tester.pump();
@@ -49,13 +49,13 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(CompletionCheckbox));
     await tester.pump();
 
     expect(called, 1);
   });
 
-  testWidgets('reduced motion completes instantly without confetti', (
+  testWidgets('reduced motion completes instantly without a sprout', (
     tester,
   ) async {
     var called = 0;
@@ -76,14 +76,14 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(CompletionCheckbox));
     await tester.pump();
 
     expect(called, 1);
-    expect(find.byKey(const Key('micro_confetti')), findsNothing);
+    expect(find.byKey(const Key('completion_sprout')), findsNothing);
   });
 
-  testWidgets('show confetti burst once on complete (normal motion)', (
+  testWidgets('a sprout grows once on complete', (
     tester,
   ) async {
     var called = 0;
@@ -101,14 +101,14 @@ void main() {
       ),
     );
 
-    await tester.tap(find.byType(Checkbox));
+    await tester.tap(find.byType(CompletionCheckbox));
     await tester.pump();
 
     expect(called, 1);
-    expect(find.byKey(const Key('micro_confetti')), findsOneWidget);
+    expect(find.byKey(const Key('completion_sprout')), findsOneWidget);
 
-    // Burst clears at 380ms; no timer should remain afterwards.
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const Key('micro_confetti')), findsNothing);
+    // It fades out by itself.
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('completion_sprout')), findsNothing);
   });
 }

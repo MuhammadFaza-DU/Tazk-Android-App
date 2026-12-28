@@ -5,6 +5,7 @@ import '../../data/database/database.dart';
 import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/category_providers.dart';
+import '../motion/touch_surface.dart';
 import '../theme/app_colors.dart';
 import '../theme/category_palette.dart';
 
@@ -133,44 +134,47 @@ class _CategoryChoiceChip extends StatelessWidget {
     final theme = Theme.of(context);
     final dotColor = this.dotColor;
 
-    return ChoiceChip(
-      key: chipKey,
-      selected: selected,
-      onSelected: (_) => onTap(),
-      // Centang bawaan menggeser label setiap kali memilih; status terpilih
-      // sudah dibawa garis aksen + isian `primaryContainer`.
-      showCheckmark: false,
-      // Target sentuh 48dp (`DESIGN.md` Layout) walau chip visualnya lebih tipis.
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-      selectedColor: colors.primaryContainer,
-      backgroundColor: colors.surface,
-      side: BorderSide(
-        color: selected ? accent : colors.border,
-        width: selected ? 1.5 : 1,
-      ),
-      shape: const StadiumBorder(), // rounded.pill
-      labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-      labelStyle: theme.textTheme.labelLarge?.copyWith(
-        color: selected ? colors.ink : colors.inkMuted,
-      ),
-      label: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (dotColor != null) ...[
-            CategoryColorDot(color: dotColor, size: CategoryPicker.dotSize),
-            const SizedBox(width: 6),
-          ],
-          // `Flexible` + ellipsis: nama kategori panjang memendek di dalam chip
-          // selebar layar, bukan meluber keluar `Wrap`.
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              softWrap: false,
+    return TouchSurface(
+      radius: 999,
+      child: ChoiceChip(
+        key: chipKey,
+        selected: selected,
+        onSelected: (_) => onTap(),
+        // Centang bawaan menggeser label setiap kali memilih; status terpilih
+        // sudah dibawa garis aksen + isian `primaryContainer`.
+        showCheckmark: false,
+        // Target sentuh 48dp (`DESIGN.md` Layout) walau chip visualnya lebih tipis.
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        selectedColor: colors.primaryContainer,
+        backgroundColor: colors.surface,
+        side: BorderSide(
+          color: selected ? accent : colors.border,
+          width: selected ? 1.5 : 1,
+        ),
+        shape: const StadiumBorder(), // rounded.pill
+        labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+        labelStyle: theme.textTheme.labelLarge?.copyWith(
+          color: selected ? colors.ink : colors.inkMuted,
+        ),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (dotColor != null) ...[
+              CategoryColorDot(color: dotColor, size: CategoryPicker.dotSize),
+              const SizedBox(width: 6),
+            ],
+            // `Flexible` + ellipsis: nama kategori panjang memendek di dalam chip
+            // selebar layar, bukan meluber keluar `Wrap`.
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

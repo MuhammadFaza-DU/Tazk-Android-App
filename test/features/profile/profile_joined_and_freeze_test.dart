@@ -19,6 +19,17 @@ void main() {
   final l10n = lookupAppLocalizations(const Locale('id'));
 
   group('joinedLabel', () {
+    test('mulai dua tahun memakai tahun', () {
+      expect(
+        joinedLabel(DateTime(2019, 2, 3), DateTime(2026, 12, 28), l10n),
+        'Bergabung 7 tahun lalu',
+      );
+      expect(
+        joinedLabel(DateTime(2025, 1, 3), DateTime(2026, 12, 28), l10n),
+        'Bergabung 23 bulan lalu',
+      );
+    });
+
     test('bulan yang sama → "Bergabung bulan ini"', () {
       expect(
         joinedLabel(DateTime(2026, 1, 1), DateTime(2026, 1, 31), l10n),
@@ -130,12 +141,12 @@ void main() {
       addTearDown(db.close);
 
       await insertProfile(db, createdAt: DateTime(2026, 1, 1));
-      await insertStreak(db, freezeCount: 2, freezeProgressDays: 4);
+      await insertStreak(db, freezeCount: 2, freezeProgressDays: 1);
 
       await pumpScreen(tester, db, now: DateTime(2026, 3, 1));
 
       expect(find.text('2 freeze tersedia'), findsOneWidget);
-      expect(find.text('4 hari menuju freeze berikutnya'), findsOneWidget);
+      expect(find.text('2 hari menuju freeze berikutnya'), findsOneWidget);
 
       await disposeScreen(tester);
     });
@@ -153,7 +164,7 @@ void main() {
 
       expect(find.text('2 freeze tersedia'), findsNothing);
       expect(find.text('0 freeze tersedia'), findsNothing);
-      expect(find.text('4 hari menuju freeze berikutnya'), findsNothing);
+      expect(find.textContaining('menuju freeze berikutnya'), findsNothing);
 
       await disposeScreen(tester);
     });

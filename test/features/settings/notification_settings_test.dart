@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tazk/core/widgets/app_switch.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/list_row.dart';
 import 'package:tazk/data/database/database.dart';
@@ -66,7 +67,7 @@ void main() {
 
   Finder focusSwitch() => find.descendant(
         of: find.widgetWithText(ListRow, 'Sesi fokus'),
-        matching: find.byType(Switch),
+        matching: find.byType(AppSwitch),
       );
 
   testWidgets('lima baris channel tampil berurutan sesuai board 21', (
@@ -135,7 +136,7 @@ void main() {
   testWidgets('toggle sesi fokus menyala secara default', (tester) async {
     await pumpScreen(tester);
 
-    expect(tester.widget<Switch>(focusSwitch()).value, isTrue);
+    expect(tester.widget<AppSwitch>(focusSwitch()).value, isTrue);
 
     await disposeScreen(tester);
   });
@@ -157,7 +158,7 @@ void main() {
       reason: 'channel lain tidak boleh ikut berubah',
     );
 
-    expect(tester.widget<Switch>(focusSwitch()).value, isFalse);
+    expect(tester.widget<AppSwitch>(focusSwitch()).value, isFalse);
 
     await disposeScreen(tester);
   });
@@ -176,7 +177,7 @@ void main() {
 
     final persisted = await SettingsRepository(db).ensureSettings();
     expect(persisted.notifyFocusSession, isTrue);
-    expect(tester.widget<Switch>(focusSwitch()).value, isTrue);
+    expect(tester.widget<AppSwitch>(focusSwitch()).value, isTrue);
 
     await disposeScreen(tester);
   });
@@ -197,11 +198,12 @@ void main() {
     var cancelled = 0;
     await pumpScreen(tester, extraOverrides: [
       pomodoroControllerProvider.overrideWith((ref) => PomodoroController(
-            scheduleCompletionNotification: (_, _, _) async {},
+            loadSession: () async => null,
+            saveSession: (_) async {},
+            finishSession: (session, _) async =>
+                (minutes: session.minutes, habitName: null, minutesLeft: 0),
+            scheduleCompletionNotification: (_) async {},
             cancelCompletionNotification: () async => cancelled++,
-            completeHabitToday: (_) async {},
-            logHabitProgress: (_, _) async {},
-            logFocusSession: (_, _) async {},
           )),
     ]);
 

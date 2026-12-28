@@ -6,7 +6,9 @@ import '../../core/theme/app_motion.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_page_route.dart';
 import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/pill_segmented.dart';
 import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/repository_providers.dart';
@@ -49,6 +51,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _pageController = PageController();
 
   int _page = 0;
+  bool _finishing = false;
 
   @override
   void dispose() {
@@ -57,15 +60,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
+  /// The first step already checked the name. Its form is gone by now: the page
+  /// view drops steps that are two pages away.
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-    await ref
-        .read(gamificationRepositoryProvider)
-        .updateName(_nameController.text.trim());
+    if (_finishing) return;
+    _finishing = true;
+    try {
+      await ref
+          .read(gamificationRepositoryProvider)
+          .updateName(_nameController.text.trim());
+    } catch (error) {
+      debugPrint('onboarding: saving the name failed: $error');
+      _finishing = false;
+      if (mounted) {
+        showAppSnackbar(context, AppLocalizations.of(context)!.saveFailed);
+      }
+      return;
+    }
     if (!mounted) return;
-    Navigator.of(
-      context,
-    ).pushReplacement(AppPageRoute(builder: (_) => const AppShell()));
+    Navigator.of(context)
+        .pushReplacement(AppPageRoute(builder: (_) => const AppShell()));
   }
 
   /// CTA per langkah: langkah 1 memvalidasi nama dulu, langkah terakhir
@@ -84,6 +98,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _goTo(int page) {
+    FocusScope.of(context).unfocus();
     _pageController.animateToPage(
       page,
       duration: context.motion(AppMotion.base),
@@ -106,97 +121,96 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _ => l10n.onboardingNext,
     };
 
-    return Scaffold(
-      body: SafeArea(
-        child: TweenAnimationBuilder<double>(
-          key: const Key('onboarding_entrance'),
-          tween: Tween<double>(begin: 0.0, end: 1.0),
-          duration: context.motion(AppMotion.base),
-          curve: AppMotion.easeStandard,
-          builder: (context, t, child) => Opacity(
-            opacity: t,
-            child: Transform.translate(
-              offset: Offset(0, 8 * (1 - t)),
-              child: child,
+    return PopScope(
+      canPop: _page == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _goTo(_page - 1);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: TweenAnimationBuilder<double>(
+            key: const Key('onboarding_entrance'),
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            duration: context.motion(AppMotion.base),
+            curve: AppMotion.easeStandard,
+            builder: (context, t, child) => Opacity(
+              opacity: t,
+              child: Transform.translate(
+                offset: Offset(0, 8 * (1 - t)),
+                child: child,
+              ),
             ),
-          ),
-          child: Column(
-            children: [
-              Expanded(
-                child: PageView(
-                  controller: _pageController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  onPageChanged: (page) => setState(() => _page = page),
-                  children: [
-                    _Step(
-                      title: l10n.onboardingWelcome,
-                      subtitle: l10n.onboardingAskName,
-                      content: _NameStep(
-                        formKey: _formKey,
-                        controller: _nameController,
-                        label: l10n.onboardingNameLabel,
-                        helper: l10n.onboardingNameHelper,
-                        emptyError: l10n.onboardingNameEmptyError,
+            child: Column(
+              children: [
+                Expanded(
+                  child: PageView(
+                    controller: _pageController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    onPageChanged: (page) => setState(() => _page = page),
+                    children: [
+                      _Step(
+                        title: l10n.onboardingWelcome,
+                        subtitle: l10n.onboardingAskName,
+                        content: _NameStep(
+                          formKey: _formKey,
+                          controller: _nameController,
+                          label: l10n.onboardingNameLabel,
+                          helper: l10n.onboardingNameHelper,
+                          emptyError: l10n.onboardingNameEmptyError,
+                        ),
                       ),
-                    ),
-                    _Step(
-                      title: l10n.onboardingPickTheme,
-                      subtitle: l10n.onboardingPickThemeHint,
-                      content: _SegmentedControl<AppThemeMode>(
-                        segments: [
-                          ButtonSegment(
-                            value: AppThemeMode.light,
-                            label: Text(l10n.themeLight),
-                          ),
-                          ButtonSegment(
-                            value: AppThemeMode.dark,
-                            label: Text(l10n.themeDark),
-                          ),
-                        ],
-                        value: themeMode,
-                        onChanged: repo.updateThemeMode,
+                      _Step(
+                        title: l10n.onboardingPickTheme,
+                        subtitle: l10n.onboardingPickThemeHint,
+                        content: PillSegmented<AppThemeMode>(
+                          strong: true,
+                          segments: [
+                            (AppThemeMode.light, l10n.themeLight),
+                            (AppThemeMode.dark, l10n.themeDark),
+                          ],
+                          value: themeMode,
+                          onChanged: repo.updateThemeMode,
+                        ),
                       ),
-                    ),
-                    _Step(
-                      title: l10n.onboardingPickLanguage,
-                      subtitle: l10n.onboardingPickLanguageHint,
-                      content: _SegmentedControl<AppLanguage>(
-                        segments: [
-                          ButtonSegment(
-                            value: AppLanguage.indonesian,
-                            label: Text(l10n.languageIndonesian),
-                          ),
-                          ButtonSegment(
-                            value: AppLanguage.english,
-                            label: Text(l10n.languageEnglish),
-                          ),
-                        ],
-                        value: language,
-                        onChanged: repo.updateLanguage,
+                      _Step(
+                        title: l10n.onboardingPickLanguage,
+                        subtitle: l10n.onboardingPickLanguageHint,
+                        content: PillSegmented<AppLanguage>(
+                          strong: true,
+                          segments: [
+                            (AppLanguage.indonesian, l10n.languageIndonesian),
+                            (AppLanguage.english, l10n.languageEnglish),
+                          ],
+                          value: language,
+                          onChanged: repo.updateLanguage,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                child: Column(
-                  children: [
-                    AppButton.primary(
-                      label: ctaLabel,
-                      onPressed: _onCta,
-                      expanded: true,
-                    ),
-                    const SizedBox(height: 10),
-                    _PageDots(
-                      count: _stepCount,
-                      index: _page,
-                      label: l10n.onboardingStepProgress(_page + 1, _stepCount),
-                    ),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: Column(
+                    children: [
+                      AppButton.primary(
+                        label: ctaLabel,
+                        onPressed: _onCta,
+                        expanded: true,
+                      ),
+                      const SizedBox(height: 10),
+                      _PageDots(
+                        count: _stepCount,
+                        index: _page,
+                        label: l10n.onboardingStepProgress(
+                          _page + 1,
+                          _stepCount,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -420,7 +434,7 @@ class _PageDots extends StatelessWidget {
           for (var i = 0; i < count; i++) ...[
             if (i > 0) const SizedBox(width: _gap),
             AnimatedContainer(
-              duration: context.motion(AppMotion.fast),
+              duration: context.motion(AppMotion.base),
               curve: AppMotion.easeStandard,
               width: i == index ? _activeWidth : _dotSize,
               height: _dotSize,
@@ -431,54 +445,6 @@ class _PageDots extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// Segmented control bertema (`segmented-control` token DESIGN: bg
-/// `surface-alt`, radius pill, padding `xs`). Segmen terpilih `primary` /
-/// `on-primary`, tak terpilih `inkMuted` di atas `surface-alt`; tinggi 48.
-class _SegmentedControl<T> extends StatelessWidget {
-  const _SegmentedControl({
-    required this.segments,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final List<ButtonSegment<T>> segments;
-  final T value;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(4), // spacing.xs
-      decoration: BoxDecoration(
-        color: colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(999), // rounded.pill
-      ),
-      child: SegmentedButton<T>(
-        expandedInsets: EdgeInsets.zero,
-        showSelectedIcon: false,
-        segments: segments,
-        selected: {value},
-        onSelectionChanged: (selection) => onChanged(selection.first),
-        style: SegmentedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          selectedBackgroundColor: colors.primary,
-          foregroundColor: colors.inkMuted,
-          selectedForegroundColor: colors.onPrimary,
-          side: BorderSide.none,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(999)),
-          ),
-          minimumSize: const Size(0, 48), // tap target
-          textStyle: theme.textTheme.labelLarge,
-        ),
       ),
     );
   }

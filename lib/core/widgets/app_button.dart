@@ -1,19 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../motion/swap_text.dart';
+import '../motion/touch_surface.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 
-enum _AppButtonVariant { primary, secondary, ghost, danger }
-
-/// Key tetap di `AnimatedScale` — dipakai test untuk mengunci nilai target.
-const Key _scaleKey = Key('app_button_scale');
+enum _AppButtonVariant { primary, secondary, ghost, danger, ghostDanger }
 
 /// Design system v2 button — tiga variant, radius `md` (14), min height 48
 /// (tap target). Tidak pakai gradient/shad lebih; aksen cuma lewat token.
 ///
-/// Press feedback: scale 0.97 selama tekan (`AppMotion.fast` 150ms,
-/// `easeStandard`). Transform-only — tidak memicu layout/paint ulang.
-class AppButton extends StatefulWidget {
+/// Respons tekannya dari [TouchSurface], sama dengan semua elemen lain.
+class AppButton extends StatelessWidget {
   const AppButton.primary({
     super.key,
     required this.label,
@@ -58,6 +56,17 @@ class AppButton extends StatefulWidget {
     this.labelStyle,
   }) : _variant = _AppButtonVariant.danger;
 
+  const AppButton.ghostDanger({
+    super.key,
+    required this.label,
+    this.icon,
+    this.onPressed,
+    this.expanded = false,
+    this.height,
+    this.padding,
+    this.labelStyle,
+  }) : _variant = _AppButtonVariant.ghostDanger;
+
   final String label;
   final IconData? icon;
   final VoidCallback? onPressed;
@@ -68,35 +77,23 @@ class AppButton extends StatefulWidget {
   final _AppButtonVariant _variant;
 
   @override
-  State<AppButton> createState() => _AppButtonState();
-}
-
-class _AppButtonState extends State<AppButton> {
-  bool _pressed = false;
-
-  void _setPressed(bool value) {
-    if (_pressed == value) return;
-    setState(() => _pressed = value);
-  }
-
-  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
-    final onPressed = widget.onPressed;
 
-    final (background, foreground) = switch (widget._variant) {
+    final (background, foreground) = switch (_variant) {
       _AppButtonVariant.primary => (colors.primary, colors.onPrimary),
       _AppButtonVariant.secondary => (colors.primaryContainer, colors.primary),
       _AppButtonVariant.ghost => (Colors.transparent, colors.primary),
       _AppButtonVariant.danger => (colors.danger, colors.onPrimary),
+      _AppButtonVariant.ghostDanger => (Colors.transparent, colors.danger),
     };
 
     const radius = BorderRadius.all(Radius.circular(14)); // rounded.md
 
     final content = Padding(
-      padding: widget.padding ??
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding:
+          padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Center(
         widthFactor: 1,
         heightFactor: 1,
@@ -104,57 +101,58 @@ class _AppButtonState extends State<AppButton> {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (widget.icon != null) ...[
-              Icon(widget.icon, size: 18, color: foreground),
+            if (icon != null) ...[
+              AnimatedSwitcher(
+                duration: context.motion(AppMotion.quick),
+                child: Icon(
+                  icon,
+                  key: ValueKey(icon),
+                  size: 18,
+                  color: foreground,
+                ),
+              ),
               const SizedBox(width: 8),
             ],
-            Text(
-              widget.label,
-              style: (widget.labelStyle ?? theme.textTheme.labelLarge)
-                  ?.copyWith(color: foreground),
+            Flexible(
+              child: SwapText(
+                label,
+                maxLines: null,
+                textAlign: TextAlign.center,
+                style: (labelStyle ?? theme.textTheme.labelLarge)?.copyWith(
+                  color: foreground,
+                ),
+              ),
             ),
           ],
         ),
       ),
     );
 
-    // Handler press hanya dipasang saat tombol aktif: `InkWell` menganggap
-    // dirinya enabled kalau `onTapDown`/`onTapUp` non-null (lihat
-    // `_primaryButtonEnabled`), jadi memasangnya pada tombol disabled akan
-    // memunculkan ripple/hover — mengubah perilaku disabled.
     final enabled = onPressed != null;
-
     final button = Material(
       color: background,
       shape: const RoundedRectangleBorder(borderRadius: radius),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onPressed,
-        onTapDown: enabled ? (_) => _setPressed(true) : null,
-        onTapUp: enabled ? (_) => _setPressed(false) : null,
-        onTapCancel: enabled ? () => _setPressed(false) : null,
         borderRadius: radius,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: widget.height ?? 48), // tap target
+          constraints: BoxConstraints(minHeight: height ?? 48), // tap target
           child: content,
         ),
       ),
     );
 
-    final scaled = AnimatedScale(
-      key: _scaleKey,
-      scale: (_pressed && enabled && !context.reduceMotion) ? 0.97 : 1.0,
-      duration: context.motion(AppMotion.fast),
-      curve: AppMotion.easeStandard,
-      child: button,
-    );
+    final surface = TouchSurface(press: enabled, child: button);
 
     // Disabled: turunkan opasitas + tanpa ripple (affordance non-warna).
-    return Opacity(
+    return AnimatedOpacity(
       opacity: enabled ? 1 : 0.4,
-      child: widget.expanded
-          ? SizedBox(width: double.infinity, child: scaled)
-          : scaled,
+      duration: context.motion(AppMotion.quick),
+      curve: AppMotion.easeStandard,
+      child: expanded
+          ? SizedBox(width: double.infinity, child: surface)
+          : surface,
     );
   }
 }

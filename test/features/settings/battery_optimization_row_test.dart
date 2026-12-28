@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tazk/core/widgets/app_switch.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/features/settings/battery_optimization_row.dart';
 import 'package:tazk/l10n/app_localizations.dart';
@@ -51,8 +52,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Switch switchOf(WidgetTester tester) =>
-      tester.widget<Switch>(find.byType(Switch));
+  AppSwitch switchOf(WidgetTester tester) =>
+      tester.widget<AppSwitch>(find.byType(AppSwitch));
 
   testWidgets('sakelar mati saat Android masih mengoptimalkan baterai', (
     tester,
@@ -78,7 +79,7 @@ void main() {
     await pumpRow(tester);
     calls.clear();
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(AppSwitch));
     await tester.pumpAndSettle();
 
     expect(
@@ -98,7 +99,7 @@ void main() {
     await pumpRow(tester);
     calls.clear();
 
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(AppSwitch));
     await tester.pumpAndSettle();
 
     expect(

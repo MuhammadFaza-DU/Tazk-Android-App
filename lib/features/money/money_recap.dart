@@ -5,6 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion/glide_items.dart';
+import '../../core/motion/slide_switcher.dart';
+import '../../core/motion/swap_text.dart';
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_typography.dart';
@@ -53,8 +57,14 @@ String moneyPercent(int part, int total) {
 
 /// Where the money goes (or comes from) this month, then six months of totals.
 class MoneyRecap extends ConsumerStatefulWidget {
-  const MoneyRecap({super.key, required this.entries, required this.custom});
+  const MoneyRecap({
+    super.key,
+    required this.month,
+    required this.entries,
+    required this.custom,
+  });
 
+  final DateTime month;
   final List<MoneyEntry> entries;
   final List<MoneyCategoryInfo> custom;
 
@@ -63,83 +73,59 @@ class MoneyRecap extends ConsumerStatefulWidget {
 }
 
 class _MoneyRecapState extends ConsumerState<MoneyRecap> {
-  MoneyKind _kind = MoneyKind.expense;
+  /// What the user switched to. Null follows the entry recorded last.
+  MoneyKind? _chosen;
   DateTime? _picked;
+
+  MoneyKind _autoKind(int? freshId) {
+    final entries = widget.entries;
+    final fresh = entries.where((e) => e.id == freshId).firstOrNull;
+    final showIncome = fresh != null
+        ? fresh.isIncome
+        : entries.isNotEmpty && entries.every((e) => e.isIncome);
+    return showIncome ? MoneyKind.income : MoneyKind.expense;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
-    final month = ref.watch(moneyMonthProvider);
-    final today = ref.watch(currentDateProvider);
+    final month = widget.month;
     final totals = ref.watch(moneyTotalsProvider).valueOrNull;
     // Moving to another month points the chart at it.
     ref.listen(moneyMonthProvider, (_, _) => setState(() => _picked = null));
+    // A new entry has to show up here, even if the other kind was selected.
+    ref.listen(
+      moneyFreshEntryProvider,
+      (_, _) => setState(() => _chosen = null),
+    );
 
-    final shares = moneyShares(widget.entries, widget.custom, _kind);
-    final total = shares.fold(0, (sum, share) => sum + share.$2);
-    final isExpense = _kind == MoneyKind.expense;
-    final monthName = moneyMonthName(l10n, month, today);
+    final kind = _chosen ?? _autoKind(ref.watch(moneyFreshEntryProvider));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 16),
-        _Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(
-                  isExpense ? l10n.moneyRecapOutTitle : l10n.moneyRecapInTitle,
-                  style: textTheme.headlineSmall,
-                ),
-              ),
-              const SizedBox(height: 16),
-              PillSegmented<MoneyKind>(
-                segments: [
-                  (MoneyKind.expense, l10n.moneyKindOut),
-                  (MoneyKind.income, l10n.moneyKindIn),
-                ],
-                value: _kind,
-                onChanged: (kind) => setState(() => _kind = kind),
-              ),
-              const SizedBox(height: 16),
-              if (total == 0)
-                _RecapEmpty(
-                  message: isExpense
-                      ? l10n.moneyRecapEmptyOut(monthName)
-                      : l10n.moneyRecapEmptyIn(monthName),
-                )
-              else ...[
-                Center(
-                  child: _Donut(
-                    shares: shares,
-                    total: total,
-                    label: l10n.moneyRecapTotal(
-                      DateFormat('MMM', l10n.localeName).format(month),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                for (final (i, (category, amount)) in shares.indexed) ...[
-                  if (i > 0) const SizedBox(height: 14),
-                  _ShareRow(
-                    key: moneyRecapRowKey(category.key),
-                    category: category,
-                    amount: amount,
-                    total: total,
-                    largest: shares.first.$2,
-                  ),
-                ],
-              ],
-            ],
+        SlideSwitcher(
+          order: month.year * 12 + month.month,
+          child: _Shares(
+            month: month,
+            entries: widget.entries,
+            custom: widget.custom,
+            kind: kind,
+            onKind: (kind) => setState(() => _chosen = kind),
           ),
         ),
         if (totals != null) ...[
           const SizedBox(height: 16),
           _SixMonths(
+            title: totals.last.month == ref.watch(moneyThisMonthProvider)
+                ? l10n.moneySixMonths
+                : l10n.moneySixMonthsUntil(
+                    DateFormat(
+                      'MMM yyyy',
+                      l10n.localeName,
+                    ).format(totals.last.month),
+                  ),
             totals: totals,
             selected: totals.lastWhere(
               (t) => t.month == (_picked ?? month),
@@ -149,6 +135,108 @@ class _MoneyRecapState extends ConsumerState<MoneyRecap> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// What one month went to, or came from.
+class _Shares extends ConsumerWidget {
+  const _Shares({
+    required this.month,
+    required this.entries,
+    required this.custom,
+    required this.kind,
+    required this.onKind,
+  });
+
+  final DateTime month;
+  final List<MoneyEntry> entries;
+  final List<MoneyCategoryInfo> custom;
+  final MoneyKind kind;
+  final ValueChanged<MoneyKind> onKind;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final shares = moneyShares(entries, custom, kind);
+    final total = shares.fold(0, (sum, share) => sum + share.$2);
+    final isExpense = kind == MoneyKind.expense;
+    final monthName = moneyMonthName(
+      l10n,
+      month,
+      ref.watch(currentDateProvider),
+    );
+
+    return _Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: SwapText(
+              isExpense ? l10n.moneyRecapOutTitle : l10n.moneyRecapInTitle,
+              maxLines: null,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
+          const SizedBox(height: 16),
+          PillSegmented<MoneyKind>(
+            segments: [
+              (MoneyKind.expense, l10n.moneyKindOut),
+              (MoneyKind.income, l10n.moneyKindIn),
+            ],
+            value: kind,
+            onChanged: onKind,
+          ),
+          const SizedBox(height: 16),
+          SlideSwitcher(
+            order: isExpense ? 0 : 1,
+            child: total == 0
+                ? _RecapEmpty(
+                    message: isExpense
+                        ? l10n.moneyRecapEmptyOut(monthName)
+                        : l10n.moneyRecapEmptyIn(monthName),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: _Donut(
+                          shares: shares,
+                          total: total,
+                          label: l10n.moneyRecapTotal(
+                            DateFormat('MMM', l10n.localeName).format(month),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      GlideItems(
+                        builder: (context, children) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: children,
+                        ),
+                        items: [
+                          for (final (category, amount) in shares)
+                            GlideItem(
+                              moneyRecapRowKey(category.key) as LocalKey,
+                              Padding(
+                                padding: const EdgeInsets.only(top: 14),
+                                child: _ShareRow(
+                                  key: moneyRecapRowKey(category.key),
+                                  category: category,
+                                  amount: amount,
+                                  total: total,
+                                  largest: shares.first.$2,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -163,6 +251,7 @@ class _Panel extends StatelessWidget {
     final colors = context.colors;
     return Container(
       padding: const EdgeInsets.all(16),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(18), // rounded.lg
@@ -253,8 +342,15 @@ class _Donut extends StatelessWidget {
     return MergeSemantics(
       child: SizedBox.square(
         dimension: _size,
-        child: CustomPaint(
-          painter: _DonutPainter(slices),
+        child: TweenAnimationBuilder<List<(Color, double)>>(
+          tween: _SlicesTween(
+            begin: [for (final (color, _) in slices) (color, 0)],
+            end: slices,
+          ),
+          duration: context.motion(AppMotion.fill),
+          curve: AppMotion.easeStandard,
+          builder: (context, slices, child) =>
+              CustomPaint(painter: _DonutPainter(slices), child: child),
           child: Center(
             child: SizedBox(
               // Narrower than the hole, so large text stays off the ring.
@@ -273,9 +369,10 @@ class _Donut extends StatelessWidget {
                   ),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
+                    child: SwapText(
                       formatMoneyShort(total, l10n.localeName),
                       semanticsLabel: formatMoney(total, l10n.localeName),
+                      softWrap: false,
                       style: textTheme.bodyLarge?.money.copyWith(
                         fontSize: 18,
                         height: 1.4,
@@ -290,6 +387,27 @@ class _Donut extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Slices grow and shrink to their new share. New ones start at nothing.
+class _SlicesTween extends Tween<List<(Color, double)>> {
+  _SlicesTween({super.begin, super.end});
+
+  @override
+  List<(Color, double)> lerp(double t) {
+    final from = begin!, to = end!;
+    return [
+      for (var i = 0; i < math.max(from.length, to.length); i++)
+        switch ((from.elementAtOrNull(i), to.elementAtOrNull(i))) {
+          (final a?, final b?) => (
+            Color.lerp(a.$1, b.$1, t)!,
+            a.$2 + (b.$2 - a.$2) * t,
+          ),
+          (final a?, null) => (a.$1, a.$2 * (1 - t)),
+          (null, final b) => (b!.$1, b.$2 * t),
+        },
+    ];
   }
 }
 
@@ -312,6 +430,7 @@ class _DonutPainter extends CustomPainter {
       ..strokeWidth = 28;
     var start = -math.pi / 2;
     for (final (color, share) in slices) {
+      if (share <= 0) continue;
       final sweep = share * 2 * math.pi;
       canvas.drawArc(
         rect,
@@ -385,15 +504,17 @@ class _ShareRow extends StatelessWidget {
                         // Shrinks rather than breaking inside the number.
                         FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
+                          child: SwapText(
                             formatMoney(amount, l10n.localeName),
+                            softWrap: false,
                             style: textTheme.bodyLarge?.money.copyWith(
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
-                        Text(
+                        SwapText(
                           moneyPercent(amount, total),
+                          softWrap: false,
                           style: textTheme.bodySmall?.copyWith(
                             color: colors.inkMuted,
                           ),
@@ -412,7 +533,7 @@ class _ShareRow extends StatelessWidget {
                         begin: 0,
                         end: math.max(amount / largest, .02),
                       ),
-                      duration: context.motion(AppMotion.slow),
+                      duration: context.motion(AppMotion.fill),
                       curve: AppMotion.easeStandard,
                       builder: (context, width, child) => FractionallySizedBox(
                         alignment: AlignmentDirectional.centerStart,
@@ -440,11 +561,13 @@ class _ShareRow extends StatelessWidget {
 
 class _SixMonths extends StatelessWidget {
   const _SixMonths({
+    required this.title,
     required this.totals,
     required this.selected,
     required this.onSelect,
   });
 
+  final String title;
   final List<MoneyMonthTotal> totals;
   final MoneyMonthTotal selected;
   final ValueChanged<DateTime> onSelect;
@@ -467,7 +590,7 @@ class _SixMonths extends StatelessWidget {
         children: [
           Semantics(
             header: true,
-            child: Text(l10n.moneySixMonths, style: textTheme.headlineSmall),
+            child: Text(title, style: textTheme.headlineSmall),
           ),
           const SizedBox(height: 16),
           Row(
@@ -511,7 +634,9 @@ class _SixMonths extends StatelessWidget {
     final isSelected = identical(total, selected);
     final radius = BorderRadius.circular(14); // rounded.md
 
-    Widget bar(int amount, Color color) => Container(
+    Widget bar(int amount, Color color) => AnimatedContainer(
+      duration: context.motion(AppMotion.fill),
+      curve: AppMotion.easeStandard,
       width: 12,
       height: math.max(amount / peak * _plot, 3),
       decoration: BoxDecoration(
@@ -534,45 +659,49 @@ class _SixMonths extends StatelessWidget {
       ),
       excludeSemantics: true,
       onTap: () => onSelect(total.month),
-      child: InkWell(
-        onTap: () => onSelect(total.month),
-        borderRadius: radius,
-        child: AnimatedContainer(
-          duration: context.motion(AppMotion.fast),
-          curve: AppMotion.easeStandard,
-          padding: const EdgeInsets.fromLTRB(2, 8, 2, 6),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? colors.surfaceAlt
-                : colors.surfaceAlt.withValues(alpha: 0),
-            borderRadius: radius,
-          ),
-          child: Column(
-            children: [
-              SizedBox(
-                height: _plot,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    bar(total.income, palette.barIn),
-                    const SizedBox(width: 4),
-                    bar(total.expense, palette.barOut),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 6),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  DateFormat('MMM', l10n.localeName).format(total.month),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: isSelected ? colors.ink : colors.inkMuted,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+      child: TouchSurface(
+        child: InkWell(
+          onTap: () => onSelect(total.month),
+          borderRadius: radius,
+          child: AnimatedContainer(
+            duration: context.motion(AppMotion.quick),
+            curve: AppMotion.easeStandard,
+            padding: const EdgeInsets.fromLTRB(2, 8, 2, 6),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? colors.surfaceAlt
+                  : colors.surfaceAlt.withValues(alpha: 0),
+              borderRadius: radius,
+            ),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: _plot,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      bar(total.income, palette.barIn),
+                      const SizedBox(width: 4),
+                      bar(total.expense, palette.barOut),
+                    ],
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    DateFormat('MMM', l10n.localeName).format(total.month),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: isSelected ? colors.ink : colors.inkMuted,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w400,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -586,8 +715,9 @@ class _SixMonths extends StatelessWidget {
     String amount,
   ) {
     final style = Theme.of(context).textTheme.labelLarge;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      spacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Container(
           width: 10,
@@ -597,20 +727,11 @@ class _SixMonths extends StatelessWidget {
             borderRadius: BorderRadius.circular(3),
           ),
         ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text.rich(
-            TextSpan(
-              text: '$label ',
-              style: style?.copyWith(fontWeight: FontWeight.w400),
-              children: [
-                TextSpan(
-                  text: amount,
-                  style: style?.money.copyWith(fontSize: 14),
-                ),
-              ],
-            ),
-          ),
+        Text(label, style: style?.copyWith(fontWeight: FontWeight.w400)),
+        SwapText(
+          amount,
+          maxLines: null,
+          style: style?.money.copyWith(fontSize: 14),
         ),
       ],
     );

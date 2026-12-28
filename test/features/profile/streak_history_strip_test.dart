@@ -185,4 +185,32 @@ void main() {
 
     await disposeStrip(tester);
   });
+
+  testWidgets('hari yang dijaga freeze dibedakan dari hari yang terlewat', (
+    tester,
+  ) async {
+    final db = await pumpStrip(
+      tester,
+      activeDays: [dayBefore(5), dayBefore(2), dayBefore(0)],
+    );
+    await db
+        .into(db.streakState)
+        .insertOnConflictUpdate(
+          StreakStateCompanion.insert(
+            id: const Value(1),
+            currentStreak: const Value(2),
+          ),
+        );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    // Streak 2 dimulai dua hari lalu: kemarin dijaga freeze, sebelumnya tidak.
+    final days = daysOf(tester);
+    expect(
+      [for (final day in days) day.frozenLabel != null && !day.isActive],
+      [false, false, false, false, false, true, false],
+    );
+    await disposeStrip(tester);
+  });
 }

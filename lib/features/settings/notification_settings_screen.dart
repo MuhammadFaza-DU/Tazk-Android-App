@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_scaffold.dart';
+import '../../core/widgets/app_switch.dart';
 import '../../core/widgets/list_row.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/repository_providers.dart';
@@ -32,8 +32,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   title: l10n.notifTaskLabel,
                   subtitle: l10n.notifTaskSubtitle,
                   value: settings?.notifyTasks ?? true,
-                  onChanged: (value) {
-                    repo.updateNotificationPref(notifyTasks: value);
+                  onChanged: (value) async {
+                    await repo.updateNotificationPref(notifyTasks: value);
                     ref
                         .read(dailyMaintenanceServiceProvider)
                         .rescheduleAllReminders();
@@ -43,8 +43,8 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   title: l10n.notifHabitLabel,
                   subtitle: l10n.notifHabitSubtitle,
                   value: settings?.notifyHabits ?? true,
-                  onChanged: (value) {
-                    repo.updateNotificationPref(notifyHabits: value);
+                  onChanged: (value) async {
+                    await repo.updateNotificationPref(notifyHabits: value);
                     ref
                         .read(dailyMaintenanceServiceProvider)
                         .rescheduleAllReminders();
@@ -54,8 +54,10 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   title: l10n.notifStreakWarningLabel,
                   subtitle: l10n.notifStreakWarningSubtitle,
                   value: settings?.notifyStreakWarning ?? true,
-                  onChanged: (value) {
-                    repo.updateNotificationPref(notifyStreakWarning: value);
+                  onChanged: (value) async {
+                    await repo.updateNotificationPref(
+                      notifyStreakWarning: value,
+                    );
                     ref
                         .read(dailyMaintenanceServiceProvider)
                         .rescheduleAllReminders();
@@ -76,8 +78,10 @@ class NotificationSettingsScreen extends ConsumerWidget {
                   title: l10n.notifFocusSessionLabel,
                   subtitle: l10n.notifFocusSessionSubtitle,
                   value: settings?.notifyFocusSession ?? true,
-                  onChanged: (value) {
-                    repo.updateNotificationPref(notifyFocusSession: value);
+                  onChanged: (value) async {
+                    await repo.updateNotificationPref(
+                      notifyFocusSession: value,
+                    );
                     ref
                         .read(pomodoroControllerProvider)
                         .onFocusSessionNotificationPrefChanged(value);
@@ -113,15 +117,12 @@ class _ToggleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     return ListRow(
       title: title,
       subtitle: subtitle,
       showDivider: showDivider,
-      trailing: Switch(
+      trailing: AppSwitch(
         value: value,
-        activeTrackColor: colors.primary,
-        activeThumbColor: colors.onPrimary,
         onChanged: onChanged,
       ),
       onTap: () => onChanged(!value),

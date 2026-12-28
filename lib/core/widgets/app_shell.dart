@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ import '../../features/habits/habits_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/money/money_entry_screen.dart';
 import '../../features/money/money_screen.dart';
+import '../../features/pomodoro/pomodoro_controller.dart';
 import '../../features/profile/profile_screen.dart';
 import '../../features/settings/about_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -17,10 +19,15 @@ import '../../features/stats/stats_screen.dart';
 import '../../features/tasks/tasks_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/money_widget_request.dart';
+import '../motion/glide_color.dart';
+import '../motion/slide_pages.dart';
+import '../motion/sliding_pill.dart';
+import '../motion/touch_surface.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_motion.dart';
 import 'app_page_route.dart';
 import 'app_sheet.dart';
+import 'app_snackbar.dart';
 import 'list_row.dart';
 
 /// Root shell v2 — floating pill tab bar (Home · Tasks · Habits · Uang ·
@@ -64,6 +71,24 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.listenManual(moneyWidgetRequestProvider, (_, request) {
       if (request != null) scheduleMicrotask(_openMoneyRequest);
     }, fireImmediately: true);
+    // A session can end on any screen, or while the app was closed.
+    ref.listenManual(
+      pomodoroControllerProvider.select((c) => c.completionSerial),
+      (_, _) => _onFocusFinished(),
+    );
+    unawaited(ref.read(pomodoroControllerProvider).restore());
+  }
+
+  void _onFocusFinished() {
+    final controller = ref.read(pomodoroControllerProvider);
+    if (!mounted || controller.isScreenOpen) return;
+    final l10n = AppLocalizations.of(context)!;
+    final finished = controller.lastFinished;
+    unawaited(SystemSound.play(SystemSoundType.alert));
+    showAppSnackbar(
+      context,
+      finished == null ? l10n.saveFailed : focusMessage(l10n, finished),
+    );
   }
 
   void _openMoneyRequest() {
@@ -86,13 +111,11 @@ class _AppShellState extends ConsumerState<AppShell> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      floatingActionButton:
-          _selectedIndex == AppShell.moneyTab ? const MoneyAddButton() : null,
-      floatingActionButtonAnimator:
-          context.reduceMotion ? FloatingActionButtonAnimator.noAnimation : null,
-      // IndexedStack (bukan rebuild per tab): tiap tab menjaga state scroll,
-      // filter, dan isian form saat berpindah.
-      body: IndexedStack(
+      floatingActionButton: _MoneyButtonSlot(
+        shown: _selectedIndex == AppShell.moneyTab,
+      ),
+      floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
+      body: SlidePages(
         index: _selectedIndex,
         children: const [
           HomeScreen(),
@@ -183,23 +206,36 @@ class PillTabBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppShell.tabBarRadius),
           border: Border.all(color: colors.border),
         ),
-        child: Row(
+        child: Stack(
           children: [
-            for (var i = 0; i < destinations.length; i++)
-              _PillTabItem(
-                key: shellTabItemKey(i),
-                icon: destinations[i].icon,
-                label: destinations[i].label,
-                selected: i == selectedIndex,
-                onTap: () => onSelect(i),
+            Positioned.fill(
+              child: SlidingPill(
+                key: shellTabIndicatorKey,
+                index: selectedIndex,
+                count: destinations.length + 1,
+                color: colors.primaryContainer,
+                inset: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
               ),
-            _PillTabItem(
-              key: shellTabMoreKey,
-              icon: Icons.more_horiz_rounded,
-              label: moreLabel,
-              // "Lainnya" adalah aksi, bukan tab: tidak pernah tampil aktif.
-              selected: false,
-              onTap: onMore,
+            ),
+            Row(
+              children: [
+                for (var i = 0; i < destinations.length; i++)
+                  _PillTabItem(
+                    key: shellTabItemKey(i),
+                    icon: destinations[i].icon,
+                    label: destinations[i].label,
+                    selected: i == selectedIndex,
+                    onTap: () => onSelect(i),
+                  ),
+                _PillTabItem(
+                  key: shellTabMoreKey,
+                  icon: Icons.more_horiz_rounded,
+                  label: moreLabel,
+                  // "Lainnya" adalah aksi, bukan tab: tidak pernah aktif.
+                  selected: false,
+                  onTap: onMore,
+                ),
+              ],
             ),
           ],
         ),
@@ -218,8 +254,40 @@ Key shellTabItemKey(int index) => ValueKey('shell-tab-item-$index');
 /// Key item aksi "Lainnya".
 const Key shellTabMoreKey = ValueKey('shell-tab-more');
 
-/// Satu item pill: indikator aktif `primaryContainer` berbentuk stadium,
-/// ikon+label `primary` saat aktif dan `inkMuted` saat tidak.
+/// Key of the marker that slides behind the active tab.
+const Key shellTabIndicatorKey = ValueKey('shell-tab-indicator');
+
+/// The add button of the money tab. It belongs to that page, so it slides in
+/// and out with it, at the same pace and over the same distance.
+class _MoneyButtonSlot extends StatelessWidget {
+  const _MoneyButtonSlot({required this.shown});
+
+  final bool shown;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    // The money tab is the last one, so it always comes from the right.
+    tween: Tween(end: shown ? 0 : 1),
+    duration: context.motion(AppMotion.base),
+    curve: AppMotion.easeStandard,
+    builder: (context, place, child) => place == 1
+        ? const SizedBox.shrink()
+        : IgnorePointer(
+            ignoring: !shown,
+            child: ExcludeSemantics(
+              excluding: !shown,
+              child: Transform.translate(
+                offset: Offset(place * MediaQuery.sizeOf(context).width, 0),
+                child: child,
+              ),
+            ),
+          ),
+    child: const MoneyAddButton(),
+  );
+}
+
+/// Satu item pill: ikon+label `primary` saat aktif dan `inkMuted` saat tidak.
+/// Penanda aktifnya digambar [SlidingPill] di belakang semua item.
 ///
 /// Tap target minimal 48dp: tinggi pill 62 − border 1×2 − padding vertikal 6×2.
 class _PillTabItem extends StatelessWidget {
@@ -240,7 +308,6 @@ class _PillTabItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
-    final ink = selected ? colors.primary : colors.inkMuted;
 
     return Expanded(
       child: Padding(
@@ -252,41 +319,42 @@ class _PillTabItem extends StatelessWidget {
           onTap: onTap,
           // Label dibaca dari `label` di atas, bukan dari teks di dalamnya.
           excludeSemantics: true,
-          child: AnimatedContainer(
-            // `fast` 150ms, jadi nol saat reduced-motion (state tetap berubah).
-            duration: context.motion(AppMotion.fast),
-            curve: AppMotion.easeStandard,
-            decoration: BoxDecoration(
-              color: selected ? colors.primaryContainer : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppShell.tabBarRadius),
-            ),
-            child: Material(
-              // Transparan: agar ripple mengecat di atas indikator, bukan
-              // tertutup warna `primaryContainer`.
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onTap,
-                customBorder: const StadiumBorder(),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icon, size: 22, color: ink),
-                    const SizedBox(height: 2),
-                    Text(
-                      label,
-                      // Pill-nya setinggi 62; lewat 1,3x label meluap ke bawah.
-                      textScaler: MediaQuery.textScalerOf(context)
-                          .clamp(maxScaleFactor: 1.3),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: ink,
-                        // Bobot ikut menandai item aktif, bukan warna saja.
-                        fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.w400,
+          child: GlideColor(
+            selected ? colors.primary : colors.inkMuted,
+            builder: (context, ink) => TouchSurface(
+              radius: 999,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onTap,
+                  customBorder: const StadiumBorder(),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedSlide(
+                        offset: Offset(0, selected ? -.06 : 0),
+                        duration: context.motion(AppMotion.quick),
+                        curve: AppMotion.easeStandard,
+                        child: Icon(icon, size: 22, color: ink),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        // Pill-nya setinggi 62; lewat 1,3x label meluap ke bawah.
+                        textScaler: MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 1.3),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: ink,
+                          // Bobot ikut menandai item aktif, bukan warna saja.
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../core/widgets/app_button.dart';
+import '../core/widgets/app_dialog.dart';
 import '../l10n/app_localizations.dart';
 
 const _channel = MethodChannel('com.tazk.tazk/app_settings');
@@ -59,27 +63,44 @@ class BatteryOptimization {
   }
 }
 
+/// Until the screen has finished opening, so nothing appears on top of it while
+/// it is still moving.
+Future<void> _arrival(Animation<double>? opening) {
+  if (opening == null || opening.isCompleted) return Future.value();
+  final arrived = Completer<void>();
+  void listen(AnimationStatus status) {
+    if (status.isAnimating || arrived.isCompleted) return;
+    opening.removeStatusListener(listen);
+    arrived.complete();
+  }
+
+  opening.addStatusListener(listen);
+  return arrived.future;
+}
+
 /// Asks once, and only when Android is actually restricting this app.
 Future<void> maybePromptBatteryOptimization(BuildContext context) async {
   if (await BatteryOptimization.isIgnoring()) return;
   if (await BatteryOptimization.promptShown()) return;
+  if (!context.mounted) return;
+  await _arrival(ModalRoute.of(context)?.animation);
   await BatteryOptimization.markPromptShown();
   if (!context.mounted) return;
 
   final l10n = AppLocalizations.of(context)!;
-  final allow = await showDialog<bool>(
-    context: context,
+  final allow = await showGlideDialog<bool>(
+    context,
     builder: (dialogContext) => AlertDialog(
       title: Text(l10n.batteryTitle),
       content: Text(l10n.batteryBody),
       actions: [
-        TextButton(
+        AppButton.ghost(
           onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(l10n.batteryLater),
+          label: l10n.batteryLater,
         ),
-        TextButton(
+        AppButton.ghost(
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(l10n.batteryAllow),
+          label: l10n.batteryAllow,
         ),
       ],
     ),

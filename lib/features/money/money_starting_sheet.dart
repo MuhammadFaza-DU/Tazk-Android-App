@@ -126,7 +126,7 @@ class _StartingSheetState extends State<_StartingSheet> {
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  l10n.moneySaveFailed,
+                  l10n.saveFailed,
                   style: textTheme.bodySmall?.copyWith(color: colors.danger),
                 ),
               ),

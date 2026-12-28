@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
+import '../motion/touch_surface.dart';
 import '../theme/app_colors.dart';
 import '../theme/category_palette.dart';
 
@@ -67,31 +68,34 @@ class CategoryColorOptions extends StatelessWidget {
             child: SizedBox(
               width: tapTarget,
               height: tapTarget,
-              child: InkWell(
-                key: categoryColorOptionKey(color),
-                onTap: () => onChanged(color),
-                customBorder: const CircleBorder(),
-                child: Center(
-                  child: Container(
-                    width: dotSize,
-                    height: dotSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: categoryColor(context, color),
-                      border: Border.all(
-                        color: value == color
-                            ? colors.ink
-                            : Colors.transparent,
-                        width: 2,
+              child: TouchSurface(
+                radius: 24,
+                child: InkWell(
+                  key: categoryColorOptionKey(color),
+                  onTap: () => onChanged(color),
+                  customBorder: const CircleBorder(),
+                  child: Center(
+                    child: Container(
+                      width: dotSize,
+                      height: dotSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: categoryColor(context, color),
+                        border: Border.all(
+                          color: value == color
+                              ? colors.ink
+                              : Colors.transparent,
+                          width: 2,
+                        ),
                       ),
+                      child: value == color
+                          ? Icon(
+                              Icons.check_rounded,
+                              size: 16,
+                              color: colors.onPrimary,
+                            )
+                          : null,
                     ),
-                    child: value == color
-                        ? Icon(
-                            Icons.check_rounded,
-                            size: 16,
-                            color: colors.onPrimary,
-                          )
-                        : null,
                   ),
                 ),
               ),

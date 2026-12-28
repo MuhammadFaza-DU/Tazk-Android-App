@@ -19,6 +19,7 @@ class TazkStreakWidgetProvider : HomeWidgetProvider() {
       appWidgetIds: IntArray,
       widgetData: SharedPreferences
   ) {
+    refreshIfOutdated(context, widgetData, "tazk_streak_days")
     appWidgetIds.forEach { widgetId ->
       val views =
           RemoteViews(context.packageName, R.layout.widget_streak).apply {

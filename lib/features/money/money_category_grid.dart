@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_motion.dart';
 import '../../core/theme/money_palette.dart';
 import '../../core/utils/money_labels.dart';
 import '../../data/models/money.dart';
@@ -90,7 +90,7 @@ class MoneyCategoryGrid extends StatelessWidget {
   }
 }
 
-class _Tile extends StatefulWidget {
+class _Tile extends StatelessWidget {
   const _Tile({
     super.key,
     required this.color,
@@ -113,44 +113,30 @@ class _Tile extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_Tile> createState() => _TileState();
-}
-
-class _TileState extends State<_Tile> {
-  bool _pressed = false;
-
-  void _setPressed(bool value) => setState(() => _pressed = value);
-
-  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final selected = widget.selected ?? false;
+    final chosen = selected ?? false;
     final radius = BorderRadius.circular(18); // rounded.lg
 
     return Semantics(
       button: true,
-      inMutuallyExclusiveGroup: widget.selected != null,
-      checked: widget.selected,
-      label: widget.semanticLabel ?? widget.label,
+      inMutuallyExclusiveGroup: selected != null,
+      checked: selected,
+      label: semanticLabel ?? label,
       excludeSemantics: true,
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressed && !context.reduceMotion ? .96 : 1,
-        duration: context.motion(AppMotion.fast),
-        curve: AppMotion.easeStandard,
+      onTap: onTap,
+      child: TouchSurface(
+        radius: 18,
         child: Material(
-          color: widget.color,
+          color: color,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
-            side: selected
+            side: chosen
                 ? BorderSide(color: colors.ink, width: 2)
-                : BorderSide(color: widget.outline ?? Colors.transparent),
+                : BorderSide(color: outline ?? Colors.transparent),
           ),
           child: InkWell(
-            onTap: widget.onTap,
-            onTapDown: (_) => _setPressed(true),
-            onTapUp: (_) => _setPressed(false),
-            onTapCancel: () => _setPressed(false),
+            onTap: onTap,
             borderRadius: radius,
             child: Stack(
               alignment: Alignment.topCenter,
@@ -162,16 +148,16 @@ class _TileState extends State<_Tile> {
                   ),
                   child: Column(
                     children: [
-                      widget.picture,
+                      picture,
                       const SizedBox(height: 4),
                       Text(
-                        widget.label,
+                        label,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           height: 1.3,
                           // The theme's 0.4 breaks "Kesehatan" in two.
                           letterSpacing: 0,
-                          fontWeight: selected
+                          fontWeight: chosen
                               ? FontWeight.w600
                               : FontWeight.w400,
                         ),
@@ -179,7 +165,7 @@ class _TileState extends State<_Tile> {
                     ],
                   ),
                 ),
-                if (selected)
+                if (chosen)
                   PositionedDirectional(
                     top: 6,
                     end: 6,

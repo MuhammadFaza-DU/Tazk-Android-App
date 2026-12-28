@@ -2,23 +2,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_motion.dart';
+import '../../core/utils/day_label.dart';
 import '../../core/utils/habit_due.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/app_dialog.dart';
+import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/app_page_route.dart';
 import '../../core/widgets/app_scaffold.dart';
+import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/fit_line.dart';
 import '../../core/widgets/skeleton_list.dart';
 import '../../data/database/database.dart';
-import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/current_date_provider.dart';
 import '../../providers/habit_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../pomodoro/pomodoro_screen.dart';
+import 'habit_delete_sheet.dart';
 import 'habit_form_screen.dart';
+import 'habit_labels.dart';
 
 /// Key tombol edit di header.
 const Key habitDetailEditKey = ValueKey('habit-detail-edit');
@@ -28,6 +31,9 @@ const Key habitDetailDeleteKey = ValueKey('habit-detail-delete');
 
 /// Key kartu ringkasan (frekuensi / pengingat / target).
 const Key habitDetailSummaryKey = ValueKey('habit-detail-summary');
+
+/// Key of the card with the next days.
+const Key habitDetailUpcomingKey = ValueKey('habit-detail-upcoming');
 
 /// Key baris judul histori + hitungan "18 dari 28".
 const Key habitDetailHistoryHeaderKey = ValueKey('habit-detail-history-header');
@@ -45,30 +51,24 @@ const Key habitDetailStreakTileKey = ValueKey('habit-detail-tile-streak');
 const Key habitDetailTotalTileKey = ValueKey('habit-detail-tile-total');
 
 /// Key kartu statistik konsistensi.
-const Key habitDetailConsistencyTileKey = ValueKey('habit-detail-tile-consistency');
+const Key habitDetailConsistencyTileKey = ValueKey(
+  'habit-detail-tile-consistency',
+);
 
 /// Key sel grid histori ke-[index] (0 = paling lama, 27 = hari ini).
 Key habitHistoryCellKey(int index) => ValueKey('habit-history-cell-$index');
 
-/// Layar detail habit — dibangun ulang dari board `25 Habit Detail`
-/// (`design-export/25 Habit Detail.png`, 780×1142 px @2x → frame 390dp).
-///
-/// Susunan board (semua ukuran diukur dari piksel, ÷2 = dp):
-/// - header: back lingkaran 37dp + judul, dua lingkaran aksi (edit, hapus)
-///   35dp berikon `ink-muted` di kanan,
-/// - tiga kartu statistik 111×95dp (ikon 26dp di kontainer 26dp, angka 20dp,
-///   label 12dp) dengan jarak 9dp,
-/// - kartu ringkasan berisi tiga baris label/nilai (Frekuensi, Pengingat,
-///   Target) setinggi 82dp,
-/// - judul "Histori 4 minggu" + hitungan "18 dari 28",
-/// - grid histori 7×4 sel (sel 47×26dp, jarak 4dp, radius 7dp) dengan empat
-///   langkah warna `surface-alt` → `primary-container` → `primary-soft` →
-///   `primary`, plus legenda di kanan bawah,
-/// - CTA `primary` "Mulai sesi fokus" (radius 14, tinggi 44dp).
+/// Everything about one habit: numbers, how it is set up, the days ahead, and
+/// the last four weeks.
 class HabitDetailScreen extends ConsumerWidget {
-  const HabitDetailScreen({super.key, required this.habit});
+  const HabitDetailScreen({super.key, required this.habit, this.date});
 
+  /// The habit as it was when the screen opened. The screen follows the
+  /// stored one from there.
   final Habit habit;
+
+  /// The day it was opened from, which is the one "Hapus" starts at.
+  final DateTime? date;
 
   /// `spacing.lg` — gutter body, sama dengan [AppScaffold.gutter] supaya kartu
   /// sejajar dengan lingkaran back di header. (Board mengukur 20dp; header
@@ -107,7 +107,14 @@ class HabitDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final today = ref.watch(currentDateProvider);
-    final historyAsync = ref.watch(habitHistoryProvider(habit.id));
+    final historyAsync = ref.watch(habitHistoryProvider(this.habit.id));
+    final habit =
+        ref
+            .watch(activeHabitsProvider)
+            .valueOrNull
+            ?.where((habit) => habit.id == this.habit.id)
+            .firstOrNull ??
+        this.habit;
 
     return AppScaffold(
       title: habit.name,
@@ -116,15 +123,15 @@ class HabitDetailScreen extends ConsumerWidget {
           actionKey: habitDetailEditKey,
           icon: Icons.edit_rounded,
           tooltip: l10n.editHabitTitle,
-          onTap: () => Navigator.of(context).push(
-            AppPageRoute(builder: (_) => HabitFormScreen(habit: habit)),
-          ),
+          onTap: () => Navigator.of(
+            context,
+          ).push(AppPageRoute(builder: (_) => HabitFormScreen(habit: habit))),
         ),
         _HeaderCircleAction(
           actionKey: habitDetailDeleteKey,
           icon: Icons.delete_outline_rounded,
           tooltip: l10n.deleteButton,
-          onTap: () => _confirmDelete(context, ref),
+          onTap: () => _delete(context, ref, habit),
         ),
       ],
       body: Column(
@@ -152,33 +159,39 @@ class HabitDetailScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const _StartFocusBar(),
+          _StartFocusBar(habit: habit),
         ],
       ),
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+  Future<void> _delete(BuildContext context, WidgetRef ref, Habit habit) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showAppDialog<bool>(
+    final repo = ref.read(habitRepositoryProvider);
+    final day = date ?? nextHabitDate(habit, ref.read(currentDateProvider));
+    final choice = await askHabitDeletion(context, habit: habit, day: day);
+    final String message;
+    switch ((choice, day)) {
+      case (null, _):
+        return;
+      case (HabitDeletion.onlyThisDay, final day?):
+        await repo.skipHabitOn(habit.id, day);
+        message = l10n.habitSkipped(habit.name, l10n.longDay(day));
+      case (_, final day?) when habitFirstDay(habit).isBefore(day):
+        await repo.endHabitFrom(habit.id, day);
+        message = l10n.habitEnded(habit.name, l10n.longDay(day));
+      case _:
+        await repo.deactivateHabit(habit.id);
+        message = l10n.habitDeleted(habit.name);
+    }
+    if (!context.mounted) return;
+    Navigator.of(context).pop();
+    showAppSnackbar(
       context,
-      title: l10n.deleteHabitDialogTitle,
-      content: Text(l10n.deleteHabitDialogContent(habit.name)),
-      actions: [
-        AppButton.ghost(
-          label: l10n.cancelButton,
-          onPressed: () => Navigator.of(context).pop(false),
-        ),
-        AppButton.danger(
-          label: l10n.deleteButton,
-          onPressed: () => Navigator.of(context).pop(true),
-        ),
-      ],
+      message,
+      actionLabel: l10n.moneyUndo,
+      onAction: () => repo.restoreHabit(habit),
     );
-
-    if (confirmed != true) return;
-    await ref.read(habitRepositoryProvider).deactivateHabit(habit.id);
-    if (context.mounted) Navigator.of(context).pop();
   }
 }
 
@@ -210,7 +223,9 @@ class _HabitDetailBody extends StatelessWidget {
         const SizedBox(height: HabitDetailScreen.cardGap),
         _SummaryCard(habit: habit),
         const SizedBox(height: HabitDetailScreen.sectionGap),
-        _HistoryHeader(completedInWindow: stats.completedInWindow),
+        _Upcoming(habit: habit, today: today),
+        const SizedBox(height: HabitDetailScreen.sectionGap),
+        _HistoryHeader(stats: stats),
         const SizedBox(height: HabitDetailScreen.gridTopGap),
         _HistoryGrid(days: days),
         const SizedBox(height: HabitDetailScreen.gridTopGap),
@@ -231,7 +246,6 @@ class _StatTiles extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.colors;
 
-    // TODO(l10n): belum ada key untuk label "total selesai" & "konsistensi".
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -290,6 +304,17 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
+    // DESIGN: angka memakai Plus Jakarta Sans, bukan Fredoka.
+    final valueStyle = theme.textTheme.bodyLarge?.copyWith(
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      height: 1.15,
+      color: colors.ink,
+    );
+    final labelStyle = theme.textTheme.labelSmall?.copyWith(
+      height: 1.25,
+      color: colors.inkMuted,
+    );
 
     return AppCard(
       key: tileKey,
@@ -311,25 +336,14 @@ class _StatTile extends StatelessWidget {
             child: Icon(icon, size: 16, color: colors.ink),
           ),
           const SizedBox(height: 8), // spacing.sm
-          Text(
-            value,
-            maxLines: 1,
-            // DESIGN: angka memakai Plus Jakarta Sans, bukan Fredoka.
-            style: theme.textTheme.bodyLarge?.copyWith(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              height: 1.15,
-              color: colors.ink,
-            ),
+          FitLine(
+            style: valueStyle,
+            child: Text(value, style: valueStyle),
           ),
           const SizedBox(height: 2),
-          Text(
-            label,
-            maxLines: 2,
-            style: theme.textTheme.labelSmall?.copyWith(
-              height: 1.25,
-              color: colors.inkMuted,
-            ),
+          FitLine(
+            style: labelStyle,
+            child: Text(label, style: labelStyle),
           ),
         ],
       ),
@@ -347,9 +361,8 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final target = habit.targetMinutes;
+    final time = habit.scheduledTime;
 
-    // TODO(l10n): belum ada key untuk label "Pengingat", "Target", dan pola
-    // "{menit} menit / hari".
     return AppCard(
       key: habitDetailSummaryKey,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -357,12 +370,12 @@ class _SummaryCard extends StatelessWidget {
         children: [
           _SummaryRow(
             label: l10n.fieldFrequencyLabel,
-            value: habit.frequency.label(context),
+            value: l10n.habitSchedule(habit),
           ),
           const SizedBox(height: 2),
           _SummaryRow(
             label: l10n.habitReminderLabel,
-            value: _formatTime(habit.scheduledTime),
+            value: time == null ? '-' : clockLabel(context, time),
           ),
           const SizedBox(height: 2),
           _SummaryRow(
@@ -371,6 +384,60 @@ class _SummaryCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The next three days of the habit.
+class _Upcoming extends StatelessWidget {
+  const _Upcoming({required this.habit, required this.today});
+
+  final Habit habit;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final days = <DateTime>[];
+    var from = today;
+    while (days.length < 3) {
+      final next = nextHabitDate(habit, from);
+      if (next == null) break;
+      days.add(next);
+      from = DateTime(next.year, next.month, next.day + 1);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.habitUpcoming,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+        const SizedBox(height: HabitDetailScreen.gridTopGap),
+        AppCard(
+          key: habitDetailUpcomingKey,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 6,
+            children: [
+              if (days.isEmpty)
+                Text(
+                  l10n.habitNoUpcoming,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              for (final day in days)
+                _SummaryRow(
+                  label: l10n.daysAway(daysBetween(today, day)),
+                  value: l10n.longDay(day),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -387,8 +454,9 @@ class _SummaryRow extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(
+        Flexible(
           child: Text(
             label,
             style: theme.textTheme.labelLarge?.copyWith(
@@ -398,7 +466,13 @@ class _SummaryRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12), // spacing.md
-        Text(value, style: theme.textTheme.labelLarge?.copyWith(color: colors.ink)),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: theme.textTheme.labelLarge?.copyWith(color: colors.ink),
+          ),
+        ),
       ],
     );
   }
@@ -406,9 +480,9 @@ class _SummaryRow extends StatelessWidget {
 
 /// Judul "Histori 4 minggu" + hitungan selesai dalam jendela 4 minggu.
 class _HistoryHeader extends StatelessWidget {
-  const _HistoryHeader({required this.completedInWindow});
+  const _HistoryHeader({required this.stats});
 
-  final int completedInWindow;
+  final HabitDetailStats stats;
 
   @override
   Widget build(BuildContext context) {
@@ -416,7 +490,6 @@ class _HistoryHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
 
-    // TODO(l10n): belum ada key untuk "Histori 4 minggu".
     return Row(
       key: habitDetailHistoryHeaderKey,
       children: [
@@ -430,10 +503,7 @@ class _HistoryHeader extends StatelessWidget {
         ),
         const SizedBox(width: 12), // spacing.md
         Text(
-          l10n.homeHabitsProgress(
-            completedInWindow,
-            HabitDetailScreen.historyWindowDays,
-          ),
+          l10n.homeHabitsProgress(stats.completedInWindow, stats.dueInWindow),
           style: theme.textTheme.labelSmall?.copyWith(color: colors.inkMuted),
         ),
       ],
@@ -461,11 +531,13 @@ class _HistoryGrid extends StatelessWidget {
         Row(
           children: [
             for (var column = 0; column < columns; column++) ...[
-              if (column > 0)
-                const SizedBox(width: HabitDetailScreen.cellGap),
+              if (column > 0) const SizedBox(width: HabitDetailScreen.cellGap),
               Expanded(
                 child: column < end - start
-                    ? _HistoryCell(day: days[start + column], index: start + column)
+                    ? _HistoryCell(
+                        day: days[start + column],
+                        index: start + column,
+                      )
                     // Baris terakhir yang tidak penuh: jaga lebar kolom tetap.
                     : const SizedBox.shrink(),
               ),
@@ -493,38 +565,42 @@ class _HistoryCell extends StatelessWidget {
 
     // Warna mengikuti empat langkah board; bentuk/ikon membawa informasi
     // "selesai" (DESIGN: status selesai tidak boleh dibedakan warna saja).
-    final (Color? fill, Color? border, IconData? glyph, String stateLabel) =
-        switch (day.state) {
+    final (
+      Color? fill,
+      Color? border,
+      IconData? glyph,
+      String stateLabel,
+    ) = switch (day.state) {
       HabitDayState.completed => (
-          colors.primary,
-          null,
-          Icons.check_rounded,
-          l10n.habitDayDoneSemantics,
-        ),
+        colors.primary,
+        null,
+        Icons.check_rounded,
+        l10n.habitDayDoneSemantics,
+      ),
       HabitDayState.partial => (
-          colors.primarySoft,
-          null,
-          null,
-          l10n.habitDayPartialSemantics,
-        ),
+        colors.primarySoft,
+        null,
+        null,
+        l10n.habitDayPartialSemantics,
+      ),
       HabitDayState.notYet => (
-          colors.primaryContainer,
-          null,
-          null,
-          l10n.habitDayNotDoneSemantics,
-        ),
+        colors.primaryContainer,
+        null,
+        null,
+        l10n.habitDayNotDoneSemantics,
+      ),
       HabitDayState.missed => (
-          colors.surfaceAlt,
-          null,
-          null,
-          l10n.habitDayMissedSemantics,
-        ),
+        colors.surfaceAlt,
+        null,
+        null,
+        l10n.habitDayMissedSemantics,
+      ),
       HabitDayState.notDue => (
-          null,
-          colors.border,
-          null,
-          l10n.habitDayNotDueSemantics,
-        ),
+        null,
+        colors.border,
+        null,
+        l10n.habitDayNotDueSemantics,
+      ),
     };
 
     return Semantics(
@@ -556,21 +632,17 @@ class _HistoryLegend extends StatelessWidget {
     final style = theme.textTheme.labelSmall?.copyWith(color: colors.inkMuted);
     final l10n = AppLocalizations.of(context)!;
 
-    // TODO(l10n): belum ada key untuk "lewat" & "selesai" (legenda).
-    return Row(
+    return Wrap(
       key: habitDetailLegendKey,
-      mainAxisAlignment: MainAxisAlignment.end,
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
       children: [
         Text(l10n.habitLegendMissed, style: style),
-        const SizedBox(width: 6),
         _LegendSwatch(color: colors.surfaceAlt),
-        const SizedBox(width: 5),
         _LegendSwatch(color: colors.primaryContainer),
-        const SizedBox(width: 5),
         _LegendSwatch(color: colors.primarySoft),
-        const SizedBox(width: 5),
         _LegendSwatch(color: colors.primary),
-        const SizedBox(width: 6),
         Text(l10n.habitLegendDone, style: style),
       ],
     );
@@ -597,7 +669,9 @@ class _LegendSwatch extends StatelessWidget {
 
 /// CTA board "Mulai sesi fokus" — tetap terlihat di bawah, isi layar scroll.
 class _StartFocusBar extends StatelessWidget {
-  const _StartFocusBar();
+  const _StartFocusBar({required this.habit});
+
+  final Habit habit;
 
   @override
   Widget build(BuildContext context) {
@@ -617,9 +691,8 @@ class _StartFocusBar extends StatelessWidget {
           label: l10n.homeStartPomodoroButton,
           icon: Icons.play_arrow_outlined,
           expanded: true,
-          onPressed: () => Navigator.of(context).push(
-            AppPageRoute(builder: (_) => const PomodoroScreen()),
-          ),
+          onPressed: () => Navigator.of(context)
+              .push(AppPageRoute(builder: (_) => PomodoroScreen(habit: habit))),
         ),
       ),
     );
@@ -628,7 +701,7 @@ class _StartFocusBar extends StatelessWidget {
 
 /// Lingkaran aksi header (board `25`: dua lingkaran 35dp berikon `ink-muted`,
 /// garis 1px `border`, isian `canvas`). Tap target tetap 48dp.
-class _HeaderCircleAction extends StatefulWidget {
+class _HeaderCircleAction extends StatelessWidget {
   const _HeaderCircleAction({
     required this.actionKey,
     required this.icon,
@@ -642,60 +715,23 @@ class _HeaderCircleAction extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_HeaderCircleAction> createState() => _HeaderCircleActionState();
-}
-
-class _HeaderCircleActionState extends State<_HeaderCircleAction> {
-  bool _pressed = false;
-
-  void _setPressed(bool value) {
-    if (_pressed == value) return;
-    setState(() => _pressed = value);
-  }
-
-  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-
-    return SizedBox(
-      width: AppScaffold.tapTarget,
-      height: AppScaffold.tapTarget,
-      child: Tooltip(
-        message: widget.tooltip,
-        child: Semantics(
-          key: widget.actionKey,
-          button: true,
-          label: widget.tooltip,
-          onTap: widget.onTap,
-          excludeSemantics: true,
-          child: AnimatedScale(
-            scale: _pressed && !context.reduceMotion ? 0.96 : 1,
-            duration: context.motion(AppMotion.fast),
-            curve: AppMotion.easeStandard,
-            child: Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: widget.onTap,
-                onTapDown: (_) => _setPressed(true),
-                onTapUp: (_) => _setPressed(false),
-                onTapCancel: () => _setPressed(false),
-                customBorder: const CircleBorder(),
-                child: Center(
-                  child: Ink(
-                    width: AppScaffold.backDiameter,
-                    height: AppScaffold.backDiameter,
-                    decoration: BoxDecoration(
-                      color: colors.canvas,
-                      borderRadius: BorderRadius.circular(999), // rounded.pill
-                      border: Border.all(color: colors.border),
-                    ),
-                    child: Icon(widget.icon, size: 18, color: colors.inkMuted),
-                  ),
-                ),
-              ),
-            ),
-          ),
+    return AppIconButton(
+      key: actionKey,
+      tooltip: tooltip,
+      onPressed: onTap,
+      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      padding: EdgeInsets.zero,
+      icon: Container(
+        width: AppScaffold.backDiameter,
+        height: AppScaffold.backDiameter,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: colors.canvas,
+          border: Border.all(color: colors.border),
         ),
+        child: Icon(icon, size: 18, color: colors.inkMuted),
       ),
     );
   }
@@ -745,6 +781,7 @@ class HabitDetailStats {
     required this.streakDays,
     required this.completedDays,
     required this.completedInWindow,
+    required this.dueInWindow,
     required this.consistencyPercent,
   });
 
@@ -754,8 +791,9 @@ class HabitDetailStats {
   /// Total hari selesai sepanjang riwayat habit.
   final int completedDays;
 
-  /// Hari selesai di dalam jendela 4 minggu (board: "18 dari 28").
+  /// Done in the last four weeks, out of the days it was scheduled.
   final int completedInWindow;
+  final int dueInWindow;
 
   /// Persentase hari yang sudah dinilai dan selesai.
   final int consistencyPercent;
@@ -800,7 +838,6 @@ List<HabitHistoryDay> buildHabitHistory({
   int windowDays = HabitDetailScreen.historyWindowDays,
 }) {
   final base = _dateOnly(today);
-  final created = _dateOnly(habit.createdAt);
   final byDate = <DateTime, HabitLog>{
     for (final log in logs) _dateOnly(log.date): log,
   };
@@ -814,8 +851,7 @@ List<HabitHistoryDay> buildHabitHistory({
         state: habitDayStateFor(
           date: date,
           today: base,
-          // Sebelum habit dibuat tidak dijadwalkan, jadi tidak dihitung gagal.
-          isDue: !date.isBefore(created) && isHabitDueOnDate(habit, date),
+          isDue: isHabitDueOnDate(habit, date),
           log: byDate[date],
         ),
       ),
@@ -858,49 +894,18 @@ HabitDetailStats habitDetailStats({
       .length;
 
   return HabitDetailStats(
-    streakDays: _habitStreakDays(habit: habit, completed: completed, today: today),
+    streakDays: habitStreak(
+      habit: habit,
+      completedDates: completed,
+      today: today,
+    ),
     completedDays: completed.length,
     completedInWindow: completedInWindow,
+    dueInWindow: window
+        .where((day) => day.state != HabitDayState.notDue)
+        .length,
     consistencyPercent: judged == 0
         ? 0
         : ((completedInWindow / judged) * 100).round(),
   );
-}
-
-/// Streak habit ini, dihitung mundur dari [today]; hanya hari yang dijadwalkan
-/// yang dihitung, dan hari ini yang belum dicentang tidak memutus streak.
-///
-/// Duplikat kecil dari `habitStreakDays` di `habits_screen.dart` — versi itu
-/// ditandai `@visibleForTesting` sehingga tidak boleh dipanggil dari kode
-/// produksi. TODO: ekstrak keduanya ke `core/utils/` lalu hapus duplikat.
-int _habitStreakDays({
-  required Habit habit,
-  required Set<DateTime> completed,
-  required DateTime today,
-  int maxLookbackDays = 366,
-}) {
-  final base = _dateOnly(today);
-
-  bool isDue(int daysAgo) =>
-      isHabitDueOnDate(habit, DateTime(base.year, base.month, base.day - daysAgo));
-  bool isDone(int daysAgo) =>
-      completed.contains(DateTime(base.year, base.month, base.day - daysAgo));
-
-  final start = isDue(0) && !isDone(0) ? 1 : 0;
-
-  var streak = 0;
-  for (var daysAgo = start; daysAgo < maxLookbackDays; daysAgo++) {
-    if (!isDue(daysAgo)) continue;
-    if (!isDone(daysAgo)) break;
-    streak++;
-  }
-  return streak;
-}
-
-/// `20:00` untuk jam pengingat, `-` bila habit tanpa jam.
-String _formatTime(DateTime? time) {
-  if (time == null) return '-';
-  final hour = time.hour.toString().padLeft(2, '0');
-  final minute = time.minute.toString().padLeft(2, '0');
-  return '$hour:$minute';
 }

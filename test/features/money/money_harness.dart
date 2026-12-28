@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tazk/core/theme/app_motion.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_shell.dart';
 import 'package:tazk/data/database/database.dart';
@@ -80,6 +81,9 @@ class MoneyHarness {
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    // Long enough for one transition and the frame that ends it.
+    await tester.pump(AppMotion.base);
+    await tester.pump(const Duration(milliseconds: 100));
   }
 
   Future<void> tap(Finder finder) async {

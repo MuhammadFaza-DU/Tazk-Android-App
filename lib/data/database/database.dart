@@ -41,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -121,6 +121,31 @@ class AppDatabase extends _$AppDatabase {
           if (from < 10) {
             await _addColumnIfMissing(
                 m, appSettings, appSettings.backupRemindAt);
+          }
+          if (from < 11) {
+            await _createTableIfMissing(m, habits);
+            await _createTableIfMissing(m, habitLogs);
+            for (final column in <GeneratedColumn<Object>>[
+              habits.startDate,
+              habits.endDate,
+              habits.skippedDates,
+              habits.pastSchedules,
+            ]) {
+              await _addHabitColumnIfMissing(m, column);
+            }
+            await _addColumnIfMissing(m, appSettings, appSettings.focusSession);
+            await _addColumnIfMissing(m, appSettings, appSettings.focusPresets);
+            // Habits now begin on the day they were made. Days ticked before
+            // that keep counting, except where the start date also sets the
+            // weekday, the day of the month, or the interval.
+            await customStatement(
+                'UPDATE habits SET start_date = (SELECT MIN(date) FROM habit_logs '
+                'WHERE habit_id = habits.id AND is_completed = 1) '
+                'WHERE (frequency = ${HabitFrequency.daily.index} OR '
+                '(frequency = ${HabitFrequency.custom.index} '
+                'AND COALESCE(custom_frequency_type, 0) != 1)) '
+                'AND created_at >= (SELECT MIN(date) FROM habit_logs '
+                'WHERE habit_id = habits.id AND is_completed = 1) + 86400;');
           }
         },
       );

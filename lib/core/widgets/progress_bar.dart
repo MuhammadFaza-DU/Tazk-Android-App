@@ -40,7 +40,7 @@ class ProgressBar extends StatelessWidget {
             // akhir); perubahan `value` sesudahnya beranimasi dari nilai lama.
             TweenAnimationBuilder<double>(
               tween: Tween<double>(end: clamped),
-              duration: context.motion(AppMotion.base),
+              duration: context.motion(AppMotion.fill),
               curve: AppMotion.easeStandard,
               builder: (context, animatedValue, _) => Transform.scale(
                 key: const Key('progress_fill'),

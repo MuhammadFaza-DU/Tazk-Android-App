@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tazk/core/motion/slide_pages.dart';
+import 'package:tazk/core/motion/sliding_pill.dart';
 import 'package:tazk/core/theme/app_colors.dart';
-import 'package:tazk/core/theme/app_motion.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_sheet.dart';
 import 'package:tazk/core/widgets/app_shell.dart';
@@ -54,11 +55,8 @@ BoxDecoration _barDecoration(WidgetTester tester) {
   return container.decoration! as BoxDecoration;
 }
 
-AnimatedContainer _indicator(WidgetTester tester, Finder item) {
-  return tester.widget<AnimatedContainer>(
-    find.descendant(of: item, matching: find.byType(AnimatedContainer)),
-  );
-}
+SlidingPill _indicator(WidgetTester tester) =>
+    tester.widget<SlidingPill>(find.byKey(shellTabIndicatorKey));
 
 void main() {
   group('tab bar floating pill vs board 01 Home', () {
@@ -113,25 +111,15 @@ void main() {
       await _disposeShell(tester);
     });
 
-    testWidgets('item aktif pakai primaryContainer, item lain transparan',
+    testWidgets('penanda primaryContainer berada di belakang tab aktif',
         (tester) async {
       await _pumpShell(tester);
+      expect(_indicator(tester).color, AppColors.light.primaryContainer);
+      expect(_indicator(tester).index, 0);
 
-      expect(
-        _indicator(tester, find.byKey(shellTabItemKey(0))).decoration,
-        isA<BoxDecoration>().having(
-          (d) => d.color,
-          'color',
-          AppColors.light.primaryContainer,
-        ),
-      );
-      for (final index in [1, 2, 3]) {
-        final decoration =
-            _indicator(tester, find.byKey(shellTabItemKey(index))).decoration!
-                as BoxDecoration;
-        expect(decoration.color, Colors.transparent);
-        expect(decoration.borderRadius, BorderRadius.circular(999));
-      }
+      await tester.tap(find.byKey(shellTabItemKey(2)));
+      await tester.pumpAndSettle();
+      expect(_indicator(tester).index, 2);
 
       await _disposeShell(tester);
     });
@@ -181,24 +169,14 @@ void main() {
       await _disposeShell(tester);
     });
 
-    testWidgets('reduce motion: transisi indikator jadi nol', (tester) async {
+    testWidgets('reduce motion: tab berganti tanpa gerak', (tester) async {
       await _pumpShell(tester, disableAnimations: true);
-
-      expect(
-        _indicator(tester, find.byKey(shellTabItemKey(0))).duration,
-        Duration.zero,
-      );
-
-      await _disposeShell(tester);
-    });
-
-    testWidgets('tanpa reduce motion: transisi indikator 150ms easeStandard',
-        (tester) async {
-      await _pumpShell(tester);
-
-      final indicator = _indicator(tester, find.byKey(shellTabItemKey(0)));
-      expect(indicator.duration, AppMotion.fast);
-      expect(indicator.curve, AppMotion.easeStandard);
+      await tester.tap(find.byKey(shellTabItemKey(1)));
+      await tester.pump();
+      final edges = tester
+          .state<SlidingPillState>(find.byKey(shellTabIndicatorKey))
+          .edges;
+      expect(edges.$1, closeTo(1 / 5, .001));
 
       await _disposeShell(tester);
     });
@@ -211,26 +189,13 @@ void main() {
 
       await tester.tap(find.byKey(shellTabMoreKey));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
 
       // Sheet memakai handle tema (bukan drag bar bawaan M3).
       expect(find.byType(AppSheetHandle), findsOneWidget);
 
-      expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, 0);
-      expect(
-        _indicator(tester, find.byKey(shellTabItemKey(0))).decoration,
-        isA<BoxDecoration>().having(
-          (d) => d.color,
-          'color',
-          AppColors.light.primaryContainer,
-        ),
-      );
-      expect(
-        (_indicator(tester, find.byKey(shellTabMoreKey)).decoration!
-                as BoxDecoration)
-            .color,
-        Colors.transparent,
-      );
+      expect(tester.widget<SlidePages>(find.byType(SlidePages)).index, 0);
+      expect(_indicator(tester).index, 0);
 
       await _disposeShell(tester);
     });
@@ -241,7 +206,7 @@ void main() {
 
       await tester.tap(find.byKey(shellTabMoreKey));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
 
       // Kalender pindah ke sini sejak tab ke-4 menjadi Uang.
       final calendar = tester.getTopLeft(find.text('Kalender')).dy;

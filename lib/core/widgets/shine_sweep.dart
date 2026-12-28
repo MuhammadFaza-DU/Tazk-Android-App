@@ -44,7 +44,7 @@ class _ShineSweepState extends State<ShineSweep>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: AppMotion.slow,
+    duration: AppMotion.fill,
   );
 
   bool _started = false;

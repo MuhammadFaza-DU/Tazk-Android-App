@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion/glide_color.dart';
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/money_palette.dart';
 import '../../core/utils/money_labels.dart';
@@ -10,6 +12,7 @@ import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/category_color_options.dart';
+import '../../core/widgets/leave_guard.dart';
 import '../../core/widgets/list_row.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/money.dart';
@@ -176,7 +179,7 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
         _busy = false;
         _error = error is MoneyCategoryNameTaken
             ? l10n.categoryNameDuplicateError
-            : l10n.moneySaveFailed;
+            : l10n.saveFailed;
       });
     }
   }
@@ -237,76 +240,81 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
     final error = _error;
     final label = textTheme.labelLarge?.copyWith(color: colors.inkMuted);
 
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              category == null ? l10n.moneyCategoryNew : l10n.moneyCategoryEdit,
-              style: textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.categoryNameLabel, style: label),
-            const SizedBox(height: 8),
-            AppTextField(
-              key: moneyCategoryNameKey,
-              controller: _name,
-              hintText: l10n.moneyCategoryNameHint,
-              autofocus: category == null,
-              textInputAction: TextInputAction.done,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(kMoneyCategoryNameMaxLength),
-              ],
-              onChanged: (_) => setState(() => _error = null),
-            ),
-            if (error != null) ...[
+    return LeaveGuard(
+      isDirty: () =>
+          !_busy &&
+          (_name.text.trim() != (category?.customName ?? '') ||
+              _icon != (category?.icon ?? kMoneyIconKeys.first) ||
+              _color != (category?.color ?? CategoryColor.sage)),
+      fields: [_name],
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                category == null
+                    ? l10n.moneyCategoryNew
+                    : l10n.moneyCategoryEdit,
+                style: textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.categoryNameLabel, style: label),
               const SizedBox(height: 8),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  error,
-                  style: textTheme.bodySmall?.copyWith(color: colors.danger),
-                ),
+              AppTextField(
+                key: moneyCategoryNameKey,
+                controller: _name,
+                hintText: l10n.moneyCategoryNameHint,
+                autofocus: category == null,
+                textInputAction: TextInputAction.done,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(kMoneyCategoryNameMaxLength),
+                ],
+                onChanged: (_) => setState(() => _error = null),
               ),
-            ],
-            const SizedBox(height: 20),
-            Text(l10n.moneyCategoryIcon, style: label),
-            const SizedBox(height: 8),
-            _IconOptions(
-              value: _icon,
-              color: _color,
-              onChanged: (icon) => setState(() => _icon = icon),
-            ),
-            const SizedBox(height: 20),
-            Text(l10n.categoryColorLabel, style: label),
-            const SizedBox(height: 8),
-            CategoryColorOptions(
-              value: _color,
-              onChanged: (color) => setState(() => _color = color),
-            ),
-            const SizedBox(height: 20),
-            AppButton.primary(
-              key: moneyCategorySaveKey,
-              label: l10n.moneySave,
-              expanded: true,
-              onPressed: _busy || _name.text.trim().isEmpty ? null : _save,
-            ),
-            if (category != null) ...[
-              const SizedBox(height: 4),
-              TextButton(
-                key: moneyCategoryDeleteKey,
-                style: TextButton.styleFrom(
-                  foregroundColor: colors.danger,
-                  minimumSize: const Size(48, 48),
-                  textStyle: textTheme.labelLarge,
+              if (error != null) ...[
+                const SizedBox(height: 8),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    error,
+                    style: textTheme.bodySmall?.copyWith(color: colors.danger),
+                  ),
                 ),
-                onPressed: _busy ? null : () => _delete(category),
-                child: Text(l10n.moneyDelete),
+              ],
+              const SizedBox(height: 20),
+              Text(l10n.moneyCategoryIcon, style: label),
+              const SizedBox(height: 8),
+              _IconOptions(
+                value: _icon,
+                color: _color,
+                onChanged: (icon) => setState(() => _icon = icon),
               ),
+              const SizedBox(height: 20),
+              Text(l10n.categoryColorLabel, style: label),
+              const SizedBox(height: 8),
+              CategoryColorOptions(
+                value: _color,
+                onChanged: (color) => setState(() => _color = color),
+              ),
+              const SizedBox(height: 20),
+              AppButton.primary(
+                key: moneyCategorySaveKey,
+                label: l10n.moneySave,
+                expanded: true,
+                onPressed: _busy || _name.text.trim().isEmpty ? null : _save,
+              ),
+              if (category != null) ...[
+                const SizedBox(height: 4),
+                AppButton.ghostDanger(
+                  key: moneyCategoryDeleteKey,
+                  onPressed: _busy ? null : () => _delete(category),
+                  label: l10n.moneyDelete,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -344,19 +352,24 @@ class _IconOptions extends StatelessWidget {
             onTap: () => onChanged(icon),
             child: SizedBox.square(
               dimension: 48,
-              child: Material(
-                color: icon == value ? tint : colors.surfaceAlt,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14), // rounded.md
-                  side: icon == value
-                      ? BorderSide(color: colors.ink, width: 2)
-                      : BorderSide.none,
-                ),
-                child: InkWell(
-                  key: moneyCategoryIconKey(icon),
-                  onTap: () => onChanged(icon),
-                  borderRadius: BorderRadius.circular(14),
-                  child: Center(child: MoneyIcon(icon, size: 34)),
+              child: TouchSurface(
+                child: GlideColor(
+                  icon == value ? tint : colors.surfaceAlt,
+                  builder: (context, fill) => Material(
+                    color: fill,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14), // rounded.md
+                      side: icon == value
+                          ? BorderSide(color: colors.ink, width: 2)
+                          : BorderSide.none,
+                    ),
+                    child: InkWell(
+                      key: moneyCategoryIconKey(icon),
+                      onTap: () => onChanged(icon),
+                      borderRadius: BorderRadius.circular(14),
+                      child: Center(child: MoneyIcon(icon, size: 34)),
+                    ),
+                  ),
                 ),
               ),
             ),

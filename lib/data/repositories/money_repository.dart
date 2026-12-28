@@ -78,6 +78,16 @@ class MoneyRepository {
         .watch();
   }
 
+  /// Every entry, newest first.
+  Stream<List<MoneyEntry>> watchAll() {
+    return (_db.select(_db.moneyEntries)
+          ..orderBy([
+            (e) => OrderingTerm.desc(e.occurredAt),
+            (e) => OrderingTerm.desc(e.id),
+          ]))
+        .watch();
+  }
+
   /// Totals of the [count] months ending at [month], oldest first.
   Stream<List<MoneyMonthTotal>> watchMonthTotals(
     DateTime month, {

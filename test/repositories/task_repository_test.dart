@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
+import 'package:tazk/data/repositories/category_repository.dart';
 import 'package:tazk/data/repositories/gamification_repository.dart';
 import 'package:tazk/data/repositories/settings_repository.dart';
 import 'package:tazk/data/repositories/task_repository.dart';
@@ -130,23 +131,41 @@ void main() {
     expect(duplicateSubtasks.every((subtask) => !subtask.isCompleted), isTrue);
   });
 
-  test('toggleTaskCompletion flips a task complete then back to pending',
-      () async {
-    final taskId = await tasks.createTask(
-      title: 'Toggle task',
-      date: DateTime(2026, 7, 11),
-      priority: TaskPriority.medium,
+
+  Future<Task> task(int id) =>
+      (db.select(db.tasks)..where((t) => t.id.equals(id))).getSingle();
+
+  test('saving an open form keeps the completion made meanwhile', () async {
+    final id = await tasks.createTask(
+      title: 'x',
+      date: DateTime(2026, 12, 28),
+      priority: TaskPriority.high,
     );
+    final sub = await tasks.addSubtask(id, 'satu');
+    final openedWith = await task(id);
+    await tasks.toggleSubtask(sub, true);
+    expect((await task(id)).isCompleted, isTrue);
+    await tasks.updateTask(openedWith.copyWith(title: 'y'));
+    expect((await task(id)).isCompleted, isTrue);
+    await tasks.completeTask(id);
+    expect((await db.select(db.userProfile).getSingle()).xp, 15);
+  });
 
-    await tasks.toggleTaskCompletion(taskId);
-    var task =
-        await (db.select(db.tasks)..where((row) => row.id.equals(taskId)))
-            .getSingle();
-    expect(task.isCompleted, isTrue, reason: 'pending -> complete');
-
-    await tasks.toggleTaskCompletion(taskId);
-    task = await (db.select(db.tasks)..where((row) => row.id.equals(taskId)))
-        .getSingle();
-    expect(task.isCompleted, isFalse, reason: 'complete -> pending');
+  test('duplicating a task keeps its category', () async {
+    final categories = CategoryRepository(db);
+    final category =
+        await categories.createCategory('Kuliah', CategoryColor.sage);
+    final id = await tasks.createTask(
+      title: 'x',
+      date: DateTime(2026, 12, 28),
+      priority: TaskPriority.high,
+    );
+    await categories.setTaskCategory(
+      id,
+      (await db.select(db.categories).getSingle()).id,
+    );
+    expect(category, isNotNull);
+    final copy = await tasks.duplicateTask(await task(id));
+    expect(copy.categoryId, isNotNull);
   });
 }

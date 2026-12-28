@@ -10,6 +10,19 @@ const backupReminderInterval = Duration(days: 30);
 /// How long "Later" keeps the reminder quiet.
 const backupReminderSnooze = Duration(days: 7);
 
+const defaultFocusPresets = [15, 25, 45, 60];
+
+/// The focus lengths to choose from, in minutes.
+List<int> focusPresetsOf(AppSetting? settings) {
+  final stored = [
+    for (final part in (settings?.focusPresets ?? '').split(','))
+      if (int.tryParse(part) case final minutes? when minutes > 0) minutes,
+  ];
+  return stored.length == defaultFocusPresets.length
+      ? stored
+      : defaultFocusPresets;
+}
+
 class SettingsRepository {
   SettingsRepository(this._db);
 
@@ -84,6 +97,12 @@ class SettingsRepository {
             : const Value.absent(),
       ),
     );
+  }
+
+  Future<void> updateFocusPresets(List<int> minutes) async {
+    final settings = await ensureSettings();
+    await (_db.update(_db.appSettings)..where((s) => s.id.equals(settings.id)))
+        .write(AppSettingsCompanion(focusPresets: Value(minutes.join(','))));
   }
 
   Future<void> remindBackupIn(Duration delay) async {

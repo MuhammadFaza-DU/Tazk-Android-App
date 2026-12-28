@@ -4,19 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
+import 'core/motion/theme_fade.dart';
 import 'core/theme/app_theme.dart';
 import 'background/midnight_scheduler.dart';
 import 'data/models/enums.dart';
+import 'features/pomodoro/pomodoro_controller.dart';
 import 'features/splash/splash_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'providers/current_date_provider.dart';
 import 'providers/exact_alarm_permission_provider.dart';
-import 'providers/gamification_providers.dart';
-import 'providers/habit_providers.dart';
+import 'providers/database_provider.dart';
 import 'providers/notification_permission_provider.dart';
 import 'providers/repository_providers.dart';
 import 'providers/settings_providers.dart';
-import 'providers/task_providers.dart';
 import 'widgets/money_widget_request.dart';
 import 'widgets/widget_tap_entry.dart';
 
@@ -71,6 +71,8 @@ class TazkApp extends ConsumerWidget {
         locale: Locale(language == AppLanguage.english ? 'en' : 'id'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        themeAnimationStyle: AnimationStyle.noAnimation,
+        builder: (_, child) => ThemeFade(child: child!),
         home: const SplashScreen(),
       ),
     );
@@ -107,11 +109,7 @@ class _PomodoroLifecyclePauseState
       // pick it up. A microtask delay lets that isolate finish first.
       Future<void>.delayed(const Duration(milliseconds: 350), () {
         if (!mounted) return;
-        ref.invalidate(todayTasksProvider);
-        ref.invalidate(activeHabitsProvider);
-        ref.invalidate(habitTodayLogProvider);
-        ref.invalidate(habitLogForDateProvider);
-        ref.invalidate(streakStateProvider);
+        _reloadFromDatabase();
       });
     });
     // Also delivers the tap that started the app, which `widgetClicked` misses.
@@ -121,6 +119,13 @@ class _PomodoroLifecyclePauseState
       onError: (Object error) =>
           debugPrint('Tazk: money widget tap failed: $error'),
     );
+  }
+
+  /// Widget taps are written by another isolate with a connection of its own,
+  /// so nothing on screen hears about them. This runs every open query again.
+  void _reloadFromDatabase() {
+    final db = ref.read(appDatabaseProvider);
+    db.markTablesUpdated(db.allTables);
   }
 
   @override
@@ -145,14 +150,9 @@ class _PomodoroLifecyclePauseState
       ref.read(currentDateProvider.notifier).refresh();
       ref.read(dailyMaintenanceServiceProvider).runDailyRollover();
       MidnightScheduler.armNextMidnight();
-      // Cross-isolate widget taps (home_widget_callback runs in a separate
-      // isolate with its own DB connection) are invisible to this isolate's
-      // Drift stream cache until we re-query.
-      ref.invalidate(todayTasksProvider);
-      ref.invalidate(activeHabitsProvider);
-      ref.invalidate(habitTodayLogProvider);
-      ref.invalidate(habitLogForDateProvider);
-      ref.invalidate(streakStateProvider);
+      _reloadFromDatabase();
+      // A focus session may have ended while the app could not count.
+      unawaited(ref.read(pomodoroControllerProvider).catchUp());
       // The user may have toggled notifications or exact-alarm in system
       // settings while we were backgrounded — keep banners truthful (PRD 5).
       ref.read(notificationPermissionProvider.notifier).check();

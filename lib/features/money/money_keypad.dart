@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../l10n/app_localizations.dart';
@@ -118,23 +119,26 @@ class _PadButton extends StatelessWidget {
           : padKey.label,
       excludeSemantics: true,
       onTap: () => onKey(padKey),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: () => onKey(padKey),
-          borderRadius: BorderRadius.circular(14), // rounded.md
-          highlightColor: colors.surfaceAlt,
-          child: Center(
-            child: isBackspace
-                ? Icon(Icons.backspace_outlined, size: 22, color: colors.ink)
-                : Text(
-                    padKey.label,
-                    style: Theme.of(context).textTheme.bodyLarge?.money.copyWith(
-                      fontSize: 22,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
+      child: TouchSurface(
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: () => onKey(padKey),
+            borderRadius: BorderRadius.circular(14), // rounded.md
+            highlightColor: colors.surfaceAlt,
+            child: Center(
+              child: isBackspace
+                  ? Icon(Icons.backspace_outlined, size: 22, color: colors.ink)
+                  : Text(
+                      padKey.label,
+                      style: Theme.of(context).textTheme.bodyLarge?.money
+                          .copyWith(
+                            fontSize: 22,
+                            height: 1.2,
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),
@@ -159,29 +163,35 @@ class _SaveButton extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onSave,
-      child: Material(
-        color: enabled ? colors.primary : colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(14), // rounded.md
-        child: InkWell(
-          onTap: onSave,
-          borderRadius: BorderRadius.circular(14),
-          child: SizedBox.expand(
-            child: Padding(
-              padding: const EdgeInsets.all(4),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (enabled) ...[
-                    Icon(Icons.check_rounded, color: ink),
-                    const SizedBox(height: 6),
+      child: TouchSurface(
+        press: enabled,
+        child: Material(
+          color: enabled ? colors.primary : colors.surfaceAlt,
+          borderRadius: BorderRadius.circular(14), // rounded.md
+          child: InkWell(
+            onTap: onSave,
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox.expand(
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (enabled) ...[
+                      Icon(Icons.check_rounded, color: ink),
+                      const SizedBox(height: 6),
+                    ],
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      // The key is narrow: larger text would split the words.
+                      textScaler: MediaQuery.textScalerOf(context)
+                          .clamp(maxScaleFactor: 1.2),
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: ink),
+                    ),
                   ],
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: ink),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

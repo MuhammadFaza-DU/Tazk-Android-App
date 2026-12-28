@@ -9,6 +9,17 @@ final todayTasksProvider = StreamProvider<List<Task>>((ref) {
   return ref.watch(taskRepositoryProvider).watchTasksForDate(today);
 });
 
+/// What the tasks tab shows: late, today, and everything after it.
+final openTasksProvider = StreamProvider<List<Task>>((ref) {
+  final today = ref.watch(currentDateProvider);
+  return ref.watch(taskRepositoryProvider).watchOpenTasks(today);
+});
+
+final tasksMatchingProvider =
+    StreamProvider.autoDispose.family<List<Task>, String>((ref, text) {
+  return ref.watch(taskRepositoryProvider).watchTasksMatching(text);
+});
+
 final taskSubtasksProvider = StreamProvider.family<List<Subtask>, int>((ref, taskId) {
   return ref.watch(taskRepositoryProvider).watchSubtasks(taskId);
 });

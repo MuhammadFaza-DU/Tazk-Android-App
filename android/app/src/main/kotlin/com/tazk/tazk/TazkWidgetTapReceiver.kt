@@ -3,6 +3,7 @@ package com.tazk.tazk
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -41,12 +42,13 @@ class TazkWidgetTapReceiver : BroadcastReceiver() {
   }
 
   override fun onReceive(context: Context, intent: Intent) {
-    val uri = intent.data?.toString().orEmpty()
-    if (uri.isEmpty()) return
+    val address = intent.data ?: return
+    val uri = address.toString()
 
     val pending = goAsync()
     val appContext = context.applicationContext
     val finished = AtomicBoolean(false)
+    val clearPending = showPending(appContext, address)
     var engine: FlutterEngine? = null
 
     val finish = {
@@ -56,6 +58,7 @@ class TazkWidgetTapReceiver : BroadcastReceiver() {
         } catch (_: Throwable) {
           // Teardown is best effort; the broadcast must still be released.
         }
+        clearPending()
         try {
           pending.finish()
         } catch (_: Throwable) {
@@ -123,6 +126,35 @@ class TazkWidgetTapReceiver : BroadcastReceiver() {
     } catch (t: Throwable) {
       Log.e(TAG, "Widget tap crashed", t)
       finish()
+    }
+  }
+
+  /** Draws what the tap asks for at once, and returns how to take that back. */
+  private fun showPending(context: Context, address: Uri): () -> Unit {
+    val day = address.getQueryParameter("day")
+    when (address.host) {
+      "calendar" -> {
+        if (day == null) return {}
+        WidgetPending.day = day
+        redrawLists(context)
+        return {
+          // A later tap may already be moving it elsewhere.
+          if (WidgetPending.day == day) {
+            WidgetPending.day = null
+            redrawLists(context)
+          }
+        }
+      }
+      "task",
+      "habit" -> {
+        val id = address.getQueryParameter("id")?.toIntOrNull() ?: return {}
+        val key = WidgetPending.tickKey(address.host == "habit", id, day)
+        val done = address.getQueryParameter("done") != "0"
+        WidgetPending.ticks[key] = done
+        redrawLists(context)
+        return { if (WidgetPending.ticks.remove(key, done)) redrawLists(context) }
+      }
+      else -> return {}
     }
   }
 }

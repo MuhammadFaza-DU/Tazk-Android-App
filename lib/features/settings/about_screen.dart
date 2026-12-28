@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_dialog.dart';
@@ -254,48 +255,51 @@ class _AboutActionRow extends StatelessWidget {
       Radius.circular(AboutScreen.actionRowRadius),
     );
 
-    return Container(
-      key: rowKey,
-      constraints: const BoxConstraints(
-        minHeight: AboutScreen.actionRowHeight,
-      ),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: radius,
-        border: Border.all(color: colors.border),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const RoundedRectangleBorder(borderRadius: radius),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AboutScreen.actionRowPadding,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  size: AboutScreen.actionRowIconSize,
-                  color: colors.ink,
-                ),
-                const SizedBox(width: AboutScreen.actionRowIconGap),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: colors.ink,
+    return TouchSurface(
+      radius: AboutScreen.actionRowRadius,
+      child: Container(
+        key: rowKey,
+        constraints: const BoxConstraints(
+          minHeight: AboutScreen.actionRowHeight,
+        ),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: radius,
+          border: Border.all(color: colors.border),
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: const RoundedRectangleBorder(borderRadius: radius),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AboutScreen.actionRowPadding,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: AboutScreen.actionRowIconSize,
+                    color: colors.ink,
+                  ),
+                  const SizedBox(width: AboutScreen.actionRowIconGap),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: colors.ink,
+                      ),
                     ),
                   ),
-                ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: AboutScreen.actionRowChevronSize,
-                  color: colors.inkMuted,
-                ),
-              ],
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: AboutScreen.actionRowChevronSize,
+                    color: colors.inkMuted,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

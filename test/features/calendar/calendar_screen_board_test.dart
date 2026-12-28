@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 
+import 'package:tazk/core/motion/swap_text.dart';
+import 'package:tazk/core/widgets/completion_checkbox.dart';
 import 'package:tazk/core/theme/app_colors.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_card.dart';
@@ -108,7 +110,7 @@ Future<void> _pumpScreen(
   // Pump pendek membiarkan stream Drift menyelesaikan query sehingga skeleton
   // tidak tertinggal.
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 100));
+  await tester.pump(const Duration(milliseconds: 2400));
 }
 
 /// Lepas tree supaya query stream Drift & ticker skeleton berhenti.
@@ -118,7 +120,15 @@ Future<void> _disposeScreen(WidgetTester tester) async {
 }
 
 BoxDecoration _decorationOf(WidgetTester tester, Key key) {
-  final container = tester.widget<Container>(find.byKey(key));
+  final container = tester.widget<Container>(
+    find
+        .descendant(
+          of: find.byKey(key),
+          matching: find.byType(Container),
+          matchRoot: true,
+        )
+        .first,
+  );
   return container.decoration! as BoxDecoration;
 }
 
@@ -170,11 +180,11 @@ void main() {
 
       await tester.tap(find.byKey(calendarDayKey(other)));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 2400));
 
       // Hari ini: border `honey`, bukan pill penuh.
       final todayDecoration = _decorationOf(tester, calendarDayKey(today));
-      expect(todayDecoration.color, isNull);
+      expect(todayDecoration.color!.a, 0);
       expect(todayDecoration.border, isNotNull);
       expect(
         (todayDecoration.border! as Border).top.color,
@@ -203,7 +213,7 @@ void main() {
       final key = calendarDayKey(outside);
 
       expect(_textColorOf(tester, key), AppColors.light.inkMuted);
-      expect(_decorationOf(tester, key).color, isNull);
+      expect(_decorationOf(tester, key).color!.a, 0);
 
       await _disposeScreen(tester);
     });
@@ -245,6 +255,44 @@ void main() {
       await _disposeScreen(tester);
     });
 
+    testWidgets('titik hilang begitu semua tugas dan habit hari itu selesai',
+        (tester) async {
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+
+      final today = _today();
+      final task = await _insertTask(
+        db,
+        title: 'Beres',
+        date: today,
+        isCompleted: true,
+      );
+      final habit = await _insertHabit(db, name: 'Minum air');
+
+      await _pumpScreen(tester, db);
+      // Habit masih terbuka.
+      expect(find.byKey(calendarMarkerKey(today)), findsOneWidget);
+
+      await db.into(db.habitLogs).insert(
+            HabitLogsCompanion.insert(
+              habitId: habit.id,
+              date: today,
+              isCompleted: const Value(true),
+            ),
+          );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2400));
+      expect(find.byKey(calendarMarkerKey(today)), findsNothing);
+
+      // Batal centang mengembalikan titiknya.
+      await db.update(db.tasks).replace(task.copyWith(isCompleted: false));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2400));
+      expect(find.byKey(calendarMarkerKey(today)), findsOneWidget);
+
+      await _disposeScreen(tester);
+    });
+
     testWidgets('kartu grid memakai surface + border radius 24', (tester) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
@@ -269,7 +317,7 @@ void main() {
       final expectedMonth =
           DateFormat('MMMM yyyy', 'id').format(DateTime(today.year, today.month));
       expect(
-        tester.widget<Text>(find.byKey(calendarMonthLabelKey)).data,
+        tester.widget<SwapText>(find.byKey(calendarMonthLabelKey)).text,
         expectedMonth,
       );
       expect(find.byKey(calendarPrevMonthKey), findsOneWidget);
@@ -342,7 +390,7 @@ void main() {
 
       expect(find.text('Rapat Organisasi'), findsWidgets);
       expect(find.widgetWithText(AppChip, 'High'), findsOneWidget);
-      expect(find.byType(Checkbox), findsOneWidget);
+      expect(find.byType(CompletionCheckbox), findsOneWidget);
 
       final clockTexts = tester
           .widgetList<Text>(find.byType(Text))
@@ -387,7 +435,7 @@ void main() {
       await _pumpScreen(tester, db);
 
       // Habit custom tidak boleh diberi label "daily".
-      expect(find.text('Harian'), findsOneWidget);
+      expect(find.text('Tiap hari'), findsOneWidget);
       expect(find.textContaining('daily'), findsNothing);
 
       await _disposeScreen(tester);
@@ -491,7 +539,7 @@ void main() {
       // Minimal 28 sel tanggal di grid bulan ini menerima drop.
       expect(find.byType(DragTarget<Task>), findsAtLeastNWidgets(28));
       // Task di panel harian bisa diseret ke tanggal lain.
-      expect(find.byType(Draggable<Task>), findsOneWidget);
+      expect(find.byType(LongPressDraggable<Task>), findsOneWidget);
 
       await _disposeScreen(tester);
     });

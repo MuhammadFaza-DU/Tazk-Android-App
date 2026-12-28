@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 
-/// Heatmap kebiasaan (mirip GitHub contribution), statis tanpa animasi/ticker.
+/// Heatmap kebiasaan (mirip GitHub contribution). Terisi dari pekan terlama ke
+/// pekan ini saat pertama tampil.
 ///
 /// Data `[kolom][baris]`; baris 0 = Senin. Nilai per sel adalah level 0..3.
 class HabitHeatmap extends StatelessWidget {
@@ -79,9 +81,18 @@ class HabitHeatmap extends StatelessWidget {
           cellHeight: cellHeight,
           gap: gap,
         );
-        return CustomPaint(
-          size: Size(width, height),
-          painter: _HeatmapPainter(weeks: weeks, colors: colors, rects: rects),
+        return TweenAnimationBuilder(
+          tween: Tween<double>(begin: 0, end: 1),
+          duration: context.motion(AppMotion.fill),
+          builder: (context, filled, _) => CustomPaint(
+            size: Size(width, height),
+            painter: _HeatmapPainter(
+              weeks: weeks,
+              colors: colors,
+              rects: rects,
+              filled: filled,
+            ),
+          ),
         );
       },
     );
@@ -93,11 +104,15 @@ class _HeatmapPainter extends CustomPainter {
     required this.weeks,
     required this.colors,
     required this.rects,
+    required this.filled,
   });
 
   final List<List<int>> weeks;
   final AppColors colors;
   final List<Rect> rects;
+
+  /// Dari 0 (semua kosong) sampai 1 (semua terisi).
+  final double filled;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -107,7 +122,13 @@ class _HeatmapPainter extends CustomPainter {
     for (var i = 0; i < rects.length; i++) {
       final col = i ~/ rows;
       final row = i % rows;
-      paint.color = HabitHeatmap.cellColor(colors, weeks[col][row]);
+      // Tiap pekan terisi selama sepertiga gerakan, bergiliran ke kanan.
+      final share = (filled * 1.5 - col / weeks.length).clamp(0, .5) * 2;
+      paint.color = Color.lerp(
+        HabitHeatmap.cellColor(colors, 0),
+        HabitHeatmap.cellColor(colors, weeks[col][row]),
+        share.toDouble(),
+      )!;
       canvas.drawRRect(
         RRect.fromRectAndRadius(rects[i], const Radius.circular(3)),
         paint,
@@ -118,6 +139,7 @@ class _HeatmapPainter extends CustomPainter {
   @override
   bool shouldRepaint(_HeatmapPainter oldDelegate) =>
       oldDelegate.weeks != weeks ||
+      oldDelegate.filled != filled ||
       oldDelegate.colors != colors ||
       !listEquals(oldDelegate.rects, rects);
 }

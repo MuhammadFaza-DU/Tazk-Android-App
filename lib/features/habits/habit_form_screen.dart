@@ -1,38 +1,47 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion/glide_color.dart';
+import '../../core/motion/glide_items.dart';
+import '../../core/motion/swap_text.dart';
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_motion.dart';
+import '../../core/utils/day_label.dart';
+import '../../core/utils/habit_due.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/app_chip.dart';
+import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_snackbar.dart';
+import '../../core/widgets/app_switch.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/category_picker.dart';
+import '../../core/widgets/leave_guard.dart';
 import '../../data/database/database.dart';
 import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
+import '../../providers/current_date_provider.dart';
 import '../../providers/repository_providers.dart';
 
-/// Key baris pemilih frekuensi (empat chip sejajar, sesuai board).
-const Key habitFormFrequencySelectorKey = ValueKey('habit-form-frequency');
+/// Key of one answer to how often the habit comes back.
+Key habitFormRhythmKey(HabitRhythm rhythm) =>
+    ValueKey('habit-form-rhythm-${rhythm.name}');
 
-/// Key chip satu frekuensi. Dipakai test untuk memeriksa state terpilih.
-Key habitFormFrequencyChipKey(HabitFrequency frequency) =>
-    ValueKey('habit-form-frequency-${frequency.name}');
+/// Key of a weekday, from 1 (Monday) to 7.
+Key habitFormDayKey(int weekday) => ValueKey('habit-form-day-$weekday');
 
-/// Key baris waktu pengingat (pill waktu + pill hapus).
+const Key habitFormIntervalKey = ValueKey('habit-form-interval');
+const Key habitFormMonthDayKey = ValueKey('habit-form-month-day');
+const Key habitFormStartKey = ValueKey('habit-form-start');
+
+/// Key of the line saying when the habit first shows up.
+const Key habitFormInfoKey = ValueKey('habit-form-info');
 const Key habitFormReminderRowKey = ValueKey('habit-form-reminder');
-
-/// Key kartu "progress bertahap" (judul + switch + baris target).
 const Key habitFormProgressCardKey = ValueKey('habit-form-progress');
-
-/// Key baris target menit di dalam kartu progress.
 const Key habitFormTargetRowKey = ValueKey('habit-form-target');
-
-/// Key tombol simpan.
 const Key habitFormSaveButtonKey = ValueKey('habit-form-save');
 
 class HabitFormScreen extends ConsumerStatefulWidget {
@@ -41,515 +50,619 @@ class HabitFormScreen extends ConsumerStatefulWidget {
   /// Null means "create new habit"; non-null means "edit existing habit".
   final Habit? habit;
 
-  /// Board `design-export/24 Habit Form.png` (780×1048 px, @2x → frame 390dp),
-  /// diukur per piksel lalu dibagi 2. Semua angka di bawah berasal dari sana.
-  static const double gutter = 20; // px 40 → 20dp
-  static const double tapTarget = 48; // lantai `DESIGN.md` Layout
-  static const double frequencyChipHeight = 38; // px 74 → 37dp (dibulatkan 38)
-  static const double frequencyChipRadius = 12; // px 25 → 12,5dp
-  static const double frequencyChipGap = 8; // px 15 → 7,5dp
-  static const double reminderPillHeight = 32; // px 64 → 32dp
-  static const double progressCardPadding = 14; // px 28 → 14dp
-  static const double targetRowHeight = 36; // px 70 → 35dp
-  static const double targetRowRadius = 10; // rounded.sm
-
   @override
   ConsumerState<HabitFormScreen> createState() => _HabitFormScreenState();
 }
 
 class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
+  static const _gutter = 20.0;
+  static const _maxInterval = 365;
+
   final _formKey = GlobalKey<FormState>();
-  final _targetFocusNode = FocusNode();
-  late final TextEditingController _nameController;
-  late final TextEditingController _targetMinutesController;
-  late final TextEditingController _customIntervalController;
+  final _targetFocus = FocusNode();
 
-  late HabitFrequency _frequency;
-  TimeOfDay? _scheduledTime;
-  late bool _hasProgress;
+  late final DateTime _today = ref.read(currentDateProvider);
+  late final Habit? _old = widget.habit;
 
-  /// Kategori tunggal (opsional) — tidak ada di board `24`, lihat laporan.
-  int? _categoryId;
+  late final _name = TextEditingController(text: _old?.name);
+  late final _target = TextEditingController(
+    text: _old?.targetMinutes?.toString(),
+  );
+  late final _interval = TextEditingController(
+    text:
+        '${switch (_old?.customInterval) {
+          final every? when every > 1 => every,
+          _ => 2,
+        }}',
+  );
+  late final _monthDay = TextEditingController(
+    text: '${_old == null ? _today.day : _oldMonthDay(_old)}',
+  );
 
-  // Custom frequency fields
-  late Set<int> _customDaysOfWeek; // 1=Mon, 2=Tue, 4=Wed, 8=Thu, 16=Fri, 32=Sat, 64=Sun
-  late int _customInterval;
-  late int _customDayOfMonth;
-  late int _customFrequencyType; // 0=weeklyDays, 1=intervalDays, 2=monthlyDay
+  late HabitRhythm _rhythm = _old == null
+      ? HabitRhythm.daily
+      : habitRhythm(_old);
 
-  bool get _isEditing => widget.habit != null;
-  bool get _isCustomFrequency => _frequency == HabitFrequency.custom;
+  /// Weekdays as bits, Monday first.
+  late int _days = _old == null || _rhythm != HabitRhythm.weekdays
+      ? 0
+      : habitWeekdays(_old).fold(0, (mask, day) => mask | 1 << (day - 1));
+
+  late DateTime _start = dateOnly(
+    _old == null ? _today : _old.startDate ?? _old.createdAt,
+  );
+  late DateTime? _end = _old?.endDate;
+  late TimeOfDay? _time = switch (_old?.scheduledTime) {
+    final time? => TimeOfDay.fromDateTime(time),
+    null => null,
+  };
+  late bool _hasTarget = _old?.hasProgress ?? false;
+  late int? _category = _old?.categoryId;
+  bool _saving = false;
+
+  late final Object _daysAtOpen = _daysNow;
+  late final Object _formAtOpen = _formNow;
+
+  int _oldMonthDay(Habit habit) => habitRhythm(habit) == HabitRhythm.monthly
+      ? habitMonthDay(habit)
+      : _today.day;
+
+  /// Everything that decides which days the habit falls on.
+  Object get _daysNow => (
+    _rhythm,
+    _rhythm == HabitRhythm.weekdays ? _days : null,
+    _rhythm == HabitRhythm.interval ? _interval.text : null,
+    _rhythm == HabitRhythm.monthly ? _monthDay.text : null,
+    _start,
+  );
+
+  Object get _formNow => (
+    _name.text.trim(),
+    _daysNow,
+    _end,
+    _time,
+    _hasTarget,
+    _hasTarget ? _target.text : null,
+    _category,
+  );
+
+  bool get _daysChanged => _daysNow != _daysAtOpen;
+
+  /// New days cannot reach back, so they apply from today.
+  DateTime get _effectiveStart =>
+      _old != null && _daysChanged && _start.isBefore(_today) ? _today : _start;
 
   @override
   void initState() {
     super.initState();
-    final habit = widget.habit;
-    _nameController = TextEditingController(text: habit?.name ?? '');
-    _targetMinutesController =
-        TextEditingController(text: habit?.targetMinutes?.toString() ?? '');
-    _frequency = habit?.frequency ?? HabitFrequency.daily;
-    _scheduledTime = habit?.scheduledTime != null
-        ? TimeOfDay.fromDateTime(habit!.scheduledTime!)
-        : null;
-    _hasProgress = habit?.hasProgress ?? false;
-    _categoryId = habit?.categoryId;
-
-    // Initialize custom frequency fields
-    _customDaysOfWeek = _intToDaySet(habit?.customDaysOfWeek ?? 0);
-    _customInterval = habit?.customInterval ?? 1;
-    _customDayOfMonth = habit?.customDayOfMonth ?? DateTime.now().day;
-    _customFrequencyType = habit?.customFrequencyType ?? 0;
-    _customIntervalController = TextEditingController(text: _customInterval.toString());
-  }
-
-  Set<int> _intToDaySet(int bitmask) {
-    final days = <int>{};
-    for (int i = 0; i < 7; i++) {
-      final dayValue = 1 << i;
-      if ((bitmask & dayValue) != 0) {
-        days.add(dayValue);
-      }
+    // Read while nothing has been touched yet.
+    _daysAtOpen;
+    _formAtOpen;
+    for (final field in [_interval, _monthDay]) {
+      field.addListener(_refresh);
     }
-    return days;
   }
+
+  void _refresh() => setState(() {});
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _targetMinutesController.dispose();
-    _customIntervalController.dispose();
-    _targetFocusNode.dispose();
+    for (final field in [_name, _target, _interval, _monthDay]) {
+      field.dispose();
+    }
+    _targetFocus.dispose();
     super.dispose();
   }
 
+  int? _number(TextEditingController field, int min, int max) {
+    final value = int.tryParse(field.text.trim());
+    return value == null || value < min || value > max ? null : value;
+  }
+
+  bool get _hasDays => switch (_rhythm) {
+    HabitRhythm.daily => true,
+    HabitRhythm.weekdays => _days != 0,
+    HabitRhythm.interval => _number(_interval, 2, _maxInterval) != null,
+    HabitRhythm.monthly => _number(_monthDay, 1, 31) != null,
+  };
+
+  /// The habit as the form describes it.
+  Habit _draft() {
+    final time = _time;
+    final base =
+        _old ??
+        Habit(
+          id: 0,
+          name: '',
+          frequency: HabitFrequency.daily,
+          hasProgress: false,
+          isActive: true,
+          createdAt: _today,
+        );
+    final filled = base.copyWith(
+      name: _name.text.trim(),
+      scheduledTime: Value(
+        time == null
+            ? null
+            : DateTime(
+                _today.year,
+                _today.month,
+                _today.day,
+                time.hour,
+                time.minute,
+              ),
+      ),
+      hasProgress: _hasTarget,
+      targetMinutes: Value(
+        _hasTarget ? int.tryParse(_target.text.trim()) : null,
+      ),
+      categoryId: Value(_category),
+      endDate: Value(_end),
+      skippedDates: Value(_skippedDates()),
+    );
+    if (_old != null && !_daysChanged) return filled;
+    return filled.copyWith(
+      startDate: Value(_effectiveStart),
+      frequency: _rhythm == HabitRhythm.daily
+          ? HabitFrequency.daily
+          : HabitFrequency.custom,
+      customFrequencyType: Value(switch (_rhythm) {
+        HabitRhythm.daily => null,
+        HabitRhythm.weekdays => 0,
+        HabitRhythm.interval => 1,
+        HabitRhythm.monthly => 2,
+      }),
+      customDaysOfWeek: Value(_rhythm == HabitRhythm.weekdays ? _days : null),
+      customInterval: Value(
+        _rhythm == HabitRhythm.interval
+            ? _number(_interval, 2, _maxInterval)
+            : null,
+      ),
+      customDayOfMonth: Value(
+        _rhythm == HabitRhythm.monthly ? _number(_monthDay, 1, 31) : null,
+      ),
+    );
+  }
+
+  /// A habit that had stopped and goes on again was not missed in between.
+  String? _skippedDates() {
+    var skipped = _old?.skippedDates;
+    final stoppedAt = _old?.endDate;
+    if (stoppedAt == null || _end != null) return skipped;
+    for (var i = 0; ; i++) {
+      final day = DateTime(stoppedAt.year, stoppedAt.month, stoppedAt.day + i);
+      if (!day.isBefore(_today)) return skipped;
+      skipped = addSkippedDate(skipped, day);
+    }
+  }
+
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: _scheduledTime ?? TimeOfDay.now(),
+    final picked = await pickAppTime(
+      context,
+      initialTime: _time ?? TimeOfDay.now(),
     );
-    if (picked != null) setState(() => _scheduledTime = picked);
+    if (picked != null && mounted) setState(() => _time = picked);
   }
 
-  DateTime? get _combinedScheduledTime {
-    if (_scheduledTime == null) return null;
-    final now = DateTime.now();
-    return DateTime(
-      now.year,
-      now.month,
-      now.day,
-      _scheduledTime!.hour,
-      _scheduledTime!.minute,
+  Future<void> _pickStart() async {
+    final start = _effectiveStart;
+    final picked = await pickAppDate(
+      context,
+      initialDate: start.isBefore(_today) ? _today : start,
+      firstDate: _today,
+      lastDate: DateTime(_today.year + 5, 12, 31),
     );
+    if (picked != null && mounted) setState(() => _start = picked);
   }
 
-  void _toggleDayOfWeek(int day) {
-    setState(() {
-      if (_customDaysOfWeek.contains(day)) {
-        _customDaysOfWeek.remove(day);
-      } else {
-        _customDaysOfWeek.add(day);
-      }
-    });
-  }
-
+  /// One save at a time, and a failure keeps the form open with its content.
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
-    // PRD: a custom weekly habit with zero selected days would never be due,
-    // so the save must be blocked (the inline warning alone is not enough).
-    if (_isCustomFrequency &&
-        _customFrequencyType == 0 &&
-        _customDaysOfWeek.isEmpty) {
-      showAppSnackbar(
-        context,
-        AppLocalizations.of(context)!.customDaysRequiredError,
-      );
+    if (_saving || !_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context)!;
+    if (!_hasDays) {
+      showAppSnackbar(context, l10n.customDaysRequiredError);
       return;
     }
-
-    final repo = ref.read(habitRepositoryProvider);
-    final categoryRepo = ref.read(categoryRepositoryProvider);
-    final name = _nameController.text.trim();
-    final targetMinutes =
-        _hasProgress ? int.tryParse(_targetMinutesController.text.trim()) : null;
-
-    // Prepare custom frequency values
-    final customDaysOfWeek = _isCustomFrequency && _customFrequencyType == 0 && _customDaysOfWeek.isNotEmpty
-        ? Value(_customDaysOfWeek.fold(0, (sum, day) => sum | day))
-        : const Value(null);
-    final customInterval = _isCustomFrequency && _customFrequencyType == 1 && _customInterval > 0
-        ? Value(_customInterval)
-        : const Value(null);
-    final customDayOfMonth = _isCustomFrequency && _customFrequencyType == 2 && _customDayOfMonth > 0
-        ? Value(_customDayOfMonth)
-        : const Value(null);
-    final customFrequencyType = _isCustomFrequency ? Value(_customFrequencyType) : const Value(null);
-
-    if (_isEditing) {
-      final updated = widget.habit!.copyWith(
-        name: name,
-        frequency: _frequency,
-        scheduledTime: Value(_combinedScheduledTime),
-        hasProgress: _hasProgress,
-        targetMinutes: Value(targetMinutes),
-        customDaysOfWeek: customDaysOfWeek,
-        customInterval: customInterval,
-        customDayOfMonth: customDayOfMonth,
-        customFrequencyType: customFrequencyType,
-      );
-      await repo.updateHabit(updated);
-      // `Habit.categoryId` tidak ikut `copyWith` di atas: jalur tulis kategori
-      // hanya lewat repository kategori (yang memvalidasi id-nya masih ada).
-      await categoryRepo.setHabitCategory(widget.habit!.id, _categoryId);
-    } else {
-      final newId = await repo.createHabit(
-        name: name,
-        frequency: _frequency,
-        scheduledTime: _combinedScheduledTime,
-        hasProgress: _hasProgress,
-        targetMinutes: targetMinutes,
-        customDaysOfWeek: customDaysOfWeek.value,
-        customInterval: customInterval.value,
-        customDayOfMonth: customDayOfMonth.value,
-        customFrequencyType: customFrequencyType.value,
-      );
-      await categoryRepo.setHabitCategory(newId, _categoryId);
+    _saving = true;
+    final habit = _draft();
+    try {
+      final repo = ref.read(habitRepositoryProvider);
+      if (_old != null) {
+        await repo.updateHabit(habit);
+      } else {
+        await repo.createHabit(
+          name: habit.name,
+          frequency: habit.frequency,
+          scheduledTime: habit.scheduledTime,
+          hasProgress: habit.hasProgress,
+          targetMinutes: habit.targetMinutes,
+          customDaysOfWeek: habit.customDaysOfWeek,
+          customInterval: habit.customInterval,
+          customDayOfMonth: habit.customDayOfMonth,
+          customFrequencyType: habit.customFrequencyType,
+          categoryId: habit.categoryId,
+          startDate: habit.startDate,
+        );
+      }
+    } catch (error) {
+      debugPrint('HabitFormScreen: save failed: $error');
+      _saving = false;
+      if (mounted) showAppSnackbar(context, l10n.saveFailed);
+      return;
     }
-
-    if (!mounted) return;
+    // Back may have closed the form while it was saving.
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     Navigator.of(context).pop();
+    final first = nextHabitDate(habit, _today);
+    if (_old == null && first != null) {
+      showAppSnackbar(context, l10n.habitSavedFrom(l10n.longDay(first)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = context.colors;
-    final theme = Theme.of(context);
-
-    return AppScaffold(
-      title: _isEditing ? l10n.editHabitTitle : l10n.addHabitTitle,
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          // Board: gutter 20dp; jarak header → label pertama 0,75dp (AppBar
-          // sudah menyisakan 8dp di bawah lingkaran back), jadi dipakai 4.
-          padding: const EdgeInsets.fromLTRB(
-            HabitFormScreen.gutter,
-            4,
-            HabitFormScreen.gutter,
-            HabitFormScreen.gutter,
-          ),
-          children: [
-            _FieldLabel(l10n.fieldNameLabel),
-            const SizedBox(height: 8),
-            AppTextField(
-              controller: _nameController,
-              validator: (value) => (value == null || value.trim().isEmpty)
-                  ? l10n.habitNameRequiredError
-                  : null,
-            ),
-            const SizedBox(height: 16),
-            _FieldLabel(l10n.fieldFrequencyLabel),
-            const SizedBox(height: 4),
-            _FrequencySelector(
-              value: _frequency,
-              onChanged: (value) => setState(() => _frequency = value),
-            ),
-
-            // Custom frequency configuration
-            if (_isCustomFrequency) ...[
-              const SizedBox(height: 12),
-              _buildCustomFrequencyCard(l10n, colors, theme),
+    return LeaveGuard(
+      isDirty: () => !_saving && _formNow != _formAtOpen,
+      fields: [_name, _target],
+      child: AppScaffold(
+        title: _old != null ? l10n.editHabitTitle : l10n.addHabitTitle,
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(_gutter, 4, _gutter, _gutter),
+            children: [
+              _FieldLabel(l10n.fieldNameLabel),
+              AppTextField(
+                controller: _name,
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? l10n.habitNameRequiredError
+                    : null,
+              ),
+              const SizedBox(height: 16),
+              _FieldLabel(l10n.fieldFrequencyLabel),
+              _rhythms(l10n),
+              GlideItems(
+                builder: (context, children) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
+                ),
+                items: [
+                  if (_rhythm == HabitRhythm.weekdays)
+                    GlideItem(const ValueKey('days'), _weekdays(l10n)),
+                  if (_rhythm == HabitRhythm.interval)
+                    GlideItem(const ValueKey('interval'), _everyDays(l10n)),
+                  if (_rhythm == HabitRhythm.monthly)
+                    GlideItem(const ValueKey('month'), _dayOfMonth(l10n)),
+                  GlideItem(const ValueKey('start'), _startField(l10n)),
+                  if (_end case final end?)
+                    GlideItem(const ValueKey('end'), _endRow(l10n, end)),
+                  if (_info(l10n) case final info?)
+                    GlideItem(const ValueKey('info'), _InfoBox(info)),
+                ],
+              ),
+              const SizedBox(height: 16),
+              _FieldLabel(l10n.fieldCategoryOptionalLabel),
+              CategoryPicker(
+                value: _category,
+                onChanged: (value) => setState(() => _category = value),
+              ),
+              const SizedBox(height: 16),
+              _FieldLabel(l10n.fieldScheduledTimeOptionalLabel),
+              _reminder(l10n),
+              const SizedBox(height: 8),
+              _targetCard(l10n),
+              const SizedBox(height: 16),
+              AppButton.primary(
+                key: habitFormSaveButtonKey,
+                label: l10n.saveButton,
+                onPressed: _save,
+                expanded: true,
+              ),
             ],
-
-            // Kategori (tidak ada di board `24`; kebutuhan produk T7). Jarak 16
-            // (`spacing.lg`) memisahkannya sebagai grup baru dari Frekuensi.
-            const SizedBox(height: 16),
-            _FieldLabel(l10n.fieldCategoryOptionalLabel),
-            const SizedBox(height: 8),
-            CategoryPicker(
-              value: _categoryId,
-              onChanged: (value) => setState(() => _categoryId = value),
-            ),
-
-            const SizedBox(height: 16),
-            _FieldLabel(l10n.fieldScheduledTimeOptionalLabel),
-            const SizedBox(height: 2),
-            _buildReminderRow(l10n, colors),
-            const SizedBox(height: 8),
-            _buildProgressCard(l10n, colors, theme),
-            const SizedBox(height: 16),
-            AppButton.primary(
-              key: habitFormSaveButtonKey,
-              label: l10n.saveButton,
-              onPressed: _save,
-              expanded: true,
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  /// Kartu frekuensi kustom (hari / interval / tanggal). Isi dan validator
-  /// tidak diubah dari implementasi sebelumnya; hanya dibungkus ke method.
-  Widget _buildCustomFrequencyCard(
-    AppLocalizations l10n,
-    AppColors colors,
-    ThemeData theme,
-  ) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.customFrequencyConfigTitle,
-            style: theme.textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 12),
-          // Custom type selector
-          Text(l10n.customFrequencyTypeLabel,
-              style: theme.textTheme.labelLarge),
-          RadioGroup<int>(
-            groupValue: _customFrequencyType,
-            onChanged: (value) =>
-                setState(() => _customFrequencyType = value!),
-            child: Material(
-              type: MaterialType.transparency,
-              child: Column(
-                children: [
-                  RadioListTile<int>(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.customTypeWeeklyDays),
-                    value: 0,
-                  ),
-                  RadioListTile<int>(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.customTypeIntervalDays),
-                    value: 1,
-                  ),
-                  RadioListTile<int>(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.customTypeMonthlyDay),
-                    value: 2,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          // Weekly days configuration
-          if (_customFrequencyType == 0) ...[
-            Text(l10n.customDaysOfWeekLabel,
-                style: theme.textTheme.labelLarge),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: List.generate(7, (index) {
-                final dayValue = 1 << index;
-                final isSelected =
-                    _customDaysOfWeek.contains(dayValue);
-                final dayName = [
-                  l10n.weekdayMonShort,
-                  l10n.weekdayTueShort,
-                  l10n.weekdayWedShort,
-                  l10n.weekdayThuShort,
-                  l10n.weekdayFriShort,
-                  l10n.weekdaySatShort,
-                  l10n.weekdaySunShort,
-                ][index];
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _toggleDayOfWeek(dayValue),
-                  child: AppChip(
-                    label: dayName,
-                    backgroundColor: isSelected
-                        ? colors.primaryContainer
-                        : colors.surfaceAlt,
-                    foregroundColor: isSelected
-                        ? colors.primary
-                        : colors.inkMuted,
-                  ),
-                );
-              }),
-            ),
-            if (_customDaysOfWeek.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  l10n.customDaysRequiredError,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: colors.danger),
+  /// When the habit shows up next, once the form changes that.
+  String? _info(AppLocalizations l10n) {
+    if (_old != null && !_daysChanged) return null;
+    if (!_hasDays) {
+      return _rhythm == HabitRhythm.weekdays
+          ? l10n.customDaysRequiredError
+          : null;
+    }
+    final first = nextHabitDate(_draft(), _effectiveStart);
+    if (first == null) return l10n.habitNoUpcoming;
+    final day = l10n.longDay(first);
+    return _old == null ? l10n.habitFirstInfo(day) : l10n.habitChangeInfo(day);
+  }
+
+  Widget _rhythms(AppLocalizations l10n) {
+    Widget choice(HabitRhythm rhythm, String label) => Expanded(
+      child: _Choice(
+        key: habitFormRhythmKey(rhythm),
+        label: label,
+        selected: _rhythm == rhythm,
+        oneOfMany: true,
+        onTap: () => setState(() => _rhythm = rhythm),
+      ),
+    );
+    return Column(
+      spacing: 8,
+      children: [
+        Row(
+          spacing: 8,
+          children: [
+            choice(HabitRhythm.daily, l10n.habitGroupDaily),
+            choice(HabitRhythm.weekdays, l10n.habitGroupWeekdays),
+          ],
+        ),
+        Row(
+          spacing: 8,
+          children: [
+            choice(HabitRhythm.interval, l10n.habitGroupInterval),
+            choice(HabitRhythm.monthly, l10n.habitGroupMonthly),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _weekdays(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.only(top: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _FieldLabel(l10n.habitDaysLabel),
+        Row(
+          spacing: 5,
+          children: [
+            for (var weekday = 1; weekday <= 7; weekday++)
+              Expanded(
+                child: _Choice(
+                  key: habitFormDayKey(weekday),
+                  label: l10n.weekdayShort(weekday),
+                  selected: _days & 1 << (weekday - 1) != 0,
+                  onTap: () => setState(() => _days ^= 1 << (weekday - 1)),
                 ),
               ),
           ],
-          // Interval days configuration
-          if (_customFrequencyType == 1) ...[
-            AppTextField(
-              controller: _customIntervalController,
-              labelText: l10n.customIntervalLabel,
-              keyboardType: TextInputType.number,
-              validator: (value) {
-                if (_customFrequencyType != 1) return null;
-                final parsed = int.tryParse(value?.trim() ?? '');
-                return (parsed == null || parsed <= 0)
-                    ? l10n.customIntervalInvalidError
-                    : null;
-              },
-              onChanged: (value) {
-                final parsed = int.tryParse(value.trim());
-                if (parsed != null && parsed > 0) {
-                  _customInterval = parsed;
-                }
-              },
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.customIntervalHelper,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: colors.inkMuted),
-            ),
-          ],
-          // Monthly day configuration
-          if (_customFrequencyType == 2) ...[
-            AppTextField(
-              initialValue: _customDayOfMonth.toString(),
-              labelText: l10n.customDayOfMonthLabel,
-              keyboardType: TextInputType.number,
-              validator: (value) {
-                if (_customFrequencyType != 2) return null;
-                final parsed = int.tryParse(value?.trim() ?? '');
-                return (parsed == null || parsed < 1 || parsed > 31)
-                    ? l10n.customDayOfMonthInvalidError
-                    : null;
-              },
-              onChanged: (value) {
-                final parsed = int.tryParse(value.trim());
-                if (parsed != null && parsed >= 1 && parsed <= 31) {
-                  _customDayOfMonth = parsed;
-                }
-              },
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.customDayOfMonthHelper,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: colors.inkMuted),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 
-  /// Board: satu pill `primary-container` berisi jam + teks waktu, lalu pill
-  /// outline "Hapus" saat waktu sudah diisi. Belum ada waktu → pill ikon saja
-  /// (state ini tidak digambar di board; lihat laporan deviasi).
-  Widget _buildReminderRow(AppLocalizations l10n, AppColors colors) {
-    final time = _scheduledTime;
-    return SizedBox(
-      key: habitFormReminderRowKey,
-      height: HabitFormScreen.tapTarget,
-      child: Row(
-        children: [
-          _ReminderPill(
-            icon: Icons.access_time_rounded,
-            label: time?.format(context),
-            semanticLabel: l10n.fieldScheduledTimeOptionalLabel,
-            filled: time != null,
-            onTap: _pickTime,
+  Widget _numberField({
+    required Key key,
+    required String label,
+    required TextEditingController controller,
+    required String? Function() error,
+    String? helper,
+  }) => Padding(
+    padding: const EdgeInsets.only(top: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _FieldLabel(label),
+        AppTextField(
+          key: key,
+          controller: controller,
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(3),
+          ],
+          validator: (_) => error(),
+        ),
+        if (helper != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              helper,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.colors.inkMuted),
+            ),
           ),
-          if (time != null) ...[
-            const SizedBox(width: HabitFormScreen.frequencyChipGap),
-            _ReminderPill(
-              icon: Icons.close_rounded,
-              label: l10n.deleteButton,
-              filled: false,
-              onTap: () => setState(() => _scheduledTime = null),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+      ],
+    ),
+  );
 
-  /// Board: kartu `surface` berbingkai 1px, judul tebal + switch, lalu baris
-  /// target `canvas` (radius 10) berisi label, angka, dan ikon pensil.
-  Widget _buildProgressCard(
-    AppLocalizations l10n,
-    AppColors colors,
-    ThemeData theme,
-  ) {
-    return AppCard(
-      key: habitFormProgressCardKey,
-      padding: const EdgeInsets.all(HabitFormScreen.progressCardPadding),
+  Widget _everyDays(AppLocalizations l10n) => _numberField(
+    key: habitFormIntervalKey,
+    label: l10n.habitEveryLabel,
+    controller: _interval,
+    // A field on its way out is not part of the form any more.
+    error: () => _rhythm == HabitRhythm.interval && !_hasDays
+        ? l10n.customIntervalInvalidError
+        : null,
+  );
+
+  Widget _dayOfMonth(AppLocalizations l10n) => _numberField(
+    key: habitFormMonthDayKey,
+    label: l10n.habitMonthDateLabel,
+    controller: _monthDay,
+    error: () => _rhythm == HabitRhythm.monthly && !_hasDays
+        ? l10n.customDayOfMonthInvalidError
+        : null,
+    helper: (_number(_monthDay, 1, 31) ?? 0) > 28
+        ? l10n.customDayOfMonthHelper
+        : null,
+  );
+
+  Widget _startField(AppLocalizations l10n) {
+    final colors = context.colors;
+    final start = _effectiveStart;
+    final label = start == _today
+        ? l10n.habitStartToday(l10n.dayAndMonth(start))
+        : start.year == _today.year
+        ? l10n.longDay(start)
+        : DateFormat('d MMMM yyyy', l10n.localeName).format(start);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          MergeSemantics(
-            child: InkWell(
-              onTap: () => setState(() => _hasProgress = !_hasProgress),
-              borderRadius: BorderRadius.circular(8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.hasProgressLabel,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.ink,
-                      ),
+          _FieldLabel(l10n.habitStartLabel),
+          TouchSurface(
+            child: Material(
+              color: colors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: colors.border),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: habitFormStartKey,
+                onTap: _pickStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: SwapText(
+                            label,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ),
+                        Icon(
+                          Icons.calendar_today_rounded,
+                          size: 18,
+                          color: colors.inkMuted,
+                          semanticLabel: l10n.pickDate,
+                        ),
+                      ],
                     ),
                   ),
-                  // Switch Material membawa area sentuh 48dp sendiri, jadi
-                  // baris tidak perlu padding tambahan.
-                  Switch(
-                    value: _hasProgress,
-                    activeTrackColor: colors.primary,
-                    activeThumbColor: colors.onPrimary,
-                    onChanged: (value) => setState(() => _hasProgress = value),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
-          if (_hasProgress) ...[
-            const SizedBox(height: 6),
-            _buildTargetRow(l10n, colors, theme),
-          ],
         ],
       ),
     );
   }
 
-  Widget _buildTargetRow(
-    AppLocalizations l10n,
-    AppColors colors,
-    ThemeData theme,
-  ) {
+  Widget _endRow(AppLocalizations l10n, DateTime end) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            l10n.habitStopsOn(l10n.longDay(end)),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+        AppButton.ghost(
+          label: l10n.habitGoOn,
+          onPressed: () => setState(() => _end = null),
+        ),
+      ],
+    ),
+  );
+
+  Widget _reminder(AppLocalizations l10n) {
+    final time = _time;
+    return SizedBox(
+      key: habitFormReminderRowKey,
+      height: 48,
+      child: Row(
+        spacing: 8,
+        children: [
+          Flexible(
+            child: _ReminderPill(
+              icon: Icons.access_time_rounded,
+              label: time?.format(context) ?? l10n.habitPickTime,
+              filled: time != null,
+              onTap: _pickTime,
+            ),
+          ),
+          if (time != null)
+            Flexible(
+              child: _ReminderPill(
+                icon: Icons.close_rounded,
+                label: l10n.deleteButton,
+                filled: false,
+                onTap: () => setState(() => _time = null),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _targetCard(AppLocalizations l10n) {
+    final colors = context.colors;
+    return AppCard(
+      key: habitFormProgressCardKey,
+      padding: const EdgeInsets.all(14),
+      child: GlideItems(
+        builder: (context, children) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+        items: [
+          GlideItem(
+            const ValueKey('switch'),
+            MergeSemantics(
+              child: TouchSurface(
+                child: InkWell(
+                  onTap: () => setState(() => _hasTarget = !_hasTarget),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.hasProgressLabel,
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: colors.ink,
+                              ),
+                        ),
+                      ),
+                      AppSwitch(
+                        value: _hasTarget,
+                        onChanged: (value) =>
+                            setState(() => _hasTarget = value),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (_hasTarget) GlideItem(const ValueKey('target'), _targetRow(l10n)),
+        ],
+      ),
+    );
+  }
+
+  Widget _targetRow(AppLocalizations l10n) {
+    final colors = context.colors;
+    final theme = Theme.of(context);
     return GestureDetector(
       key: habitFormTargetRowKey,
       behavior: HitTestBehavior.opaque,
-      onTap: _targetFocusNode.requestFocus,
+      onTap: _targetFocus.requestFocus,
       child: Padding(
-        // Visual board 35dp; area sentuh dinaikkan ke 48dp lewat padding ini.
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.only(top: 6),
         child: Container(
-          constraints:
-              const BoxConstraints(minHeight: HabitFormScreen.targetRowHeight),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
             color: colors.canvas,
-            borderRadius:
-                BorderRadius.circular(HabitFormScreen.targetRowRadius),
+            borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   l10n.targetMinutesLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: colors.inkMuted,
                   ),
@@ -557,29 +670,32 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
               ),
               const SizedBox(width: 12),
               SizedBox(
-                width: 88,
+                width: 96,
                 child: TextFormField(
-                  controller: _targetMinutesController,
-                  focusNode: _targetFocusNode,
+                  controller: _target,
+                  focusNode: _targetFocus,
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.right,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(4),
+                  ],
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: colors.ink,
                   ),
-                  validator: (value) {
-                    if (!_hasProgress) return null;
-                    final parsed = int.tryParse(value?.trim() ?? '');
-                    return (parsed == null || parsed <= 0)
-                        ? l10n.targetMinutesInvalidError
-                        : null;
-                  },
+                  validator: (_) =>
+                      _hasTarget && _number(_target, 1, 1440) == null
+                      ? l10n.targetMinutesInvalidError
+                      : null,
                   decoration: InputDecoration(
                     isDense: true,
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.zero,
-                    errorStyle: theme.textTheme.bodySmall
-                        ?.copyWith(color: colors.danger),
+                    errorMaxLines: 3,
+                    errorStyle: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.danger,
+                    ),
                   ),
                 ),
               ),
@@ -593,103 +709,98 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
   }
 }
 
-/// Label field di atas kontrol (board: `labelLarge` `ink-muted`, bukan label
-/// mengambang di dalam field).
 class _FieldLabel extends StatelessWidget {
   const _FieldLabel(this.text);
 
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Text(
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
       text,
-      style: Theme.of(context)
-          .textTheme
-          .labelLarge
-          ?.copyWith(color: colors.inkMuted),
-    );
-  }
+      style: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(color: context.colors.inkMuted),
+    ),
+  );
 }
 
-/// Board: empat chip sejajar (Harian · Mingguan · Bulanan · Custom), lebar
-/// sama, jarak 8dp, radius 12, tinggi visual 38dp di dalam area sentuh 48dp.
-class _FrequencySelector extends StatelessWidget {
-  const _FrequencySelector({required this.value, required this.onChanged});
+class _InfoBox extends StatelessWidget {
+  const _InfoBox(this.text);
 
-  final HabitFrequency value;
-  final ValueChanged<HabitFrequency> onChanged;
+  final String text;
 
   @override
-  Widget build(BuildContext context) {
-    const frequencies = HabitFrequency.values;
-    return SizedBox(
-      key: habitFormFrequencySelectorKey,
-      height: HabitFormScreen.tapTarget,
-      child: Row(
-        children: [
-          for (var i = 0; i < frequencies.length; i++) ...[
-            if (i > 0)
-              const SizedBox(width: HabitFormScreen.frequencyChipGap),
-            Expanded(
-              child: _FrequencyChip(
-                frequency: frequencies[i],
-                selected: frequencies[i] == value,
-                onTap: () => onChanged(frequencies[i]),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    key: habitFormInfoKey,
+    margin: const EdgeInsets.only(top: 10),
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(
+      color: context.colors.primaryContainer,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: SwapText(
+      text,
+      maxLines: null,
+      style: Theme.of(context).textTheme.bodyMedium
+          ?.copyWith(color: context.colors.primary),
+    ),
+  );
 }
 
-class _FrequencyChip extends StatelessWidget {
-  const _FrequencyChip({
-    required this.frequency,
+/// A choice that fills with `primary` once taken.
+class _Choice extends StatelessWidget {
+  const _Choice({
+    super.key,
+    required this.label,
     required this.selected,
     required this.onTap,
+    this.oneOfMany = false,
   });
 
-  final HabitFrequency frequency;
+  final String label;
   final bool selected;
   final VoidCallback onTap;
+  final bool oneOfMany;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
-    const radius = HabitFormScreen.frequencyChipRadius;
-    const slack =
-        (HabitFormScreen.tapTarget - HabitFormScreen.frequencyChipHeight) / 2;
-
-    return InkWell(
-      key: habitFormFrequencyChipKey(frequency),
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(radius),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: slack),
-        child: AnimatedContainer(
-          duration: context.motion(AppMotion.fast),
-          curve: AppMotion.easeStandard,
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(
-            color: selected ? colors.primary : colors.surface,
-            borderRadius: BorderRadius.circular(radius),
-            // Border selalu ada supaya lebar tidak bergeser saat memilih.
-            border: Border.all(
-              color: selected ? colors.primary : colors.border,
+    return Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: oneOfMany,
+      child: TouchSurface(
+        radius: 12,
+        child: GlideColor(
+          selected ? colors.primary : colors.surface,
+          builder: (context, fill) => Material(
+            color: fill,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: selected ? colors.primary : colors.border,
+              ),
             ),
-          ),
-          child: Text(
-            frequency.label(context),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: selected ? colors.onPrimary : colors.inkMuted,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Container(
+                height: 48,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: GlideColor(
+                    selected ? colors.onPrimary : colors.inkMuted,
+                    builder: (context, color) => Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: color),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -698,73 +809,61 @@ class _FrequencyChip extends StatelessWidget {
   }
 }
 
-/// Pill aksi (waktu pengingat / hapus). Tinggi visual 32dp sesuai board,
-/// area sentuh 48dp lewat padding vertikal.
+/// A 32dp pill in a 48dp target.
 class _ReminderPill extends StatelessWidget {
   const _ReminderPill({
     required this.icon,
+    required this.label,
     required this.filled,
     required this.onTap,
-    this.label,
-    this.semanticLabel,
   });
 
   final IconData icon;
+  final String label;
   final bool filled;
   final VoidCallback onTap;
-  final String? label;
-  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
     final foreground = filled ? colors.primary : colors.inkMuted;
-    final label = this.label;
-    const slack =
-        (HabitFormScreen.tapTarget - HabitFormScreen.reminderPillHeight) / 2;
-
-    final tappable = InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: slack),
-        child: Container(
-          height: HabitFormScreen.reminderPillHeight,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: filled ? colors.primaryContainer : colors.surface,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: filled ? colors.primaryContainer : colors.border,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: foreground),
-              if (label != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  style:
-                      theme.textTheme.labelLarge?.copyWith(color: foreground),
+    return TouchSurface(
+      radius: 999,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: GlideColor(
+            filled ? colors.primaryContainer : colors.surface,
+            builder: (context, fill) => Container(
+              height: 36,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: filled ? colors.primaryContainer : colors.border,
                 ),
-              ],
-            ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  Icon(icon, size: 16, color: foreground),
+                  Flexible(
+                    child: SwapText(
+                      label,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: foreground),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
-    );
-
-    // Pill ikon-saja (waktu belum diisi) butuh nama aksesibel eksplisit.
-    if (label != null) return tappable;
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: tappable,
     );
   }
 }

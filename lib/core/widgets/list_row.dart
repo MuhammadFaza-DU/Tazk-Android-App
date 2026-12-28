@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../motion/touch_surface.dart';
 import '../theme/app_colors.dart';
 
 /// Baris list pengganti `ListTile` (tanpa style Material default polos):
@@ -34,57 +35,54 @@ class ListRow extends StatelessWidget {
     final colors = context.colors;
     final theme = Theme.of(context);
 
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48), // tap target
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: showDivider
-            ? BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: colors.border),
-                ),
-              )
-            : null,
-        child: Row(
-          children: [
-            if (leading != null) ...[
-              leading!,
-              const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      decoration:
-                          crossedOut ? TextDecoration.lineThrough : null,
-                      color: crossedOut ? colors.inkMuted : null,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 2),
+    return TouchSurface(
+      press: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48), // tap target
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: showDivider
+              ? BoxDecoration(
+                  border: Border(bottom: BorderSide(color: colors.border)),
+                )
+              : null,
+          child: Row(
+            children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 12)],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Text(
-                      subtitle!,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: colors.inkMuted),
-                      maxLines: 1,
+                      title,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        decoration: crossedOut
+                            ? TextDecoration.lineThrough
+                            : null,
+                        color: crossedOut ? colors.inkMuted : null,
+                      ),
+                      maxLines: 4,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.inkMuted,
+                        ),
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            if (trailing != null) ...[
-              const SizedBox(width: 12),
-              trailing!,
+              if (trailing != null) ...[const SizedBox(width: 12), trailing!],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -6,6 +6,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_page_route.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/list_row.dart';
+import '../../core/widgets/pill_segmented.dart';
 import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/exact_alarm_permission_provider.dart';
@@ -36,7 +37,7 @@ import 'update_check_row.dart';
 ///
 /// Deviasi yang disengaja (dicatat di laporan): gutter memakai 16 (aturan
 /// DESIGN "satu wrapper, padding diterapkan sekali" + konsisten dengan 12 layar
-/// lain), dan pemilih tema/bahasa tetap `SegmentedButton` (bukan baris nilai +
+/// lain), dan pemilih tema/bahasa berupa [PillSegmented] (bukan baris nilai +
 /// chevron) karena brief memintanya dan l10n tidak punya string "Tema" /
 /// "Ikuti sistem".
 class SettingsScreen extends ConsumerWidget {
@@ -170,16 +171,11 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 24), // spacing.xl — antar-grup
           _SectionLabel(l10n.settingsAppearance),
           AppCard(
-            child: _SegmentedControl<AppThemeMode>(
+            child: PillSegmented<AppThemeMode>(
+              strong: true,
               segments: [
-                ButtonSegment(
-                  value: AppThemeMode.light,
-                  label: Text(l10n.themeLight),
-                ),
-                ButtonSegment(
-                  value: AppThemeMode.dark,
-                  label: Text(l10n.themeDark),
-                ),
+                (AppThemeMode.light, l10n.themeLight),
+                (AppThemeMode.dark, l10n.themeDark),
               ],
               value: themeMode,
               onChanged: repo.updateThemeMode,
@@ -189,16 +185,11 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           _SectionLabel(l10n.settingsLanguage),
           AppCard(
-            child: _SegmentedControl<AppLanguage>(
+            child: PillSegmented<AppLanguage>(
+              strong: true,
               segments: [
-                ButtonSegment(
-                  value: AppLanguage.indonesian,
-                  label: Text(l10n.languageIndonesian),
-                ),
-                ButtonSegment(
-                  value: AppLanguage.english,
-                  label: Text(l10n.languageEnglish),
-                ),
+                (AppLanguage.indonesian, l10n.languageIndonesian),
+                (AppLanguage.english, l10n.languageEnglish),
               ],
               value: language,
               onChanged: repo.updateLanguage,
@@ -333,54 +324,6 @@ class _Chevron extends StatelessWidget {
       Icons.chevron_right_rounded,
       size: 18,
       color: context.colors.inkMuted,
-    );
-  }
-}
-
-/// Segmented control bertema (`segmented-control` token DESIGN: bg `surface-alt`,
-/// radius pill, padding `xs`). Segmen terpilih `primary`/`on-primary`, tak
-/// terpilih `ink-muted` di atas `surface-alt`; tinggi 48 (tap target).
-class _SegmentedControl<T> extends StatelessWidget {
-  const _SegmentedControl({
-    required this.segments,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final List<ButtonSegment<T>> segments;
-  final T value;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(4), // spacing.xs
-      decoration: BoxDecoration(
-        color: colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(999), // rounded.pill
-      ),
-      child: SegmentedButton<T>(
-        expandedInsets: EdgeInsets.zero,
-        showSelectedIcon: false,
-        segments: segments,
-        selected: {value},
-        onSelectionChanged: (selection) => onChanged(selection.first),
-        style: SegmentedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          selectedBackgroundColor: colors.primary,
-          foregroundColor: colors.inkMuted,
-          selectedForegroundColor: colors.onPrimary,
-          side: BorderSide.none,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(999)),
-          ),
-          minimumSize: const Size(0, 48), // tap target
-          textStyle: theme.textTheme.labelLarge,
-        ),
-      ),
     );
   }
 }

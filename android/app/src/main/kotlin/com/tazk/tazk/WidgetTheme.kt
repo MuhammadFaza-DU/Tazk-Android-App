@@ -9,7 +9,7 @@ import androidx.annotation.ColorInt
  * Resolves the widget palette from the app's chosen theme (pushed by Dart as
  * [KEY_DARK]) instead of the launcher/system dark mode. Android inflates a
  * RemoteViews layout with the host (launcher) configuration, so @color/widget_*
- * follows the SYSTEM theme â€” that is why a light-themed app showed a dark widget.
+ * follows the SYSTEM theme — that is why a light-themed app showed a dark widget.
  * We therefore pick explicit colours/drawables here and apply them per view.
  */
 object WidgetTheme {
@@ -18,7 +18,6 @@ object WidgetTheme {
   fun isDark(data: SharedPreferences): Boolean = data.getBoolean(KEY_DARK, false)
 
   fun bg(dark: Boolean): Int = if (dark) R.drawable.w_bg_dark else R.drawable.w_bg_light
-  fun goToApp(dark: Boolean): Int = if (dark) R.drawable.w_go_dark else R.drawable.w_go_light
   fun daySelected(dark: Boolean): Int = if (dark) R.drawable.w_sel_dark else R.drawable.w_sel_light
   fun dayToday(dark: Boolean): Int = if (dark) R.drawable.w_today_dark else R.drawable.w_today_light
 
@@ -26,13 +25,8 @@ object WidgetTheme {
   @ColorInt fun label(ctx: Context, dark: Boolean): Int = pick(ctx, dark, R.color.widget_label)
   @ColorInt fun text(ctx: Context, dark: Boolean): Int = pick(ctx, dark, R.color.widget_text)
   @ColorInt fun textMuted(ctx: Context, dark: Boolean): Int = pick(ctx, dark, R.color.widget_text_muted)
-  @ColorInt fun honey(ctx: Context, dark: Boolean): Int = pick(ctx, dark, R.color.widget_honey)
+  @ColorInt fun soft(ctx: Context, dark: Boolean): Int = pick(ctx, dark, R.color.widget_soft)
   @ColorInt fun onPrimary(ctx: Context, dark: Boolean): Int = pick(ctx, dark, R.color.widget_on_primary)
-  @ColorInt fun border(ctx: Context, dark: Boolean): Int = pick(ctx, dark, R.color.widget_border)
-
-  /** List column divider is the [border] token at 40% alpha. */
-  @ColorInt fun divider(ctx: Context, dark: Boolean): Int =
-      (border(ctx, dark) and 0x00FFFFFF) or (0x66 shl 24) // 0x66 = 40% of 255
 
   @ColorInt
   fun pick(ctx: Context, dark: Boolean, colorRes: Int): Int {

@@ -1,18 +1,21 @@
 import 'dart:async';
+import 'dart:ui' show AppLifecycleState, Locale;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/database/database.dart';
+import '../../data/models/enums.dart';
+import '../../data/repositories/focus_repository.dart';
+import '../../l10n/app_localizations.dart';
+import '../../providers/current_date_provider.dart';
+import '../../providers/habit_providers.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/settings_providers.dart';
-import '../../providers/stats_repository_provider.dart';
 
 enum PomodoroSessionStatus { idle, running, paused }
-
-typedef SchedulePomodoroCompletion =
-    Future<void> Function(DateTime endTime, String title, String body);
 
 List<Habit> availablePomodoroHabits({
   required Iterable<Habit> habits,
@@ -30,88 +33,158 @@ List<Habit> availablePomodoroHabits({
       .toList();
 }
 
+/// What a finished session is worth, in one sentence.
+String focusMessage(AppLocalizations l10n, FinishedFocus finished) {
+  final (:minutes, :habitName, :minutesLeft) = finished;
+  if (habitName == null) return l10n.focusDoneFree(minutes);
+  return minutesLeft > 0
+      ? l10n.focusDonePartly(minutes, habitName, minutesLeft)
+      : l10n.focusDoneHabit(minutes, habitName);
+}
+
 final pomodoroControllerProvider = ChangeNotifierProvider<PomodoroController>((
   ref,
 ) {
-  final habitRepository = ref.watch(habitRepositoryProvider);
+  final focus = ref.watch(focusRepositoryProvider);
   final notifications = ref.watch(notificationServiceProvider);
 
   return PomodoroController(
-    scheduleCompletionNotification: (endTime, title, body) {
+    loadSession: focus.load,
+    saveSession: focus.save,
+    finishSession: focus.finish,
+    scheduleCompletionNotification: (session) {
+      final english =
+          ref.read(appSettingsProvider).valueOrNull?.language ==
+          AppLanguage.english;
+      final l10n = lookupAppLocalizations(Locale(english ? 'en' : 'id'));
+      final habit = session.habit;
+      final before = habit == null
+          ? 0
+          : ref
+                    .read(habitRecordsProvider)
+                    .valueOrNull?[habit.id]?[ref.read(currentDateProvider)]
+                    ?.minutes ??
+                0;
+      final left = (habit?.targetMinutes ?? 0) - before - session.minutes;
       return notifications.scheduleFocusSessionComplete(
-        title: title,
-        body: body,
-        scheduledDate: endTime,
+        title: l10n.sessionCompleteTitle,
+        body: focusMessage(l10n, (
+          minutes: session.minutes,
+          habitName: habit?.name,
+          minutesLeft: left < 0 ? 0 : left,
+        )),
+        scheduledDate: session.endsAt!,
       );
     },
     cancelCompletionNotification: notifications.cancelFocusSessionComplete,
-    logHabitProgress: habitRepository.logProgress,
-    completeHabitToday: habitRepository.completeHabitToday,
-    logFocusSession: ref.watch(statsRepositoryProvider).logFocusSession,
     isFocusSessionNotificationEnabled: () =>
         ref.read(appSettingsProvider).valueOrNull?.notifyFocusSession ?? true,
+    isInForeground: () =>
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused &&
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.hidden,
   );
 });
 
 class PomodoroController extends ChangeNotifier {
   PomodoroController({
+    required this.loadSession,
+    required this.saveSession,
+    required this.finishSession,
     required this.scheduleCompletionNotification,
     required this.cancelCompletionNotification,
-    required this.logHabitProgress,
-    required this.completeHabitToday,
-    required this.logFocusSession,
     DateTime Function()? now,
     this.isFocusSessionNotificationEnabled,
+    this.isInForeground,
   }) : _now = now ?? DateTime.now;
 
-  final SchedulePomodoroCompletion scheduleCompletionNotification;
+  final Future<ActiveFocus?> Function() loadSession;
+  final Future<void> Function(ActiveFocus? session) saveSession;
+  final Future<FinishedFocus> Function(ActiveFocus session, DateTime endedAt)
+  finishSession;
+
+  /// Only called for a running session, so [ActiveFocus.endsAt] is set.
+  final Future<void> Function(ActiveFocus session)
+  scheduleCompletionNotification;
   final Future<void> Function() cancelCompletionNotification;
-  final Future<void> Function(int habitId, int minutes) logHabitProgress;
-  final Future<void> Function(int habitId) completeHabitToday;
-  final Future<void> Function(int minutes, int? habitId) logFocusSession;
 
-  /// Gate channel notifikasi ke-5 (`AppSetting.notifyFocusSession`). `null`
-  /// berarti channel aktif — perilaku sebelum T9.2.
+  /// The "Sesi fokus" setting. Null counts as on.
   final bool Function()? isFocusSessionNotificationEnabled;
+  final bool Function()? isInForeground;
   final DateTime Function() _now;
-
-  bool _shouldNotifyFocusSession() =>
-      isFocusSessionNotificationEnabled?.call() ?? true;
 
   bool _isHabitMode = false;
   Habit? _selectedHabit;
   PomodoroSessionStatus _status = PomodoroSessionStatus.idle;
   int _durationMinutes = 25;
-  Duration _sessionDuration = const Duration(minutes: 25);
   Duration _remaining = const Duration(minutes: 25);
   DateTime? _endTime;
   Timer? _ticker;
+  bool _disposed = false;
   int _completionSerial = 0;
-  String? _lastCompletedHabitName;
-  String _completionTitle = '';
-  String _completionBody = '';
-  final ValueNotifier<Duration> remainingNotifier =
-      ValueNotifier(const Duration(minutes: 25));
+  FinishedFocus? _lastFinished;
+  late Future<void> _writes = Future.value();
+  final ValueNotifier<Duration> remainingNotifier = ValueNotifier(
+    const Duration(minutes: 25),
+  );
+
+  /// Set by the focus screen while it is open. It then tells the user that a
+  /// session is over. Otherwise the shell does.
+  bool isScreenOpen = false;
 
   bool get isHabitMode => _isHabitMode;
   Habit? get selectedHabit => _selectedHabit;
   PomodoroSessionStatus get status => _status;
   int get durationMinutes => _durationMinutes;
-  Duration get sessionDuration => _sessionDuration;
+  Duration get sessionDuration => Duration(minutes: _durationMinutes);
   Duration get remaining => _remaining;
-  int get completionSerial => _completionSerial;
-  String? get lastCompletedHabitName => _lastCompletedHabitName;
   bool get isEditable => _status == PomodoroSessionStatus.idle;
+  bool get canStart => !_isHabitMode || _selectedHabit != null;
 
-  bool get canStart {
-    if (_durationMinutes <= 0) return false;
-    if (_isHabitMode && _selectedHabit == null) return false;
-    return true;
+  /// Goes up with every finished session.
+  int get completionSerial => _completionSerial;
+
+  /// What the last finished session added. Null when it could not be recorded.
+  FinishedFocus? get lastFinished => _lastFinished;
+
+  ActiveFocus? get _session => isEditable
+      ? null
+      : ActiveFocus(
+          minutes: _durationMinutes,
+          left: _remaining,
+          endsAt: _endTime,
+          habit: _selectedHabit,
+        );
+
+  /// Picks up the session that was in progress when the app was closed. One
+  /// that ended in the meantime is recorded now.
+  Future<void> restore() async {
+    try {
+      final session = await loadSession();
+      if (session == null || !isEditable || _disposed) return;
+      _adopt(session);
+      await catchUp();
+    } catch (error) {
+      debugPrint('PomodoroController: restore failed: $error');
+    }
+  }
+
+  void _adopt(ActiveFocus session) {
+    _isHabitMode = session.habit != null;
+    _selectedHabit = session.habit;
+    _durationMinutes = session.minutes;
+    _setRemaining(session.left);
+    _endTime = session.endsAt;
+    if (session.endsAt == null) {
+      _status = PomodoroSessionStatus.paused;
+    } else {
+      _status = PomodoroSessionStatus.running;
+      _startTicker();
+    }
+    notifyListeners();
   }
 
   void setHabitMode(bool value) {
-    if (!isEditable) return;
-    if (_isHabitMode == value) return;
+    if (!isEditable || _isHabitMode == value) return;
     _isHabitMode = value;
     if (!value) {
       _selectedHabit = null;
@@ -120,167 +193,172 @@ class PomodoroController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void selectHabit(Habit? habit) {
+  /// Sets the timer to what is left of the habit's target after [progress].
+  void selectHabit(Habit? habit, {int progress = 0}) {
     if (!isEditable) return;
     _selectedHabit = habit;
-    if (habit?.targetMinutes != null) {
-      setDurationMinutes(habit!.targetMinutes!, notify: false);
+    if (habit?.targetMinutes case final target?) {
+      setDurationMinutes(
+        target > progress ? target - progress : target,
+        notify: false,
+      );
     }
     notifyListeners();
   }
 
   void clearSelectedHabitIfUnavailable(List<Habit> availableHabits) {
-    if (!isEditable || _selectedHabit == null) return;
-    final selectedId = _selectedHabit!.id;
-    final stillAvailable = availableHabits.any(
-      (habit) => habit.id == selectedId,
-    );
-    if (!stillAvailable) {
-      _selectedHabit = null;
-      notifyListeners();
-    }
+    final selected = _selectedHabit;
+    if (!isEditable || selected == null) return;
+    if (availableHabits.any((habit) => habit.id == selected.id)) return;
+    _selectedHabit = null;
+    notifyListeners();
   }
 
   void setDurationMinutes(int minutes, {bool notify = true}) {
     if (!isEditable || minutes <= 0) return;
     _durationMinutes = minutes;
-    _sessionDuration = Duration(minutes: minutes);
-    _remaining = _sessionDuration;
-    remainingNotifier.value = _remaining;
+    _setRemaining(sessionDuration);
     if (notify) notifyListeners();
   }
 
-  Future<void> start({
-    required String completionTitle,
-    required String completionBody,
-  }) async {
-    if (!canStart) return;
-    _completionTitle = completionTitle;
-    _completionBody = completionBody;
-    final endTime = _now().add(_sessionDuration);
-    _endTime = endTime;
-    _remaining = _sessionDuration;
-    remainingNotifier.value = _remaining;
+  Future<void> start() async {
+    if (!isEditable || !canStart) return;
+    _run(sessionDuration);
+    await _sync();
+  }
+
+  Future<void> resume() async {
+    if (_status != PomodoroSessionStatus.paused) return;
+    _run(_remaining);
+    await _sync();
+  }
+
+  void _run(Duration left) {
+    _setRemaining(left);
+    _endTime = _now().add(left);
     _status = PomodoroSessionStatus.running;
-    notifyListeners();
     _startTicker();
-    if (_shouldNotifyFocusSession()) {
-      await scheduleCompletionNotification(
-        endTime,
-        completionTitle,
-        completionBody,
-      );
-    }
+    notifyListeners();
   }
 
   Future<void> pause() async {
-    if (_status != PomodoroSessionStatus.running) return;
-    _pauseKeepingRemaining();
-    await cancelCompletionNotification();
-  }
-
-  Future<void> resume({
-    required String completionTitle,
-    required String completionBody,
-  }) async {
-    if (_status != PomodoroSessionStatus.paused) return;
-    _completionTitle = completionTitle;
-    _completionBody = completionBody;
-    final endTime = _now().add(_remaining);
-    _endTime = endTime;
-    remainingNotifier.value = _remaining;
-    _status = PomodoroSessionStatus.running;
+    final endTime = _endTime;
+    if (_status != PomodoroSessionStatus.running || endTime == null) return;
+    _ticker?.cancel();
+    final left = endTime.difference(_now());
+    _setRemaining(left.isNegative ? Duration.zero : left);
+    _endTime = null;
+    _status = PomodoroSessionStatus.paused;
     notifyListeners();
-    _startTicker();
-    if (_shouldNotifyFocusSession()) {
-      await scheduleCompletionNotification(
-        endTime,
-        completionTitle,
-        completionBody,
-      );
-    }
+    await _sync();
   }
 
-  /// Reacts to the "Sesi fokus" toggle changing. Off cancels any scheduled
-  /// completion; on re-arms the completion for a running session's end time.
-  Future<void> onFocusSessionNotificationPrefChanged(bool enabled) async {
-    if (!enabled) {
-      await cancelCompletionNotification();
-      return;
+  /// Stops without recording anything. Returns a way to take that back, which
+  /// goes on with the time that was left.
+  Future<void> Function()? stop() {
+    if (isEditable) return null;
+    final running = _status == PomodoroSessionStatus.running;
+    final left = running ? _endTime!.difference(_now()) : _remaining;
+    final minutes = _durationMinutes;
+    final habit = _selectedHabit;
+    _end();
+    notifyListeners();
+    unawaited(_sync());
+    return () async {
+      if (!isEditable || _disposed) return;
+      _adopt(
+        ActiveFocus(
+          minutes: minutes,
+          left: left,
+          endsAt: running ? _now().add(left) : null,
+          habit: habit,
+        ),
+      );
+      await _sync();
+    };
+  }
+
+  void _end() {
+    _ticker?.cancel();
+    _endTime = null;
+    _status = PomodoroSessionStatus.idle;
+    _setRemaining(sessionDuration);
+  }
+
+  /// Reacts to the "Sesi fokus" setting. Its new value is passed along because
+  /// the stored one may still be on its way.
+  Future<void> onFocusSessionNotificationPrefChanged(bool enabled) =>
+      _sync(notify: enabled);
+
+  /// Stores the session and sets its notification to match, one change after
+  /// the other, so a quick start and stop cannot leave a notification behind.
+  Future<void> _sync({bool? notify}) => _writes = _writes.then((_) async {
+    final session = _session;
+    try {
+      await saveSession(session);
+    } catch (error) {
+      debugPrint('PomodoroController: saving the session failed: $error');
     }
-    if (_status != PomodoroSessionStatus.running) return;
+    final wanted = notify ?? isFocusSessionNotificationEnabled?.call() ?? true;
+    try {
+      if (session?.endsAt != null && wanted) {
+        await scheduleCompletionNotification(session!);
+      } else {
+        await cancelCompletionNotification();
+      }
+    } catch (error) {
+      debugPrint('PomodoroController: notification failed: $error');
+    }
+  });
+
+  /// Brings the timer in line with the clock, and finishes a session whose
+  /// time is up. Runs every second, and when the app comes back to the front.
+  Future<void> catchUp() async {
     final endTime = _endTime;
     if (endTime == null) return;
-    await scheduleCompletionNotification(
-      endTime,
-      _completionTitle,
-      _completionBody,
-    );
-  }
+    final left = endTime.difference(_now());
+    if (left > Duration.zero) return _setRemaining(left);
 
-  Future<void> cancel() async {
-    _ticker?.cancel();
-    _endTime = null;
-    _remaining = _sessionDuration;
-    remainingNotifier.value = _remaining;
-    _status = PomodoroSessionStatus.idle;
-    notifyListeners();
-    await cancelCompletionNotification();
-  }
-
-  Future<void> completeCurrentSession() async {
-    _ticker?.cancel();
-    _remaining = Duration.zero;
-    remainingNotifier.value = _remaining;
-    _status = PomodoroSessionStatus.idle;
-    _endTime = null;
-
-    final habit = _isHabitMode ? _selectedHabit : null;
+    final session = _session!;
+    _end();
     _selectedHabit = null;
-    _lastCompletedHabitName = habit?.name;
+    notifyListeners();
+    await (_writes = _writes.then((_) => _record(session, endTime)));
+    if (_disposed) return;
     _completionSerial += 1;
     notifyListeners();
+  }
 
-    await cancelCompletionNotification();
-    await logFocusSession(_sessionDuration.inMinutes, habit?.id);
-    if (habit != null) {
-      await logHabitProgress(habit.id, _sessionDuration.inMinutes);
-      await completeHabitToday(habit.id);
+  Future<void> _record(ActiveFocus session, DateTime endedAt) async {
+    // Out of sight, the notification is how the user hears about it.
+    if (isInForeground?.call() ?? true) {
+      try {
+        await cancelCompletionNotification();
+      } catch (error) {
+        debugPrint('PomodoroController: notification failed: $error');
+      }
     }
+    try {
+      _lastFinished = await finishSession(session, endedAt);
+    } catch (error) {
+      debugPrint('PomodoroController: recording failed: $error');
+      _lastFinished = null;
+    }
+  }
+
+  void _setRemaining(Duration value) {
+    _remaining = value;
+    remainingNotifier.value = value;
   }
 
   void _startTicker() {
     _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
-  }
-
-  void _tick() {
-    final endTime = _endTime;
-    if (endTime == null) return;
-    final remaining = endTime.difference(_now());
-    if (remaining <= Duration.zero) {
-      completeCurrentSession();
-      return;
-    }
-    _remaining = remaining;
-    remainingNotifier.value = remaining;
-  }
-
-  void _pauseKeepingRemaining() {
-    _ticker?.cancel();
-    final endTime = _endTime;
-    if (endTime != null) {
-      final remaining = endTime.difference(_now());
-      _remaining = remaining.isNegative ? Duration.zero : remaining;
-      remainingNotifier.value = _remaining;
-    }
-    _endTime = null;
-    _status = PomodoroSessionStatus.paused;
-    notifyListeners();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => catchUp());
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _ticker?.cancel();
     remainingNotifier.dispose();
     super.dispose();

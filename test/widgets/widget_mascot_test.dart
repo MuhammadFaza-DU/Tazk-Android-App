@@ -13,9 +13,7 @@ void main() {
   String kotlin(String name) => File('$kotlinDir/$name.kt').readAsStringSync();
 
   const mascots = {
-    'widget_tasks_only': ('TazkTasksOnlyWidgetProvider', 'widget_mascot'),
-    'widget_habits_only': ('TazkHabitsOnlyWidgetProvider', 'widget_mascot'),
-    'widget_tasks_habits': ('TazkTasksHabitsWidgetProvider', 'widget_mascot'),
+    'widget_list': ('WidgetList', 'widget_mascot'),
     'widget_streak': ('TazkStreakWidgetProvider', 'streak_mascot'),
     'widget_money': ('TazkMoneyWidgetProvider', 'money_mascot'),
   };
@@ -34,18 +32,20 @@ void main() {
     expect(layout('widget_calendar_tasks_habits'), isNot(contains('mascot')));
   });
 
-  test('empty Tasks and Habits widgets show a mascot above the text', () {
-    for (final (name, provider, kind) in const [
-      ('widget_tasks_only', 'TazkTasksOnlyWidgetProvider', 'tasks'),
-      ('widget_habits_only', 'TazkHabitsOnlyWidgetProvider', 'habits'),
-    ]) {
-      final xml = layout(name);
-      final image = xml.indexOf('@+id/widget_empty_mascot');
-      final text = xml.indexOf('@+id/widget_${kind}_empty_text');
-      expect(xml, contains('@+id/widget_${kind}_empty_view'), reason: name);
-      expect(image, isPositive, reason: name);
-      expect(text, greaterThan(image), reason: name);
-      expect(kotlin(provider), contains('R.id.widget_empty_mascot'));
+  test('an empty list shows a mascot before the text', () {
+    final xml = layout('widget_list');
+    final image = xml.indexOf('@+id/widget_empty_mascot');
+    expect(image, isPositive);
+    expect(xml.indexOf('@+id/widget_empty_text'), greaterThan(image));
+    // With match_parent Android ignores maxHeight and the mascot fills the
+    // widget.
+    final tag = xml.substring(image, xml.indexOf('/>', image));
+    expect(tag, contains('android:layout_height="wrap_content"'));
+    expect(tag, contains('android:maxHeight="64dp"'));
+    expect(kotlin('WidgetList'), contains('R.id.widget_empty_mascot'));
+    expect(kotlin('TazkHabitsOnlyWidgetProvider'), contains('otter-water'));
+    for (final name in ['TasksOnly', 'TasksHabits']) {
+      expect(kotlin('Tazk${name}WidgetProvider'), contains('otter-sleep'));
     }
   });
 

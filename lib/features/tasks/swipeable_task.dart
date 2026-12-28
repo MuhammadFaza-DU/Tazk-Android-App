@@ -10,9 +10,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/widgets/app_snackbar.dart';
 import '../../data/database/database.dart';
-import '../../data/repositories/task_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/repository_providers.dart';
+import 'task_card.dart';
 
 /// Lets a task card be swiped: right toggles completion and springs back, left
 /// deletes with an Undo snackbar.
@@ -42,10 +42,6 @@ class _SwipeableTaskState extends ConsumerState<SwipeableTask>
   late final AnimationController _offset = AnimationController.unbounded(
     vsync: this,
   );
-  late final AnimationController _size = AnimationController(
-    vsync: this,
-    value: 1,
-  );
 
   bool _armed = false;
   bool _deleting = false;
@@ -57,7 +53,6 @@ class _SwipeableTaskState extends ConsumerState<SwipeableTask>
   @override
   void dispose() {
     _offset.dispose();
-    _size.dispose();
     super.dispose();
   }
 
@@ -126,7 +121,7 @@ class _SwipeableTaskState extends ConsumerState<SwipeableTask>
     try {
       widget.task.isCompleted
           ? await repo.uncompleteTask(widget.task.id)
-          : await repo.completeTask(widget.task.id);
+          : await completeTaskFrom(context, ref, widget.task);
     } catch (error) {
       debugPrint('SwipeableTask: toggle failed: $error');
       if (overlay.mounted) showAppSnackbar(overlay, failed);
@@ -140,49 +135,22 @@ class _SwipeableTaskState extends ConsumerState<SwipeableTask>
     // is read up front and shown from the navigator.
     final repo = ref.read(taskRepositoryProvider);
     final overlay = Navigator.of(context).context;
-    final l10n = AppLocalizations.of(context)!;
 
+    // The list closes the gap once the row is gone. The card keeps sliding.
     if (!context.reduceMotion) {
-      await _offset.animateTo(
-        -_width,
-        duration: AppMotion.fast,
-        curve: Curves.easeOut,
-      );
-      await _size.animateTo(
-        0,
-        duration: AppMotion.fast,
-        curve: AppMotion.easeStandard,
+      unawaited(
+        _offset.animateTo(
+          -_width,
+          duration: AppMotion.closing,
+          curve: AppMotion.easeStandard,
+        ),
       );
     }
 
-    final DeletedTask? deleted;
-    try {
-      deleted = await repo.deleteTask(widget.task.id);
-    } catch (error) {
-      debugPrint('SwipeableTask: delete failed: $error');
-      if (mounted) {
-        _deleting = false;
-        _size.value = 1;
-        _offset.value = 0;
-      }
-      if (overlay.mounted) showAppSnackbar(overlay, l10n.stateErrorMessage);
-      return;
+    if (!await deleteTaskFrom(overlay, repo, widget.task) && mounted) {
+      _deleting = false;
+      _settle(0);
     }
-    if (deleted == null || !overlay.mounted) return;
-    final restorable = deleted;
-    showAppSnackbar(
-      overlay,
-      l10n.taskDeleted,
-      actionLabel: l10n.moneyUndo,
-      onAction: () async {
-        try {
-          await repo.restoreTask(restorable);
-        } catch (error) {
-          debugPrint('SwipeableTask: undo failed: $error');
-          if (overlay.mounted) showAppSnackbar(overlay, l10n.stateErrorMessage);
-        }
-      },
-    );
   }
 
   @override
@@ -193,39 +161,33 @@ class _SwipeableTaskState extends ConsumerState<SwipeableTask>
         CustomSemanticsAction(label: l10n.deleteButton): () =>
             unawaited(_delete()),
       },
-      child: SizeTransition(
-        sizeFactor: _size,
-        child: Listener(
-          onPointerCancel: (_) => _touchCancelled = true,
-          child: GestureDetector(
-            onHorizontalDragStart: _onStart,
-            onHorizontalDragUpdate: _onUpdate,
-            onHorizontalDragEnd: _onEnd,
-            onHorizontalDragCancel: () {
-              if (!_deleting && _offset.value != 0) _settle(0);
-            },
-            child: AnimatedBuilder(
-              animation: _offset,
-              child: widget.child,
-              builder: (context, child) {
-                final offset = _offset.value;
-                return Stack(
-                  children: [
-                    if (offset != 0)
-                      Positioned.fill(
-                        child: _SwipeBackdrop(
-                          deletes: offset < 0,
-                          completed: widget.task.isCompleted,
-                        ),
+      child: Listener(
+        onPointerCancel: (_) => _touchCancelled = true,
+        child: GestureDetector(
+          onHorizontalDragStart: _onStart,
+          onHorizontalDragUpdate: _onUpdate,
+          onHorizontalDragEnd: _onEnd,
+          onHorizontalDragCancel: () {
+            if (!_deleting && _offset.value != 0) _settle(0);
+          },
+          child: AnimatedBuilder(
+            animation: _offset,
+            child: widget.child,
+            builder: (context, child) {
+              final offset = _offset.value;
+              return Stack(
+                children: [
+                  if (offset != 0)
+                    Positioned.fill(
+                      child: _SwipeBackdrop(
+                        deletes: offset < 0,
+                        completed: widget.task.isCompleted,
                       ),
-                    Transform.translate(
-                      offset: Offset(offset, 0),
-                      child: child,
                     ),
-                  ],
-                );
-              },
-            ),
+                  Transform.translate(offset: Offset(offset, 0), child: child),
+                ],
+              );
+            },
           ),
         ),
       ),

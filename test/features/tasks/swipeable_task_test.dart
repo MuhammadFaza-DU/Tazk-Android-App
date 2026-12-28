@@ -160,7 +160,7 @@ void main() {
     await pump(tester, titles: const ['Laporan']);
 
     await swipe(tester, 'Laporan', -300);
-    expect(find.text('Belum ada tugas hari ini'), findsOneWidget);
+    expect(find.text('Belum ada tugas'), findsOneWidget);
 
     await tester.tap(find.text('Urungkan'));
     await tester.pumpAndSettle();
@@ -252,7 +252,7 @@ void main() {
         const Offset(-300, 0),
         const Duration(milliseconds: 300),
       );
-      for (var i = 0; i < 12; i++) {
+      for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
     }

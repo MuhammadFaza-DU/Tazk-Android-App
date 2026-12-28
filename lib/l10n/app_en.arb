@@ -1,22 +1,17 @@
 {
   "@@locale": "en",
-
   "appTitle": "Tazk",
   "navHome": "Home",
   "navTasks": "Tasks",
   "navHabits": "Habits",
   "navCalendar": "Calendar",
-  "navPomodoro": "Pomodoro",
   "navProfile": "Profile",
   "navSettings": "Settings",
   "navMore": "More",
   "navAbout": "About",
-
-  "comingSoonMessage": "{title} — coming soon",
-
+  "comingSoonMessage": "{title} coming soon",
   "cancelButton": "Cancel",
   "saveButton": "Save",
-
   "habitTotalDoneLabel": "Total done",
   "habitConsistencyLabel": "Consistency",
   "habitReminderLabel": "Reminder",
@@ -35,9 +30,6 @@
   "deleteTaskTitle": "Delete this task?",
   "deleteTaskBody": "This task will be permanently deleted. This can't be undone.",
   "startButton": "Start",
-  "yesLabel": "Yes",
-  "noLabel": "No",
-
   "onboardingWelcome": "Hi, I'm Tazk",
   "onboardingAskName": "I help you finish the small things every day. What's your name?",
   "onboardingNameLabel": "Your name",
@@ -51,37 +43,32 @@
   "onboardingStepProgress": "{current} of {total}",
   "@onboardingStepProgress": {
     "placeholders": {
-      "current": { "type": "int" },
-      "total": { "type": "int" }
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "fieldNameLabel": "Name",
   "onboardingNameEmptyError": "Name cannot be empty",
-
   "homeGreeting": "Hi, {name}",
   "homeTasksToday": "Today's Tasks",
-  "homeNoTasksToday": "No tasks today yet",
-  "errorLoadingTasks": "Failed to load tasks: {error}",
   "homeHabitsToday": "Today's Habits",
   "homeNoActiveHabits": "No active habits yet",
-  "errorLoadingHabits": "Failed to load habits: {error}",
   "homeStartPomodoroButton": "Start focus session",
   "homeTasksRemaining": "{count, plural, =1{1 left} other{{count} left}}",
   "homeHabitsProgress": "{done} of {total}",
-  "homeNoTime": "No time",
   "homeStreakDays": "{count, plural, =1{{count} day} other{{count} days}}",
   "homeHabitMinutes": "{current} / {target} min",
   "homeXpMeta": "{xp} / {needed} XP · {rank}",
   "levelLabel": "Level {level}",
-  "xpProgress": "{xp}/{needed} XP",
-  "streakSummary": "🔥 {days}-day streak · {rank}",
-
-  "tasksScreenTitle": "Tasks — Today",
+  "tasksScreenTitle": "Tasks",
   "taskDuplicateTooltip": "Duplicate",
   "priorityLowShort": "Low",
   "priorityMedShort": "Med",
   "priorityHighShort": "High",
-
   "editTaskTitle": "Edit Task",
   "addTaskTitle": "Add Task",
   "fieldTitleLabel": "Title",
@@ -98,20 +85,18 @@
   "autoCompleteSubtasksLabel": "Complete the task when every subtask is done",
   "openInMapsTooltip": "Open in Maps",
   "openInMapsFailedMessage": "No maps app on this phone can open that location.",
-  "noTimeLabel": "No time",
-  "tasksPendingHeader": "Not done",
-  "tasksDoneHeader": "Done",
   "subtaskProgress": "{done}/{total} subtask",
   "@subtaskProgress": {
     "placeholders": {
-      "done": { "type": "int" },
-      "total": { "type": "int" }
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
-
   "habitsScreenTitle": "Habits",
-  "habitProgressLabel": "{current}/{target} min",
-
   "editHabitTitle": "Edit Habit",
   "addHabitTitle": "Add Habit",
   "habitNameRequiredError": "Name is required",
@@ -120,82 +105,23 @@
   "frequencyWeekly": "Weekly",
   "frequencyMonthly": "Monthly",
   "frequencyCustom": "Custom",
-  "customFrequencyConfigTitle": "Custom frequency settings",
-  "customFrequencyTypeLabel": "Custom frequency type",
-  "customTypeWeeklyDays": "Specific days of week",
-  "customTypeIntervalDays": "Every N days",
-  "customTypeMonthlyDay": "Specific day of month",
-  "customDaysOfWeekLabel": "Select days",
   "customDaysRequiredError": "Select at least one day",
-  "customIntervalLabel": "Interval (days)",
-  "customIntervalHelper": "e.g., 2 = every 2 days",
-  "customIntervalInvalidError": "Enter a valid interval (1+)",
-  "customDayOfMonthLabel": "Day of month",
-  "customDayOfMonthHelper": "1-31 (will skip months without this day)",
+  "customIntervalInvalidError": "Enter a number from 2 to 365",
+  "customDayOfMonthHelper": "Shorter months use their last day.",
   "customDayOfMonthInvalidError": "Enter a valid day (1-31)",
-  "weekdayMonShort": "Mon",
-  "weekdayTueShort": "Tue",
-  "weekdayWedShort": "Wed",
-  "weekdayThuShort": "Thu",
-  "weekdayFriShort": "Fri",
-  "weekdaySatShort": "Sat",
-  "weekdaySunShort": "Sun",
-
   "fieldScheduledTimeOptionalLabel": "Time (optional)",
   "hasProgressLabel": "Gradual progress?",
   "targetMinutesLabel": "Target duration (minutes)",
   "targetMinutesInvalidError": "Enter a valid target duration",
-
-  "frequencyDisplay": "Frequency: {frequency}",
-  "streakContributionDisplay": "Streak contribution: {status}",
-  "streakContributionActive": "active",
-  "streakContributionInactive": "not yet today",
-  "historyTitle": "History",
-  "errorLoadingHistory": "Failed to load history: {error}",
-  "deleteHabitDialogTitle": "Delete habit?",
-  "deleteHabitDialogContent": "The history and streak of \"{name}\" stay saved, but this habit will no longer be active.",
-  "weekdayMon": "Mon",
-  "weekdayTue": "Tue",
-  "weekdayWed": "Wed",
-  "weekdayThu": "Thu",
-  "weekdayFri": "Fri",
-  "weekdaySat": "Sat",
-  "weekdaySun": "Sun",
-
-  "calendarScreenTitle": "Calendar — {month} {year}",
-  "errorLoadingCalendar": "Failed to load: {error}",
   "taskMovedMessage": "\"{title}\" moved to {date}",
   "noTasksHabitsThisDate": "No tasks/habits on this date",
-  "tasksLabel": "Tasks",
-  "dailyHabitsLabel": "Habits (daily)",
-  "dailyHabitInfo": "Daily habits apply every day — see status on the Habits page.",
-  "monthJanuary": "January",
-  "monthFebruary": "February",
-  "monthMarch": "March",
-  "monthApril": "April",
-  "monthMay": "May",
-  "monthJune": "June",
-  "monthJuly": "July",
-  "monthAugust": "August",
-  "monthSeptember": "September",
-  "monthOctober": "October",
-  "monthNovember": "November",
-  "monthDecember": "December",
-
   "pomodoroScreenTitle": "Pomodoro",
-  "modeLabel": "Mode",
   "modeHabitLinked": "Habit-linked",
   "modeFreeStanding": "Free Standing",
   "selectHabitLabel": "Select Habit",
-  "durationMinutesLabel": "Duration (minutes)",
-  "durationHelperText": "Fully customizable",
   "pauseButton": "Pause",
   "resumeButton": "Resume",
-  "cancelSessionButton": "Cancel",
   "sessionCompleteTitle": "Session complete!",
-  "sessionCompleteHabitMessage": "Progress for \"{name}\" has been recorded.",
-  "sessionCompleteFreeMessage": "Free focus session complete.",
-
   "profileScreenTitle": "Profile",
   "changeAvatarTooltip": "Change Avatar",
   "editNameTooltip": "Edit Name",
@@ -205,27 +131,20 @@
   "profileBadgesLabel": "badges",
   "badgeCollectionTitle": "Badge Collection",
   "badgesUnlockedCount": "{unlocked} of {total}",
-  "errorLoadingBadges": "Failed to load badges: {error}",
   "avatarCollectionTitle": "Cosmetics",
   "cosmeticsUnlockedCount": "{count} unlocked",
-  "errorLoadingAvatars": "Failed to load avatars: {error}",
   "editNameDialogTitle": "Edit Name",
-
   "splashTagline": "One small step every day",
-
   "rankPerintis": "Pioneer",
   "rankPetarung": "Fighter",
   "rankPenakluk": "Conqueror",
   "rankSangAhli": "Expert",
   "rankSangMaster": "Master",
   "rankLegenda": "Legend",
-
   "celebrationRankTitle": "New Rank!",
   "celebrationContinueAction": "Continue",
-
   "settingsScreenTitle": "Settings",
   "settingsNotifications": "Notifications",
-  "settingsNotificationsSubtitle": "Task, Habit, Streak Warning, Freeze",
   "settingsAppearance": "Appearance",
   "themeLight": "Light",
   "themeDark": "Dark",
@@ -254,16 +173,14 @@
   "widgetStreakDaysSuffix": "days",
   "widgetTasksEmpty": "No tasks yet",
   "widgetHabitsEmpty": "No habits yet",
-  "streakDaySingular": "day",
   "exactAlarmBannerMessage": "Exact alarm permission is off. Reminders may be up to 15 minutes late.",
   "exactAlarmBannerAction": "Turn On",
   "exactAlarmSettingsTitle": "Exact alarm",
   "exactAlarmActive": "On",
-  "exactAlarmInactive": "Off — reminders may be late",
+  "exactAlarmInactive": "Off, reminders may be late",
   "aboutScreenTitle": "About Tazk",
   "aboutVersionLabel": "Version {version}",
   "aboutDescription": "Tasks, habits, and focus in one place. All your data stays on your phone.",
-
   "notifTaskReminderTitle": "Time for: {title}",
   "notifTaskReminderBody": "This task is scheduled now. Let's get it done!",
   "notifHabitReminderTitle": "Time for: {name}",
@@ -272,15 +189,12 @@
   "notifStreakWarningBody": "No task/habit completed yet today. Finish one before midnight!",
   "notifFreezeUsedTitle": "Freeze used!",
   "notifFreezeUsedBody": "Your streak stayed safe because a freeze was automatically used for the missed day.",
-
-  "stateEmptyTasksTitle": "No tasks today yet",
-  "stateEmptyTasksSubtitle": "Take it easy, or add one small task to get started.",
+  "stateEmptyTasksTitle": "No tasks yet",
+  "stateEmptyTasksSubtitle": "Tasks you add show up here.",
   "stateEmptyTasksAction": "Add task",
-  "stateLoadingLabel": "Loading data",
   "stateErrorTitle": "Failed to load data",
   "stateErrorMessage": "Try again in a moment. Your local data is still safe.",
   "stateRetryAction": "Try again",
-
   "navStats": "Statistics",
   "statsPeriodWeek": "Week",
   "statsPeriodMonth": "Month",
@@ -290,15 +204,23 @@
   "statsDurationHoursMinutes": "{hours}h {minutes}m",
   "@statsDurationHoursMinutes": {
     "placeholders": {
-      "hours": { "type": "int" },
-      "minutes": { "type": "int" }
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
     }
   },
   "statsDurationMinutes": "{minutes}m",
   "@statsDurationMinutes": {
-    "placeholders": { "minutes": { "type": "int" } }
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
-  "statsValueDash": "\u2013",
+  "statsValueDash": "–",
   "statsXpWeek": "Weekly XP",
   "statsXpMonth": "Monthly XP",
   "statsXpYear": "Yearly XP",
@@ -313,10 +235,8 @@
   "statsEmptyMonth": "No data for this month yet",
   "statsEmptyYear": "No data for this year yet",
   "statsEmptyHint": "Finish a task or run a focus session, then come back here.",
-  "statsFocusEmpty": "No focus sessions yet",
   "statsXpEmpty": "No XP yet",
   "statsHeatmapEmpty": "No habit history yet",
-  "statsInsightTitle": "Insight",
   "statsInsightProductive": "You are most productive on {day}.",
   "statsInsightConsistentHabit": "{habit} has been your most consistent habit lately.",
   "statsInsightEmpty": "Insights appear once you have finished some tasks and habits.",
@@ -328,28 +248,20 @@
   "dayFriday": "Friday",
   "daySaturday": "Saturday",
   "daySunday": "Sunday",
-
-  "habitsSummaryHeadline": "{done} of {total} habits today",
-  "habitsSummaryStart": "Start one habit to keep your rhythm",
-  "habitsSummaryAllDone": "All habits done today",
-  "habitsSummaryOnTrack": "Keep the rhythm, you are on track",
-
   "aboutPrivacyTitle": "Privacy policy",
   "aboutPrivacyBody": "Tazk runs entirely on your phone. There is no account, no server of ours, and your data never leaves your phone. The app never asks for camera, microphone, location, or storage permission. Every task, habit, and focus session lives in the device's local database. You can back up anytime by exporting a JSON file to a place you choose yourself. Uninstalling the app removes all local data.",
   "aboutLicensesTitle": "Open source licenses",
   "aboutFooter": "Built with Flutter. Free, no ads, no account.",
-
   "pomodoroStatusIdle": "Ready to focus",
   "pomodoroStatusRunning": "Focus running",
   "pomodoroStatusPaused": "Paused",
-  "pomodoroDurationHint": "Tap the time to change duration",
+  "pomodoroDurationHint": "Tap the time to change the length",
   "customDurationTitle": "Set duration",
   "customDurationFieldLabel": "Minutes",
   "customDurationHint": "1 to 180 minutes",
   "customDurationInvalid": "Enter 1 to 180 minutes",
-  "presetEditTitle": "Edit duration chip",
-  "presetEditHint": "Long-press a chip to change its value",
-
+  "presetEditTitle": "Edit this length",
+  "presetEditHint": "Press and hold a number to change it.",
   "fieldCategoryOptionalLabel": "Category (optional)",
   "categoryNoneLabel": "No category",
   "settingsCategories": "Categories",
@@ -362,13 +274,12 @@
   "categoryColorLabel": "Color",
   "saveCategoryLabel": "Save category",
   "deleteCategoryTitle": "Delete category?",
-  "deleteCategoryBody": "Tasks and habits in this category stay — only the category is removed.",
+  "deleteCategoryBody": "Tasks and habits in this category stay. Only the category is removed.",
   "deleteCategoryConfirm": "Delete",
   "categoryEmptyTitle": "No categories yet",
   "categoryEmptyBody": "Create a category to group your tasks and habits.",
   "categoryEmptyAction": "Create category",
   "categoryNameDuplicateError": "That category name is already used",
-  "categoryNameRequiredError": "Category name cannot be empty",
   "categorySaveFailedMessage": "Category was not saved. Try again.",
   "categoryColorSage": "Sage",
   "categoryColorHoney": "Honey",
@@ -376,7 +287,6 @@
   "categoryColorSky": "Sky",
   "categoryColorPlum": "Plum",
   "categoryColorSand": "Sand",
-
   "settingsData": "Data",
   "settingsBackupLabel": "Back up & restore",
   "settingsBackupSubtitle": "Export or import a JSON file",
@@ -391,38 +301,22 @@
   "backupConfirmTitle": "Overwrite local data?",
   "backupConfirmBody": "Your current local data will be replaced by this backup. This can't be undone.",
   "backupConfirmAction": "Yes, overwrite",
-
-  "searchScreenTitle": "Search",
-  "searchFieldHint": "Search tasks and habits",
-  "searchPromptBody": "Matches titles, locations, and category names while you type.",
-  "searchFilterAll": "All",
-  "searchFilterHabits": "Habit",
-  "searchFilterCompleted": "Done",
   "searchNoResultsTitle": "No results",
-  "searchNoResultsBody": "Nothing matches \"{query}\". Try another word or change the filter.",
-  "@searchNoResultsBody": {
-    "placeholders": {
-      "query": { "type": "String" }
-    }
-  },
-  "searchClearTooltip": "Clear search",
-  "searchTypeTask": "Task",
-  "searchTypeHabit": "Habit",
-  "searchCompletedLabel": "completed",
   "batteryTitle": "Keep Tazk running",
   "batteryBody": "Android defers work for apps that sit idle, which can hold back widget taps. Allow a battery optimisation exemption so widgets and reminders stay on time.",
   "batteryAllow": "Allow",
   "batteryLater": "Not now",
   "batterySettingsTitle": "Don't optimise battery",
   "batterySettingsOn": "Widgets and reminders stay in sync",
-  "batterySettingsOff": "Android may defer sync while the app sits idle",
-
+  "batterySettingsOff": "Reminders can be late while the phone saves battery",
   "updateCheckLabel": "Update check",
   "updateCheckSubtitle": "Manually check for the latest version",
   "updateBannerTitle": "Version {version} is available",
   "@updateBannerTitle": {
     "placeholders": {
-      "version": { "type": "String" }
+      "version": {
+        "type": "String"
+      }
     }
   },
   "updateBannerAction": "Download",
@@ -432,7 +326,9 @@
   "profileJoinedMonths": "Joined {months} months ago",
   "@profileJoinedMonths": {
     "placeholders": {
-      "months": { "type": "int" }
+      "months": {
+        "type": "int"
+      }
     }
   },
   "profileJoinedThisMonth": "Joined this month",
@@ -444,25 +340,31 @@
   "freezeAvailableLabel": "{count} freezes available",
   "@freezeAvailableLabel": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "freezeProgressLabel": "{days} days until the next freeze",
   "@freezeProgressLabel": {
     "placeholders": {
-      "days": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "levelUpTitle": "Reached level {level}!",
   "@levelUpTitle": {
     "placeholders": {
-      "level": { "type": "int" }
+      "level": {
+        "type": "int"
+      }
     }
   },
-  "widgetTodayTitle": "Tazk — Today",
-  "widgetTasksTitle": "Tazk — Today's Tasks",
-  "widgetHabitsTitle": "Tazk — Today's Habits",
-  "widgetOpenApp": "Open app",
+  "widgetLoading": "Loading…",
+  "widgetTodayTitle": "Today",
+  "widgetTasksTitle": "Today's tasks",
+  "widgetHabitsTitle": "Today's habits",
   "widgetMarkDone": "Mark done",
   "widgetMarkUndone": "Mark not done",
   "tileLockedLabel": "Locked",
@@ -472,7 +374,9 @@
   "moneyBalanceEndOf": "Left at the end of {month}",
   "@moneyBalanceEndOf": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneyIncome": "Money in",
@@ -494,7 +398,9 @@
   "moneyEmptyTitle": "No entries in {month}",
   "@moneyEmptyTitle": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneyEmptyBody": "Start with the last thing you bought. A category and an amount is enough.",
@@ -506,28 +412,48 @@
   "moneyRecapTotal": "{month} total",
   "@moneyRecapTotal": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneyRecapEmptyOut": "No money out in {month}.",
   "@moneyRecapEmptyOut": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneyRecapEmptyIn": "No money in during {month}.",
   "@moneyRecapEmptyIn": {
     "placeholders": {
-      "month": { "type": "String" }
+      "month": {
+        "type": "String"
+      }
     }
   },
   "moneySixMonths": "Last six months",
+  "moneySixMonthsUntil": "Six months to {month}",
+  "@moneySixMonthsUntil": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "moneyMonthSummary": "{month}: in {income}, out {expense}",
   "@moneyMonthSummary": {
     "placeholders": {
-      "month": { "type": "String" },
-      "income": { "type": "String" },
-      "expense": { "type": "String" }
+      "month": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
     }
   },
   "moneyPickCategory": "Pick a category",
@@ -540,13 +466,17 @@
   "moneySaved": "{category} {amount} saved",
   "@moneySaved": {
     "placeholders": {
-      "category": { "type": "String" },
-      "amount": { "type": "String" }
+      "category": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "moneyUpdated": "Changes saved",
   "moneyDeleted": "Entry deleted",
-  "moneySaveFailed": "Not saved yet. Try again.",
+  "saveFailed": "Not saved yet. Try again.",
   "moneyCategoryAddTile": "Add",
   "moneyCategoryOwnTitle": "Your categories",
   "moneyCategoryNew": "New category",
@@ -581,8 +511,373 @@
   "backupConfirmDropsMoney": "This file was made before Tazk had money entries, so every money entry on this phone will be lost.",
   "taskSwipeDone": "Done",
   "taskSwipeReopen": "Reopen",
+  "checklistItemDeleted": "Item deleted",
   "taskDeleted": "Task deleted",
   "backupReminderMessage": "You haven't backed up your data for over 30 days. If your phone is lost or broken, the data goes with it.",
   "backupReminderAction": "Back up",
-  "backupReminderLater": "Later"
+  "backupReminderLater": "Later",
+  "dayTodayLower": "today",
+  "dayTomorrowLower": "tomorrow",
+  "dayInDays": "in {count} days",
+  "@dayInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "habitsByDay": "By day",
+  "habitsAll": "All habits",
+  "habitsSearchHint": "Search habits",
+  "partMorning": "Morning",
+  "partAfternoon": "Afternoon",
+  "partEvening": "Evening",
+  "partAnytime": "Any time",
+  "habitsNext": "Coming up",
+  "habitsNoneTitle": "Nothing scheduled",
+  "habitsNoneOn": "No habits on {day}.",
+  "@habitsNoneOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsNotYet": "{day} is not here yet, so nothing can be ticked.",
+  "@habitsNotYet": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsAllDone": "All done. Take a break.",
+  "habitsSomeDone": "Keep going, you have started.",
+  "habitsNoneDone": "Start with the easiest one.",
+  "habitsPastDone": "All done that day.",
+  "habitsPastLeft": "You can still tick what you forgot to record.",
+  "habitTimesInRow": "{count} in a row",
+  "@habitTimesInRow": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "habitGroupDaily": "Every day",
+  "habitGroupWeekdays": "Certain days",
+  "habitGroupInterval": "Every few days",
+  "habitGroupMonthly": "Every month",
+  "habitsCount": "{count, plural, =1{1 habit} other{{count} habits}}",
+  "@habitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitEveryDays": "Every {count} days",
+  "@habitEveryDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMonthDate": "Day {day} of every month",
+  "@habitMonthDate": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "habitMonthEnd": "End of the month",
+  "habitStartsOn": "Starts {day}",
+  "@habitStartsOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsLeftOn": "{day}, habits left to do",
+  "@habitsLeftOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsMonthNote": "Dots mark habits that are not daily.",
+  "weekPrevious": "Previous week",
+  "weekNext": "Next week",
+  "pickDate": "Pick a date",
+  "weekRange": "{from} to {to}",
+  "@weekRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "searchFound": "{count} found",
+  "@searchFound": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "searchClose": "Close search",
+  "searchNoMatch": "Nothing matches \"{query}\".",
+  "@searchNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "habitsEmptyBody": "Start with just one.",
+  "habitDeleteTitle": "Delete {name}?",
+  "@habitDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteOnly": "Only {day}",
+  "@habitDeleteOnly": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteOnlyNote": "The other days stay.",
+  "habitDeleteFrom": "{day} and after",
+  "@habitDeleteFrom": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteFromNote": "Records before this day are kept.",
+  "habitDeleteAllNote": "The whole habit goes away.",
+  "habitSkipped": "{name} skipped on {day}",
+  "@habitSkipped": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitEnded": "{name} stops from {day}",
+  "@habitEnded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleted": "{name} deleted",
+  "@habitDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "habitUpcoming": "Next days",
+  "habitNoUpcoming": "No more days.",
+  "habitDaysLabel": "Days",
+  "habitEveryLabel": "Every how many days",
+  "habitMonthDateLabel": "Which day of the month",
+  "habitStartLabel": "Starts",
+  "habitStartToday": "Today, {day}",
+  "@habitStartToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitFirstInfo": "First shows up on {day}. Earlier days stay empty.",
+  "@habitFirstInfo": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitChangeInfo": "The new days apply from {day}. Earlier records stay.",
+  "@habitChangeInfo": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitPickTime": "Pick a time",
+  "habitSavedFrom": "Saved. Starts {day}",
+  "@habitSavedFrom": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "discardTitle": "Discard changes?",
+  "discardBody": "What you typed and did not save will be lost.",
+  "discardKeep": "Keep editing",
+  "discardLeave": "Discard",
+  "habitStopsOn": "Stops from {day}",
+  "@habitStopsOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "habitGoOn": "Keep going",
+  "habitProgressLabel": "{current}/{target} min",
+  "@habitProgressLabel": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "tasksSearchHint": "Search tasks",
+  "moneySearchHint": "Search entries",
+  "tasksLate": "Late",
+  "tasksToday": "Today",
+  "tasksTomorrow": "Tomorrow",
+  "tasksLater": "Later",
+  "tasksGroupDone": "done",
+  "taskFinished": "{title} done",
+  "@taskFinished": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoTasksTitle": "No tasks today",
+  "homeNoTasksBody": "Take it easy, or add one small task to start.",
+  "moneyPickMonth": "Pick a month",
+  "yearPrevious": "Previous year",
+  "yearNext": "Next year",
+  "calendarItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@calendarItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarEmptyBody": "Add a task if there is something to do.",
+  "calendarMoveHint": "Press and hold a task to move it to another date.",
+  "calendarLeftOn": "{day}, something left to do",
+  "@calendarLeftOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "focusDoneFree": "{minutes, plural, =1{1 minute} other{{minutes} minutes}} of focus recorded.",
+  "@focusDoneFree": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "focusDoneHabit": "{minutes, plural, =1{1 minute} other{{minutes} minutes}} recorded for \"{name}\". That day's goal is reached.",
+  "@focusDoneHabit": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "focusDonePartly": "{minutes, plural, =1{1 minute} other{{minutes} minutes}} recorded for \"{name}\". {left, plural, =1{1 minute} other{{left} minutes}} to go.",
+  "@focusDonePartly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "focusBackToSession": "Back to your focus session",
+  "focusStopped": "Session stopped. Its time is not recorded.",
+  "focusStop": "Stop session",
+  "focusNoHabits": "No habits with a minutes goal left for today.",
+  "habitMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@habitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "updateOpenFailed": "The download link could not be opened. Check that this phone has a browser.",
+  "avatarMascot": "Tazk mascot",
+  "streakHistoryFrozen": "covered by a freeze",
+  "widgetNothingPlanned": "Nothing planned",
+  "widgetAllDone": "All done",
+  "widgetLeft": "{count} left",
+  "@widgetLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeXpProgress": "{xp} / {needed} XP",
+  "@homeXpProgress": {
+    "placeholders": {
+      "xp": {
+        "type": "int"
+      },
+      "needed": {
+        "type": "int"
+      }
+    }
+  },
+  "profileJoinedYears": "{years, plural, =1{Joined a year ago} other{Joined {years} years ago}}",
+  "@profileJoinedYears": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  }
 }

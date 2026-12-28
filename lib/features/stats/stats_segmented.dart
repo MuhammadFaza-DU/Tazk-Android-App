@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion/glide_color.dart';
+import '../../core/motion/sliding_pill.dart';
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_motion.dart';
 import '../../data/repositories/stats_repository.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -14,9 +16,8 @@ Key statsSegmentKey(StatsPeriod period) =>
 
 /// Segmented control bertema untuk periode Statistik (board `07 Statistik`).
 ///
-/// Track `surfaceAlt` pill tinggi visual 39, isian aktif `surface` pill yang
-/// bergeser (`AnimatedContainer` `fast`/`easeStandard`, jadi nol saat
-/// reduced-motion). Tiap segmen punya tap target minimal 48dp (a11y) walau
+/// Track `surfaceAlt` pill tinggi visual 39, isian aktif `surface` digambar
+/// [SlidingPill]. Tiap segmen punya tap target minimal 48dp (a11y) walau
 /// visualnya 39: track digambar sebagai lapisan latar, segmen 48dp di atasnya.
 class StatsSegmented extends StatelessWidget {
   const StatsSegmented({
@@ -49,15 +50,10 @@ class StatsSegmented extends StatelessWidget {
       (StatsPeriod.year, l10n.statsPeriodYear),
     ];
     final activeIndex = entries.indexWhere((e) => e.$1 == period);
-    final pillHeight = trackHeight - 2 * trackPadding;
-    final duration = context.motion(AppMotion.fast);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final segWidth = width / entries.length;
-        final pillWidth = segWidth - 2 * trackPadding;
-        final pillTop = (minTapTarget - pillHeight) / 2;
 
         return SizedBox(
           key: statsSegmentedKey,
@@ -78,26 +74,14 @@ class StatsSegmented extends StatelessWidget {
                   ),
                 ),
               ),
-              // Isian aktif `surface` yang bergeser antar segmen.
               Positioned.fill(
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: AnimatedContainer(
-                    duration: duration,
-                    curve: AppMotion.easeStandard,
-                    width: pillWidth,
-                    height: pillHeight,
-                    // Composite-only: geser lewat `transform`, bukan `margin`
-                    // (margin = layout per frame — ruling T4 #15/#16).
-                    transform: Matrix4.translationValues(
-                      activeIndex * segWidth + trackPadding,
-                      pillTop,
-                      0,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
+                child: SlidingPill(
+                  index: activeIndex,
+                  count: entries.length,
+                  color: colors.surface,
+                  inset: const EdgeInsets.symmetric(
+                    horizontal: trackPadding,
+                    vertical: (minTapTarget - trackHeight) / 2 + trackPadding,
                   ),
                 ),
               ),
@@ -115,18 +99,24 @@ class StatsSegmented extends StatelessWidget {
                         excludeSemantics: true,
                         child: SizedBox(
                           height: minTapTarget,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => onChanged(entries[i].$1),
-                            child: Center(
-                              child: Text(
-                                entries[i].$2,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  color: i == activeIndex
+                          child: TouchSurface(
+                            radius: 999,
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => onChanged(entries[i].$1),
+                              child: Center(
+                                child: GlideColor(
+                                  i == activeIndex
                                       ? colors.ink
                                       : colors.inkMuted,
+                                  builder: (context, color) => Text(
+                                    entries[i].$2,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      color: color,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),

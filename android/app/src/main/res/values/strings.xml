@@ -2,7 +2,7 @@
 <resources>
     <!-- Widget picker names and descriptions. Indonesian: values-in. -->
     <string name="widget_tasks_habits_name">Tasks &amp; Habits</string>
-    <string name="widget_tasks_habits_description">Today\'s tasks and habits side by side</string>
+    <string name="widget_tasks_habits_description">What is left for today, in one list</string>
     <string name="widget_tasks_only_name">Tasks</string>
     <string name="widget_tasks_only_description">Today\'s tasks</string>
     <string name="widget_habits_only_name">Habits</string>
@@ -14,11 +14,13 @@
     <string name="widget_money_name">Quick Money</string>
     <string name="widget_money_description">Add income or expenses in one tap</string>
     <!-- Widget text until the app pushes its own language. -->
-    <string name="widget_today_title">Tazk — Today</string>
-    <string name="widget_tasks_title">Tazk — Today\'s Tasks</string>
-    <string name="widget_habits_title">Tazk — Today\'s Habits</string>
+    <string name="widget_today_title">Today</string>
+    <string name="widget_tasks_title">Today\'s tasks</string>
+    <string name="widget_habits_title">Today\'s habits</string>
+    <string name="widget_loading">Loading…</string>
     <string name="widget_open_app">Open app</string>
-    <string name="widget_empty">Nothing here</string>
+    <string name="widget_previous_week">Previous week</string>
+    <string name="widget_next_week">Next week</string>
     <string name="widget_streak_active">Active streak</string>
     <string name="widget_streak_days">%d days</string>
     <string name="widget_mark_done">Mark done</string>

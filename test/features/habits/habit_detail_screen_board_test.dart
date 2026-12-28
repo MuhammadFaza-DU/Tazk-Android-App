@@ -221,7 +221,10 @@ void main() {
       expect(days[26].state, HabitDayState.missed); // kemarin
       expect(days[25].state, HabitDayState.missed); // hari pertama habit ada
       // Sisanya sebelum habit ada.
-      expect(days.take(25).every((d) => d.state == HabitDayState.notDue), isTrue);
+      expect(
+        days.take(25).every((d) => d.state == HabitDayState.notDue),
+        isTrue,
+      );
     });
 
     test('habit mingguan: hari di luar jadwal = notDue', () async {
@@ -261,11 +264,7 @@ void main() {
         _db!.habitLogs,
       )..where((l) => l.habitId.equals(habit.id))).get();
 
-      final stats = habitDetailStats(
-        habit: habit,
-        logs: logs,
-        today: _today(),
-      );
+      final stats = habitDetailStats(habit: habit, logs: logs, today: _today());
 
       expect(stats.streakDays, 18);
       expect(stats.completedDays, 18);
@@ -315,6 +314,7 @@ void main() {
       expect(find.byKey(habitDetailEditKey), findsOneWidget);
       expect(find.byKey(habitDetailDeleteKey), findsOneWidget);
       expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
+      expect(find.byKey(habitDetailUpcomingKey), findsOneWidget);
       expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
 
       // Tiga kartu statistik (bukan dua, bukan empat).
@@ -350,9 +350,9 @@ void main() {
       // Kartu ringkasan: tiga baris label + nilai.
       expect(find.byKey(habitDetailSummaryKey), findsOneWidget);
       expect(find.text('Frekuensi'), findsOneWidget);
-      expect(find.text('Harian'), findsOneWidget);
+      expect(find.text('Tiap hari'), findsOneWidget);
       expect(find.text('Pengingat'), findsOneWidget);
-      expect(find.text('20:00'), findsOneWidget);
+      expect(find.text('20.00'), findsOneWidget);
       expect(find.text('Target'), findsOneWidget);
       expect(find.text('30 menit / hari'), findsOneWidget);
 
@@ -441,34 +441,38 @@ void main() {
       final colors = AppColors.light;
       expect(_cellColor(tester, 27), colors.primaryContainer); // hari ini
       expect(_cellColor(tester, 26), colors.primary); // kemarin selesai
-      expect(_cellColor(tester, 25), colors.primarySoft); // 2 hari lalu sebagian
+      expect(
+        _cellColor(tester, 25),
+        colors.primarySoft,
+      ); // 2 hari lalu sebagian
       expect(_cellColor(tester, 24), colors.surfaceAlt); // 3 hari lalu terlewat
 
       await _disposeScreen(tester);
     });
 
-    testWidgets('habit mingguan: hari di luar jadwal bergaris, bukan terlewat', (
-      tester,
-    ) async {
-      _db = AppDatabase.forTesting(NativeDatabase.memory());
-      addTearDown(_db!.close);
-      final habit = await _insertHabit(
-        _db!,
-        name: 'Kelas',
-        frequency: HabitFrequency.weekly,
-        // 55 hari (bukan 56) supaya hari ini BUKAN hari jadwalnya.
-        createdDaysAgo: 55,
-      );
+    testWidgets(
+      'habit mingguan: hari di luar jadwal bergaris, bukan terlewat',
+      (tester) async {
+        _db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(_db!.close);
+        final habit = await _insertHabit(
+          _db!,
+          name: 'Kelas',
+          frequency: HabitFrequency.weekly,
+          // 55 hari (bukan 56) supaya hari ini BUKAN hari jadwalnya.
+          createdDaysAgo: 55,
+        );
 
-      await _pumpScreen(tester, habit);
+        await _pumpScreen(tester, habit);
 
-      final colors = AppColors.light;
-      // Hari ini bukan jadwalnya → tidak dijadwalkan (garis, tanpa isian).
-      expect(_cellColor(tester, 27), isNull);
-      expect(_cellBorder(tester, 27), colors.border);
+        final colors = AppColors.light;
+        // Hari ini bukan jadwalnya → tidak dijadwalkan (garis, tanpa isian).
+        expect(_cellColor(tester, 27), isNull);
+        expect(_cellBorder(tester, 27), colors.border);
 
-      await _disposeScreen(tester);
-    });
+        await _disposeScreen(tester);
+      },
+    );
 
     testWidgets('geometri board: gutter 20, sel 26dp, jarak 4dp', (
       tester,
@@ -489,7 +493,10 @@ void main() {
         find.byKey(habitDetailConsistencyTileKey),
       );
       expect(streakTile.left, 20);
-      expect(totalTile.left - streakTile.right, closeTo(8, 0.01)); // jarak kartu
+      expect(
+        totalTile.left - streakTile.right,
+        closeTo(8, 0.01),
+      ); // jarak kartu
       expect(consistencyTile.right, closeTo(390 - 20, 0.01));
       // Ketiga kartu sama tinggi (IntrinsicHeight).
       expect(totalTile.height, streakTile.height);
@@ -502,7 +509,10 @@ void main() {
       final eighth = tester.getRect(find.byKey(habitHistoryCellKey(7)));
       expect(first.left, 20);
       expect(first.height, 26);
-      expect(second.left - first.right, closeTo(4, 0.01)); // jarak sel horizontal
+      expect(
+        second.left - first.right,
+        closeTo(4, 0.01),
+      ); // jarak sel horizontal
       expect(eighth.top - first.bottom, closeTo(4, 0.01)); // jarak baris
       // 7 kolom mengisi lebar konten penuh.
       expect(
@@ -538,8 +548,11 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('999 menit / hari'), findsOneWidget);
-      expect(find.text('23:59'), findsOneWidget);
-      expect(find.byType(AppCard), findsNWidgets(4)); // 3 statistik + ringkasan
+      expect(find.text('23.59'), findsOneWidget);
+      expect(
+        find.byType(AppCard),
+        findsNWidgets(5),
+      ); // 3 statistik + ringkasan + jadwal
       expect(find.byType(AppButton), findsOneWidget);
 
       await _disposeScreen(tester);

@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tazk/core/widgets/app_switch.dart';
 import 'package:tazk/core/theme/app_colors.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_card.dart';
+import 'package:tazk/core/widgets/pill_segmented.dart';
 import 'package:tazk/core/widgets/list_row.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
@@ -239,7 +241,7 @@ void main() {
       // status notifikasi "Mati" dan alarm presisi memakai kalimat penjelasnya.
       expect(find.text('Aktif'), findsNWidgets(4));
       expect(find.text('Mati'), findsOneWidget);
-      expect(find.text('Mati — pengingat bisa telat'), findsOneWidget);
+      expect(find.text('Mati, pengingat bisa telat'), findsOneWidget);
 
       await _disposeScreen(tester);
     });
@@ -264,19 +266,19 @@ void main() {
     testWidgets('tap segmen tema mengubah nilai provider', (tester) async {
       await _pumpScreen(tester);
 
-      final themePicker = find.byType(SegmentedButton<AppThemeMode>);
+      final themePicker = find.byType(PillSegmented<AppThemeMode>);
       expect(
-        tester.widget<SegmentedButton<AppThemeMode>>(themePicker).selected,
-        {AppThemeMode.light},
+        tester.widget<PillSegmented<AppThemeMode>>(themePicker).value,
+        AppThemeMode.light,
       );
 
-      await tester.tap(find.text('Dark'));
+      await tester.tap(find.text('Gelap'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(
-        tester.widget<SegmentedButton<AppThemeMode>>(themePicker).selected,
-        {AppThemeMode.dark},
+        tester.widget<PillSegmented<AppThemeMode>>(themePicker).value,
+        AppThemeMode.dark,
       );
 
       await _disposeScreen(tester);
@@ -285,10 +287,10 @@ void main() {
     testWidgets('tap segmen bahasa mengubah nilai provider', (tester) async {
       await _pumpScreen(tester);
 
-      final languagePicker = find.byType(SegmentedButton<AppLanguage>);
+      final languagePicker = find.byType(PillSegmented<AppLanguage>);
       expect(
-        tester.widget<SegmentedButton<AppLanguage>>(languagePicker).selected,
-        {AppLanguage.indonesian},
+        tester.widget<PillSegmented<AppLanguage>>(languagePicker).value,
+        AppLanguage.indonesian,
       );
 
       await tester.tap(find.text('English'));
@@ -296,8 +298,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(
-        tester.widget<SegmentedButton<AppLanguage>>(languagePicker).selected,
-        {AppLanguage.english},
+        tester.widget<PillSegmented<AppLanguage>>(languagePicker).value,
+        AppLanguage.english,
       );
 
       await _disposeScreen(tester);
@@ -359,7 +361,7 @@ void main() {
         // Toggle notifikasi tetap tinggal di layar Notifikasi (file itu tidak
         // disentuh). Satu-satunya `Switch` di sini adalah pengecualian optimasi
         // baterai, yang memang harus bisa diubah kapan saja.
-        final switches = find.byType(Switch);
+        final switches = find.byType(AppSwitch);
         expect(switches, findsOneWidget);
         final batteryRow = find.ancestor(
           of: switches,

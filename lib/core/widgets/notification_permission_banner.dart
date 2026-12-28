@@ -7,6 +7,7 @@ import '../../providers/notification_provider.dart';
 import '../theme/app_colors.dart';
 import 'app_button.dart';
 import 'app_card.dart';
+import 'app_icon_button.dart';
 
 /// PRD "Error States": when notifications are denied, show a banner on app
 /// open ("Notifikasi dimatikan, aktifkan supaya reminder berfungsi") with a
@@ -46,7 +47,7 @@ class NotificationPermissionBanner extends ConsumerWidget {
                   .read(notificationServiceProvider)
                   .openOsNotificationSettings(),
             ),
-            IconButton(
+            AppIconButton(
               icon: const Icon(Icons.close_rounded),
               onPressed: () =>
                   ref.read(notificationPermissionProvider.notifier).dismiss(),

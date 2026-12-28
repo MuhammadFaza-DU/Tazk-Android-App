@@ -3,18 +3,19 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import '../core/theme/money_palette.dart';
-import '../core/utils/habit_due.dart' as habit_due;
+import '../core/utils/day_label.dart';
 import '../core/utils/money_labels.dart';
 import '../data/database/database.dart';
 import '../data/models/enums.dart';
 import '../data/repositories/money_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../l10n/app_localizations.dart';
-import 'calendar_widget_models.dart';
+import 'widget_day.dart';
 import 'widget_push_gate.dart';
-import 'widget_row_models.dart';
 
 /// Pushes today's tasks/habits and current streak into Android homescreen widgets.
 class HomeWidgetService {
@@ -30,16 +31,12 @@ class HomeWidgetService {
   @visibleForTesting
   int debugPushCount = 0;
 
+  /// The most rows one widget receives.
   static const maxRows = 100;
-  static const calendarMaxRows = 100;
 
-  /// Slots the pre-ListView layouts still render as fixed rows (three task and
-  /// habit rows, five calendar rows). Slots past the last real row are cleared
-  /// so a day that shrinks from three items to one does not leave yesterday's
-  /// title behind. The list adapter that T8.2 wires reads `*_count` instead, so
-  /// this tail clear is a handful of writes and nothing more.
-  static const _staticTaskSlots = 3;
-  static const _staticCalendarSlots = 5;
+  /// The day the calendar widget stays on, or null for today. Only a tap on a
+  /// widget sets it: opening the app brings the calendar back to today.
+  DateTime? calendarDay;
 
   static const tasksHabitsProviderName = 'TazkTasksHabitsWidgetProvider';
   static const tasksOnlyProviderName = 'TazkTasksOnlyWidgetProvider';
@@ -57,42 +54,22 @@ class HomeWidgetService {
   static Future<void> _updateProvider(String className) =>
       HomeWidget.updateWidget(qualifiedAndroidName: 'com.tazk.tazk.$className');
 
-  static List<Task> calendarTaskRowsForDate(
-    Iterable<Task> tasks,
-    DateTime date,
-  ) {
-    final selected = _dateOnly(date);
-    final rows = tasks.where((task) {
-      return _dateOnly(task.date) == selected;
-    }).toList();
+  Future<void>? _running;
+  Future<void>? _queued;
+  bool _isReading = false;
 
-    rows.sort((a, b) {
-      // Widget toggle-in-place: completed tasks stay visible but trail the
-      // pending ones, mirroring the app's "Belum selesai" then "Selesai".
-      if (a.isCompleted != b.isCompleted) return a.isCompleted ? 1 : -1;
-      final byPriority = b.priority.index.compareTo(a.priority.index);
-      if (byPriority != 0) return byPriority;
-
-      final aTime = a.time;
-      final bTime = b.time;
-      if (aTime == null && bTime == null) {
-        return a.id.compareTo(b.id);
-      }
-      if (aTime == null) return -1;
-      if (bTime == null) return 1;
-      final byTime = aTime.compareTo(bTime);
-      if (byTime != 0) return byTime;
-      return a.id.compareTo(b.id);
-    });
-
-    return rows;
-  }
-
-  Future<void>? _pendingRefresh;
-
+  /// Calls made before the running push reads the database share that push. A
+  /// later one may follow a change it already missed, so it pushes again.
   Future<void> refreshAll() {
-    return _pendingRefresh ??= _pushAll().whenComplete(() {
-      _pendingRefresh = null;
+    final running = _running;
+    if (running == null) {
+      _isReading = false;
+      return _running = _pushAll().whenComplete(() => _running = null);
+    }
+    if (!_isReading) return running;
+    return _queued ??= running.then((_) {
+      _queued = null;
+      return refreshAll();
     });
   }
 
@@ -100,6 +77,12 @@ class HomeWidgetService {
     debugPushCount++;
     try {
       final mounted = await _gate.mountedProviders();
+      _isReading = true;
+      final now = DateTime.now();
+      await HomeWidget.saveWidgetData(
+        'tazk_widget_day',
+        int.parse(widgetDayKey(now)),
+      );
       final widgetSettings = await _settings.ensureSettings();
       await HomeWidget.saveWidgetData(
           'tazk_widget_dark', widgetSettings.themeMode == AppThemeMode.dark);
@@ -108,9 +91,9 @@ class HomeWidgetService {
         if (mounted.contains('tasksHabits') ||
             mounted.contains('tasksOnly') ||
             mounted.contains('habitsOnly'))
-          _refreshTasksAndHabits(),
+          _pushToday(),
         if (mounted.contains('streak')) _refreshStreak(),
-        if (mounted.contains('calendar')) refreshCalendarWidget(),
+        if (mounted.contains('calendar')) _pushCalendar(),
         if (mounted.contains('money')) _pushMoney(),
       ]);
     } catch (error) {
@@ -120,16 +103,16 @@ class HomeWidgetService {
 
   /// Fixed widget text, read by `widgetText` on the Kotlin side.
   Future<void> _pushLabels(AppLanguage language) async {
-    final l10n = lookupAppLocalizations(
-      Locale(language == AppLanguage.english ? 'en' : 'id'),
-    );
+    final l10n = await _l10n(language);
     for (final MapEntry(:key, :value) in {
+      'loading': l10n.widgetLoading,
       'today_title': l10n.widgetTodayTitle,
       'tasks_title': l10n.widgetTasksTitle,
       'habits_title': l10n.widgetHabitsTitle,
-      'open_app': l10n.widgetOpenApp,
       'mark_done': l10n.widgetMarkDone,
       'mark_undone': l10n.widgetMarkUndone,
+      'previous_week': l10n.weekPrevious,
+      'next_week': l10n.weekNext,
     }.entries) {
       await HomeWidget.saveWidgetData('tazk_widget_$key', value);
     }
@@ -149,9 +132,7 @@ class HomeWidgetService {
 
   Future<void> _pushMoney() async {
     final settings = await _settings.ensureSettings();
-    final l10n = lookupAppLocalizations(
-      Locale(settings.language == AppLanguage.english ? 'en' : 'id'),
-    );
+    final l10n = await _l10n(settings.language);
     final palette = MoneyPalette.forTheme(
       dark: settings.themeMode == AppThemeMode.dark,
     );
@@ -176,246 +157,181 @@ class HomeWidgetService {
     await _updateProvider(moneyProviderName);
   }
 
-  Future<void> updateCalendarSelection({
-    required DateTime visibleMonth,
-    required DateTime selectedDate,
-  }) async {
+  /// Moves the calendar widget to [day].
+  Future<void> showCalendarDay(DateTime day) async {
+    calendarDay = dateOnly(day);
     try {
-      await _refreshCalendar(
-        visibleMonth: visibleMonth,
-        selectedDate: selectedDate,
-        updateWidget: true,
-      );
+      await _pushCalendar();
     } catch (error) {
-      debugPrint('HomeWidgetService: updateCalendarSelection failed: $error');
+      debugPrint('HomeWidgetService: showCalendarDay failed: $error');
     }
   }
 
-  Future<void> refreshCalendarWidget() async {
-    final today = _dateOnly(DateTime.now());
-    await _refreshCalendar(
-      visibleMonth: DateTime(today.year, today.month),
-      selectedDate: today,
-      updateWidget: true,
-    );
+  static Future<AppLocalizations> _l10n(AppLanguage language) async {
+    final locale = Locale(language == AppLanguage.english ? 'en' : 'id');
+    // Day names are only there once this has run, and a widget tap has no app
+    // around it to do so.
+    await GlobalMaterialLocalizations.delegate.load(locale);
+    return lookupAppLocalizations(locale);
   }
 
-  Future<void> _refreshTasksAndHabits() async {
-    final today = _dateOnly(DateTime.now());
+  Future<void> _pushToday() async {
+    final day = (await _days(dateOnly(DateTime.now()), 1)).single;
+    final l10n = await _l10n((await _settings.ensureSettings()).language);
 
-    final taskRows = taskWidgetRows(await _tasksForDate(today));
-    final habits = await _habitsForDate(today);
-    final habitRows = habitWidgetRows(
-      habits,
-      await _logsForHabits(habits.map((habit) => habit.id).toList(), today),
+    await _saveList(
+      'today',
+      l10n,
+      day,
+      empty: l10n.widgetNothingPlanned,
+      hadAny: day.hasTasks || day.hasHabits,
     );
-
-    final taskCount = await _writeTaskRows(taskRows);
-    final habitCount = await _writeHabitRows(habitRows);
-
-    final settings = await _settings.ensureSettings();
-    final l10n = lookupAppLocalizations(
-      Locale(settings.language == AppLanguage.english ? 'en' : 'id'),
+    await _saveList(
+      'tasks',
+      l10n,
+      day,
+      habits: false,
+      empty: l10n.widgetTasksEmpty,
+      hadAny: day.hasTasks,
     );
-    await HomeWidget.saveWidgetData('tazk_tasks_empty', taskCount == 0);
-    await HomeWidget.saveWidgetData(
-      'tazk_tasks_empty_text',
-      l10n.widgetTasksEmpty,
+    await _saveList(
+      'habits',
+      l10n,
+      day,
+      tasks: false,
+      empty: l10n.widgetHabitsEmpty,
+      hadAny: day.hasHabits,
     );
-    await HomeWidget.saveWidgetData('tazk_habits_empty', habitCount == 0);
-    await HomeWidget.saveWidgetData(
-      'tazk_habits_empty_text',
-      l10n.widgetHabitsEmpty,
-    );
-
     await _updateProvider(tasksHabitsProviderName);
     await _updateProvider(tasksOnlyProviderName);
     await _updateProvider(habitsOnlyProviderName);
   }
 
-  /// Writes every task row and returns how many were written, so
-  /// `tazk_task_count` can never claim more rows than the keys that exist.
-  Future<int> _writeTaskRows(List<WidgetRow> rows) async {
-    final written = _rowsToWrite(rows.length, maxRows);
-    for (var i = 0; i < written; i++) {
-      final row = rows[i];
-      await HomeWidget.saveWidgetData('tazk_task_${i}_id', row.id);
-      await HomeWidget.saveWidgetData('tazk_task_${i}_title', row.title);
-      await HomeWidget.saveWidgetData('tazk_task_${i}_time', row.subtitle);
-      await HomeWidget.saveWidgetData('tazk_task_${i}_done', row.done);
-    }
-    for (var i = written; i < _staticTaskSlots; i++) {
-      await HomeWidget.saveWidgetData('tazk_task_${i}_id', -1);
-      await HomeWidget.saveWidgetData('tazk_task_${i}_title', '');
-      await HomeWidget.saveWidgetData('tazk_task_${i}_time', '');
-      await HomeWidget.saveWidgetData('tazk_task_${i}_done', false);
-    }
-    await HomeWidget.saveWidgetData('tazk_task_count', written);
-    return written;
+  Future<void> _pushCalendar() async {
+    final today = dateOnly(DateTime.now());
+    final selected = calendarDay ?? today;
+    final week = await _days(mondayOf(selected), 7);
+    final l10n = await _l10n((await _settings.ensureSettings()).language);
+    final day = week.singleWhere((day) => day.day == selected);
+    await _saveList(
+      'calendar',
+      l10n,
+      day,
+      empty: l10n.widgetNothingPlanned,
+      hadAny: day.hasTasks || day.hasHabits,
+      extra: {
+        'days': [
+          for (final cell in week)
+            {
+              'day': widgetDayKey(cell.day),
+              'weekday': l10n.weekdayShort(cell.day.weekday),
+              'title': l10n.longDay(cell.day),
+              'label': cell.left > 0
+                  ? l10n.calendarLeftOn(l10n.longDay(cell.day))
+                  : l10n.longDay(cell.day),
+              'left': cell.left > 0,
+            },
+        ],
+      },
+    );
+    await _updateProvider(calendarTasksHabitsProviderName);
   }
 
-  /// Habit twin of [_writeTaskRows].
-  Future<int> _writeHabitRows(List<WidgetRow> rows) async {
-    final written = _rowsToWrite(rows.length, maxRows);
-    for (var i = 0; i < written; i++) {
-      final row = rows[i];
-      await HomeWidget.saveWidgetData('tazk_habit_${i}_id', row.id);
-      await HomeWidget.saveWidgetData('tazk_habit_${i}_title', row.title);
-      await HomeWidget.saveWidgetData('tazk_habit_${i}_subtitle', row.subtitle);
-      await HomeWidget.saveWidgetData('tazk_habit_${i}_done', row.done);
-    }
-    for (var i = written; i < _staticTaskSlots; i++) {
-      await HomeWidget.saveWidgetData('tazk_habit_${i}_id', -1);
-      await HomeWidget.saveWidgetData('tazk_habit_${i}_title', '');
-      await HomeWidget.saveWidgetData('tazk_habit_${i}_subtitle', '');
-      await HomeWidget.saveWidgetData('tazk_habit_${i}_done', false);
-    }
-    await HomeWidget.saveWidgetData('tazk_habit_count', written);
-    return written;
-  }
-
-  static int _rowsToWrite(int rowCount, int ceiling) =>
-      rowCount > ceiling ? ceiling : rowCount;
-
-  /// One query for every habit's log on [date]; the row builder wants a map.
-  Future<Map<int, HabitLog>> _logsForHabits(
-    List<int> habitIds,
-    DateTime date,
-  ) async {
-    if (habitIds.isEmpty) return const {};
-    final logs = await (_db.select(_db.habitLogs)
-          ..where((l) => l.habitId.isIn(habitIds) & l.date.equals(date)))
-        .get();
-    return {for (final log in logs) log.habitId: log};
-  }
-
-  Future<void> _refreshCalendar({
-    required DateTime visibleMonth,
-    required DateTime selectedDate,
-    required bool updateWidget,
+  /// One list as a single value, so a widget never reads half of an update.
+  Future<void> _saveList(
+    String name,
+    AppLocalizations l10n,
+    WidgetDay day, {
+    bool tasks = true,
+    bool habits = true,
+    required String empty,
+    required bool hadAny,
+    Map<String, Object?> extra = const {},
   }) async {
-    final normalizedMonth = DateTime(visibleMonth.year, visibleMonth.month);
-    final normalizedSelected = _dateOnly(selectedDate);
-    final settings = await _settings.ensureSettings();
-    final snapshot = CalendarWidgetWeekSnapshot.build(
-      selectedDate: normalizedSelected,
-      today: DateTime.now(),
-      itemDates: await _itemDatesForWeek(normalizedSelected),
+    final rows = [
+      if (tasks)
+        for (final task in day.tasks)
+          {
+            'kind': 'task',
+            'id': task.id,
+            'title': task.title,
+            ..._time(task.time, l10n),
+          },
+      if (habits)
+        for (final habit in day.habits)
+          {
+            'kind': 'habit',
+            'id': habit.id,
+            'title': habit.name,
+            ..._time(habit.scheduledTime, l10n),
+            // A habit cannot be ticked before its day.
+            if (day.day.isAfter(DateTime.now())) 'locked': true,
+          },
+    ];
+    await HomeWidget.saveWidgetData(
+      'tazk_list_$name',
+      jsonEncode({
+        'day': widgetDayKey(day.day),
+        'left': rows.isEmpty ? '' : l10n.widgetLeft(rows.length),
+        'empty': hadAny ? l10n.widgetAllDone : empty,
+        'rows': rows.take(maxRows).toList(),
+        ...extra,
+      }),
     );
-    final dowLabels = _dowLabels(settings.language);
-    final tasks = await _calendarTasksForDate(normalizedSelected);
-    final habits = await _calendarHabitsForDate(normalizedSelected);
+  }
 
-    await HomeWidget.saveWidgetData(
-      'tazk_calendar_month_millis',
-      normalizedMonth.millisecondsSinceEpoch,
-    );
-    await HomeWidget.saveWidgetData(
-      'tazk_calendar_selected_millis',
-      normalizedSelected.millisecondsSinceEpoch,
-    );
-    await HomeWidget.saveWidgetData(
-      'tazk_calendar_header',
-      _monthHeader(normalizedMonth, settings.language),
-    );
-    await HomeWidget.saveWidgetData(
-      'tazk_calendar_selected_label',
-      _selectedDateLabel(normalizedSelected, settings.language),
-    );
+  /// English follows the clock setting of the phone, which only Android knows
+  /// while the app is closed, so it gets both.
+  static Map<String, String> _time(DateTime? time, AppLocalizations l10n) =>
+      switch (time) {
+        null => const {},
+        _ when l10n.localeName == 'id' => {
+          'time': DateFormat('HH.mm').format(time),
+        },
+        _ => {
+          'time': DateFormat('HH:mm').format(time),
+          'time12': DateFormat('h:mm a').format(time),
+        },
+      };
 
-    for (var i = 0; i < snapshot.cells.length; i++) {
-      final cell = snapshot.cells[i];
-      await HomeWidget.saveWidgetData(
-        'tazk_calendar_day_${i}_millis',
-        cell.date.millisecondsSinceEpoch,
-      );
-      await HomeWidget.saveWidgetData('tazk_calendar_day_${i}_label', cell.dayLabel);
-      await HomeWidget.saveWidgetData(
-        'tazk_calendar_day_${i}_dow',
-        dowLabels[i],
-      );
-      await HomeWidget.saveWidgetData(
-        'tazk_calendar_day_${i}_is_today',
-        cell.isToday,
-      );
-      await HomeWidget.saveWidgetData(
-        'tazk_calendar_day_${i}_is_selected',
-        cell.isSelected,
-      );
-      await HomeWidget.saveWidgetData(
-        'tazk_calendar_day_${i}_has_items',
-        cell.hasItems,
-      );
-    }
-
-    final calendarTaskCount = _rowsToWrite(tasks.length, calendarMaxRows);
-    for (var i = 0; i < calendarTaskCount; i++) {
-      final task = tasks[i];
-      await HomeWidget.saveWidgetData('tazk_calendar_task_${i}_id', task.id);
-      await HomeWidget.saveWidgetData(
-        'tazk_calendar_task_${i}_title',
-        task.title,
-      );
-      await HomeWidget.saveWidgetData(
-        'tazk_calendar_task_${i}_done',
-        task.isCompleted,
-      );
-    }
-    for (var i = calendarTaskCount; i < _staticCalendarSlots; i++) {
-      await HomeWidget.saveWidgetData('tazk_calendar_task_${i}_id', -1);
-      await HomeWidget.saveWidgetData('tazk_calendar_task_${i}_title', '');
-      await HomeWidget.saveWidgetData('tazk_calendar_task_${i}_done', false);
-    }
-    await HomeWidget.saveWidgetData(
-      'tazk_calendar_task_count',
-      calendarTaskCount,
-    );
-
-    final calendarHabitCount = _rowsToWrite(habits.length, calendarMaxRows);
-    for (var i = 0; i < calendarHabitCount; i++) {
-      final habit = habits[i];
-      await HomeWidget.saveWidgetData('tazk_calendar_habit_${i}_id', habit.id);
-      await HomeWidget.saveWidgetData(
-        'tazk_calendar_habit_${i}_title',
-        habit.title,
-      );
-      await HomeWidget.saveWidgetData(
-        'tazk_calendar_habit_${i}_done',
-        habit.done,
-      );
-    }
-    for (var i = calendarHabitCount; i < _staticCalendarSlots; i++) {
-      await HomeWidget.saveWidgetData('tazk_calendar_habit_${i}_id', -1);
-      await HomeWidget.saveWidgetData('tazk_calendar_habit_${i}_title', '');
-      await HomeWidget.saveWidgetData('tazk_calendar_habit_${i}_done', false);
-    }
-    await HomeWidget.saveWidgetData(
-      'tazk_calendar_habit_count',
-      calendarHabitCount,
-    );
-    await HomeWidget.saveWidgetData('tazk_calendar_tasks_label', 'TASKS');
-    await HomeWidget.saveWidgetData('tazk_calendar_habits_label', 'HABITS');
-    await HomeWidget.saveWidgetData(
-      'tazk_calendar_tasks_empty',
-      settings.language == AppLanguage.english ? 'No tasks' : 'Tidak ada task',
-    );
-    await HomeWidget.saveWidgetData(
-      'tazk_calendar_habits_empty',
-      settings.language == AppLanguage.english ? 'No habits' : 'Tidak ada habit',
-    );
-
-    if (updateWidget) {
-      await _updateProvider(calendarTasksHabitsProviderName);
-    }
+  /// [count] days from [from] on.
+  Future<List<WidgetDay>> _days(DateTime from, int count) async {
+    final to = DateTime(from.year, from.month, from.day + count);
+    final tasks =
+        await (_db.select(_db.tasks)..where(
+              (t) =>
+                  t.date.isBiggerOrEqualValue(from) &
+                  t.date.isSmallerThanValue(to),
+            ))
+            .get();
+    final habits = await (_db.select(
+      _db.habits,
+    )..where((h) => h.isActive.equals(true))).get();
+    final logs =
+        await (_db.select(_db.habitLogs)..where(
+              (l) =>
+                  l.isCompleted.equals(true) &
+                  l.date.isBiggerOrEqualValue(from) &
+                  l.date.isSmallerThanValue(to),
+            ))
+            .get();
+    final ticked = {for (final log in logs) (log.habitId, dateOnly(log.date))};
+    return [
+      for (var i = 0; i < count; i++)
+        WidgetDay.of(
+          DateTime(from.year, from.month, from.day + i),
+          tasks: tasks,
+          habits: habits,
+          ticked: ticked,
+        ),
+    ];
   }
 
   Future<void> _refreshStreak() async {
     final state = await _db.select(_db.streakState).getSingleOrNull();
     final days = state?.currentStreak ?? 0;
     final settings = await _settings.ensureSettings();
-    final l10n = lookupAppLocalizations(
-      Locale(settings.language == AppLanguage.english ? 'en' : 'id'),
-    );
+    final l10n = await _l10n(settings.language);
     final rankLabel = days > 0 ? _rankLabel(streakRankForDays(days), l10n) : '-';
 
     // PRD 3.7 + gap D2: streak widget must respect the app language, not
@@ -438,154 +354,4 @@ class HomeWidgetService {
         StreakRank.legenda => l10n.rankLegenda,
       };
 
-  Future<List<Task>> _tasksForDate(DateTime date) async {
-    final start = _dateOnly(date);
-    final end = start.add(const Duration(days: 1));
-    final tasks = await (_db.select(_db.tasks)
-          ..where(
-            (t) =>
-                t.date.isBiggerOrEqualValue(start) &
-                t.date.isSmallerThanValue(end),
-          )
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.priority, mode: OrderingMode.desc),
-            (t) => OrderingTerm(expression: t.time, mode: OrderingMode.asc),
-            (t) => OrderingTerm(expression: t.id, mode: OrderingMode.asc),
-          ]))
-        .get();
-    // Widget toggle-in-place: completed tasks stay visible but trail the
-    // pending ones, mirroring the app's "Belum selesai" then "Selesai".
-    return [
-      ...tasks.where((task) => !task.isCompleted),
-      ...tasks.where((task) => task.isCompleted),
-    ];
-  }
-
-  Future<List<Habit>> _habitsForDate(DateTime date) async {
-    final allHabits = await (_db.select(_db.habits)
-          ..where((h) => h.isActive.equals(true)))
-        .get();
-    return allHabits.where((habit) => _isDueOnDate(habit, date)).toList();
-  }
-
-  Future<List<Task>> _calendarTasksForDate(DateTime date) async {
-    return calendarTaskRowsForDate(await _tasksForDate(date), date);
-  }
-
-  Future<List<WidgetRow>> _calendarHabitsForDate(DateTime date) async {
-    final selectedDate = _dateOnly(date);
-    final habits = await _habitsForDate(selectedDate);
-    final rows = <({Habit habit, bool done})>[];
-    for (final habit in habits) {
-      final log = await (_db.select(_db.habitLogs)
-            ..where(
-              (l) => l.habitId.equals(habit.id) & l.date.equals(selectedDate),
-            ))
-          .getSingleOrNull();
-      rows.add((habit: habit, done: log?.isCompleted ?? false));
-    }
-    rows.sort((a, b) {
-      // Pending first, completed last (widget toggle-in-place).
-      if (a.done != b.done) return a.done ? 1 : -1;
-      final aTime = a.habit.scheduledTime;
-      final bTime = b.habit.scheduledTime;
-      if (aTime == null && bTime == null) {
-        return a.habit.name.toLowerCase().compareTo(b.habit.name.toLowerCase());
-      }
-      if (aTime == null) return 1;
-      if (bTime == null) return -1;
-      final byTime = aTime.compareTo(bTime);
-      if (byTime != 0) return byTime;
-      return a.habit.name.toLowerCase().compareTo(b.habit.name.toLowerCase());
-    });
-    return [
-      for (final row in rows)
-        WidgetRow(
-          id: row.habit.id,
-          title: row.habit.name,
-          subtitle: '',
-          done: row.done,
-        ),
-    ];
-  }
-
-  Future<Set<DateTime>> _itemDatesForWeek(DateTime selectedDate) async {
-    final snapshot = CalendarWidgetWeekSnapshot.build(
-      selectedDate: selectedDate,
-      today: DateTime.now(),
-      itemDates: const {},
-    );
-    final start = snapshot.cells.first.date;
-    final end = snapshot.cells.last.date.add(const Duration(days: 1));
-    final dates = <DateTime>{};
-
-    final tasks = await (_db.select(_db.tasks)
-          ..where(
-            (t) =>
-                t.date.isBiggerOrEqualValue(start) &
-                t.date.isSmallerThanValue(end) &
-                t.isCompleted.equals(false),
-          ))
-        .get();
-    for (final task in tasks) {
-      dates.add(_dateOnly(task.date));
-    }
-
-    final habits = await (_db.select(_db.habits)
-          ..where((h) => h.isActive.equals(true)))
-        .get();
-    for (final cell in snapshot.cells) {
-      if (habits.any((habit) => _isDueOnDate(habit, cell.date))) {
-        dates.add(cell.date);
-      }
-    }
-    return dates;
-  }
-
-  String _monthHeader(DateTime month, AppLanguage language) {
-    final names = language == AppLanguage.english
-        ? const [
-            'January',
-            'February',
-            'March',
-            'April',
-            'May',
-            'June',
-            'July',
-            'August',
-            'September',
-            'October',
-            'November',
-            'December',
-          ]
-        : const [
-            'Januari',
-            'Februari',
-            'Maret',
-            'April',
-            'Mei',
-            'Juni',
-            'Juli',
-            'Agustus',
-            'September',
-            'Oktober',
-            'November',
-            'Desember',
-          ];
-    return '${names[month.month - 1]} ${month.year}';
-  }
-
-  List<String> _dowLabels(AppLanguage language) =>
-      language == AppLanguage.english
-          ? const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-          : const ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
-  String _selectedDateLabel(DateTime date, AppLanguage language) {
-    final names = _dowLabels(language);
-    return '${names[date.weekday - 1]}, ${date.day}/${date.month}/${date.year}';
-  }
-
-  bool _isDueOnDate(Habit habit, DateTime date) => habit_due.isHabitDueOnDate(habit, date);
-
-  static DateTime _dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 }

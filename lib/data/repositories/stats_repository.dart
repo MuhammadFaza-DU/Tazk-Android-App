@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/utils/habit_due.dart';
 import '../database/database.dart';
 
 /// Periode agregasi layar Statistik.
@@ -32,7 +33,7 @@ class FocusSummary {
   final int minutes;
   final int previousMinutes;
 
-  bool get hasData => minutes > 0;
+  bool get hasData => minutes > 0 || previousMinutes > 0;
   int get deltaMinutes => minutes - previousMinutes;
 }
 
@@ -74,60 +75,58 @@ class StatsRange {
     required this.start,
     required this.end,
     required this.previousStart,
+    required this.previousEnd,
   });
 
   /// Inklusif, 00:00 lokal.
   final DateTime start;
 
-  /// Eksklusif.
+  /// Eksklusif: awal hari besok, jadi yang belum terjadi tidak ikut dihitung.
   final DateTime end;
 
   final DateTime previousStart;
 
+  /// Eksklusif. Rentang pembandingnya sama jauh berjalannya dengan yang ini,
+  /// supaya hari Selasa tidak diadu dengan satu minggu penuh.
+  final DateTime previousEnd;
+
   static StatsRange of(StatsPeriod period, DateTime now) {
-    final today = DateTime(now.year, now.month, now.day);
-    // Kartu memakai week-to-date; chart tetap Senin..Minggu penuh (hari
-    // mendatang bernilai 0), jadi chart bisa memuat hari yang belum masuk kartu.
-    final DateTime start;
-    final DateTime end;
-    final DateTime previousStart;
+    final DateTime(:year, :month, :day) = now;
+    final tomorrow = DateTime(year, month, day + 1);
     switch (period) {
       case StatsPeriod.week:
-        final monday = today.subtract(Duration(days: today.weekday - 1));
-        start = monday;
-        end = today.add(const Duration(days: 1));
-        previousStart = monday.subtract(const Duration(days: 7));
+        final monday = day - now.weekday + 1;
+        return StatsRange(
+          start: DateTime(year, month, monday),
+          end: tomorrow,
+          previousStart: DateTime(year, month, monday - 7),
+          previousEnd: DateTime(year, month, day - 6),
+        );
       case StatsPeriod.month:
-        start = today.subtract(const Duration(days: 29));
-        end = today.add(const Duration(days: 1));
-        previousStart = start.subtract(const Duration(days: 30));
+        final start = DateTime(year, month, day - 29);
+        return StatsRange(
+          start: start,
+          end: tomorrow,
+          previousStart: DateTime(year, month, day - 59),
+          previousEnd: start,
+        );
       case StatsPeriod.year:
-        start = DateTime(today.year, 1, 1);
-        end = DateTime(today.year + 1, 1, 1);
-        previousStart = DateTime(today.year - 1, 1, 1);
+        final sameDay = DateTime(year - 1, month, day + 1);
+        final nextMonth = DateTime(year - 1, month + 1);
+        return StatsRange(
+          start: DateTime(year),
+          end: tomorrow,
+          previousStart: DateTime(year - 1),
+          // 29 Februari tidak ada di tahun sebelumnya.
+          previousEnd: sameDay.isAfter(nextMonth) ? nextMonth : sameDay,
+        );
     }
-    return StatsRange(
-      start: start,
-      end: end,
-      previousStart: previousStart,
-    );
   }
 }
 
 class StatsRepository {
   StatsRepository(this._db);
   final AppDatabase _db;
-
-  Future<void> logFocusSession(int minutes, int? habitId) async {
-    if (minutes <= 0) return;
-    await _db.into(_db.focusSessions).insert(
-          FocusSessionsCompanion.insert(
-            startedAt: DateTime.now(),
-            minutes: minutes,
-            habitId: Value(habitId),
-          ),
-        );
-  }
 
   Stream<CompletionRate> watchCompletionRate(StatsPeriod period, {DateTime? now}) {
     final range = StatsRange.of(period, now ?? DateTime.now());
@@ -143,10 +142,10 @@ class StatsRepository {
       var prevCompleted = 0;
       var prevTotal = 0;
       for (final row in rows) {
-        if (row.date.isBefore(range.start)) {
+        if (row.date.isBefore(range.previousEnd)) {
           prevTotal++;
           if (row.isCompleted) prevCompleted++;
-        } else {
+        } else if (!row.date.isBefore(range.start)) {
           total++;
           if (row.isCompleted) completed++;
         }
@@ -171,9 +170,9 @@ class StatsRepository {
       var minutes = 0;
       var previousMinutes = 0;
       for (final row in rows) {
-        if (row.startedAt.isBefore(range.start)) {
+        if (row.startedAt.isBefore(range.previousEnd)) {
           previousMinutes += row.minutes;
-        } else {
+        } else if (!row.startedAt.isBefore(range.start)) {
           minutes += row.minutes;
         }
       }
@@ -262,114 +261,128 @@ class StatsRepository {
     return -1;
   }
 
+  /// Seberapa penuh habit dijalani per hari: 0 tidak sama sekali, 1 sebagian,
+  /// 2 separuh atau lebih, 3 semua yang dijadwalkan. Kolom = pekan, baris 0 =
+  /// Senin, dan kolom terakhir pekan berjalan.
   Stream<List<List<int>>> watchHabitHeatmap({DateTime? now, int weeks = 13}) {
-    final res = now ?? DateTime.now();
-    final today = DateTime(res.year, res.month, res.day);
-    final days = weeks * 7;
+    final DateTime(:year, :month, :day, :weekday) = now ?? DateTime.now();
+    DateTime dayAt(int index) =>
+        DateTime(year, month, day - weekday + 1 - (weeks - 1) * 7 + index);
+    final today = DateTime(year, month, day);
 
-    // Kolom = pekan, baris 0 = Senin. Kolom terakhir = pekan berjalan, dan
-    // hari-hari setelah hari ini (di kolom itu) ber-level 0.
-    final col = today.weekday - 1; // 0 = Senin .. 6 = Minggu
-    final monday = today.subtract(Duration(days: (weeks - 1) * 7 + col));
-
-    final query = _db.select(_db.habitLogs)
-      ..where(
-        (l) =>
-            l.date.isBiggerOrEqualValue(monday) &
-            l.date.isSmallerThanValue(today.add(const Duration(days: 1))),
-      );
-
-    return query.watch().map((rows) {
-      final counts = <int, int>{};
-      for (final row in rows) {
-        if (!row.isCompleted) continue;
-        final offset = row.date.difference(monday).inDays;
-        if (offset < 0 || offset >= days) continue;
-        counts[offset] = (counts[offset] ?? 0) + 1;
+    return _doneSince(dayAt(0), today).watch().map((rows) {
+      final habits = _byHabit(rows);
+      int level(DateTime date) {
+        if (date.isAfter(today)) return 0;
+        var done = 0;
+        var due = 0;
+        for (final (habit, days) in habits) {
+          if (days.contains(date)) {
+            done++;
+            due++;
+          } else if (habit.isActive && isHabitDueOnDate(habit, date)) {
+            due++;
+          }
+        }
+        if (done == 0) return 0;
+        return done == due ? 3 : (done * 2 >= due ? 2 : 1);
       }
 
-      return List.generate(
-        weeks,
-        (c) => List.generate(7, (r) {
-          final offset = c * 7 + r;
-          final level = counts[offset] ?? 0;
-          return level > 3 ? 3 : level;
-        }),
-      );
+      return [
+        for (var week = 0; week < weeks; week++)
+          [for (var row = 0; row < 7; row++) level(dayAt(week * 7 + row))],
+      ];
     });
   }
 
-  Future<StatsInsight?> insight(StatsPeriod period, {DateTime? now}) async {
-    final res = now ?? DateTime.now();
-    final today = DateTime(res.year, res.month, res.day);
+  /// Setiap habit dengan yang selesai dari [from] sampai [to].
+  JoinedSelectStatement<HasResultSet, dynamic> _doneSince(
+    DateTime from,
+    DateTime to,
+  ) {
+    final logs = _db.habitLogs;
+    return _db.select(_db.habits).join([
+      leftOuterJoin(
+        logs,
+        logs.habitId.equalsExp(_db.habits.id) &
+            logs.isCompleted.equals(true) &
+            logs.date.isBiggerOrEqualValue(from) &
+            logs.date.isSmallerThanValue(
+              DateTime(to.year, to.month, to.day + 1),
+            ),
+      ),
+    ]);
+  }
 
-    // Insight bersifat "kebiasaanmu akhir-akhir ini": jendelanya tetap 90 hari,
-    // `period` tidak mempersempitnya (keputusan PM).
-    final windowStart = today.subtract(const Duration(days: 90));
-
-    final tasks = await (_db.select(_db.tasks)
-          ..where(
-            (t) =>
-                t.isCompleted.equals(true) &
-                t.date.isBiggerOrEqualValue(windowStart),
-          ))
-        .get();
-
-    final logs = await (_db.select(_db.habitLogs)
-          ..where(
-            (l) =>
-                l.isCompleted.equals(true) &
-                l.date.isBiggerOrEqualValue(windowStart),
-          ))
-        .get();
-
-    final habits = await _db.select(_db.habits).get();
-    final nameById = {for (final h in habits) h.id: h.name};
-
-    if (tasks.isEmpty && logs.isEmpty) return null;
-
-    int? productiveWeekday;
-    if (tasks.isNotEmpty) {
-      final byWeekday = <int, int>{};
-      for (final t in tasks) {
-        final w = t.date.weekday;
-        byWeekday[w] = (byWeekday[w] ?? 0) + 1;
+  Iterable<(Habit, Set<DateTime>)> _byHabit(List<TypedResult> rows) {
+    final byId = <int, (Habit, Set<DateTime>)>{};
+    for (final row in rows) {
+      final habit = row.readTable(_db.habits);
+      final days = (byId[habit.id] ??= (habit, <DateTime>{})).$2;
+      if (row.readTableOrNull(_db.habitLogs)?.date case final date?) {
+        days.add(DateTime(date.year, date.month, date.day));
       }
-      int? bestWeekday;
-      var best = -1;
-      for (final w in byWeekday.keys) {
-        final count = byWeekday[w]!;
-        if (count > best || (count == best && w < (bestWeekday ?? 8))) {
-          best = count;
-          bestWeekday = w;
-        }
-      }
-      productiveWeekday = bestWeekday;
+    }
+    return byId.values;
+  }
+
+  /// "Kebiasaanmu akhir-akhir ini", jadi selalu 90 hari terakhir.
+  Future<StatsInsight?> insight({DateTime? now}) async {
+    final DateTime(:year, :month, :day) = now ?? DateTime.now();
+    final today = DateTime(year, month, day);
+    final from = DateTime(year, month, day - 90);
+
+    final tasks =
+        await (_db.select(_db.tasks)..where(
+              (t) =>
+                  t.isCompleted.equals(true) &
+                  t.date.isBiggerOrEqualValue(from) &
+                  t.date.isSmallerThanValue(DateTime(year, month, day + 1)),
+            ))
+            .get();
+    final perWeekday = List.filled(8, 0);
+    for (final task in tasks) {
+      perWeekday[task.date.weekday]++;
+    }
+    var weekday = 1;
+    for (var i = 2; i <= 7; i++) {
+      if (perWeekday[i] > perWeekday[weekday]) weekday = i;
     }
 
-    String? consistentHabitName;
-    if (logs.isNotEmpty) {
-      final byHabit = <int, int>{};
-      for (final l in logs) {
-        if (!nameById.containsKey(l.habitId)) continue;
-        byHabit[l.habitId] = (byHabit[l.habitId] ?? 0) + 1;
+    // Yang paling jarang terlewat, bukan yang paling sering: habit mingguan
+    // yang tidak pernah bolong lebih konsisten daripada habit harian yang
+    // sering bolong. Kurang dari tiga kali baru dipakai kalau tidak ada lagi.
+    String? steadiest;
+    var best = (enough: false, share: 0.0, done: 0);
+    final rows = await _doneSince(from, today).get();
+    for (final (habit, days) in _byHabit(rows)) {
+      final end = habit.endDate;
+      if (days.isEmpty || (end != null && !end.isAfter(today))) continue;
+      var due = days.length;
+      for (var i = 1; i <= 90; i++) {
+        final date = DateTime(year, month, day - i);
+        if (!days.contains(date) && isHabitDueOnDate(habit, date)) due++;
       }
-      int? bestHabitId;
-      var best = -1;
-      for (final id in byHabit.keys) {
-        final count = byHabit[id]!;
-        if (count > best ||
-            (count == best && bestHabitId != null && id < bestHabitId)) {
-          best = count;
-          bestHabitId = id;
-        }
+      final score = (
+        enough: days.length >= 3,
+        share: days.length / due,
+        done: days.length,
+      );
+      final better = score.enough != best.enough
+          ? score.enough
+          : score.share != best.share
+          ? score.share > best.share
+          : score.done > best.done;
+      if (better) {
+        best = score;
+        steadiest = habit.name;
       }
-      if (bestHabitId != null) consistentHabitName = nameById[bestHabitId];
     }
 
+    if (tasks.isEmpty && steadiest == null) return null;
     return StatsInsight(
-      productiveWeekday: productiveWeekday,
-      consistentHabitName: consistentHabitName,
+      productiveWeekday: tasks.isEmpty ? null : weekday,
+      consistentHabitName: steadiest,
     );
   }
 }

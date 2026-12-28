@@ -1,7 +1,6 @@
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
-import 'package:home_widget/home_widget.dart';
 
 import '../data/database/database.dart';
 import '../data/repositories/gamification_repository.dart';
@@ -36,59 +35,28 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
     final habitRepository =
         HabitRepository(db, gamification, notifications, settings, widgetService);
 
-    final host = uri.host.toLowerCase();
-    final id = int.tryParse(uri.queryParameters['id'] ?? '');
-    switch (host) {
-      case 'completetask':
-        if (id != null) {
-          await taskRepository.toggleTaskCompletion(id);
-        }
-      case 'completehabit':
-        if (id != null) {
-          await habitRepository.toggleHabitToday(id);
-        }
-      case 'calendarcompletetask':
-        if (id != null) {
-          await taskRepository.toggleTaskCompletion(id);
-          await widgetService.updateCalendarSelection(
-            visibleMonth: await _calendarVisibleMonth(),
-            selectedDate: await _calendarSelectedDate(),
-          );
-        }
-      case 'calendarcompletehabit':
-        if (id != null) {
-          final selectedMillis =
-              int.tryParse(uri.queryParameters['selectedMillis'] ?? '');
-          final selectedDate = selectedMillis == null
-              ? await _calendarSelectedDate()
-              : DateTime.fromMillisecondsSinceEpoch(selectedMillis);
-          await habitRepository.toggleHabitOnDate(id, selectedDate);
-          await widgetService.updateCalendarSelection(
-            visibleMonth: await _calendarVisibleMonth(),
-            selectedDate: selectedDate,
-          );
-        }
-      case 'calendarpreviousweek':
-      case 'calendarpreviousmonth':
-      case 'calendarnextweek':
-      case 'calendarnextmonth':
-        final currentSelected = await _calendarSelectedDate();
-        final isNext = host == 'calendarnextweek' || host == 'calendarnextmonth';
-        final nextSelected =
-            currentSelected.add(Duration(days: isNext ? 7 : -7));
-        await widgetService.updateCalendarSelection(
-          visibleMonth: DateTime(nextSelected.year, nextSelected.month),
-          selectedDate: nextSelected,
-        );
-      case 'calendarselectdate':
-        final millis = int.tryParse(uri.queryParameters['millis'] ?? '');
-        if (millis != null && millis > 0) {
-          final selected = DateTime.fromMillisecondsSinceEpoch(millis);
-          await widgetService.updateCalendarSelection(
-            visibleMonth: DateTime(selected.year, selected.month),
-            selectedDate: selected,
-          );
-        }
+    final query = uri.queryParameters;
+    final id = int.tryParse(query['id'] ?? '');
+    final day = DateTime.tryParse(query['day'] ?? '');
+    // A tap says which state it wants, so tapping twice cannot undo itself.
+    final done = query['done'] != '0';
+    widgetService.calendarDay = DateTime.tryParse(query['calendar'] ?? '');
+
+    switch (uri.host) {
+      case 'refresh':
+        await widgetService.refreshAll();
+      case 'calendar' when day != null:
+        await widgetService.showCalendarDay(day);
+      case 'task' when id != null:
+        await (done
+            ? taskRepository.completeTask(id)
+            : taskRepository.uncompleteTask(id));
+        await widgetService.refreshAll();
+      case 'habit' when id != null && day != null:
+        await (done
+            ? habitRepository.completeHabitOnDate(id, day)
+            : habitRepository.uncompleteHabitOnDate(id, day));
+        await widgetService.refreshAll();
     }
   } catch (error) {
     debugPrint('homeWidgetBackgroundCallback failed: $error');
@@ -97,27 +65,3 @@ Future<void> homeWidgetBackgroundCallback(Uri? uri) async {
   }
 }
 
-Future<DateTime> _calendarSelectedDate() async {
-  final selectedMillis = await HomeWidget.getWidgetData<int>(
-    'tazk_calendar_selected_millis',
-    defaultValue: 0,
-  );
-  if (selectedMillis != null && selectedMillis > 0) {
-    return DateTime.fromMillisecondsSinceEpoch(selectedMillis);
-  }
-  final now = DateTime.now();
-  return DateTime(now.year, now.month, now.day);
-}
-
-Future<DateTime> _calendarVisibleMonth() async {
-  final monthMillis = await HomeWidget.getWidgetData<int>(
-    'tazk_calendar_month_millis',
-    defaultValue: 0,
-  );
-  if (monthMillis != null && monthMillis > 0) {
-    final month = DateTime.fromMillisecondsSinceEpoch(monthMillis);
-    return DateTime(month.year, month.month);
-  }
-  final now = DateTime.now();
-  return DateTime(now.year, now.month);
-}

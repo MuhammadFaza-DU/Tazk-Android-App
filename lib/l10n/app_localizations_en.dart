@@ -25,9 +25,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCalendar => 'Calendar';
 
   @override
-  String get navPomodoro => 'Pomodoro';
-
-  @override
   String get navProfile => 'Profile';
 
   @override
@@ -41,7 +38,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String comingSoonMessage(String title) {
-    return '$title — coming soon';
+    return '$title coming soon';
   }
 
   @override
@@ -108,12 +105,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startButton => 'Start';
 
   @override
-  String get yesLabel => 'Yes';
-
-  @override
-  String get noLabel => 'No';
-
-  @override
   String get onboardingWelcome => 'Hi, I\'m Tazk';
 
   @override
@@ -166,23 +157,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTasksToday => 'Today\'s Tasks';
 
   @override
-  String get homeNoTasksToday => 'No tasks today yet';
-
-  @override
-  String errorLoadingTasks(String error) {
-    return 'Failed to load tasks: $error';
-  }
-
-  @override
   String get homeHabitsToday => 'Today\'s Habits';
 
   @override
   String get homeNoActiveHabits => 'No active habits yet';
-
-  @override
-  String errorLoadingHabits(String error) {
-    return 'Failed to load habits: $error';
-  }
 
   @override
   String get homeStartPomodoroButton => 'Start focus session';
@@ -202,9 +180,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeHabitsProgress(int done, int total) {
     return '$done of $total';
   }
-
-  @override
-  String get homeNoTime => 'No time';
 
   @override
   String homeStreakDays(int count) {
@@ -233,17 +208,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String xpProgress(int xp, int needed) {
-    return '$xp/$needed XP';
-  }
-
-  @override
-  String streakSummary(int days, String rank) {
-    return '🔥 $days-day streak · $rank';
-  }
-
-  @override
-  String get tasksScreenTitle => 'Tasks — Today';
+  String get tasksScreenTitle => 'Tasks';
 
   @override
   String get taskDuplicateTooltip => 'Duplicate';
@@ -308,26 +273,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'No maps app on this phone can open that location.';
 
   @override
-  String get noTimeLabel => 'No time';
-
-  @override
-  String get tasksPendingHeader => 'Not done';
-
-  @override
-  String get tasksDoneHeader => 'Done';
-
-  @override
   String subtaskProgress(int done, int total) {
     return '$done/$total subtask';
   }
 
   @override
   String get habitsScreenTitle => 'Habits';
-
-  @override
-  String habitProgressLabel(int current, int target) {
-    return '$current/$target min';
-  }
 
   @override
   String get editHabitTitle => 'Edit Habit';
@@ -354,65 +305,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get frequencyCustom => 'Custom';
 
   @override
-  String get customFrequencyConfigTitle => 'Custom frequency settings';
-
-  @override
-  String get customFrequencyTypeLabel => 'Custom frequency type';
-
-  @override
-  String get customTypeWeeklyDays => 'Specific days of week';
-
-  @override
-  String get customTypeIntervalDays => 'Every N days';
-
-  @override
-  String get customTypeMonthlyDay => 'Specific day of month';
-
-  @override
-  String get customDaysOfWeekLabel => 'Select days';
-
-  @override
   String get customDaysRequiredError => 'Select at least one day';
 
   @override
-  String get customIntervalLabel => 'Interval (days)';
+  String get customIntervalInvalidError => 'Enter a number from 2 to 365';
 
   @override
-  String get customIntervalHelper => 'e.g., 2 = every 2 days';
-
-  @override
-  String get customIntervalInvalidError => 'Enter a valid interval (1+)';
-
-  @override
-  String get customDayOfMonthLabel => 'Day of month';
-
-  @override
-  String get customDayOfMonthHelper =>
-      '1-31 (will skip months without this day)';
+  String get customDayOfMonthHelper => 'Shorter months use their last day.';
 
   @override
   String get customDayOfMonthInvalidError => 'Enter a valid day (1-31)';
-
-  @override
-  String get weekdayMonShort => 'Mon';
-
-  @override
-  String get weekdayTueShort => 'Tue';
-
-  @override
-  String get weekdayWedShort => 'Wed';
-
-  @override
-  String get weekdayThuShort => 'Thu';
-
-  @override
-  String get weekdayFriShort => 'Fri';
-
-  @override
-  String get weekdaySatShort => 'Sat';
-
-  @override
-  String get weekdaySunShort => 'Sun';
 
   @override
   String get fieldScheduledTimeOptionalLabel => 'Time (optional)';
@@ -427,69 +329,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get targetMinutesInvalidError => 'Enter a valid target duration';
 
   @override
-  String frequencyDisplay(String frequency) {
-    return 'Frequency: $frequency';
-  }
-
-  @override
-  String streakContributionDisplay(String status) {
-    return 'Streak contribution: $status';
-  }
-
-  @override
-  String get streakContributionActive => 'active';
-
-  @override
-  String get streakContributionInactive => 'not yet today';
-
-  @override
-  String get historyTitle => 'History';
-
-  @override
-  String errorLoadingHistory(String error) {
-    return 'Failed to load history: $error';
-  }
-
-  @override
-  String get deleteHabitDialogTitle => 'Delete habit?';
-
-  @override
-  String deleteHabitDialogContent(String name) {
-    return 'The history and streak of \"$name\" stay saved, but this habit will no longer be active.';
-  }
-
-  @override
-  String get weekdayMon => 'Mon';
-
-  @override
-  String get weekdayTue => 'Tue';
-
-  @override
-  String get weekdayWed => 'Wed';
-
-  @override
-  String get weekdayThu => 'Thu';
-
-  @override
-  String get weekdayFri => 'Fri';
-
-  @override
-  String get weekdaySat => 'Sat';
-
-  @override
-  String get weekdaySun => 'Sun';
-
-  @override
-  String calendarScreenTitle(String month, int year) {
-    return 'Calendar — $month $year';
-  }
-
-  @override
-  String errorLoadingCalendar(String error) {
-    return 'Failed to load: $error';
-  }
-
-  @override
   String taskMovedMessage(String title, String date) {
     return '\"$title\" moved to $date';
   }
@@ -498,56 +337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noTasksHabitsThisDate => 'No tasks/habits on this date';
 
   @override
-  String get tasksLabel => 'Tasks';
-
-  @override
-  String get dailyHabitsLabel => 'Habits (daily)';
-
-  @override
-  String get dailyHabitInfo =>
-      'Daily habits apply every day — see status on the Habits page.';
-
-  @override
-  String get monthJanuary => 'January';
-
-  @override
-  String get monthFebruary => 'February';
-
-  @override
-  String get monthMarch => 'March';
-
-  @override
-  String get monthApril => 'April';
-
-  @override
-  String get monthMay => 'May';
-
-  @override
-  String get monthJune => 'June';
-
-  @override
-  String get monthJuly => 'July';
-
-  @override
-  String get monthAugust => 'August';
-
-  @override
-  String get monthSeptember => 'September';
-
-  @override
-  String get monthOctober => 'October';
-
-  @override
-  String get monthNovember => 'November';
-
-  @override
-  String get monthDecember => 'December';
-
-  @override
   String get pomodoroScreenTitle => 'Pomodoro';
-
-  @override
-  String get modeLabel => 'Mode';
 
   @override
   String get modeHabitLinked => 'Habit-linked';
@@ -559,30 +349,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectHabitLabel => 'Select Habit';
 
   @override
-  String get durationMinutesLabel => 'Duration (minutes)';
-
-  @override
-  String get durationHelperText => 'Fully customizable';
-
-  @override
   String get pauseButton => 'Pause';
 
   @override
   String get resumeButton => 'Resume';
 
   @override
-  String get cancelSessionButton => 'Cancel';
-
-  @override
   String get sessionCompleteTitle => 'Session complete!';
-
-  @override
-  String sessionCompleteHabitMessage(String name) {
-    return 'Progress for \"$name\" has been recorded.';
-  }
-
-  @override
-  String get sessionCompleteFreeMessage => 'Free focus session complete.';
 
   @override
   String get profileScreenTitle => 'Profile';
@@ -614,21 +387,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String errorLoadingBadges(String error) {
-    return 'Failed to load badges: $error';
-  }
-
-  @override
   String get avatarCollectionTitle => 'Cosmetics';
 
   @override
   String cosmeticsUnlockedCount(int count) {
     return '$count unlocked';
-  }
-
-  @override
-  String errorLoadingAvatars(String error) {
-    return 'Failed to load avatars: $error';
   }
 
   @override
@@ -666,10 +429,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNotifications => 'Notifications';
-
-  @override
-  String get settingsNotificationsSubtitle =>
-      'Task, Habit, Streak Warning, Freeze';
 
   @override
   String get settingsAppearance => 'Appearance';
@@ -758,9 +517,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetHabitsEmpty => 'No habits yet';
 
   @override
-  String get streakDaySingular => 'day';
-
-  @override
   String get exactAlarmBannerMessage =>
       'Exact alarm permission is off. Reminders may be up to 15 minutes late.';
 
@@ -774,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exactAlarmActive => 'On';
 
   @override
-  String get exactAlarmInactive => 'Off — reminders may be late';
+  String get exactAlarmInactive => 'Off, reminders may be late';
 
   @override
   String get aboutScreenTitle => 'About Tazk';
@@ -821,17 +577,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your streak stayed safe because a freeze was automatically used for the missed day.';
 
   @override
-  String get stateEmptyTasksTitle => 'No tasks today yet';
+  String get stateEmptyTasksTitle => 'No tasks yet';
 
   @override
-  String get stateEmptyTasksSubtitle =>
-      'Take it easy, or add one small task to get started.';
+  String get stateEmptyTasksSubtitle => 'Tasks you add show up here.';
 
   @override
   String get stateEmptyTasksAction => 'Add task';
-
-  @override
-  String get stateLoadingLabel => 'Loading data';
 
   @override
   String get stateErrorTitle => 'Failed to load data';
@@ -920,16 +672,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finish a task or run a focus session, then come back here.';
 
   @override
-  String get statsFocusEmpty => 'No focus sessions yet';
-
-  @override
   String get statsXpEmpty => 'No XP yet';
 
   @override
   String get statsHeatmapEmpty => 'No habit history yet';
-
-  @override
-  String get statsInsightTitle => 'Insight';
 
   @override
   String statsInsightProductive(String day) {
@@ -970,20 +716,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get daySunday => 'Sunday';
 
   @override
-  String habitsSummaryHeadline(int done, int total) {
-    return '$done of $total habits today';
-  }
-
-  @override
-  String get habitsSummaryStart => 'Start one habit to keep your rhythm';
-
-  @override
-  String get habitsSummaryAllDone => 'All habits done today';
-
-  @override
-  String get habitsSummaryOnTrack => 'Keep the rhythm, you are on track';
-
-  @override
   String get aboutPrivacyTitle => 'Privacy policy';
 
   @override
@@ -1006,7 +738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pomodoroStatusPaused => 'Paused';
 
   @override
-  String get pomodoroDurationHint => 'Tap the time to change duration';
+  String get pomodoroDurationHint => 'Tap the time to change the length';
 
   @override
   String get customDurationTitle => 'Set duration';
@@ -1021,10 +753,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customDurationInvalid => 'Enter 1 to 180 minutes';
 
   @override
-  String get presetEditTitle => 'Edit duration chip';
+  String get presetEditTitle => 'Edit this length';
 
   @override
-  String get presetEditHint => 'Long-press a chip to change its value';
+  String get presetEditHint => 'Press and hold a number to change it.';
 
   @override
   String get fieldCategoryOptionalLabel => 'Category (optional)';
@@ -1064,7 +796,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteCategoryBody =>
-      'Tasks and habits in this category stay — only the category is removed.';
+      'Tasks and habits in this category stay. Only the category is removed.';
 
   @override
   String get deleteCategoryConfirm => 'Delete';
@@ -1081,9 +813,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryNameDuplicateError => 'That category name is already used';
-
-  @override
-  String get categoryNameRequiredError => 'Category name cannot be empty';
 
   @override
   String get categorySaveFailedMessage => 'Category was not saved. Try again.';
@@ -1152,43 +881,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupConfirmAction => 'Yes, overwrite';
 
   @override
-  String get searchScreenTitle => 'Search';
-
-  @override
-  String get searchFieldHint => 'Search tasks and habits';
-
-  @override
-  String get searchPromptBody =>
-      'Matches titles, locations, and category names while you type.';
-
-  @override
-  String get searchFilterAll => 'All';
-
-  @override
-  String get searchFilterHabits => 'Habit';
-
-  @override
-  String get searchFilterCompleted => 'Done';
-
-  @override
   String get searchNoResultsTitle => 'No results';
-
-  @override
-  String searchNoResultsBody(String query) {
-    return 'Nothing matches \"$query\". Try another word or change the filter.';
-  }
-
-  @override
-  String get searchClearTooltip => 'Clear search';
-
-  @override
-  String get searchTypeTask => 'Task';
-
-  @override
-  String get searchTypeHabit => 'Habit';
-
-  @override
-  String get searchCompletedLabel => 'completed';
 
   @override
   String get batteryTitle => 'Keep Tazk running';
@@ -1211,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get batterySettingsOff =>
-      'Android may defer sync while the app sits idle';
+      'Reminders can be late while the phone saves battery';
 
   @override
   String get updateCheckLabel => 'Update check';
@@ -1276,16 +969,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get widgetTodayTitle => 'Tazk — Today';
+  String get widgetLoading => 'Loading…';
 
   @override
-  String get widgetTasksTitle => 'Tazk — Today\'s Tasks';
+  String get widgetTodayTitle => 'Today';
 
   @override
-  String get widgetHabitsTitle => 'Tazk — Today\'s Habits';
+  String get widgetTasksTitle => 'Today\'s tasks';
 
   @override
-  String get widgetOpenApp => 'Open app';
+  String get widgetHabitsTitle => 'Today\'s habits';
 
   @override
   String get widgetMarkDone => 'Mark done';
@@ -1404,6 +1097,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneySixMonths => 'Last six months';
 
   @override
+  String moneySixMonthsUntil(String month) {
+    return 'Six months to $month';
+  }
+
+  @override
   String moneyMonthSummary(String month, String income, String expense) {
     return '$month: in $income, out $expense';
   }
@@ -1441,7 +1139,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyDeleted => 'Entry deleted';
 
   @override
-  String get moneySaveFailed => 'Not saved yet. Try again.';
+  String get saveFailed => 'Not saved yet. Try again.';
 
   @override
   String get moneyCategoryAddTile => 'Add';
@@ -1548,6 +1246,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskSwipeReopen => 'Reopen';
 
   @override
+  String get checklistItemDeleted => 'Item deleted';
+
+  @override
   String get taskDeleted => 'Task deleted';
 
   @override
@@ -1559,4 +1260,431 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupReminderLater => 'Later';
+
+  @override
+  String get dayTodayLower => 'today';
+
+  @override
+  String get dayTomorrowLower => 'tomorrow';
+
+  @override
+  String dayInDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'in $countString days';
+  }
+
+  @override
+  String get habitsByDay => 'By day';
+
+  @override
+  String get habitsAll => 'All habits';
+
+  @override
+  String get habitsSearchHint => 'Search habits';
+
+  @override
+  String get partMorning => 'Morning';
+
+  @override
+  String get partAfternoon => 'Afternoon';
+
+  @override
+  String get partEvening => 'Evening';
+
+  @override
+  String get partAnytime => 'Any time';
+
+  @override
+  String get habitsNext => 'Coming up';
+
+  @override
+  String get habitsNoneTitle => 'Nothing scheduled';
+
+  @override
+  String habitsNoneOn(String day) {
+    return 'No habits on $day.';
+  }
+
+  @override
+  String habitsNotYet(String day) {
+    return '$day is not here yet, so nothing can be ticked.';
+  }
+
+  @override
+  String get habitsAllDone => 'All done. Take a break.';
+
+  @override
+  String get habitsSomeDone => 'Keep going, you have started.';
+
+  @override
+  String get habitsNoneDone => 'Start with the easiest one.';
+
+  @override
+  String get habitsPastDone => 'All done that day.';
+
+  @override
+  String get habitsPastLeft => 'You can still tick what you forgot to record.';
+
+  @override
+  String habitTimesInRow(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString in a row';
+  }
+
+  @override
+  String get habitGroupDaily => 'Every day';
+
+  @override
+  String get habitGroupWeekdays => 'Certain days';
+
+  @override
+  String get habitGroupInterval => 'Every few days';
+
+  @override
+  String get habitGroupMonthly => 'Every month';
+
+  @override
+  String habitsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count habits',
+      one: '1 habit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String habitEveryDays(int count) {
+    return 'Every $count days';
+  }
+
+  @override
+  String habitMonthDate(int day) {
+    return 'Day $day of every month';
+  }
+
+  @override
+  String get habitMonthEnd => 'End of the month';
+
+  @override
+  String habitStartsOn(String day) {
+    return 'Starts $day';
+  }
+
+  @override
+  String habitsLeftOn(String day) {
+    return '$day, habits left to do';
+  }
+
+  @override
+  String get habitsMonthNote => 'Dots mark habits that are not daily.';
+
+  @override
+  String get weekPrevious => 'Previous week';
+
+  @override
+  String get weekNext => 'Next week';
+
+  @override
+  String get pickDate => 'Pick a date';
+
+  @override
+  String weekRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String searchFound(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString found';
+  }
+
+  @override
+  String get searchClose => 'Close search';
+
+  @override
+  String searchNoMatch(String query) {
+    return 'Nothing matches \"$query\".';
+  }
+
+  @override
+  String get habitsEmptyBody => 'Start with just one.';
+
+  @override
+  String habitDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String habitDeleteOnly(String day) {
+    return 'Only $day';
+  }
+
+  @override
+  String get habitDeleteOnlyNote => 'The other days stay.';
+
+  @override
+  String habitDeleteFrom(String day) {
+    return '$day and after';
+  }
+
+  @override
+  String get habitDeleteFromNote => 'Records before this day are kept.';
+
+  @override
+  String get habitDeleteAllNote => 'The whole habit goes away.';
+
+  @override
+  String habitSkipped(String name, String day) {
+    return '$name skipped on $day';
+  }
+
+  @override
+  String habitEnded(String name, String day) {
+    return '$name stops from $day';
+  }
+
+  @override
+  String habitDeleted(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get habitUpcoming => 'Next days';
+
+  @override
+  String get habitNoUpcoming => 'No more days.';
+
+  @override
+  String get habitDaysLabel => 'Days';
+
+  @override
+  String get habitEveryLabel => 'Every how many days';
+
+  @override
+  String get habitMonthDateLabel => 'Which day of the month';
+
+  @override
+  String get habitStartLabel => 'Starts';
+
+  @override
+  String habitStartToday(String day) {
+    return 'Today, $day';
+  }
+
+  @override
+  String habitFirstInfo(String day) {
+    return 'First shows up on $day. Earlier days stay empty.';
+  }
+
+  @override
+  String habitChangeInfo(String day) {
+    return 'The new days apply from $day. Earlier records stay.';
+  }
+
+  @override
+  String get habitPickTime => 'Pick a time';
+
+  @override
+  String habitSavedFrom(String day) {
+    return 'Saved. Starts $day';
+  }
+
+  @override
+  String get discardTitle => 'Discard changes?';
+
+  @override
+  String get discardBody => 'What you typed and did not save will be lost.';
+
+  @override
+  String get discardKeep => 'Keep editing';
+
+  @override
+  String get discardLeave => 'Discard';
+
+  @override
+  String habitStopsOn(String day) {
+    return 'Stops from $day';
+  }
+
+  @override
+  String get habitGoOn => 'Keep going';
+
+  @override
+  String habitProgressLabel(int current, int target) {
+    return '$current/$target min';
+  }
+
+  @override
+  String get tasksSearchHint => 'Search tasks';
+
+  @override
+  String get moneySearchHint => 'Search entries';
+
+  @override
+  String get tasksLate => 'Late';
+
+  @override
+  String get tasksToday => 'Today';
+
+  @override
+  String get tasksTomorrow => 'Tomorrow';
+
+  @override
+  String get tasksLater => 'Later';
+
+  @override
+  String get tasksGroupDone => 'done';
+
+  @override
+  String taskFinished(String title) {
+    return '$title done';
+  }
+
+  @override
+  String get homeNoTasksTitle => 'No tasks today';
+
+  @override
+  String get homeNoTasksBody => 'Take it easy, or add one small task to start.';
+
+  @override
+  String get moneyPickMonth => 'Pick a month';
+
+  @override
+  String get yearPrevious => 'Previous year';
+
+  @override
+  String get yearNext => 'Next year';
+
+  @override
+  String calendarItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarEmptyBody => 'Add a task if there is something to do.';
+
+  @override
+  String get calendarMoveHint =>
+      'Press and hold a task to move it to another date.';
+
+  @override
+  String calendarLeftOn(String day) {
+    return '$day, something left to do';
+  }
+
+  @override
+  String focusDoneFree(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0 of focus recorded.';
+  }
+
+  @override
+  String focusDoneHabit(int minutes, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0 recorded for \"$name\". That day\'s goal is reached.';
+  }
+
+  @override
+  String focusDonePartly(int minutes, String name, int left) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      left,
+      locale: localeName,
+      other: '$left minutes',
+      one: '1 minute',
+    );
+    return '$_temp0 recorded for \"$name\". $_temp1 to go.';
+  }
+
+  @override
+  String get focusBackToSession => 'Back to your focus session';
+
+  @override
+  String get focusStopped => 'Session stopped. Its time is not recorded.';
+
+  @override
+  String get focusStop => 'Stop session';
+
+  @override
+  String get focusNoHabits => 'No habits with a minutes goal left for today.';
+
+  @override
+  String habitMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateOpenFailed =>
+      'The download link could not be opened. Check that this phone has a browser.';
+
+  @override
+  String get avatarMascot => 'Tazk mascot';
+
+  @override
+  String get streakHistoryFrozen => 'covered by a freeze';
+
+  @override
+  String get widgetNothingPlanned => 'Nothing planned';
+
+  @override
+  String get widgetAllDone => 'All done';
+
+  @override
+  String widgetLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String homeXpProgress(int xp, int needed) {
+    return '$xp / $needed XP';
+  }
+
+  @override
+  String profileJoinedYears(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: 'Joined $years years ago',
+      one: 'Joined a year ago',
+    );
+    return '$_temp0';
+  }
 }

@@ -1,38 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Motion tokens — normatif dari `DESIGN.md` section `## Motion`.
-///
-/// `fast`  150ms  → button press, toggle
-/// `base`  220ms  → screen transition, sheet open, progress fill
-/// `slow`  320ms  → card expansion
-/// `celebration` 750ms (rentang desain 600–900ms) → level up, badge unlock, streak milestone
+/// Motion tokens, repeated in `DESIGN.md`. The mockups in
+/// `docs/superpowers/mockups/revisi` move slower: on a phone that was too long.
 class AppMotion {
   AppMotion._();
 
-  static const Duration fast = Duration(milliseconds: 150);
-  static const Duration base = Duration(milliseconds: 220);
-  static const Duration slow = Duration(milliseconds: 320);
-  static const Duration celebration = Duration(milliseconds: 750);
+  /// Press feedback only: going down follows a finger, so it has to keep up.
+  /// Coming back up may take its time.
+  static const Duration pressDown = Duration(milliseconds: 80);
+  static const Duration pressUp = Duration(milliseconds: 180);
 
-  /// Default + entrance. Setara `cubic-bezier(0.2, 0, 0, 1)`.
-  static const Curve easeStandard = Cubic(0.2, 0.0, 0.0, 1.0);
+  /// Small things that answer a tap: colours, switches, choices, swapped text.
+  static const Duration quick = Duration(milliseconds: 200);
 
-  /// Enter and exit. Setara `cubic-bezier(0.4, 0, 0.2, 1)`.
+  /// What travels: pages, tabs, sheets, rows, ticks.
+  static const Duration base = Duration(milliseconds: 300);
+
+  /// Closing is a little quicker than opening.
+  static const Duration closing = Duration(milliseconds: 220);
+
+  /// Progress and charts filling up. Nobody waits for these, and growing
+  /// slowly is what makes the change readable.
+  static const Duration fill = Duration(milliseconds: 600);
+
+  static const Duration celebration = Duration(milliseconds: 1800);
+
+  /// Sets off gently, travels early, and lands softly.
+  static const Curve easeStandard = Cubic(0.4, 0.1, 0.1, 1.0);
+
+  /// Loops that go back and forth, such as the loading skeleton.
   static const Curve easeGentle = Cubic(0.4, 0.0, 0.2, 1.0);
 
-  /// Overshoot ringan — HANYA untuk momen reward langka (pop centang, unlock).
-  /// Jangan dipakai untuk interaksi frekuensi tinggi.
+  /// Overshoots slightly. Only for rare rewards.
   static const Curve springPop = Cubic(0.34, 1.56, 0.64, 1.0);
 }
 
-/// Akses reduced-motion + skala durasi.
-///
-/// `DESIGN.md`: "Honor MediaQuery.disableAnimations ... No ticker runs while
-/// the app is idle." Saat reduced-motion aktif, durasi menjadi nol (perubahan
-/// state instan) — bukan menghapus state, hanya menghapus gerak.
 extension AppMotionContext on BuildContext {
   bool get reduceMotion => MediaQuery.maybeOf(this)?.disableAnimations ?? false;
 
-  /// `Duration.zero` saat reduced-motion, selain itu `duration` apa adanya.
+  /// [duration], or nothing at all with reduced motion.
   Duration motion(Duration duration) => reduceMotion ? Duration.zero : duration;
 }

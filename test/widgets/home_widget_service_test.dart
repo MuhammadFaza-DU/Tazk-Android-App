@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -5,13 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
 import 'package:tazk/data/repositories/settings_repository.dart';
-import 'package:tazk/widgets/calendar_widget_models.dart';
 import 'package:tazk/widgets/home_widget_service.dart';
+import 'package:tazk/widgets/widget_day.dart';
 import 'package:tazk/widgets/widget_push_gate.dart';
-
-/// T8.3: the Dart side must push every row (no three-row cap) and a localized
-/// empty state, so the list adapter wired in T8.2 never renders a row whose
-/// keys were never written.
 
 /// Reports only the tasks/habits providers as mounted; streak and calendar are
 /// not under test here.
@@ -32,16 +30,6 @@ class _AllGate extends WidgetPushGate {
   @override
   Future<Set<String>> mountedProviders() async =>
       WidgetPushGate.allProviderNames;
-}
-
-/// Row ids the service actually wrote. The old calendar bug wrote a count
-/// larger than the rows it pushed, so tests compare the count against this.
-int _writtenRowCount(Map<String, Object?> saved, String prefix) {
-  final key = RegExp('^${RegExp.escape(prefix)}_\\d+_id\$');
-  return saved.entries
-      .where((entry) => key.hasMatch(entry.key))
-      .where((entry) => (entry.value! as int) >= 0)
-      .length;
 }
 
 DateTime _today() {
@@ -82,25 +70,56 @@ void main() {
 
   tearDown(() async => db.close());
 
-  Future<int> insertTask(String title, {int? hour}) {
-    return db.into(db.tasks).insert(
-          TasksCompanion.insert(
-            title: title,
-            date: _today(),
-            time: Value(hour == null ? null : DateTime(2026, 1, 1, hour)),
-            priority: TaskPriority.medium,
-          ),
-        );
-  }
+  Future<int> addTask(
+    String title, {
+    DateTime? on,
+    int? hour,
+    TaskPriority priority = TaskPriority.medium,
+    bool done = false,
+  }) => db
+      .into(db.tasks)
+      .insert(
+        TasksCompanion.insert(
+          title: title,
+          date: on ?? _today(),
+          time: Value(hour == null ? null : DateTime(2026, 1, 1, hour)),
+          priority: priority,
+          isCompleted: Value(done),
+        ),
+      );
 
-  Future<int> insertHabit(String name) {
-    return db.into(db.habits).insert(
+  Future<int> addHabit(String name, {int? hour, bool done = false}) async {
+    final id = await db
+        .into(db.habits)
+        .insert(
           HabitsCompanion.insert(
             name: name,
             frequency: HabitFrequency.daily,
+            startDate: Value(DateTime(2020)),
+            scheduledTime: Value(
+              hour == null ? null : DateTime(2026, 1, 1, hour),
+            ),
           ),
         );
+    if (done) {
+      await db
+          .into(db.habitLogs)
+          .insert(
+            HabitLogsCompanion.insert(
+              habitId: id,
+              date: _today(),
+              isCompleted: const Value(true),
+            ),
+          );
+    }
+    return id;
   }
+
+  Map<String, dynamic> list(String name) =>
+      jsonDecode(saved['tazk_list_$name']! as String) as Map<String, dynamic>;
+  List<dynamic> column(String name, String field) => [
+    for (final row in list(name)['rows'] as List) (row as Map)[field],
+  ];
 
   test('updates providers by full class name so Tazk Dev finds them', () async {
     final service = HomeWidgetService(db, settings, gate: _AllGate());
@@ -126,7 +145,6 @@ void main() {
             'today_title',
             'tasks_title',
             'habits_title',
-            'open_app',
             'mark_done',
             'mark_undone',
           ])
@@ -136,10 +154,9 @@ void main() {
     await settings.updateLanguage(AppLanguage.english);
     await service.refreshAll();
     expect(chrome(), {
-      'today_title': 'Tazk — Today',
-      'tasks_title': "Tazk — Today's Tasks",
-      'habits_title': "Tazk — Today's Habits",
-      'open_app': 'Open app',
+      'today_title': 'Today',
+      'tasks_title': "Today's tasks",
+      'habits_title': "Today's habits",
       'mark_done': 'Mark done',
       'mark_undone': 'Mark not done',
     });
@@ -147,182 +164,135 @@ void main() {
     await settings.updateLanguage(AppLanguage.indonesian);
     await service.refreshAll();
     expect(chrome(), {
-      'today_title': 'Tazk — Hari Ini',
-      'tasks_title': 'Tazk — Tasks Hari Ini',
-      'habits_title': 'Tazk — Habits Hari Ini',
-      'open_app': 'Buka aplikasi',
+      'today_title': 'Hari ini',
+      'tasks_title': 'Tasks hari ini',
+      'habits_title': 'Habits hari ini',
       'mark_done': 'Tandai selesai',
       'mark_undone': 'Tandai belum selesai',
     });
   });
 
-  test('pushes every task row instead of stopping at three', () async {
-    for (var i = 0; i < 4; i++) {
-      await insertTask('Task $i', hour: 9 + i);
-    }
+  test('today lists what is open: tasks first, then habits', () async {
+    final task = await addTask('Laporan', hour: 9);
+    await addTask('Sudah', done: true);
+    final habit = await addHabit('Baca');
+    await addHabit('Minum air', done: true);
+    await HomeWidgetService(db, settings, gate: _TasksHabitsGate()).refreshAll();
 
-    final service = HomeWidgetService(db, settings, gate: _TasksHabitsGate());
-    await service.refreshAll();
-
-    for (var i = 0; i < 4; i++) {
-      final hh = (9 + i).toString().padLeft(2, '0');
-      expect(saved['tazk_task_${i}_id'], isNotNull, reason: 'row $i id');
-      expect(saved['tazk_task_${i}_title'], 'Task $i');
-      expect(saved['tazk_task_${i}_time'], '$hh:00');
-    }
-    expect(saved['tazk_task_count'], 4);
-    expect(saved['tazk_task_count'], _writtenRowCount(saved, 'tazk_task'));
-    expect(saved['tazk_tasks_empty'], isFalse);
+    expect(column('today', 'title'), ['Laporan', 'Baca']);
+    expect(column('today', 'kind'), ['task', 'habit']);
+    expect(column('today', 'id'), [task, habit]);
+    expect(list('today')['left'], '2 lagi');
+    expect(column('tasks', 'title'), ['Laporan']);
+    expect(column('habits', 'title'), ['Baca']);
+    expect(list('habits')['left'], '1 lagi');
   });
 
-  test('pushes every habit row with its done flag', () async {
-    final ids = <int>[];
-    for (var i = 0; i < 4; i++) {
-      ids.add(await insertHabit('Habit $i'));
-    }
-    await db.into(db.habitLogs).insert(
-          HabitLogsCompanion.insert(
-            habitId: ids.first,
-            date: _today(),
-            isCompleted: const Value(true),
-          ),
-        );
-
-    final service = HomeWidgetService(db, settings, gate: _TasksHabitsGate());
-    await service.refreshAll();
-
-    for (var i = 0; i < 4; i++) {
-      expect(saved['tazk_habit_${i}_id'], ids[i]);
-      expect(saved['tazk_habit_${i}_title'], 'Habit $i');
-      expect(saved['tazk_habit_${i}_done'], i == 0);
-    }
-    expect(saved['tazk_habit_count'], 4);
-    expect(saved['tazk_habits_empty'], isFalse);
+  test('rows follow the order of the app', () async {
+    await addTask('penting tanpa jam', priority: TaskPriority.high);
+    await addTask('penting malam', priority: TaskPriority.high, hour: 20);
+    await addTask('penting pagi', priority: TaskPriority.high, hour: 7);
+    await addTask('ringan pagi', priority: TaskPriority.low, hour: 5);
+    await addHabit('kapan saja');
+    await addHabit('sore', hour: 16);
+    await HomeWidgetService(db, settings, gate: _TasksHabitsGate()).refreshAll();
+    expect(column('today', 'title'), [
+      'penting pagi',
+      'penting malam',
+      'penting tanpa jam',
+      'ringan pagi',
+      'sore',
+      'kapan saja',
+    ]);
   });
 
-  test('an empty day writes count 0 and the Indonesian empty text', () async {
+  test('times are written as in the app', () async {
+    await addTask('x', hour: 19);
     final service = HomeWidgetService(db, settings, gate: _TasksHabitsGate());
     await service.refreshAll();
+    expect(column('tasks', 'time'), ['19.00']);
+    expect(column('tasks', 'time12'), [null]);
 
-    expect(saved['tazk_task_count'], 0);
-    expect(saved['tazk_habit_count'], 0);
-    expect(saved['tazk_tasks_empty'], isTrue);
-    expect(saved['tazk_habits_empty'], isTrue);
-    expect(saved['tazk_tasks_empty_text'], 'Belum ada tugas');
-    expect(saved['tazk_habits_empty_text'], 'Belum ada habit');
-  });
-
-  test('the empty text follows the app language', () async {
     await settings.updateLanguage(AppLanguage.english);
+    await service.refreshAll();
+    expect(column('tasks', 'time'), ['19:00']);
+    expect(column('tasks', 'time12').single, matches(r'^7:00\sPM$'));
+  });
 
+  test('a list without rows says why', () async {
     final service = HomeWidgetService(db, settings, gate: _TasksHabitsGate());
     await service.refreshAll();
+    expect(list('today')['left'], '');
+    expect(list('today')['empty'], 'Tidak ada rencana');
+    expect(list('tasks')['empty'], 'Belum ada tugas');
+    expect(list('habits')['empty'], 'Belum ada habit');
 
-    expect(saved['tazk_tasks_empty_text'], 'No tasks yet');
-    expect(saved['tazk_habits_empty_text'], 'No habits yet');
+    await addTask('x', done: true);
+    await addHabit('y', done: true);
+    await service.refreshAll();
+    for (final name in ['today', 'tasks', 'habits']) {
+      expect(list(name)['rows'], isEmpty);
+      expect(list(name)['empty'], 'Semua beres', reason: name);
+    }
   });
 
-  test('the week strip runs Monday to Sunday around the selected date', () {
-    final snapshot = CalendarWidgetWeekSnapshot.build(
-      selectedDate: DateTime(2026, 11, 4),
-      today: DateTime(2026, 11, 4),
-      itemDates: {DateTime(2026, 11, 6)},
-    );
-
-    expect(snapshot.cells, hasLength(7));
-    expect(snapshot.cells.first.date, DateTime(2026, 11, 2));
-    expect(snapshot.cells.first.date.weekday, DateTime.monday);
-    expect(snapshot.cells.last.date, DateTime(2026, 11, 8));
-    expect(snapshot.cells[2].isSelected, isTrue);
-    expect(snapshot.cells[4].hasItems, isTrue);
-    expect(snapshot.cells[2].hasItems, isFalse);
-  });
-
-  test('the calendar widget pushes a seven-day strip, not a month grid', () async {
-    await settings.updateLanguage(AppLanguage.indonesian);
-
+  test('the calendar shows the week around the chosen day', () async {
     final service = HomeWidgetService(db, settings, gate: _CalendarGate());
-    await service.refreshCalendarWidget();
+    await addTask('Rabu', on: DateTime(2026, 11, 4));
+    await addTask('Jumat', on: DateTime(2026, 11, 6), done: true);
+    await service.showCalendarDay(DateTime(2026, 11, 4));
 
+    final days = (list('calendar')['days'] as List).cast<Map<String, dynamic>>();
+    expect(
+      [for (final day in days) day['day']],
+      [for (var i = 2; i <= 8; i++) '2026110$i'],
+    );
+    expect(days.first['weekday'], 'Sen');
+    expect(days.last['weekday'], 'Min');
+    expect(list('calendar')['day'], '20261104');
+    expect(days[2]['title'], 'Rabu, 4 Nov');
+    // The dot is for what is left, so a finished day has none.
+    expect([for (final day in days) day['left']], [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(days[2]['label'], 'Rabu, 4 Nov, masih ada yang belum selesai');
+    expect(column('calendar', 'title'), ['Rabu']);
+  });
+
+  test('habits of a day still to come cannot be ticked', () async {
+    await addHabit('Baca');
+    final service = HomeWidgetService(db, settings, gate: _CalendarGate());
     final today = _today();
-    final monday = today.subtract(Duration(days: today.weekday - 1));
-    expect(saved['tazk_calendar_day_0_millis'], monday.millisecondsSinceEpoch);
-    expect(
-      saved['tazk_calendar_day_6_millis'],
-      monday.add(const Duration(days: 6)).millisecondsSinceEpoch,
+    await service.showCalendarDay(today);
+    expect(column('calendar', 'locked'), [null]);
+    await service.showCalendarDay(
+      DateTime(today.year, today.month, today.day + 1),
     );
-    for (var i = 0; i < 7; i++) {
-      expect(saved['tazk_calendar_day_${i}_label'], isNotEmpty, reason: 'cell $i label');
-      expect(saved['tazk_calendar_day_${i}_dow'], isNotEmpty, reason: 'cell $i dow');
-      expect(saved.containsKey('tazk_calendar_day_${i}_is_today'), isTrue);
-      expect(saved.containsKey('tazk_calendar_day_${i}_is_selected'), isTrue);
-      expect(saved.containsKey('tazk_calendar_day_${i}_has_items'), isTrue);
-    }
-    expect(saved['tazk_calendar_day_0_dow'], 'Sen');
-    expect(saved['tazk_calendar_day_6_dow'], 'Min');
-    expect(saved['tazk_calendar_day_${today.weekday - 1}_is_selected'], isTrue);
-    expect(saved['tazk_calendar_day_${today.weekday - 1}_is_today'], isTrue);
-    expect(saved.containsKey('tazk_calendar_day_7_label'), isFalse);
+    expect(column('calendar', 'locked'), [true]);
   });
 
-  test('the calendar pushes every row and counts only what it wrote', () async {
-    final ids = <int>[];
-    for (var i = 0; i < 6; i++) {
-      ids.add(await insertTask('Task $i', hour: 9 + i));
-    }
-
+  test('the app brings the calendar to today, a tap leaves it alone', () async {
+    final today = int.parse(widgetDayKey(_today()));
     final service = HomeWidgetService(db, settings, gate: _CalendarGate());
-    await service.refreshCalendarWidget();
-
-    expect(saved['tazk_calendar_task_5_id'], ids[5]);
-    expect(saved['tazk_calendar_task_count'], 6);
-    expect(
-      saved['tazk_calendar_task_count'],
-      _writtenRowCount(saved, 'tazk_calendar_task'),
-    );
-  });
-
-  test('completed tasks stay in the list with a done flag', () async {
-    await insertTask('Pending', hour: 9);
-    final doneId = await insertTask('Done', hour: 10);
-    await (db.update(db.tasks)..where((t) => t.id.equals(doneId)))
-        .write(const TasksCompanion(isCompleted: Value(true)));
-
-    final service = HomeWidgetService(db, settings, gate: _TasksHabitsGate());
     await service.refreshAll();
-
-    expect(saved['tazk_task_count'], 2);
-    expect(saved['tazk_task_0_title'], 'Pending');
-    expect(saved['tazk_task_0_done'], false);
-    expect(saved['tazk_task_1_title'], 'Done');
-    expect(saved['tazk_task_1_done'], true);
-    expect(saved['tazk_tasks_empty'], isFalse);
+    expect(list('calendar')['day'], '$today');
+    service.calendarDay = DateTime(2026, 11, 4);
+    await service.refreshAll();
+    expect(list('calendar')['day'], '20261104');
   });
 
-  test('calendar keeps completed tasks and habits with done flags', () async {
-    await insertTask('Task pending', hour: 9);
-    final doneTaskId = await insertTask('Task done', hour: 10);
-    await (db.update(db.tasks)..where((t) => t.id.equals(doneTaskId)))
-        .write(const TasksCompanion(isCompleted: Value(true)));
-    final habitId = await insertHabit('Habit done');
-    await db.into(db.habitLogs).insert(
-          HabitLogsCompanion.insert(
-            habitId: habitId,
-            date: _today(),
-            isCompleted: const Value(true),
-          ),
-        );
-
-    final service = HomeWidgetService(db, settings, gate: _CalendarGate());
-    await service.refreshCalendarWidget();
-
-    expect(saved['tazk_calendar_task_count'], 2);
-    expect(saved['tazk_calendar_task_0_title'], 'Task pending');
-    expect(saved['tazk_calendar_task_0_done'], false);
-    expect(saved['tazk_calendar_task_1_title'], 'Task done');
-    expect(saved['tazk_calendar_task_1_done'], true);
-    expect(saved['tazk_calendar_habit_count'], 1);
-    expect(saved['tazk_calendar_habit_0_title'], 'Habit done');
-    expect(saved['tazk_calendar_habit_0_done'], true);
+  test('one widget receives at most a hundred rows', () async {
+    for (var i = 0; i < 101; i++) {
+      await addTask('Task $i');
+    }
+    await HomeWidgetService(db, settings, gate: _TasksHabitsGate()).refreshAll();
+    expect(list('tasks')['rows'], hasLength(100));
+    expect(list('tasks')['left'], '101 lagi');
   });
 }

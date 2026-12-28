@@ -5,12 +5,10 @@
     <color name="widget_bg">#FBF9F4</color>
     <color name="widget_primary">#4A5A44</color>
     <color name="widget_label">#C97B5A</color>
+    <color name="widget_soft">#6B7F5E</color>
     <color name="widget_text">#26251F</color>
     <color name="widget_text_muted">#6A6659</color>
-    <color name="widget_honey">#D69A3C</color>
-    <color name="widget_honey_container">#F6E4C2</color>
     <color name="widget_on_primary">#FBF9F4</color>
-    <color name="widget_border">#E2DACB</color>
     <color name="widget_tint_honey">#F6E4C2</color>
     <color name="widget_tint_rose">#F2DCD1</color>
     <color name="widget_tint_sky">#D5E3E6</color>

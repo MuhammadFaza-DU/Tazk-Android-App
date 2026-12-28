@@ -2,122 +2,104 @@ package com.tazk.tazk
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import android.graphics.Paint
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 
 /**
- * Turns the rows `home_widget` already wrote into SharedPreferences into
- * RemoteViews. Reading in [onDataSetChanged] is what keeps the list fresh: the
- * launcher calls it right before rebuilding the rows.
+ * Turns the rows the app pushed into RemoteViews. The launcher calls
+ * [onDataSetChanged] right before it rebuilds them, so that is where they are read.
  */
-class TazkRemoteViewsFactory(
-    private val context: Context,
-    intent: Intent
-) : RemoteViewsService.RemoteViewsFactory {
+internal class TazkRemoteViewsFactory(private val context: Context, private val list: String) :
+    RemoteViewsService.RemoteViewsFactory {
 
-  private val kind =
-      intent.getStringExtra(TazkRemoteViewsService.EXTRA_KIND) ?: TazkRemoteViewsService.KIND_TASK
-  private val source =
-      intent.getStringExtra(TazkRemoteViewsService.EXTRA_SOURCE)
-          ?: TazkRemoteViewsService.SOURCE_TODAY
-  private val isHabit = kind == TazkRemoteViewsService.KIND_HABIT
-  private val itemName = if (isHabit) "habit" else "task"
-  private val prefix =
-      if (source == TazkRemoteViewsService.SOURCE_CALENDAR) "tazk_calendar_" else "tazk_"
+  private val prefs = widgetPrefs(context)
+  private var rows = emptyList<WidgetRow>()
+  private var day = ""
 
-  // home_widget stores everything here; HomeWidgetPlugin.PREFERENCES is internal.
-  private val prefs = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-
-  private var count = 0
+  /** Keeps the calendar where it is when a row is tapped in any widget. */
+  private var calendarDay: String? = null
 
   override fun onCreate() {}
 
   override fun onDataSetChanged() {
-    // Trust the count the app wrote: stale keys sit above it on purpose (a day
-    // that shrank from five rows to one leaves the old titles behind), so
-    // probing keys until id < 0 would resurrect rows that no longer exist.
-    count = prefs.getInt("$prefix${itemName}_count", 0).coerceAtLeast(0)
+    val content = WidgetList.read(prefs, list)
+    val isMoving = list == WidgetList.CALENDAR && WidgetPending.day != null
+    rows = if (isMoving) emptyList() else content?.rows ?: emptyList()
+    day = content?.day ?: ""
+    calendarDay = WidgetList.read(prefs, WidgetList.CALENDAR)?.day
   }
 
   override fun onDestroy() {}
 
-  override fun getCount(): Int = count
+  override fun getCount(): Int = rows.size
 
   override fun getViewAt(position: Int): RemoteViews {
-    val layout = if (isHabit) R.layout.widget_habit_item else R.layout.widget_task_item
-    val views = RemoteViews(context.packageName, layout)
-    val id = prefs.getInt("$prefix${itemName}_${position}_id", -1)
+    val views = RemoteViews(context.packageName, R.layout.widget_item)
+    val row = rows.getOrNull(position) ?: return views
+    val done = WidgetPending.ticks[WidgetPending.tickKey(row.isHabit, row.id, day)] ?: false
+    val dark = WidgetTheme.isDark(prefs)
+    val time = row.time(context)
 
-    views.setTextViewText(
-        R.id.item_text, prefs.getString("$prefix${itemName}_${position}_title", "") ?: "")
-    views.setTextViewText(R.id.item_sub, subtitleAt(position))
-
-    // Completed rows (task or habit, today or a calendar date) stay visible with a
-    // filled checkbox so a tap can toggle completion back and forth in place.
-    val done = prefs.getBoolean("$prefix${itemName}_${position}_done", false)
+    views.setTextViewText(R.id.item_text, row.title)
+    views.setTextViewText(R.id.item_sub, time)
+    views.setTextColor(
+        R.id.item_text,
+        if (done) WidgetTheme.textMuted(context, dark) else WidgetTheme.text(context, dark))
+    views.setTextColor(R.id.item_sub, WidgetTheme.textMuted(context, dark))
+    views.setInt(
+        R.id.item_text,
+        "setPaintFlags",
+        Paint.ANTI_ALIAS_FLAG or (if (done) Paint.STRIKE_THRU_TEXT_FLAG else 0))
+    // Square for tasks and round for habits, which share one list here.
     views.setImageViewResource(
         R.id.item_check,
-        if (done) R.drawable.ic_checkbox_checked else R.drawable.ic_checkbox_unchecked)
-
-    val dark = WidgetTheme.isDark(prefs)
-    views.setTextColor(R.id.item_text, WidgetTheme.text(context, dark))
-    views.setTextColor(R.id.item_sub, WidgetTheme.textMuted(context, dark))
+        when {
+          row.isHabit && done -> R.drawable.ic_round_checked
+          row.isHabit -> R.drawable.ic_round_unchecked
+          done -> R.drawable.ic_checkbox_checked
+          else -> R.drawable.ic_checkbox_unchecked
+        })
     views.setInt(
         R.id.item_check,
         "setColorFilter",
-        if (done) WidgetTheme.primary(context, dark) else WidgetTheme.label(context, dark))
+        when {
+          done -> WidgetTheme.primary(context, dark)
+          row.isHabit -> WidgetTheme.soft(context, dark)
+          else -> WidgetTheme.label(context, dark)
+        })
+    views.setInt(R.id.item_check, "setImageAlpha", if (row.isLocked) 90 else 255)
 
-    // The check label says what a tap does next, not the current state.
-    views.setContentDescription(
-        R.id.item_check,
-        if (done) widgetText(context, prefs, "mark_undone", R.string.widget_mark_undone)
-        else widgetText(context, prefs, "mark_done", R.string.widget_mark_done))
+    // Says what a tap does next, not the state the row is in.
+    val action =
+        when {
+          row.isLocked -> null
+          done -> widgetText(context, prefs, "mark_undone", R.string.widget_mark_undone)
+          else -> widgetText(context, prefs, "mark_done", R.string.widget_mark_done)
+        }
     views.setContentDescription(
         R.id.item_root,
-        prefs.getString("$prefix${itemName}_${position}_title", "") ?: "")
+        listOfNotNull(row.title, time.ifEmpty { null }, action).joinToString(", "))
 
-    // A view inside a collection cannot carry its own PendingIntent: the host
-    // drops it (developer.android.com/develop/ui/views/appwidgets/collections).
-    // Only a fill-in Intent survives, and the provider's template supplies the
-    // broadcast component and action. The data URI is what the Dart background
-    // isolate reads, so the payload contract is unchanged.
-    if (id >= 0) {
-      views.setOnClickFillInIntent(R.id.item_root, completionFillIn(id))
-    }
+    views.setOnClickFillInIntent(
+        R.id.item_root, if (row.isLocked) Intent() else tick(row, done = !done))
     return views
   }
 
-  override fun getLoadingView(): RemoteViews? = null
+  private fun tick(row: WidgetRow, done: Boolean): Intent {
+    val kind = if (row.isHabit) "habit" else "task"
+    val address = "$kind?id=${row.id}&day=$day&done=${if (done) 1 else 0}"
+    return Intent().setData(tapUri(address + (calendarDay?.let { "&calendar=$it" } ?: "")))
+  }
+
+  override fun getLoadingView(): RemoteViews =
+      RemoteViews(context.packageName, R.layout.widget_item_loading)
 
   override fun getViewTypeCount(): Int = 1
 
+  /** Tasks and habits number their ids separately. */
   override fun getItemId(position: Int): Long =
-      prefs.getInt("$prefix${itemName}_${position}_id", position).toLong()
+      rows.getOrNull(position)?.let { it.id * 2L + if (it.isHabit) 1 else 0 } ?: -1L
 
   override fun hasStableIds(): Boolean = true
-
-  private fun subtitleAt(position: Int): String {
-    if (source == TazkRemoteViewsService.SOURCE_CALENDAR) return ""
-    val key = if (isHabit) "${prefix}habit_${position}_subtitle" else "${prefix}task_${position}_time"
-    return prefs.getString(key, "") ?: ""
-  }
-
-  private fun completionFillIn(id: Int): Intent {
-    val selectedMillis = prefs.getLong("tazk_calendar_selected_millis", 0L)
-    val uri =
-        when {
-          isHabit && source == TazkRemoteViewsService.SOURCE_CALENDAR ->
-              "homeWidget://calendarCompleteHabit?id=$id&selectedMillis=$selectedMillis"
-          isHabit -> "homeWidget://completeHabit?id=$id"
-          source == TazkRemoteViewsService.SOURCE_CALENDAR ->
-              "homeWidget://calendarCompleteTask?id=$id&selectedMillis=$selectedMillis"
-          else -> "homeWidget://completeTask?id=$id"
-        }
-    return Intent().apply { data = Uri.parse(uri) }
-  }
-
-  companion object {
-    const val PREFERENCES_NAME = "HomeWidgetPreferences"
-  }
 }

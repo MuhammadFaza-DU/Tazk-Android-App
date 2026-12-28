@@ -1,40 +1,46 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion/slide_switcher.dart';
+import '../../core/motion/swap_text.dart';
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_typography.dart';
-import '../../core/theme/money_palette.dart';
+import '../../core/utils/day_label.dart';
 import '../../core/utils/money_format.dart';
 import '../../core/utils/money_labels.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/error_state.dart';
+import '../../core/widgets/month_picker_sheet.dart';
 import '../../core/widgets/pill_segmented.dart';
 import '../../core/widgets/skeleton_list.dart';
 import '../../data/database/database.dart';
 import '../../data/models/money.dart';
-import '../../data/repositories/money_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/current_date_provider.dart';
 import '../../providers/money_providers.dart';
+import 'money_entries.dart';
 import 'money_entry_screen.dart';
 import 'money_icon.dart';
 import 'money_recap.dart';
 import 'money_starting_sheet.dart';
+
+export 'money_entries.dart' show moneyEntryKey;
 
 const Key moneyAddButtonKey = ValueKey('money-add');
 const Key moneyBalanceKey = ValueKey('money-balance');
 const Key moneyStartingButtonKey = ValueKey('money-starting');
 const Key moneyPreviousMonthKey = ValueKey('money-previous-month');
 const Key moneyNextMonthKey = ValueKey('money-next-month');
-Key moneyEntryKey(int id) => ValueKey('money-entry-$id');
+const Key moneyMonthLabelKey = ValueKey('money-month');
 
 enum _MoneyView { entries, recap }
 
 /// Money tab: what is left, then either the entries of the month or a recap.
+/// The search looks through every month.
 class MoneyScreen extends ConsumerStatefulWidget {
   const MoneyScreen({super.key});
 
@@ -43,7 +49,16 @@ class MoneyScreen extends ConsumerStatefulWidget {
 }
 
 class _MoneyScreenState extends ConsumerState<MoneyScreen> {
+  // Leaves room to scroll the last card clear of the button.
+  static const _padding = EdgeInsets.fromLTRB(
+    AppScaffold.gutter,
+    0,
+    AppScaffold.gutter,
+    104,
+  );
+
   _MoneyView _view = _MoneyView.entries;
+  String _query = '';
 
   @override
   void didChangeDependencies() {
@@ -61,97 +76,100 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final entries = ref.watch(moneyEntriesProvider);
+    final shown = ref.watch(moneyEntriesProvider);
     final balance = ref.watch(moneyBalanceProvider);
     final custom = ref.watch(moneyCustomCategoriesProvider);
     // The starting sheet reads this one, so it has to be loaded before the
     // button that opens the sheet appears.
     final starting = ref.watch(moneyStartingBalanceProvider);
-    final all = [entries, balance, custom, starting];
+    final all = [shown, balance, custom, starting];
     final failed = all.any((value) => value.hasError);
     final ready = all.every((value) => value.hasValue);
+    final searching = _query.isNotEmpty && ready && !failed;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      // The other tabs get this from their AppBar.
-      value:
-          (Theme.of(context).brightness == Brightness.dark
-                  ? SystemUiOverlayStyle.light
-                  : SystemUiOverlayStyle.dark)
-              .copyWith(statusBarColor: Colors.transparent),
-      child: SafeArea(
-        bottom: false,
-        child: _FadeAboveTabBar(
-          child: CustomScrollView(
-            key: const PageStorageKey('money-scroll'),
-            slivers: [
-              const SliverToBoxAdapter(child: _Header()),
-              if (failed)
-                SliverPadding(
-                  padding: const EdgeInsets.all(AppScaffold.gutter),
-                  sliver: SliverToBoxAdapter(
-                    child: ErrorState(
-                      title: l10n.stateErrorTitle,
-                      message: l10n.stateErrorMessage,
-                      retryLabel: l10n.stateRetryAction,
-                      onRetry: _retry,
-                    ),
-                  ),
+    return AppScaffold(
+      title: l10n.navMoney,
+      searchHint: l10n.moneySearchHint,
+      onSearch: (query) => setState(() => _query = query),
+      body: _FadeAboveTabBar(
+        child: SlideSwitcher(
+          expand: true,
+          order: searching ? 1 : 0,
+          child: searching
+              ? MoneySearchResults(
+                  query: _query,
+                  custom: custom.value!,
+                  padding: _padding,
                 )
-              else if (!ready)
-                const SliverPadding(
-                  padding: EdgeInsets.all(AppScaffold.gutter),
-                  sliver: SliverToBoxAdapter(child: SkeletonList()),
-                )
-              else ...[
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppScaffold.gutter,
-                  ),
-                  sliver: SliverList.list(
-                    children: [
-                      _Hero(balance: balance.value!, entries: entries.value!),
-                      const SizedBox(height: 16),
-                      PillSegmented<_MoneyView>(
-                        segments: [
-                          (_MoneyView.entries, l10n.moneyTabEntries),
-                          (_MoneyView.recap, l10n.moneyTabRecap),
-                        ],
-                        value: _view,
-                        onChanged: (view) => setState(() => _view = view),
+              : ListView(
+                  key: const PageStorageKey('money-scroll'),
+                  padding: _padding,
+                  children: [
+                    const _MonthRow(),
+                    if (failed)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 20),
+                        child: ErrorState(
+                          title: l10n.stateErrorTitle,
+                          message: l10n.stateErrorMessage,
+                          retryLabel: l10n.stateRetryAction,
+                          onRetry: _retry,
+                        ),
+                      )
+                    else if (!ready)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 20),
+                        child: SkeletonList(),
+                      )
+                    else
+                      ..._content(
+                        l10n,
+                        shown.value!,
+                        balance.value!,
+                        custom.value!,
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-                SliverPadding(
-                  // Leaves room to scroll the last card clear of the button.
-                  padding: const EdgeInsets.fromLTRB(
-                    AppScaffold.gutter,
-                    0,
-                    AppScaffold.gutter,
-                    104,
-                  ),
-                  sliver: switch (_view) {
-                    _MoneyView.recap => SliverToBoxAdapter(
-                      child: MoneyRecap(
-                        entries: entries.value!,
-                        custom: custom.value!,
-                      ),
-                    ),
-                    _MoneyView.entries when entries.value!.isEmpty =>
-                      const SliverToBoxAdapter(child: _Empty()),
-                    _MoneyView.entries => _EntryList(
-                      entries: entries.value!,
-                      custom: custom.value!,
-                    ),
-                  },
-                ),
-              ],
-            ],
-          ),
         ),
       ),
     );
   }
+
+  List<Widget> _content(
+    AppLocalizations l10n,
+    ({DateTime month, List<MoneyEntry> entries}) shown,
+    int balance,
+    List<MoneyCategoryInfo> custom,
+  ) => [
+    _Hero(balance: balance, month: shown.month, entries: shown.entries),
+    const SizedBox(height: 16),
+    PillSegmented<_MoneyView>(
+      segments: [
+        (_MoneyView.entries, l10n.moneyTabEntries),
+        (_MoneyView.recap, l10n.moneyTabRecap),
+      ],
+      value: _view,
+      onChanged: (view) => setState(() => _view = view),
+    ),
+    SlideSwitcher(
+      order: _view.index,
+      child: switch (_view) {
+        _MoneyView.recap => MoneyRecap(
+          month: shown.month,
+          entries: shown.entries,
+          custom: custom,
+        ),
+        _MoneyView.entries => SlideSwitcher(
+          order: shown.month.year * 12 + shown.month.month,
+          child: MoneyEntries(
+            month: shown.month,
+            entries: shown.entries,
+            custom: custom,
+          ),
+        ),
+      },
+    ),
+  ];
 }
 
 class _FadeAboveTabBar extends StatelessWidget {
@@ -194,124 +212,143 @@ class MoneyAddButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
-    return FloatingActionButton.extended(
-      key: moneyAddButtonKey,
-      heroTag: null,
-      elevation: 0,
-      focusElevation: 0,
-      hoverElevation: 0,
-      highlightElevation: 0,
-      backgroundColor: colors.primary,
-      foregroundColor: colors.onPrimary,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18), // rounded.lg
-        // Lifts the button off the cards scrolling under it, without a shadow.
-        side: BorderSide(
-          color: colors.canvas,
-          width: 4,
-          strokeAlign: BorderSide.strokeAlignOutside,
+    return DecoratedBox(
+      // Lifts the button off the cards scrolling under it, without a shadow.
+      decoration: BoxDecoration(
+        color: context.colors.canvas,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: AppButton.primary(
+          key: moneyAddButtonKey,
+          label: AppLocalizations.of(context)!.moneyAdd,
+          icon: Icons.add_rounded,
+          height: 56,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+          onPressed: () => openMoneyEntry(context, ref),
         ),
       ),
-      icon: const Icon(Icons.add_rounded, size: 24),
-      label: Text(
-        AppLocalizations.of(context)!.moneyAdd,
-        style: Theme.of(context).textTheme.bodyLarge
-            ?.copyWith(color: colors.onPrimary, fontWeight: FontWeight.w600),
-      ),
-      onPressed: () => openMoneyEntry(context, ref),
     );
   }
 }
 
-class _Header extends ConsumerWidget {
-  const _Header();
+/// The month on screen. Tapping its name opens a year of months.
+class _MonthRow extends ConsumerWidget {
+  const _MonthRow();
+
+  /// The same range the entry screen's date picker offers.
+  static final _first = DateTime(2000);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
     final month = ref.watch(moneyMonthProvider);
     final thisMonth = ref.watch(moneyThisMonthProvider);
-    final first = ref.watch(moneyFirstEntryProvider).valueOrNull;
-    final canGoBack =
-        first != null && month.isAfter(DateTime(first.year, first.month));
-    final canGoForward = month.isBefore(thisMonth);
+    final isLast = !month.isBefore(thisMonth);
 
-    void go(int months) => ref.read(moneyMonthProvider.notifier).state =
-        DateTime(month.year, month.month + months);
+    void show(DateTime month) =>
+        ref.read(moneyMonthProvider.notifier).state = month;
 
-    return Padding(
-      // The chevron's own padding is pulled into the gutter, so its glyph
-      // lines up with the cards below.
-      padding: const EdgeInsets.only(left: AppScaffold.gutter, right: 8),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: kToolbarHeight),
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                l10n.navMoney,
-                style: textTheme.headlineLarge?.copyWith(
-                  fontSize: AppScaffold.titleFontSize,
-                ),
-              ),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  key: moneyPreviousMonthKey,
-                  icon: const Icon(Icons.chevron_left_rounded),
-                  color: colors.ink,
-                  disabledColor: colors.inkMuted.withValues(alpha: .4),
-                  constraints: const BoxConstraints.tightFor(
-                    width: 48,
-                    height: 48,
-                  ),
-                  tooltip: l10n.moneyPreviousMonth,
-                  onPressed: canGoBack ? () => go(-1) : null,
-                ),
-                Flexible(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 72),
-                    child: Text(
-                      DateFormat('MMM yyyy', l10n.localeName).format(month),
-                      textAlign: TextAlign.center,
-                      style: textTheme.labelLarge,
+    Future<void> pick() async {
+      final picked = await showMonthPicker(
+        context,
+        selected: month,
+        first: _first,
+        last: thisMonth,
+      );
+      if (picked != null && context.mounted) show(picked);
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        AppIconButton(
+          key: moneyPreviousMonthKey,
+          icon: const Icon(Icons.chevron_left_rounded),
+          color: colors.ink,
+          tooltip: l10n.moneyPreviousMonth,
+          onPressed: month.isAfter(_first)
+              ? () => show(DateTime(month.year, month.month - 1))
+              : null,
+        ),
+        Flexible(
+          child: TouchSurface(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                key: moneyMonthLabelKey,
+                onTap: pick,
+                borderRadius: BorderRadius.circular(10),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: SwapText(
+                            l10n.monthAndYear(month),
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(color: colors.ink),
+                          ),
+                        ),
+                        Icon(
+                          Icons.expand_more_rounded,
+                          size: 20,
+                          color: colors.ink,
+                          semanticLabel: l10n.moneyPickMonth,
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                IconButton(
+              ),
+            ),
+          ),
+        ),
+        // There is nothing after this month. The empty space keeps the label
+        // from shifting.
+        IgnorePointer(
+          ignoring: isLast,
+          child: ExcludeFocus(
+            excluding: isLast,
+            child: ExcludeSemantics(
+              excluding: isLast,
+              child: AnimatedOpacity(
+                opacity: isLast ? 0 : 1,
+                duration: context.motion(AppMotion.quick),
+                curve: AppMotion.easeStandard,
+                child: AppIconButton(
                   key: moneyNextMonthKey,
                   icon: const Icon(Icons.chevron_right_rounded),
                   color: colors.ink,
-                  disabledColor: colors.inkMuted.withValues(alpha: .4),
-                  constraints: const BoxConstraints.tightFor(
-                    width: 48,
-                    height: 48,
-                  ),
                   tooltip: l10n.moneyNextMonth,
-                  onPressed: canGoForward ? () => go(1) : null,
+                  onPressed: () => show(DateTime(month.year, month.month + 1)),
                 ),
-              ],
+              ),
             ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
 /// Balance card with the otter peeking over its top edge.
 class _Hero extends ConsumerWidget {
-  const _Hero({required this.balance, required this.entries});
+  const _Hero({
+    required this.balance,
+    required this.month,
+    required this.entries,
+  });
 
   final int balance;
+  final DateTime month;
   final List<MoneyEntry> entries;
 
   static const double _otterWidth = 72;
@@ -323,7 +360,6 @@ class _Hero extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
-    final month = ref.watch(moneyMonthProvider);
     final label = month == ref.watch(moneyThisMonthProvider)
         ? l10n.moneyBalanceNow
         : l10n.moneyBalanceEndOf(
@@ -370,32 +406,36 @@ class _Hero extends ConsumerWidget {
                   label: '$label. ${l10n.moneyStartingAction}',
                   excludeSemantics: true,
                   onTap: () => showMoneyStartingSheet(context, ref),
-                  child: InkWell(
-                    key: moneyStartingButtonKey,
-                    onTap: () => showMoneyStartingSheet(context, ref),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                label,
-                                style: textTheme.labelLarge?.money.copyWith(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                  color: colors.onPrimary,
+                  child: TouchSurface(
+                    radius: 24,
+                    child: InkWell(
+                      key: moneyStartingButtonKey,
+                      onTap: () => showMoneyStartingSheet(context, ref),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: SwapText(
+                                  label,
+                                  maxLines: null,
+                                  style: textTheme.labelLarge?.money.copyWith(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: colors.onPrimary,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            Icon(
-                              Icons.edit_outlined,
-                              size: 18,
-                              color: colors.onPrimary,
-                            ),
-                          ],
+                              const SizedBox(width: 12),
+                              Icon(
+                                Icons.edit_outlined,
+                                size: 18,
+                                color: colors.onPrimary,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -406,9 +446,10 @@ class _Hero extends ConsumerWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(
+                    child: SwapText(
                       formatMoney(balance, l10n.localeName),
                       key: moneyBalanceKey,
+                      softWrap: false,
                       style: textTheme.bodyLarge?.money.copyWith(
                         fontSize: 34,
                         height: 1.15,
@@ -506,8 +547,9 @@ class _Flow extends StatelessWidget {
                 ),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
+                  child: SwapText(
                     amount,
+                    softWrap: false,
                     style: textTheme.labelLarge?.money.copyWith(
                       fontSize: 15,
                       color: color,
@@ -519,418 +561,6 @@ class _Flow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Empty extends ConsumerWidget {
-  const _Empty();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
-    final month = ref.watch(moneyMonthProvider);
-    final first = ref.watch(moneyFirstEntryProvider);
-    final starting = ref.watch(moneyStartingBalanceProvider).valueOrNull;
-    final isBrandNew = first.hasValue && first.value == null && starting == 0;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 28, 12, 0),
-      child: Column(
-        children: [
-          Text(
-            l10n.moneyEmptyTitle(
-              moneyMonthName(l10n, month, ref.watch(currentDateProvider)),
-            ),
-            textAlign: TextAlign.center,
-            style: textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            l10n.moneyEmptyBody,
-            textAlign: TextAlign.center,
-            style: textTheme.bodyMedium?.copyWith(
-              color: context.colors.inkMuted,
-            ),
-          ),
-          if (isBrandNew) ...[
-            const SizedBox(height: 16),
-            AppButton.secondary(
-              label: l10n.moneyStartingAction,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              onPressed: () => showMoneyStartingSheet(context, ref),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Entries grouped by day, newest first, along a thin timeline.
-class _EntryList extends ConsumerWidget {
-  const _EntryList({required this.entries, required this.custom});
-
-  final List<MoneyEntry> entries;
-  final List<MoneyCategoryInfo> custom;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final today = ref.watch(currentDateProvider);
-    final fresh = ref.watch(moneyFreshEntryProvider);
-
-    final days = <List<MoneyEntry>>[];
-    for (final entry in entries) {
-      if (days.isEmpty ||
-          !DateUtils.isSameDay(days.last.first.occurredAt, entry.occurredAt)) {
-        days.add([]);
-      }
-      days.last.add(entry);
-    }
-
-    return SliverList.builder(
-      itemCount: days.length,
-      itemBuilder: (context, index) {
-        final day = days[index];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _DayHeader(entries: day, today: today),
-            for (var i = 0; i < day.length; i++)
-              _EntryRow(
-                key: moneyEntryKey(day[i].id),
-                entry: day[i],
-                category: resolveMoneyCategory(
-                  day[i].category,
-                  isIncome: day[i].isIncome,
-                  custom: custom,
-                ),
-                isFirst: i == 0,
-                isLast: i == day.length - 1,
-                isFresh: day[i].id == fresh,
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _DayHeader extends StatelessWidget {
-  const _DayHeader({required this.entries, required this.today});
-
-  final List<MoneyEntry> entries;
-  final DateTime today;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
-    final muted = textTheme.bodySmall?.copyWith(color: context.colors.inkMuted);
-    final day = entries.first.occurredAt;
-    var income = 0;
-    var expense = 0;
-    for (final entry in entries) {
-      entry.isIncome ? income += entry.amount : expense += entry.amount;
-    }
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 8),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
-        children: [
-          Semantics(
-            header: true,
-            child: Text.rich(
-              TextSpan(
-                text:
-                    moneyRelativeDay(l10n, day, today) ??
-                    DateFormat('EEEE', l10n.localeName).format(day),
-                children: [
-                  TextSpan(
-                    text:
-                        ' · '
-                        '${DateFormat('d MMM', l10n.localeName).format(day)}',
-                    style: muted,
-                  ),
-                ],
-              ),
-              style: textTheme.headlineSmall,
-            ),
-          ),
-          Wrap(
-            spacing: 10,
-            children: [
-              if (income > 0)
-                Text(
-                  '+${formatMoney(income, l10n.localeName)}',
-                  style: muted?.money.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              if (expense > 0)
-                Text(
-                  formatMoney(-expense, l10n.localeName),
-                  style: muted?.money.copyWith(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EntryRow extends ConsumerWidget {
-  const _EntryRow({
-    super.key,
-    required this.entry,
-    required this.category,
-    required this.isFirst,
-    required this.isLast,
-    required this.isFresh,
-  });
-
-  final MoneyEntry entry;
-  final MoneyCategoryInfo category;
-  final bool isFirst;
-  final bool isLast;
-  final bool isFresh;
-
-  static const double _gap = 8;
-  static const double _rail = 18;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = context.colors;
-    final palette = MoneyPalette.of(context);
-
-    Widget card = _EntryCard(
-      entry: entry,
-      category: category,
-      onTap: () => openMoneyEntry(context, ref, entry: entry),
-    );
-    if (isFresh) {
-      card = TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: context.motion(AppMotion.slow),
-        curve: AppMotion.easeStandard,
-        builder: (context, t, child) => Opacity(
-          opacity: t,
-          child: Transform.scale(scale: .94 + .06 * t, child: child),
-        ),
-        child: card,
-      );
-    }
-
-    return CustomPaint(
-      painter: _RailPainter(
-        line: colors.border,
-        dot: palette.solid(category.color),
-        isFirst: isFirst,
-        isLast: isLast,
-        gap: isLast ? 0 : _gap,
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(left: _rail, bottom: isLast ? 0 : _gap),
-        child: card,
-      ),
-    );
-  }
-}
-
-class _RailPainter extends CustomPainter {
-  const _RailPainter({
-    required this.line,
-    required this.dot,
-    required this.isFirst,
-    required this.isLast,
-    required this.gap,
-  });
-
-  final Color line;
-  final Color dot;
-  final bool isFirst;
-  final bool isLast;
-  final double gap;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const x = 5.0;
-    final center = (size.height - gap) / 2;
-    final paint = Paint()
-      ..color = line
-      ..strokeWidth = 2;
-    // The line stops short of the dot, which then floats free of it.
-    if (!isFirst) {
-      canvas.drawLine(const Offset(x, 0), Offset(x, center - 8), paint);
-    }
-    if (!isLast) {
-      canvas.drawLine(Offset(x, center + 8), Offset(x, size.height), paint);
-    }
-    canvas.drawCircle(Offset(x, center), 5, Paint()..color = dot);
-  }
-
-  @override
-  bool shouldRepaint(_RailPainter old) =>
-      old.line != line ||
-      old.dot != dot ||
-      old.isFirst != isFirst ||
-      old.isLast != isLast ||
-      old.gap != gap;
-}
-
-class _EntryCard extends StatelessWidget {
-  const _EntryCard({
-    required this.entry,
-    required this.category,
-    required this.onTap,
-  });
-
-  final MoneyEntry entry;
-  final MoneyCategoryInfo category;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colors = context.colors;
-    final palette = MoneyPalette.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final radius = BorderRadius.circular(18); // rounded.lg
-
-    final detail = [
-      if (moneyEntryHasTime(entry))
-        TimeOfDay.fromDateTime(entry.occurredAt).format(context),
-      ?entry.note,
-    ].join(' · ');
-    final amountText = Text(
-      entry.isIncome
-          ? '+${formatMoney(entry.amount, l10n.localeName)}'
-          : formatMoney(-entry.amount, l10n.localeName),
-      maxLines: 1,
-      softWrap: false,
-      style: textTheme.bodyLarge?.money.copyWith(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: entry.isIncome ? colors.primary : colors.ink,
-      ),
-    );
-    final name = Text(
-      moneyCategoryName(l10n, category),
-      style: textTheme.bodyLarge?.copyWith(
-        fontWeight: FontWeight.w600,
-        height: 1.35,
-      ),
-    );
-    final texts = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        name,
-        if (detail.isNotEmpty)
-          Text(
-            detail,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.bodySmall?.copyWith(color: palette.onTint),
-          ),
-      ],
-    );
-
-    return Material(
-      color: palette.tint(category.color),
-      borderRadius: radius,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 60),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 14, 8),
-            child: Row(
-              children: [
-                MoneyIcon(category.icon, size: 40),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _TextsAndAmount(
-                    name: name,
-                    texts: texts,
-                    amount: amountText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Puts the amount beside the texts, or below them when a word of the name
-/// would break in the space that is left: large text, narrow screens, or
-/// billions of rupiah.
-class _TextsAndAmount extends StatelessWidget {
-  const _TextsAndAmount({
-    required this.name,
-    required this.texts,
-    required this.amount,
-  });
-
-  final Text name;
-  final Widget texts;
-  final Text amount;
-
-  static const double _gap = 12;
-
-  static double _width(BuildContext context, Text text, {bool word = false}) {
-    final painter = TextPainter(
-      text: TextSpan(text: text.data, style: text.style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final width = word ? painter.minIntrinsicWidth : painter.width;
-    painter.dispose();
-    return width;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final amountWidth = _width(context, amount);
-    final wordWidth = _width(context, name, word: true);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final left = box.maxWidth - amountWidth - _gap;
-        if (left >= wordWidth && left >= box.maxWidth * .3) {
-          return Row(
-            children: [
-              Expanded(child: texts),
-              const SizedBox(width: _gap),
-              amount,
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            texts,
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerEnd,
-              child: amount,
-            ),
-          ],
-        );
-      },
     );
   }
 }

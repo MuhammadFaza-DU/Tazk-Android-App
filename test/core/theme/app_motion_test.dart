@@ -1,19 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tazk/core/theme/app_motion.dart';
+import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_page_route.dart';
 
 void main() {
   group('AppMotion token', () {
     test('durasi persis DESIGN.md section Motion', () {
-      expect(AppMotion.fast, const Duration(milliseconds: 150));
-      expect(AppMotion.base, const Duration(milliseconds: 220));
-      expect(AppMotion.slow, const Duration(milliseconds: 320));
-      expect(AppMotion.celebration, const Duration(milliseconds: 750));
+      expect(AppMotion.pressDown, const Duration(milliseconds: 80));
+      expect(AppMotion.pressUp, const Duration(milliseconds: 180));
+      expect(AppMotion.quick, const Duration(milliseconds: 200));
+      expect(AppMotion.base, const Duration(milliseconds: 300));
+      expect(AppMotion.closing, const Duration(milliseconds: 220));
+      expect(AppMotion.fill, const Duration(milliseconds: 600));
+      expect(AppMotion.celebration, const Duration(milliseconds: 1800));
     });
 
     test('kurva persis DESIGN.md section Motion', () {
-      expect(AppMotion.easeStandard, const Cubic(0.2, 0.0, 0.0, 1.0));
+      expect(AppMotion.easeStandard, const Cubic(0.4, 0.1, 0.1, 1.0));
       expect(AppMotion.easeGentle, const Cubic(0.4, 0.0, 0.2, 1.0));
     });
   });
@@ -97,7 +101,7 @@ void main() {
   group('AppPageRoute', () {
     testWidgets('push menampilkan halaman tujuan', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        MaterialApp(theme: AppTheme.light,
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
@@ -117,9 +121,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Tujuan'), findsOneWidget);
-      // Dalam mode normal, transisi membungkus layar tujuan.
-      expect(find.byType(FadeTransition), findsWidgets);
-      expect(find.byType(SlideTransition), findsWidgets);
+      expect(find.byKey(pageGrowthKey), findsOneWidget);
     });
 
     testWidgets('reduced-motion: tujuan muncul instan, tanpa gerak', (
@@ -128,7 +130,7 @@ void main() {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
-          child: MaterialApp(
+          child: MaterialApp(theme: AppTheme.light,
             home: Scaffold(
               body: Builder(
                 builder: (context) => TextButton(
@@ -149,10 +151,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Tujuan'), findsOneWidget);
-      // Tanpa gerak: transitionsBuilder mengembalikan child apa adanya,
-      // jadi tidak ada pembungkus fade/slide di layar tujuan.
-      expect(find.byType(FadeTransition), findsNothing);
-      expect(find.byType(SlideTransition), findsNothing);
+      expect(find.byKey(pageGrowthKey), findsNothing);
     });
 
     testWidgets('durasi transisi memakai token base', (tester) async {
@@ -161,7 +160,7 @@ void main() {
       );
 
       expect(route.transitionDuration, AppMotion.base);
-      expect(route.reverseTransitionDuration, AppMotion.base);
+      expect(route.reverseTransitionDuration, AppMotion.closing);
     });
   });
 }

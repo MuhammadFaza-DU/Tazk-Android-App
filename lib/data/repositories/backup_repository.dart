@@ -360,6 +360,10 @@ class BackupRepository {
         'customInterval': row.customInterval,
         'customDayOfMonth': row.customDayOfMonth,
         'customFrequencyType': row.customFrequencyType,
+        'startDate': row.startDate?.toIso8601String(),
+        'endDate': row.endDate?.toIso8601String(),
+        'skippedDates': row.skippedDates,
+        'pastSchedules': row.pastSchedules,
       };
 
   Map<String, dynamic> _habitLogJson(HabitLog row) => {
@@ -411,6 +415,7 @@ class BackupRepository {
         'notifyFocusSession': row.notifyFocusSession,
         'checkUpdates': row.checkUpdates,
         'skippedUpdateVersion': row.skippedUpdateVersion,
+        'focusPresets': row.focusPresets,
       };
 
   Map<String, dynamic> _focusSessionJson(FocusSession row) => {
@@ -495,6 +500,10 @@ class BackupRepository {
         customInterval: Value(row.intOrNull('customInterval')),
         customDayOfMonth: Value(row.intOrNull('customDayOfMonth')),
         customFrequencyType: Value(row.intOrNull('customFrequencyType')),
+        startDate: Value(row.dateOrNull('startDate')),
+        endDate: Value(row.dateOrNull('endDate')),
+        skippedDates: Value(row.stringOrNull('skippedDates')),
+        pastSchedules: Value(row.stringOrNull('pastSchedules')),
       );
 
   HabitLogsCompanion _habitLogFrom(_Row row) => HabitLogsCompanion(
@@ -557,6 +566,7 @@ class BackupRepository {
         notifyFocusSession: Value(row.boolOr('notifyFocusSession', true)),
         checkUpdates: Value(row.boolOr('checkUpdates', true)),
         skippedUpdateVersion: Value(row.stringOrNull('skippedUpdateVersion')),
+        focusPresets: Value(row.stringOrNull('focusPresets')),
         // Not in the file: whoever restores one clearly has a backup.
         backupRemindAt: Value(DateTime.now().add(backupReminderInterval)),
       );

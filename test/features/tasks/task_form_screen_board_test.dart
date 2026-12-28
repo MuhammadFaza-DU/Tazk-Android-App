@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tazk/core/theme/app_colors.dart';
+import 'package:tazk/core/theme/app_motion.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
@@ -69,18 +70,8 @@ BoxDecoration _segmentDecoration(WidgetTester tester, TaskPriority priority) {
   return container.decoration! as BoxDecoration;
 }
 
-/// Isian segmen ada di `Material`; `Container` hanya menggambar garisnya.
-Color? _segmentFill(WidgetTester tester, TaskPriority priority) {
-  final material = tester.widget<Material>(
-    find
-        .descendant(
-          of: find.byKey(taskFormPrioritySegmentKey(priority)),
-          matching: find.byType(Material),
-        )
-        .first,
-  );
-  return material.color;
-}
+Color? _segmentFill(WidgetTester tester, TaskPriority priority) =>
+    _segmentDecoration(tester, priority).color;
 
 Color _segmentTextColor(WidgetTester tester, TaskPriority priority) {
   final text = tester.widget<Text>(
@@ -151,9 +142,9 @@ void main() {
     final timeSize = tester.getSize(timeBox);
     expect(dateSize.width, moreOrLessEquals((_screenWidth - 2 * _gutter - 8) / 2));
     expect(dateSize.width, moreOrLessEquals(timeSize.width));
-    // Board: tinggi kotak 42dp.
-    expect(dateSize.height, moreOrLessEquals(42));
-    expect(timeSize.height, moreOrLessEquals(42));
+    // Target sentuh terkecil.
+    expect(dateSize.height, greaterThanOrEqualTo(48));
+    expect(timeSize.height, greaterThanOrEqualTo(48));
 
     // Board menulis tanggal sebagai "29 Okt 2026" (d MMM yyyy).
     final datePattern = RegExp(r'^\d{1,2} [A-Za-z]{3} \d{4}$');
@@ -185,7 +176,7 @@ void main() {
     expect(sizes, hasLength(3));
     for (final size in sizes) {
       expect(size.width, moreOrLessEquals((_screenWidth - 2 * _gutter - 16) / 3));
-      expect(size.height, moreOrLessEquals(40)); // board 39dp
+      expect(size.height, moreOrLessEquals(48)); // target sentuh
     }
 
     // Satu baris, urut Low → Medium → High.
@@ -221,6 +212,7 @@ void main() {
 
     await tester.tap(find.byKey(taskFormPrioritySegmentKey(TaskPriority.high)));
     await tester.pump();
+    await tester.pump(AppMotion.base);
 
     const colors = AppColors.light;
     expect(

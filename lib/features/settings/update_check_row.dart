@@ -2,11 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/update/update_controller.dart';
 import '../../core/update/update_service.dart';
+import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_snackbar.dart';
 import '../../l10n/app_localizations.dart';
-import '../../providers/repository_providers.dart';
 
 /// Baris pengaturan "periksa pembaruan" (manual). Tap memicu `checkNow()` lalu
 /// hasil ditampilkan sebaris di bawah judul — loading, up-to-date, judul banner
@@ -22,51 +25,75 @@ class UpdateCheckRow extends ConsumerWidget {
 
     void retry() => ref.read(updateControllerProvider.notifier).checkNow();
 
-    return InkWell(
-      onTap: retry,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48), // tap target
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const _IconTile(Icons.system_update_rounded),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.updateCheckLabel,
-                    style: theme.textTheme.bodyLarge,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  async.when(
-                    loading: () => _Loading(
-                      subtitle: l10n.updateCheckSubtitle,
+    return TouchSurface(
+      child: InkWell(
+        onTap: retry,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48), // tap target
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _IconTile(Icons.system_update_rounded),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.updateCheckLabel,
+                      style: theme.textTheme.bodyLarge,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    error: (_, _) => _MessageWithAction(
-                      message: l10n.updateCheckFailed,
-                      actionLabel: l10n.stateRetryAction,
-                      onAction: retry,
+                    const SizedBox(height: 2),
+                    AnimatedSize(
+                      duration: context.motion(AppMotion.base),
+                      curve: AppMotion.easeStandard,
+                      alignment: Alignment.topLeft,
+                      child: AnimatedSwitcher(
+                        duration: context.motion(AppMotion.base),
+                        layoutBuilder: (current, previous) => Stack(
+                          children: [
+                            for (final child in previous)
+                              Positioned(
+                                top: 0,
+                                left: 0,
+                                right: 0,
+                                child: child,
+                              ),
+                            ?current,
+                          ],
+                        ),
+                        child: KeyedSubtree(
+                          key: ValueKey((async.isLoading, async.valueOrNull)),
+                          child: async.when(
+                            loading: () =>
+                                _Loading(subtitle: l10n.updateCheckSubtitle),
+                            error: (_, _) => _MessageWithAction(
+                              message: l10n.updateCheckFailed,
+                              actionLabel: l10n.stateRetryAction,
+                              onAction: retry,
+                            ),
+                            data: (result) => _DataStatus(
+                              l10n: l10n,
+                              result: result,
+                              onRetry: retry,
+                              onDownload: (url) => _openDownload(context, url),
+                              onDismiss: ref
+                                  .read(updateControllerProvider.notifier)
+                                  .dismiss,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                    data: (result) => _DataStatus(
-                      l10n: l10n,
-                      result: result,
-                      onRetry: retry,
-                      onDownload: (url) => _openDownload(context, url),
-                      onDismiss: (version) => ref
-                          .read(settingsRepositoryProvider)
-                          .updateCheckPref(skippedUpdateVersion: version),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -77,11 +104,14 @@ class UpdateCheckRow extends ConsumerWidget {
   Future<void> _openDownload(BuildContext context, String downloadUrl) async {
     final uri = Uri.parse(downloadUrl);
     if (uri.scheme != 'https') return;
+    var opened = false;
     try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (error) {
       debugPrint('launchUrl failed: $error');
     }
+    if (opened || !context.mounted) return;
+    showAppSnackbar(context, AppLocalizations.of(context)!.updateOpenFailed);
   }
 }
 
@@ -98,7 +128,7 @@ class _DataStatus extends StatelessWidget {
   final UpdateCheckResult? result;
   final VoidCallback onRetry;
   final ValueChanged<String> onDownload;
-  final ValueChanged<String> onDismiss;
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -129,13 +159,13 @@ class _DataStatus extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextButton(
+              AppButton.ghost(
                 onPressed: () => onDownload(manifest.downloadUrl),
-                child: Text(l10n.updateBannerAction),
+                label: l10n.updateBannerAction,
               ),
-              TextButton(
-                onPressed: () => onDismiss(manifest.version),
-                child: Text(l10n.updateBannerDismiss),
+              AppButton.ghost(
+                onPressed: onDismiss,
+                label: l10n.updateBannerDismiss,
               ),
             ],
           ),
@@ -198,7 +228,7 @@ class _MessageWithAction extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        TextButton(onPressed: onAction, child: Text(actionLabel)),
+        AppButton.ghost(onPressed: onAction, label: actionLabel),
       ],
     );
   }

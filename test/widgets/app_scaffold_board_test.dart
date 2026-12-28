@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tazk/core/theme/app_colors.dart';
 import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/theme/app_typography.dart';
+import 'package:tazk/core/widgets/app_page_route.dart';
 import 'package:tazk/core/widgets/app_scaffold.dart';
 
 /// Fidelity test header [AppScaffold] terhadap board `06 Profil` /
@@ -128,6 +131,41 @@ void main() {
     expect(find.byKey(appScaffoldBackKey), findsOneWidget);
   });
 
+  testWidgets('layar di bawah form tidak ikut mendapat tombol back', (
+    tester,
+  ) async {
+    final version = ValueNotifier(0);
+    addTearDown(version.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: ValueListenableBuilder(
+          valueListenable: version,
+          builder: (context, value, _) => AppScaffold(
+            title: 'Tugas',
+            body: TextButton(
+              key: _openKey,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => _pushedScreen()),
+              ),
+              child: Text('$value'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(_openKey));
+    await tester.pumpAndSettle();
+    // Data berubah selagi form masih menutupi tab, misalnya saat disimpan.
+    version.value++;
+    await tester.pump();
+    await tester.tap(find.byKey(appScaffoldBackKey).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tugas'), findsOneWidget);
+    expect(find.byKey(appScaffoldBackKey), findsNothing);
+  });
+
   testWidgets('judul rata kiri di kanan tombol back, Fredoka 24 ink', (
     tester,
   ) async {
@@ -244,4 +282,51 @@ void main() {
     final appBar = tester.widget<AppBar>(find.byType(AppBar));
     expect(appBar.backgroundColor, AppColors.dark.canvas);
   });
+
+  testWidgets('a tab screen never grows a back button while a form closes',
+      (tester) async {
+    late BuildContext tab;
+    late StateSetter rebuild;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            tab = context;
+            rebuild = setState;
+            return const _Tab();
+          },
+        ),
+      ),
+    );
+    unawaited(
+      Navigator.of(tab).push(
+        AppPageRoute<void>(
+          builder: (_) =>
+              const AppScaffold(title: 'Form', body: SizedBox.shrink()),
+        ),
+      ),
+    );
+    await tester.pump();
+    _Tab.version.value++;
+    rebuild(() {});
+    await tester.pumpAndSettle();
+    Navigator.of(tab).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Tab'), findsOneWidget);
+    expect(find.byKey(appScaffoldBackKey), findsNothing);
+  });
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab();
+
+  static final version = ValueNotifier(0);
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: version,
+        builder: (context, value, _) =>
+            AppScaffold(title: 'Tab', body: Text('$value')),
+      );
 }

@@ -44,9 +44,6 @@ Widget _harness(
       streakStateProvider.overrideWith((ref) => Stream.value(_streak)),
       todayTasksProvider.overrideWith((ref) => Stream.value(const <Task>[])),
       activeHabitsProvider.overrideWith((ref) => Stream.value(const <Habit>[])),
-      todayHabitLogCompletionProvider.overrideWith(
-        (ref) => Stream.value(const <int, bool>{}),
-      ),
       habitHistoryProvider.overrideWith(
         (ref, habitId) => Stream.value(const <HabitLog>[]),
       ),
@@ -101,7 +98,7 @@ void main() {
 
     await tester.tap(find.text('Lanjutkan'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 2400));
     expect(find.text('Naik ke level 10!'), findsNothing);
   });
 
@@ -146,7 +143,7 @@ void main() {
 
     await tester.tap(find.text('Lanjutkan'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 2400));
     expect(find.text('Naik ke level 10!'), findsNothing);
   });
 }

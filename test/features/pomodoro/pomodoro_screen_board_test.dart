@@ -9,6 +9,7 @@ import 'package:tazk/core/theme/app_theme.dart';
 import 'package:tazk/core/widgets/app_button.dart';
 import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
+import 'package:tazk/data/repositories/settings_repository.dart';
 import 'package:tazk/features/pomodoro/pomodoro_controller.dart';
 import 'package:tazk/features/pomodoro/pomodoro_screen.dart';
 import 'package:tazk/l10n/app_localizations.dart';
@@ -46,11 +47,15 @@ void main() {
     )..where((h) => h.id.equals(id))).getSingle();
 
     controller = PomodoroController(
-      scheduleCompletionNotification: (_, _, _) async {},
+      loadSession: () async => null,
+      saveSession: (_) async {},
+      finishSession: (session, _) async => (
+        minutes: session.minutes,
+        habitName: session.habit?.name,
+        minutesLeft: 0,
+      ),
+      scheduleCompletionNotification: (_) async {},
       cancelCompletionNotification: () async {},
-      completeHabitToday: (_) async {},
-      logHabitProgress: (_, _) async {},
-      logFocusSession: (_, _) async {},
     );
   });
 
@@ -59,17 +64,6 @@ void main() {
     // (ChangeNotifierProvider) → di-dispose oleh ProviderScope, bukan di sini.
     await db.close();
   });
-
-  HabitLog todayLog() {
-    final now = DateTime.now();
-    return HabitLog(
-      id: 1,
-      habitId: habit.id,
-      date: DateTime(now.year, now.month, now.day),
-      isCompleted: false,
-      progressMinutes: 10,
-    );
-  }
 
   /// Pump layar dengan DB memori + locale `id` (copy board).
   Future<void> pumpScreen(WidgetTester tester) async {
@@ -85,9 +79,17 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           activeHabitsProvider.overrideWith((ref) => Stream.value([habit])),
-          habitTodayLogProvider(
-            habit.id,
-          ).overrideWith((ref) => Stream.value(todayLog())),
+          habitRecordsProvider.overrideWith((ref) {
+            final now = DateTime.now();
+            return Stream.value({
+              habit.id: {
+                DateTime(now.year, now.month, now.day): (
+                  done: false,
+                  minutes: 10,
+                ),
+              },
+            });
+          }),
           pomodoroControllerProvider.overrideWith((ref) => controller),
         ],
         child: MaterialApp(
@@ -105,7 +107,7 @@ void main() {
 
   /// Lepas tree supaya ticker & timer midnight dibatalkan sebelum test selesai.
   Future<void> disposeScreen(WidgetTester tester) async {
-    await controller.cancel();
+    controller.stop();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 1));
   }
@@ -227,10 +229,7 @@ void main() {
     testWidgets(
       'label timer tetap lewat ValueListenableBuilder(remainingNotifier)',
       (tester) async {
-        await controller.start(
-          completionTitle: 'Selesai',
-          completionBody: 'Selesai',
-        );
+        await controller.start();
         await pumpScreen(tester);
 
         final builder = tester.widget<ValueListenableBuilder<Duration>>(
@@ -265,42 +264,36 @@ void main() {
       for (final minutes in [15, 25, 45, 60]) {
         final chip = find.byKey(Key('pomodoro_duration_chip_$minutes'));
         expect(chip, findsOneWidget);
-        expect(tester.getSize(chip), const Size(69, 52)); // 138×104px @2x
+        // 138×104px @2x, minus the border the ink stays inside of.
+        expect(tester.getSize(chip), const Size(67, 50));
       }
 
+      BoxDecoration box(int minutes) =>
+          tester
+                  .widget<Container>(
+                    find
+                        .ancestor(
+                          of: find.byKey(
+                            Key('pomodoro_duration_chip_$minutes'),
+                          ),
+                          matching: find.byType(Container),
+                        )
+                        .first,
+                  )
+                  .decoration!
+              as BoxDecoration;
       // Board: 25 menit aktif = `primary` + angka `onPrimary`.
-      final selected = tester.widget<Material>(
-        find
-            .ancestor(
-              of: find.byKey(const Key('pomodoro_duration_chip_25')),
-              matching: find.byType(Material),
-            )
-            .first,
+      expect(box(25).color, AppColors.light.primary);
+      expect(
+        tester.widget<Text>(find.text('25')).style!.color,
+        AppColors.light.onPrimary,
       );
-      expect(selected.color, AppColors.light.primary);
-      final numberStyle = tester
-          .widget<Text>(
-            find.descendant(
-              of: find.byKey(const Key('pomodoro_duration_chip_25')),
-              matching: find.byType(Text),
-            ),
-          )
-          .style!;
-      expect(numberStyle.color, AppColors.light.onPrimary);
-
       // Chip belum aktif: `surface` + border.
-      final unselected = tester.widget<Material>(
-        find
-            .ancestor(
-              of: find.byKey(const Key('pomodoro_duration_chip_45')),
-              matching: find.byType(Material),
-            )
-            .first,
-      );
-      expect(unselected.color, AppColors.light.surface);
+      expect(box(45).color, AppColors.light.surface);
 
       await tester.tap(find.byKey(const Key('pomodoro_duration_chip_45')));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2400));
       expect(controller.durationMinutes, 45);
 
       final handle = tester.ensureSemantics();
@@ -313,7 +306,7 @@ void main() {
     testWidgets('idle: satu tombol "Mulai" selebar isi layar', (tester) async {
       await pumpScreen(tester);
 
-      final start = find.byKey(const Key('pomodoro_start_button'));
+      final start = find.byKey(const Key('pomodoro_primary_action'));
       expect(start, findsOneWidget);
       expect(tester.widget<AppButton>(start).label, 'Mulai');
       expect(find.byKey(const Key('pomodoro_stop_button')), findsNothing);
@@ -330,17 +323,11 @@ void main() {
     testWidgets('berjalan: "Pause" + tombol hentikan persegi 57×48', (
       tester,
     ) async {
-      await controller.start(
-        completionTitle: 'Selesai',
-        completionBody: 'Selesai',
-      );
+      await controller.start();
       await pumpScreen(tester);
 
       final primary = find.byKey(const Key('pomodoro_primary_action'));
       expect(tester.widget<AppButton>(primary).label, 'Pause');
-      final start = find.byKey(const Key('pomodoro_start_button'));
-      expect(start, findsNothing);
-
       final stop = find.byKey(const Key('pomodoro_stop_button'));
       expect(stop, findsOneWidget);
       expect(tester.getSize(stop), const Size(57, 48)); // board 114×102px @2x
@@ -356,11 +343,11 @@ void main() {
       );
 
       // Selama sesi berjalan, mode + chip durasi tidak bisa diubah (0.45).
-      final presetsOpacity = tester.widget<Opacity>(
+      final presetsOpacity = tester.widget<AnimatedOpacity>(
         find
             .ancestor(
               of: find.byKey(const Key('pomodoro_duration_presets')),
-              matching: find.byType(Opacity),
+              matching: find.byType(AnimatedOpacity),
             )
             .first,
       );
@@ -374,12 +361,12 @@ void main() {
     Future<void> openSheet(WidgetTester tester) async {
       await tester.tap(find.byKey(const Key('pomodoro_timer_text')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 2400));
     }
 
     Future<void> pumpSheetClose(WidgetTester tester) async {
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 2400));
     }
 
     Future<void> expectTime(WidgetTester tester, String label) async {
@@ -468,15 +455,12 @@ void main() {
     });
 
     testWidgets('saat berjalan angka tidak bisa diketuk', (tester) async {
-      await controller.start(
-        completionTitle: 'Selesai',
-        completionBody: 'Done',
-      );
+      await controller.start();
       await pumpScreen(tester);
 
       await tester.tap(find.byKey(const Key('pomodoro_timer_text')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 2400));
 
       expect(find.text('Atur durasi'), findsNothing);
 
@@ -492,8 +476,8 @@ void main() {
         find.byKey(const Key('pomodoro_duration_chip_15')),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Ubah chip durasi'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 2400));
+      expect(find.text('Ubah pilihan durasi'), findsOneWidget);
 
       await tester.enterText(
         find.byKey(const Key('pomodoro_duration_field')),
@@ -518,7 +502,7 @@ void main() {
         find.byKey(const Key('pomodoro_duration_chip_15')),
       );
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 2400));
       await tester.enterText(
         find.byKey(const Key('pomodoro_duration_field')),
         '40',
@@ -536,14 +520,21 @@ void main() {
       await disposeScreen(tester);
     });
 
+    testWidgets('nilai chip yang diubah masih ada saat layar dibuka lagi', (
+      tester,
+    ) async {
+      await SettingsRepository(db).updateFocusPresets([15, 25, 50, 90]);
+      await pumpScreen(tester);
+      expect(find.byKey(const Key('pomodoro_duration_chip_90')), findsOneWidget);
+      expect(find.byKey(const Key('pomodoro_duration_chip_60')), findsNothing);
+      await disposeScreen(tester);
+    });
+
     testWidgets('caption status: idle / running / paused', (tester) async {
       await pumpScreen(tester);
       expect(find.text('Siap fokus'), findsOneWidget);
 
-      await controller.start(
-        completionTitle: 'Selesai',
-        completionBody: 'Done',
-      );
+      await controller.start();
       await tester.pump();
       expect(find.text('Fokus berjalan'), findsOneWidget);
 

@@ -7,6 +7,7 @@ import '../../providers/notification_provider.dart';
 import '../theme/app_colors.dart';
 import 'app_button.dart';
 import 'app_card.dart';
+import 'app_icon_button.dart';
 
 class ExactAlarmBanner extends ConsumerWidget {
   const ExactAlarmBanner({super.key});
@@ -45,7 +46,7 @@ class ExactAlarmBanner extends ConsumerWidget {
                 ref.read(exactAlarmProvider.notifier).check();
               },
             ),
-            IconButton(
+            AppIconButton(
               icon: const Icon(Icons.close_rounded),
               onPressed: () => ref.read(exactAlarmProvider.notifier).dismiss(),
             ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_switch.dart';
 import '../../core/widgets/list_row.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/battery_optimization_provider.dart';
@@ -74,10 +75,8 @@ class _BatteryOptimizationRowState extends ConsumerState<BatteryOptimizationRow>
       title: l10n.batterySettingsTitle,
       subtitle: exempt ? l10n.batterySettingsOn : l10n.batterySettingsOff,
       showDivider: widget.showDivider,
-      trailing: Switch(
+      trailing: AppSwitch(
         value: exempt,
-        activeTrackColor: colors.primary,
-        activeThumbColor: colors.onPrimary,
         onChanged: _toggle,
       ),
       onTap: () => _toggle(!exempt),

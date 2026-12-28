@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tazk/data/database/database.dart';
@@ -109,45 +110,83 @@ void main() {
     expect(logs.single.isCompleted, isTrue);
   });
 
-  test('watchLogsForDate returns all logs for that date only', () async {
-    final today = DateTime(2026, 7, 21);
-    final otherDay = DateTime(2026, 7, 20);
+  Future<Habit> habit(int id) =>
+      (db.select(db.habits)..where((row) => row.id.equals(id))).getSingle();
+  final now = DateTime.now();
+  DateTime inDays(int days) => DateTime(now.year, now.month, now.day + days);
 
-    final idA = await habits.createHabit(
-      name: 'Habit A',
+  test('removing one day leaves the days around it', () async {
+    final id = await habits.createHabit(
+      name: 'x',
       frequency: HabitFrequency.daily,
     );
-    final idB = await habits.createHabit(
-      name: 'Habit B',
-      frequency: HabitFrequency.daily,
-    );
-
-    await habits.completeHabitOnDate(idA, today);
-    await habits.completeHabitOnDate(idB, today);
-    await habits.completeHabitOnDate(idA, otherDay);
-
-    final logs = await habits.watchLogsForDate(today).first;
-
-    expect(logs, hasLength(2));
-    expect(logs.map((l) => l.habitId).toSet(), {idA, idB});
+    await habits.skipHabitOn(id, inDays(14));
+    final changed = await habit(id);
+    expect(habits.isDueOnDate(changed, inDays(13)), isTrue);
+    expect(habits.isDueOnDate(changed, inDays(14)), isFalse);
+    expect(habits.isDueOnDate(changed, inDays(15)), isTrue);
   });
 
-  test('toggleHabitToday flips today completion then back', () async {
-    final habitId = await habits.createHabit(
-      name: 'Toggle habit',
+  test('removing from a day on keeps what came before', () async {
+    final id = await habits.createHabit(
+      name: 'x',
       frequency: HabitFrequency.daily,
     );
+    final before = await habit(id);
+    await habits.endHabitFrom(id, inDays(14));
+    final changed = await habit(id);
+    expect(changed.isActive, isTrue);
+    expect(habits.isDueOnDate(changed, inDays(13)), isTrue);
+    expect(habits.isDueOnDate(changed, inDays(14)), isFalse);
+    await habits.restoreHabit(before);
+    expect(await habit(id), before);
+  });
 
-    await habits.toggleHabitToday(habitId);
-    var log = await (db.select(db.habitLogs)
-          ..where((l) => l.habitId.equals(habitId)))
-        .getSingle();
-    expect(log.isCompleted, isTrue, reason: 'pending -> complete');
+  test('removing from its first day on retires the habit', () async {
+    final id = await habits.createHabit(
+      name: 'x',
+      frequency: HabitFrequency.daily,
+      startDate: inDays(3),
+    );
+    await habits.endHabitFrom(id, inDays(3));
+    expect((await habit(id)).isActive, isFalse);
+  });
 
-    await habits.toggleHabitToday(habitId);
-    log = await (db.select(db.habitLogs)
-          ..where((l) => l.habitId.equals(habitId)))
-        .getSingle();
-    expect(log.isCompleted, isFalse, reason: 'complete -> pending');
+  test('a new schedule starts today and leaves the past alone', () async {
+    final id = await db.into(db.habits).insert(HabitsCompanion.insert(
+          name: 'x',
+          frequency: HabitFrequency.daily,
+          createdAt: Value(inDays(-10)),
+        ));
+    await habits.updateHabit(
+      (await habit(id)).copyWith(frequency: HabitFrequency.weekly),
+    );
+    final changed = await habit(id);
+    expect(habits.isDueOnDate(changed, inDays(-3)), isTrue);
+    expect(habits.isDueOnDate(changed, inDays(0)), isTrue);
+    expect(habits.isDueOnDate(changed, inDays(3)), isFalse);
+    expect(habits.isDueOnDate(changed, inDays(7)), isTrue);
+  });
+
+  test('renaming a habit does not touch its schedule', () async {
+    final id = await db.into(db.habits).insert(HabitsCompanion.insert(
+          name: 'x',
+          frequency: HabitFrequency.weekly,
+          createdAt: Value(inDays(-10)),
+        ));
+    await habits.updateHabit((await habit(id)).copyWith(name: 'y'));
+    final changed = await habit(id);
+    expect(changed.pastSchedules, isNull);
+    expect(changed.startDate, isNull);
+  });
+
+  test('a habit cannot be ticked for a day that has not come', () async {
+    final id = await habits.createHabit(
+      name: 'x',
+      frequency: HabitFrequency.daily,
+    );
+    final next = DateTime.now().add(const Duration(days: 3));
+    await habits.completeHabitOnDate(id, next);
+    expect(await db.select(db.habitLogs).get(), isEmpty);
   });
 }

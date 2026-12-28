@@ -54,6 +54,18 @@ class Habits extends Table {
   IntColumn get customInterval => integer().nullable()(); // Interval in days (e.g., every 2 days)
   IntColumn get customDayOfMonth => integer().nullable()(); // Day of month (1-31)
   IntColumn get customFrequencyType => integer().nullable()(); // 0=weeklyDays, 1=intervalDays, 2=monthlyDay
+
+  /// First day of the current schedule. Null means the day it was made.
+  DateTimeColumn get startDate => dateTime().nullable()();
+
+  /// First day the habit no longer happens.
+  DateTimeColumn get endDate => dateTime().nullable()();
+
+  /// Single days taken out, written by `addSkippedDate`.
+  TextColumn get skippedDates => text().nullable()();
+
+  /// Schedules before the current one, written by `HabitScheduleChange`.
+  TextColumn get pastSchedules => text().nullable()();
 }
 
 class HabitLogs extends Table {
@@ -134,6 +146,12 @@ class AppSettings extends Table {
 
   /// When to next suggest a backup. Null means 30 days after joining.
   DateTimeColumn get backupRemindAt => dateTime().nullable()();
+
+  /// The focus session in progress, so it survives the app being closed.
+  TextColumn get focusSession => text().nullable()();
+
+  /// Focus lengths the user changed, in minutes, separated by commas.
+  TextColumn get focusPresets => text().nullable()();
 }
 
 @TableIndex(name: 'idx_focus_sessions_started_at', columns: {#startedAt})

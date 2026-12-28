@@ -142,7 +142,7 @@ class _AnimatedXpProgressState extends State<AnimatedXpProgress>
           borderRadius: radius,
           child: TweenAnimationBuilder<double>(
             tween: Tween<double>(end: target),
-            duration: context.motion(AppMotion.base),
+            duration: context.motion(AppMotion.fill),
             curve: AppMotion.easeStandard,
             builder: (context, animatedValue, _) {
               return LinearProgressIndicator(

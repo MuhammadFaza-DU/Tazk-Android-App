@@ -32,47 +32,51 @@ class ErrorState extends StatelessWidget {
     final colors = context.colors;
     final theme = Theme.of(context);
 
-    return AppCard(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            child: Container(
-              width: badgeDiameter,
-              height: badgeDiameter,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: colors.clayContainer,
-              ),
-              child: Icon(
-                Icons.priority_high_rounded,
-                size: 32,
-                color: colors.danger,
+    return SingleChildScrollView(
+      child: AppCard(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              child: Container(
+                width: badgeDiameter,
+                height: badgeDiameter,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.clayContainer,
+                ),
+                child: Icon(
+                  Icons.priority_high_rounded,
+                  size: 32,
+                  color: colors.danger,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.headlineSmall?.copyWith(color: colors.ink),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(color: colors.inkMuted),
-          ),
-          const SizedBox(height: 16),
-          Align(
-            child: AppButton.secondary(
-              label: retryLabel,
-              icon: Icons.refresh_rounded,
-              onPressed: onRetry,
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall?.copyWith(color: colors.ink),
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.inkMuted,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Align(
+              child: AppButton.secondary(
+                label: retryLabel,
+                icon: Icons.refresh_rounded,
+                onPressed: onRetry,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

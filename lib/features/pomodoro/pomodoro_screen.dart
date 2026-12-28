@@ -1,22 +1,32 @@
+import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion/glide_color.dart';
+import '../../core/motion/glide_items.dart';
+import '../../core/motion/swap_text.dart';
+import '../../core/motion/touch_surface.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/habit_due.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_sheet.dart';
+import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/list_row.dart';
 import '../../data/database/database.dart';
+import '../../data/repositories/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../../providers/current_date_provider.dart';
 import '../../providers/habit_providers.dart';
 import '../../providers/repository_providers.dart';
+import '../../providers/settings_providers.dart';
 import 'pomodoro_controller.dart';
 
 /// Dimensi board `design-export/05 Pomodoro (dari CTA Home).png`.
@@ -71,89 +81,102 @@ class _Board {
 
   /// Radius kartu/chip/tombol = `rounded.md`.
   static const double radiusMd = 14;
-
-  /// Durasi preset awal di board: 15 / 25 / 45 / 60 menit.
-  ///
-  /// Nilai ini hanyalah titik awal; salinan yang bisa diubah disimpan sebagai
-  /// state layar (`_PomodoroScreenState._presets`).
-  static const List<int> defaultPresets = [15, 25, 45, 60];
 }
 
 class PomodoroScreen extends ConsumerStatefulWidget {
-  const PomodoroScreen({super.key});
+  const PomodoroScreen({super.key, this.habit});
+
+  /// Chosen from the start, when it still has minutes to go today.
+  final Habit? habit;
 
   @override
   ConsumerState<PomodoroScreen> createState() => _PomodoroScreenState();
 }
 
 class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
-  late final PomodoroController _controller;
-  int _handledCompletionSerial = 0;
-  List<int> _presets = [..._Board.defaultPresets];
+  late final PomodoroController _controller = ref.read(
+    pomodoroControllerProvider,
+  );
 
   @override
   void initState() {
     super.initState();
-    _controller = ref.read(pomodoroControllerProvider);
-    _handledCompletionSerial = _controller.completionSerial;
-    _controller.addListener(_handlePomodoroCompletion);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _clearSelectedHabitIfUnavailable();
-    });
+    _controller.isScreenOpen = true;
+    ref.listenManual(
+      pomodoroControllerProvider.select((c) => c.completionSerial),
+      (_, _) => _onFinished(),
+    );
+    unawaited(_chooseHabit());
   }
 
-  void _clearSelectedHabitIfUnavailable() {
-    final activeHabits = ref.read(activeHabitsProvider).valueOrNull;
-    if (activeHabits == null) return; // data not loaded yet
-    final habitRepository = ref.read(habitRepositoryProvider);
-    final completionByHabitId = <int, bool>{};
-    for (final habit in activeHabits) {
-      if (!habit.hasProgress || (habit.targetMinutes ?? 0) <= 0) continue;
-      completionByHabitId[habit.id] =
-          ref.read(habitTodayLogProvider(habit.id)).valueOrNull?.isCompleted ??
-          false;
+  Future<void> _chooseHabit() async {
+    try {
+      await ref.read(activeHabitsProvider.future);
+      await ref.read(habitRecordsProvider.future);
+    } catch (_) {
+      return; // The picker itself says that the habits cannot be read.
     }
-    final pomodoroHabits = availablePomodoroHabits(
-      habits: activeHabits,
-      isDueToday: habitRepository.isDueToday,
-      isCompletedToday: (habitId) => completionByHabitId[habitId] ?? false,
-    );
-    ref
-        .read(pomodoroControllerProvider)
-        .clearSelectedHabitIfUnavailable(pomodoroHabits);
+    if (!mounted) return;
+    final available = _availableHabits(ref.read);
+    _controller.clearSelectedHabitIfUnavailable(available);
+    for (final habit in available) {
+      if (habit.id == widget.habit?.id) {
+        _controller.setHabitMode(true);
+        _controller.selectHabit(habit, progress: _minutesToday(habit));
+      }
+    }
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_handlePomodoroCompletion);
+    _controller.isScreenOpen = false;
     super.dispose();
   }
 
-  void _handlePomodoroCompletion() {
-    final controller = ref.read(pomodoroControllerProvider);
-    if (controller.completionSerial == _handledCompletionSerial) return;
-    _handledCompletionSerial = controller.completionSerial;
-    if (!mounted) return;
-    _showCompletionDialog(controller.lastCompletedHabitName);
+  HabitDay? _today(Habit habit) => ref
+      .read(habitRecordsProvider)
+      .valueOrNull?[habit.id]?[ref.read(currentDateProvider)];
+
+  int _minutesToday(Habit habit) => _today(habit)?.minutes ?? 0;
+
+  List<Habit> _availableHabits(T Function<T>(ProviderListenable<T>) read) {
+    final today = read(currentDateProvider);
+    return availablePomodoroHabits(
+      habits: read(activeHabitsProvider).valueOrNull ?? const <Habit>[],
+      isDueToday: (habit) => isHabitDueOnDate(habit, today),
+      isCompletedToday: (id) =>
+          read(habitRecordsProvider).valueOrNull?[id]?[today]?.done ?? false,
+    );
   }
 
-  Future<void> _showCompletionDialog(String? habitName) async {
-    SystemSound.play(SystemSoundType.alert);
+  Future<void> _onFinished() async {
+    if (!mounted) return;
     final l10n = AppLocalizations.of(context)!;
+    unawaited(SystemSound.play(SystemSoundType.alert));
+    final finished = _controller.lastFinished;
+    if (finished == null) return showAppSnackbar(context, l10n.saveFailed);
     await showAppDialog<void>(
       context,
       title: l10n.sessionCompleteTitle,
-      content: Text(
-        habitName != null
-            ? l10n.sessionCompleteHabitMessage(habitName)
-            : l10n.sessionCompleteFreeMessage,
-      ),
+      content: Text(focusMessage(l10n, finished)),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.okButton),
+        AppButton.primary(
+          label: l10n.okButton,
+          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
         ),
       ],
+    );
+  }
+
+  void _stop() {
+    final takeBack = _controller.stop();
+    if (takeBack == null) return;
+    final l10n = AppLocalizations.of(context)!;
+    showAppSnackbar(
+      context,
+      l10n.focusStopped,
+      actionLabel: l10n.moneyUndo,
+      onAction: takeBack,
     );
   }
 
@@ -168,11 +191,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   }
 
   /// Pemilih habit lewat sheet (pola yang sama dengan pemilih avatar di Profil).
-  Future<void> _pickHabit(
-    List<Habit> habits,
-    Habit? current,
-    Map<int, int> progressByHabitId,
-  ) async {
+  Future<void> _pickHabit(List<Habit> habits, Habit? current) async {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = context.colors;
@@ -199,11 +218,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                   ListRow(
                     key: Key('pomodoro_habit_option_${habit.id}'),
                     title: habit.name,
-                    subtitle: _habitSubtitle(
-                      l10n,
-                      habit,
-                      progressByHabitId[habit.id] ?? 0,
-                    ),
+                    subtitle: _habitSubtitle(l10n, habit, _minutesToday(habit)),
                     trailing: habit.id == current?.id
                         ? Icon(Icons.check_rounded, color: colors.primary)
                         : null,
@@ -218,14 +233,7 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     );
 
     if (picked == null || !mounted) return;
-    ref.read(pomodoroControllerProvider).selectHabit(picked);
-  }
-
-  String _completionBody(AppLocalizations l10n, PomodoroController controller) {
-    final habit = controller.isHabitMode ? controller.selectedHabit : null;
-    return habit != null
-        ? l10n.sessionCompleteHabitMessage(habit.name)
-        : l10n.sessionCompleteFreeMessage;
+    _controller.selectHabit(picked, progress: _minutesToday(picked));
   }
 
   /// Buka sheet "ketuk angka → ubah durasi" untuk mode bebas.
@@ -234,24 +242,33 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     final minutes = await _showDurationEditor(
       title: l10n.customDurationTitle,
       helperText: l10n.customDurationHint,
-      initialValue: ref.read(pomodoroControllerProvider).durationMinutes,
+      initialValue: _controller.durationMinutes,
     );
     if (minutes == null || !mounted) return;
-    ref.read(pomodoroControllerProvider).setDurationMinutes(minutes);
+    _controller.setDurationMinutes(minutes);
   }
 
   /// Buka sheet "tekan lama chip → ubah nilai chip" dan terapkan hasilnya.
-  Future<void> _editPreset(int index) async {
+  Future<void> _editPreset(List<int> presets, int index) async {
     final l10n = AppLocalizations.of(context)!;
+    final repo = ref.read(settingsRepositoryProvider);
     final minutes = await _showDurationEditor(
       title: l10n.presetEditTitle,
-      helperText: l10n.presetEditHint,
-      initialValue: _presets[index],
+      helperText: l10n.customDurationHint,
+      initialValue: presets[index],
     );
-    if (minutes == null || !mounted) return;
-    setState(() {
-      _presets = List<int>.of(_presets)..[index] = minutes;
-    });
+    if (minutes == null || minutes == presets[index]) return;
+    try {
+      await repo.updateFocusPresets([...presets]..[index] = minutes);
+    } catch (error) {
+      debugPrint('PomodoroScreen: saving a preset failed: $error');
+      if (mounted) showAppSnackbar(context, l10n.saveFailed);
+      return;
+    }
+    // The one that was chosen stays chosen.
+    if (_controller.durationMinutes == presets[index]) {
+      _controller.setDurationMinutes(minutes);
+    }
   }
 
   /// Sheet editor angka (1..180) yang mengembalikan nilai terkonfirmasi, atau
@@ -274,28 +291,19 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   @override
   Widget build(BuildContext context) {
     final controller = ref.watch(pomodoroControllerProvider);
-    final activeHabits =
-        ref.watch(activeHabitsProvider).valueOrNull ?? const <Habit>[];
-    final habitRepository = ref.watch(habitRepositoryProvider);
     final l10n = AppLocalizations.of(context)!;
-
-    final completionByHabitId = <int, bool>{};
-    final progressByHabitId = <int, int>{};
-    for (final habit in activeHabits) {
-      if (!habit.hasProgress || (habit.targetMinutes ?? 0) <= 0) continue;
-      final log = ref.watch(habitTodayLogProvider(habit.id)).valueOrNull;
-      completionByHabitId[habit.id] = log?.isCompleted ?? false;
-      progressByHabitId[habit.id] = log?.progressMinutes ?? 0;
-    }
-
-    final pomodoroHabits = availablePomodoroHabits(
-      habits: activeHabits,
-      isDueToday: habitRepository.isDueToday,
-      isCompletedToday: (habitId) => completionByHabitId[habitId] ?? false,
-    );
-
+    final habits = _availableHabits(ref.watch);
+    final presets = focusPresetsOf(ref.watch(appSettingsProvider).valueOrNull);
     final isEditable = controller.isEditable;
-    final selectedHabit = controller.selectedHabit;
+    final selected = controller.selectedHabit;
+
+    GlideItem block(String key, Widget child) => GlideItem(
+      ValueKey(key),
+      Padding(
+        padding: const EdgeInsets.only(top: _Board.sectionGap),
+        child: child,
+      ),
+    );
 
     return AppScaffold(
       title: l10n.pomodoroScreenTitle,
@@ -311,52 +319,63 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
           children: [
             _ModeSelector(
               isHabitMode: controller.isHabitMode,
-              onChanged: isEditable
-                  ? (value) {
-                      ref
-                          .read(pomodoroControllerProvider)
-                          .setHabitMode(value);
-                    }
-                  : null,
+              onChanged: isEditable ? controller.setHabitMode : null,
             ),
-            if (controller.isHabitMode) ...[
-              const SizedBox(height: _Board.sectionGap),
-              _HabitCard(
-                habit: selectedHabit,
-                placeholder: l10n.selectHabitLabel,
-                subtitle: selectedHabit == null
-                    ? null
-                    : _habitSubtitle(
-                        l10n,
-                        selectedHabit,
-                        progressByHabitId[selectedHabit.id] ?? 0,
-                      ),
-                enabled: isEditable,
-                hasOptions: pomodoroHabits.isNotEmpty,
-                onTap: () => _pickHabit(
-                  pomodoroHabits,
-                  selectedHabit,
-                  progressByHabitId,
+            GlideItems(
+              builder: (context, children) => Column(children: children),
+              items: [
+                if (controller.isHabitMode)
+                  block(
+                    'habit',
+                    _HabitCard(
+                      habit: selected,
+                      placeholder: l10n.selectHabitLabel,
+                      subtitle: selected != null
+                          ? _habitSubtitle(
+                              l10n,
+                              selected,
+                              _minutesToday(selected),
+                            )
+                          : habits.isEmpty
+                          ? l10n.focusNoHabits
+                          : null,
+                      enabled: isEditable,
+                      hasOptions: habits.isNotEmpty,
+                      onTap: () => _pickHabit(habits, selected),
+                    ),
+                  ),
+                block(
+                  'timer',
+                  _FocusTimer(
+                    controller: controller,
+                    format: _formatDuration,
+                    onTap: isEditable ? _openDurationEditor : null,
+                  ),
                 ),
-              ),
-            ],
-            const SizedBox(height: _Board.sectionGap),
-            _FocusTimer(
-              controller: controller,
-              format: _formatDuration,
-              onTap: isEditable ? _openDurationEditor : null,
-            ),
-            const SizedBox(height: _Board.sectionGap),
-            _DurationPresets(
-              presets: _presets,
-              selectedMinutes: controller.durationMinutes,
-              enabled: isEditable,
-              onSelected: (minutes) {
-                ref
-                    .read(pomodoroControllerProvider)
-                    .setDurationMinutes(minutes);
-              },
-              onEdit: _editPreset,
+                block(
+                  'presets',
+                  _DurationPresets(
+                    presets: presets,
+                    selectedMinutes: controller.durationMinutes,
+                    enabled: isEditable,
+                    onSelected: controller.setDurationMinutes,
+                    onEdit: (index) => _editPreset(presets, index),
+                  ),
+                ),
+                if (isEditable)
+                  GlideItem(
+                    const ValueKey('hint'),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        l10n.presetEditHint,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: context.colors.inkMuted),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: _Board.sectionGap),
             _buildActions(controller, l10n),
@@ -367,47 +386,76 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
   }
 
   Widget _buildActions(PomodoroController controller, AppLocalizations l10n) {
-    if (controller.status == PomodoroSessionStatus.idle) {
-      return AppButton.primary(
-        key: const Key('pomodoro_start_button'),
-        label: l10n.startButton,
-        icon: Icons.play_arrow_rounded,
-        onPressed: controller.canStart
-            ? () => ref.read(pomodoroControllerProvider).start(
-                  completionTitle: l10n.sessionCompleteTitle,
-                  completionBody: _completionBody(l10n, controller),
-                )
-            : null,
-        expanded: true,
-      );
-    }
-
-    final isRunning = controller.status == PomodoroSessionStatus.running;
+    final (label, icon, action) = switch (controller.status) {
+      PomodoroSessionStatus.idle => (
+        l10n.startButton,
+        Icons.play_arrow_rounded,
+        controller.canStart ? controller.start : null,
+      ),
+      PomodoroSessionStatus.running => (
+        l10n.pauseButton,
+        Icons.pause_rounded,
+        controller.pause,
+      ),
+      PomodoroSessionStatus.paused => (
+        l10n.resumeButton,
+        Icons.play_arrow_rounded,
+        controller.resume,
+      ),
+    };
     return Row(
       children: [
         Expanded(
           child: AppButton.primary(
             key: const Key('pomodoro_primary_action'),
-            label: isRunning ? l10n.pauseButton : l10n.resumeButton,
-            icon: isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            onPressed: isRunning
-                ? () => ref.read(pomodoroControllerProvider).pause()
-                : () => ref
-                      .read(pomodoroControllerProvider)
-                      .resume(
-                        completionTitle: l10n.sessionCompleteTitle,
-                        completionBody: _completionBody(l10n, controller),
-                      ),
+            label: label,
+            icon: icon,
+            onPressed: action,
             expanded: true,
           ),
         ),
-        const SizedBox(width: _Board.actionGap),
-        _StopButton(
-          onPressed: () => ref.read(pomodoroControllerProvider).cancel(),
+        // Makes room for itself while there is something to stop.
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: controller.isEditable ? 0 : 1),
+          duration: context.motion(AppMotion.base),
+          curve: AppMotion.easeStandard,
+          builder: (context, v, child) => v == 0
+              ? const SizedBox.shrink()
+              : IgnorePointer(
+                  ignoring: controller.isEditable,
+                  child: ClipRect(
+                    clipBehavior: v == 1 ? Clip.none : Clip.hardEdge,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      widthFactor: v,
+                      child: Opacity(opacity: v, child: child),
+                    ),
+                  ),
+                ),
+          child: Padding(
+            padding: const EdgeInsets.only(left: _Board.actionGap),
+            child: _StopButton(onPressed: _stop),
+          ),
         ),
       ],
     );
   }
+}
+
+/// Fades back what cannot be changed during a session.
+class _Dimmed extends StatelessWidget {
+  const _Dimmed({required this.dimmed, required this.child});
+
+  final bool dimmed;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: dimmed ? .45 : 1,
+    duration: context.motion(AppMotion.quick),
+    curve: AppMotion.easeStandard,
+    child: child,
+  );
 }
 
 /// Pemilih mode seperti board: track `surface-alt` radius pill, segmen aktif
@@ -427,17 +475,19 @@ class _ModeSelector extends StatelessWidget {
     final theme = Theme.of(context);
     final enabled = onChanged != null;
 
-    Widget label(String text, {required bool selected}) {
-      return Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.labelLarge?.copyWith(
-          color: selected ? colors.ink : colors.inkMuted,
-          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+    Widget label(String text, {required bool selected}) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: GlideColor(
+        selected ? colors.ink : colors.inkMuted,
+        builder: (context, color) => Text(
+          text,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: color,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          ),
         ),
-      );
-    }
+      ),
+    );
 
     Widget segment({
       required Key key,
@@ -450,11 +500,18 @@ class _ModeSelector extends StatelessWidget {
           button: true,
           selected: selected,
           enabled: enabled,
-          child: InkWell(
-            key: key,
-            onTap: onTap,
-            customBorder: const StadiumBorder(),
-            child: Center(child: label(text, selected: selected)),
+          child: TouchSurface(
+            press: onTap != null,
+            radius: 999,
+            child: InkWell(
+              key: key,
+              onTap: onTap,
+              customBorder: const StadiumBorder(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Center(child: label(text, selected: selected)),
+              ),
+            ),
           ),
         ),
       );
@@ -462,8 +519,8 @@ class _ModeSelector extends StatelessWidget {
 
     final l10n = AppLocalizations.of(context)!;
 
-    return Opacity(
-      opacity: enabled ? 1 : 0.45,
+    return _Dimmed(
+      dimmed: !enabled,
       child: SizedBox(
         height: _Board.modeTapTarget,
         child: Stack(
@@ -480,9 +537,11 @@ class _ModeSelector extends StatelessWidget {
               ),
             ),
             Positioned.fill(
-              top: (_Board.modeTapTarget - _Board.modeHeight) / 2 +
+              top:
+                  (_Board.modeTapTarget - _Board.modeHeight) / 2 +
                   _Board.modePadding,
-              bottom: (_Board.modeTapTarget - _Board.modeHeight) / 2 +
+              bottom:
+                  (_Board.modeTapTarget - _Board.modeHeight) / 2 +
                   _Board.modePadding,
               left: _Board.modePadding,
               right: _Board.modePadding,
@@ -490,7 +549,7 @@ class _ModeSelector extends StatelessWidget {
                 alignment: isHabitMode
                     ? Alignment.centerLeft
                     : Alignment.centerRight,
-                duration: context.motion(AppMotion.fast),
+                duration: context.motion(AppMotion.base),
                 curve: AppMotion.easeStandard,
                 child: FractionallySizedBox(
                   widthFactor: 0.5,
@@ -557,10 +616,10 @@ class _HabitCard extends StatelessWidget {
     final canTap = enabled && hasOptions;
     final habit = this.habit;
 
-    return Opacity(
-      opacity: enabled ? 1 : 0.45,
-      child: SizedBox(
-        height: _Board.habitCardHeight,
+    return _Dimmed(
+      dimmed: !enabled,
+      child: TouchSurface(
+        press: canTap,
         child: Material(
           key: const Key('pomodoro_habit_card'),
           color: colors.surface,
@@ -571,8 +630,11 @@ class _HabitCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: canTap ? onTap : null,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
+            child: Container(
+              constraints: const BoxConstraints(
+                minHeight: _Board.habitCardHeight,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
               child: Row(
                 children: [
                   Container(
@@ -581,8 +643,9 @@ class _HabitCard extends StatelessWidget {
                     height: _Board.habitIconSize,
                     decoration: BoxDecoration(
                       color: colors.primaryContainer,
-                      borderRadius:
-                          BorderRadius.circular(_Board.habitIconRadius),
+                      borderRadius: BorderRadius.circular(
+                        _Board.habitIconRadius,
+                      ),
                     ),
                     // Habit menyimpan frekuensi, bukan ikon, jadi tile memakai
                     // glyph habit yang sama dengan Habit Detail (bukan buku
@@ -597,34 +660,33 @@ class _HabitCard extends StatelessWidget {
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
+                        SwapText(
                           habit?.name ?? placeholder,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
                             color: habit == null ? colors.inkMuted : colors.ink,
                           ),
                         ),
                         if (subtitle != null) ...[
                           const SizedBox(height: 2),
-                          Text(
+                          SwapText(
                             subtitle!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: colors.inkMuted),
+                            maxLines: 2,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colors.inkMuted,
+                            ),
                           ),
                         ],
                       ],
                     ),
                   ),
-                  Icon(
-                    Icons.expand_more_rounded,
-                    size: 20,
-                    color: colors.inkMuted,
-                  ),
+                  if (hasOptions)
+                    Icon(
+                      Icons.expand_more_rounded,
+                      size: 20,
+                      color: colors.inkMuted,
+                    ),
                 ],
               ),
             ),
@@ -677,10 +739,7 @@ class _FocusTimer extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final diameter = math.min(
-          _Board.timerDiameter,
-          constraints.maxWidth,
-        );
+        final diameter = math.min(_Board.timerDiameter, constraints.maxWidth);
         final ringSize = diameter - _Board.ringInset * 2;
 
         return Center(
@@ -700,7 +759,9 @@ class _FocusTimer extends StatelessWidget {
                 child: ValueListenableBuilder<Duration>(
                   valueListenable: controller.remainingNotifier,
                   builder: (context, remaining, _) {
-                    final shown = isIdle ? controller.sessionDuration : remaining;
+                    final shown = isIdle
+                        ? controller.sessionDuration
+                        : remaining;
                     final total = controller.sessionDuration.inMilliseconds;
                     final progress = total <= 0
                         ? 0.0
@@ -709,6 +770,9 @@ class _FocusTimer extends StatelessWidget {
                     Widget digits = _TabularTimeText(
                       key: const Key('pomodoro_timer_text'),
                       text: format(shown),
+                      // The second it stops running is a change to show.
+                      animate:
+                          controller.status != PomodoroSessionStatus.running,
                       style: timerStyle!,
                     );
 
@@ -723,10 +787,12 @@ class _FocusTimer extends StatelessWidget {
                     if (onTap != null) {
                       digits = Tooltip(
                         message: l10n.pomodoroDurationHint,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onTap,
-                          child: digits,
+                        child: TouchSurface(
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onTap,
+                            child: digits,
+                          ),
                         ),
                       );
                     }
@@ -735,13 +801,12 @@ class _FocusTimer extends StatelessWidget {
                       alignment: Alignment.center,
                       children: [
                         Positioned.fill(
-                          child: CustomPaint(
-                            key: const Key('pomodoro_timer_ring'),
-                            painter: PomodoroRingPainter(
-                              progress: progress,
-                              color: colors.honey,
-                              strokeWidth: _Board.ringStroke,
-                            ),
+                          child: _Ring(
+                            progress: progress,
+                            running:
+                                controller.status ==
+                                PomodoroSessionStatus.running,
+                            minutes: controller.durationMinutes,
                           ),
                         ),
                         Padding(
@@ -751,23 +816,26 @@ class _FocusTimer extends StatelessWidget {
                             children: [
                               FittedBox(fit: BoxFit.scaleDown, child: digits),
                               const SizedBox(height: 4),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    statusCaption,
-                                    style: theme.textTheme.bodySmall
-                                        ?.copyWith(color: colors.inkMuted),
-                                  ),
-                                  if (isIdle) ...[
-                                    const SizedBox(width: 3),
-                                    Icon(
-                                      Icons.edit_outlined,
-                                      size: 14,
-                                      color: colors.inkMuted,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SwapText(
+                                      statusCaption,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(color: colors.inkMuted),
                                     ),
+                                    if (isIdle) ...[
+                                      const SizedBox(width: 3),
+                                      Icon(
+                                        Icons.edit_outlined,
+                                        size: 14,
+                                        color: colors.inkMuted,
+                                      ),
+                                    ],
                                   ],
-                                ],
+                                ),
                               ),
                             ],
                           ),
@@ -792,10 +860,16 @@ class _FocusTimer extends StatelessWidget {
 /// slot selebar digit terlebar supaya angka tidak melompat; bentuk glyph, warna,
 /// dan ukuran tetap sama dengan board.
 class _TabularTimeText extends StatelessWidget {
-  const _TabularTimeText({super.key, required this.text, required this.style});
+  const _TabularTimeText({
+    super.key,
+    required this.text,
+    required this.style,
+    required this.animate,
+  });
 
   final String text;
   final TextStyle style;
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
@@ -810,14 +884,17 @@ class _TabularTimeText extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final char in text.split(''))
+            for (final (i, char) in text.split('').indexed)
               SizedBox(
+                // Counted from the back, so minutes keep their place when a
+                // third digit joins them.
+                key: ValueKey(text.length - i),
                 width: _isDigit(char) ? digitWidth : colonWidth,
-                child: Text(
+                child: SwapText(
                   char,
+                  animate: animate,
                   style: style,
                   textAlign: TextAlign.center,
-                  maxLines: 1,
                   softWrap: false,
                 ),
               ),
@@ -850,6 +927,43 @@ class _TabularTimeText extends StatelessWidget {
     final code = char.codeUnitAt(0);
     return code >= 0x30 && code <= 0x39;
   }
+}
+
+class _Ring extends StatelessWidget {
+  const _Ring({
+    required this.progress,
+    required this.running,
+    required this.minutes,
+  });
+
+  final double progress;
+  final bool running;
+  final int minutes;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: progress),
+    // A long session moves less than a dot a second. Only a short one needs
+    // the steps in between, and drawing them all would cost battery.
+    duration: context.motion(
+      !running
+          ? AppMotion.fill
+          : minutes <= 10
+          ? const Duration(seconds: 1)
+          : Duration.zero,
+    ),
+    curve: running ? Curves.linear : AppMotion.easeStandard,
+    builder: (context, value, _) => RepaintBoundary(
+      child: CustomPaint(
+        key: const Key('pomodoro_timer_ring'),
+        painter: PomodoroRingPainter(
+          progress: value,
+          color: context.colors.honey,
+          strokeWidth: _Board.ringStroke,
+        ),
+      ),
+    ),
+  );
 }
 
 /// Cincin progress board: busur `honey` tebal 8 dp mulai dari puncak, tanpa
@@ -913,22 +1027,28 @@ class _DurationPresets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: enabled ? 1 : 0.45,
-      child: Wrap(
-        key: const Key('pomodoro_duration_presets'),
-        alignment: WrapAlignment.center,
-        spacing: _Board.chipGap,
-        runSpacing: _Board.chipGap,
-        children: [
-          for (var i = 0; i < presets.length; i++)
-            _DurationChip(
-              minutes: presets[i],
-              selected: presets[i] == selectedMinutes,
-              onTap: enabled ? () => onSelected(presets[i]) : null,
-              onLongPress: enabled ? () => onEdit(i) : null,
-            ),
-        ],
+    return _Dimmed(
+      dimmed: !enabled,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final count = presets.length;
+          final room = (box.maxWidth - _Board.chipGap * (count - 1)) / count;
+          return Row(
+            key: const Key('pomodoro_duration_presets'),
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: _Board.chipGap,
+            children: [
+              for (var i = 0; i < count; i++)
+                _DurationChip(
+                  minutes: presets[i],
+                  width: math.min(_Board.chipWidth, room),
+                  selected: presets[i] == selectedMinutes,
+                  onTap: enabled ? () => onSelected(presets[i]) : null,
+                  onLongPress: enabled ? () => onEdit(i) : null,
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -937,12 +1057,14 @@ class _DurationPresets extends StatelessWidget {
 class _DurationChip extends StatelessWidget {
   const _DurationChip({
     required this.minutes,
+    required this.width,
     required this.selected,
     required this.onTap,
-    this.onLongPress,
+    required this.onLongPress,
   });
 
   final int minutes;
+  final double width;
   final bool selected;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
@@ -950,41 +1072,60 @@ class _DurationChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final foreground = selected ? colors.onPrimary : colors.ink;
+    final style = Theme.of(context).textTheme.headlineSmall
+        ?.copyWith(fontSize: _Board.chipNumberFontSize);
 
-    return SizedBox(
-      width: _Board.chipWidth,
-      height: _Board.chipHeight,
-      child: Semantics(
-        button: true,
-        selected: selected,
-        enabled: onTap != null,
-        label: '$minutes',
-        child: Material(
-          color: selected ? colors.primary : colors.surface,
-          shape: RoundedRectangleBorder(
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: onTap != null,
+      label: AppLocalizations.of(context)!.habitMinutes(minutes),
+      excludeSemantics: true,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: TouchSurface(
+        press: onTap != null,
+        child: AnimatedContainer(
+          duration: context.motion(AppMotion.quick),
+          curve: AppMotion.easeStandard,
+          width: width,
+          height: _Board.chipHeight,
+          decoration: BoxDecoration(
+            color: selected ? colors.primary : colors.surface,
             borderRadius: BorderRadius.circular(_Board.radiusMd),
-            side: selected ? BorderSide.none : BorderSide(color: colors.border),
+            border: Border.all(
+              color: selected ? colors.primary : colors.border,
+            ),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Tooltip(
-            message: l10n.presetEditHint,
-            child: InkWell(
-              key: Key('pomodoro_duration_chip_$minutes'),
-              onTap: onTap,
-              onLongPress: onLongPress,
-              child: Center(
-                child: Text(
-                  '$minutes',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontSize: _Board.chipNumberFontSize,
-                    color: foreground,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: GlideColor(
+                    selected ? colors.onPrimary : colors.ink,
+                    builder: (context, color) => SwapText(
+                      '$minutes',
+                      softWrap: false,
+                      style: style?.copyWith(color: color),
+                    ),
                   ),
                 ),
               ),
-            ),
+              Positioned.fill(
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: InkWell(
+                    key: Key('pomodoro_duration_chip_$minutes'),
+                    borderRadius: BorderRadius.circular(_Board.radiusMd),
+                    onTap: onTap,
+                    onLongPress: onLongPress,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1006,19 +1147,21 @@ class _StopButton extends StatelessWidget {
     return SizedBox(
       width: _Board.stopButtonWidth,
       height: _Board.stopButtonHeight,
-      child: Material(
-        color: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(_Board.radiusMd),
-          side: BorderSide(color: colors.border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: const Key('pomodoro_stop_button'),
-          onTap: onPressed,
-          child: Tooltip(
-            message: l10n.cancelSessionButton,
-            child: Icon(Icons.stop_rounded, size: 20, color: colors.inkMuted),
+      child: TouchSurface(
+        child: Material(
+          color: colors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_Board.radiusMd),
+            side: BorderSide(color: colors.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: const Key('pomodoro_stop_button'),
+            onTap: onPressed,
+            child: Tooltip(
+              message: l10n.focusStop,
+              child: Icon(Icons.stop_rounded, size: 20, color: colors.inkMuted),
+            ),
           ),
         ),
       ),
@@ -1047,8 +1190,9 @@ class _DurationEditorSheet extends StatefulWidget {
 }
 
 class _DurationEditorSheetState extends State<_DurationEditorSheet> {
-  late final TextEditingController _field =
-      TextEditingController(text: '${widget.initialValue}');
+  late final TextEditingController _field = TextEditingController(
+    text: '${widget.initialValue}',
+  );
 
   bool get _valid {
     final value = int.tryParse(_field.text);

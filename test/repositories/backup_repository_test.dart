@@ -108,6 +108,10 @@ Future<void> _seedRich(AppDatabase db) async {
         customInterval: const Value(2),
         customDayOfMonth: const Value(15),
         customFrequencyType: const Value(0),
+        startDate: Value(DateTime(2026, 10, 22)),
+        endDate: Value(DateTime(2026, 12, 1)),
+        skippedDates: const Value('20261104'),
+        pastSchedules: const Value('[]'),
       ));
   await db.into(db.habitLogs).insert(HabitLogsCompanion.insert(
         habitId: habitId,

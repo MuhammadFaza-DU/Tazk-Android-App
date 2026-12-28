@@ -46,6 +46,7 @@ class UpdateController extends AsyncNotifier<UpdateCheckResult?> {
   UpdateCheckResult? build() => null;
 
   Future<void> checkNow() async {
+    if (state.isLoading) return;
     state = const AsyncLoading();
     UpdateCheckResult result;
     try {
@@ -63,6 +64,9 @@ class UpdateController extends AsyncNotifier<UpdateCheckResult?> {
     }
     state = AsyncData(result);
   }
+
+  /// "Nanti": kembali seperti sebelum diperiksa.
+  void dismiss() => state = const AsyncData(null);
 
   Future<String> _platformVersion() async {
     final info = await PackageInfo.fromPlatform();

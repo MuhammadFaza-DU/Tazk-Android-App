@@ -443,7 +443,7 @@ void main() {
       expect(taskCategoryKey.read<String>('on_delete'), 'SET NULL');
 
       final versionRow = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 10);
+      expect(versionRow.read<int>('user_version'), 11);
 
       // The enum order is the stored contract: pin the raw ints, not the symbols.
       const expectedColorInts = <String, int>{
@@ -639,7 +639,7 @@ void main() {
       expect(settings.notifyFreezeUsed, isTrue);
 
       final versionRow = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 10);
+      expect(versionRow.read<int>('user_version'), 11);
     } finally {
       await db.close();
       await tempDir.delete(recursive: true);
@@ -729,7 +729,7 @@ void main() {
 
       final versionRow =
           await db.customSelect('PRAGMA user_version').getSingle();
-      expect(versionRow.read<int>('user_version'), 10);
+      expect(versionRow.read<int>('user_version'), 11);
     } finally {
       await db.close();
       await tempDir.delete(recursive: true);
@@ -791,7 +791,7 @@ void main() {
           contains('idx_money_entries_occurred_at'),
         );
         final version = await db.customSelect('PRAGMA user_version').getSingle();
-        expect(version.read<int>('user_version'), 10);
+        expect(version.read<int>('user_version'), db.schemaVersion);
       } finally {
         await db.close();
       }
@@ -838,7 +838,67 @@ void main() {
         expect(await db.select(db.appSettings).get(), settingsBefore);
         expect(settingsBefore.single.backupRemindAt, isNull);
         final version = await db.customSelect('PRAGMA user_version').getSingle();
-        expect(version.read<int>('user_version'), 10);
+        expect(version.read<int>('user_version'), db.schemaVersion);
+      } finally {
+        await db.close();
+      }
+    } finally {
+      await tempDir.delete(recursive: true);
+    }
+  });
+
+  test('opens a version 10 database: habits keep their days (schema v11)',
+      () async {
+    final tempDir = await Directory.systemTemp.createTemp('tazk_db_migration_');
+    final dbFile = File('${tempDir.path}${Platform.pathSeparator}tazk.sqlite');
+    try {
+      final seed = AppDatabase.forTesting(NativeDatabase(dbFile));
+      Future<int> habit(HabitFrequency frequency) =>
+          seed.into(seed.habits).insert(HabitsCompanion.insert(
+                name: frequency.name,
+                frequency: frequency,
+                createdAt: Value(DateTime(2026, 12, 10, 8)),
+              ));
+      final daily = await habit(HabitFrequency.daily);
+      final weekly = await habit(HabitFrequency.weekly);
+      // 2.6.0 let the calendar tick days before the habit was made.
+      for (final id in [daily, weekly]) {
+        await seed.into(seed.habitLogs).insert(HabitLogsCompanion.insert(
+              habitId: id,
+              date: DateTime(2026, 12, 8),
+              isCompleted: const Value(true),
+            ));
+      }
+      await seed.into(seed.appSettings).insert(const AppSettingsCompanion());
+      for (final column in [
+        'start_date',
+        'end_date',
+        'skipped_dates',
+        'past_schedules',
+      ]) {
+        await seed.customStatement('ALTER TABLE habits DROP COLUMN $column');
+      }
+      for (final column in ['focus_session', 'focus_presets']) {
+        await seed
+            .customStatement('ALTER TABLE app_settings DROP COLUMN $column');
+      }
+      await seed.customStatement('PRAGMA user_version = 10');
+      await seed.close();
+
+      final db = AppDatabase.forTesting(NativeDatabase(dbFile));
+      try {
+        final habits = await db.select(db.habits).get();
+        expect(habits.first.startDate, DateTime(2026, 12, 8));
+        // Its weekday comes from the day it was made, so it must not move.
+        expect(habits.last.startDate, isNull);
+        expect(habits.map((h) => h.endDate), [null, null]);
+        expect(await db.select(db.habitLogs).get(), hasLength(2));
+        expect(
+          (await db.select(db.appSettings).getSingle()).focusSession,
+          isNull,
+        );
+        final version = await db.customSelect('PRAGMA user_version').getSingle();
+        expect(version.read<int>('user_version'), 11);
       } finally {
         await db.close();
       }

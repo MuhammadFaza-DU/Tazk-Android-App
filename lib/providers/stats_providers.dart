@@ -72,16 +72,13 @@ final habitHeatmapProvider = StreamProvider<List<List<int>>>((ref) {
   return ref.watch(statsRepositoryProvider).watchHabitHeatmap(now: now);
 });
 
-/// Insight bersifat "kebiasaanmu akhir-akhir ini" (jendela 90 hari), bukan
-/// ringkasan periode; `period` tetap diteruskan ke repo tanpa mempersempit
-/// jendela. Men-watch stream di atas supaya recompute saat data berubah.
+/// Men-watch stream di atas supaya ikut berubah saat datanya berubah.
 final insightProvider = FutureProvider<StatsInsight?>((ref) {
-  final period = ref.watch(statsPeriodProvider);
   final now = ref.watch(currentDateProvider);
   final repo = ref.watch(statsRepositoryProvider);
 
   ref.watch(statsSummaryProvider);
   ref.watch(habitHeatmapProvider);
 
-  return repo.insight(period, now: now);
+  return repo.insight(now: now);
 });
