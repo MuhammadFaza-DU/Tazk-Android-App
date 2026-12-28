@@ -811,3 +811,14 @@
 - **Dampak:** Satu putaran terbuang. Tidak ada gambar yang rusak.
 - **Aturan baru:** Pakai nama yang jelas berbeda, misalnya `$img` dan `$bahasa`.
 - **Verifikasi:** Setelah namanya diganti, 20 gambar berpindah dengan benar.
+
+## Cocokkan teks dan urutan cerita web dengan app
+
+**28 Desember 2026**
+
+- **Kapan dipakai:** Saat web disamakan dengan app atau contoh layarnya diubah.
+- **Salah:** Aku hanya menyamakan gambar yang berubah, tanpa membandingkan nama menu, izin, dan isi antarlayar.
+- **Bukti:** Halaman privasi menyebut "Periksa pembaruan" dan tidak memuat izin alarm. "Baca buku" selesai pada 12.30, lalu kembali 0/25 pada 16.00.
+- **Dampak:** Bos yang lebih dulu menduga ada yang tidak konsisten.
+- **Aturan baru:** Bandingkan nama menu di web dengan berkas ARB dan daftar izin dengan yang diminta app. Lihat kelima layar HP berurutan sebagai satu cerita.
+- **Verifikasi:** Kelima layar difoto ulang di dua bahasa dan dua tema setelah perbaikan, dan gate lulus.

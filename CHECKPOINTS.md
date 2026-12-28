@@ -69,6 +69,9 @@
   untuk tiap perbaikan perilaku gagal sebelum kodenya diubah. APK memakai
   kunci dan izin yang sama dengan 2.7.0.
 - **Rilis:** tag `stable-2026-12-28-v4`.
+- **Web:** gambar Uang dan Habits diganti. Halaman privasi memakai nama menu
+  yang sama dengan app dan menyebut izin alarm. Habit yang selesai di contoh
+  siang sekarang "Jalan kaki", supaya "Baca buku" masih terbuka di layar fokus.
 - **Dibiarkan:** nominal miliaran di layar sempit masih berpindah baris saat
   bulan diganti.
 

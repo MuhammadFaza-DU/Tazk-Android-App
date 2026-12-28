@@ -60,7 +60,7 @@ export const screens = {
       },
     };
   },
-  // Minutes of reading add up to the target, and the habit completes itself.
+  // Minutes of walking add up to the target, and the habit completes itself. Reading stays open for the focus screen.
   habits(roots) {
     const p = parts(roots);
     const tick = check(p, 1.75);
@@ -68,7 +68,7 @@ export const screens = {
     return {
       length: 3,
       draw(t) {
-        p.text("minutes", Math.round(mix(0, 25, span(t, 0.4, 1.4))) + minutes);
+        p.text("minutes", Math.round(mix(0, 30, span(t, 0.4, 1.4))) + minutes);
         tick(t);
         p.text("count", t < 1.95 ? "2/4" : "3/4");
         p.attr("ring", "stroke-dashoffset", mix(0.5, 0.25, span(t, 1.95, 0.7)));
