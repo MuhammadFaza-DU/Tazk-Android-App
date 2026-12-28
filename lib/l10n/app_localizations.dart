@@ -2860,6 +2860,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'File ini dibuat sebelum Tazk punya catatan uang, jadi semua catatan uang di HP ini akan hilang.'**
   String get backupConfirmDropsMoney;
+
+  /// No description provided for @taskSwipeDone.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesai'**
+  String get taskSwipeDone;
+
+  /// No description provided for @taskSwipeReopen.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka lagi'**
+  String get taskSwipeReopen;
+
+  /// No description provided for @taskDeleted.
+  ///
+  /// In id, this message translates to:
+  /// **'Tugas dihapus'**
+  String get taskDeleted;
 }
 
 class _AppLocalizationsDelegate

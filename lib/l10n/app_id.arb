@@ -717,5 +717,8 @@
   "moneyIconPerjalanan": "Perjalanan",
   "moneyIconCantik": "Perawatan",
   "moneyIconDonasi": "Donasi",
-  "backupConfirmDropsMoney": "File ini dibuat sebelum Tazk punya catatan uang, jadi semua catatan uang di HP ini akan hilang."
+  "backupConfirmDropsMoney": "File ini dibuat sebelum Tazk punya catatan uang, jadi semua catatan uang di HP ini akan hilang.",
+  "taskSwipeDone": "Selesai",
+  "taskSwipeReopen": "Buka lagi",
+  "taskDeleted": "Tugas dihapus"
 }

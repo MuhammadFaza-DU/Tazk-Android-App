@@ -1530,4 +1530,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get backupConfirmDropsMoney =>
       'File ini dibuat sebelum Tazk punya catatan uang, jadi semua catatan uang di HP ini akan hilang.';
+
+  @override
+  String get taskSwipeDone => 'Selesai';
+
+  @override
+  String get taskSwipeReopen => 'Buka lagi';
+
+  @override
+  String get taskDeleted => 'Tugas dihapus';
 }

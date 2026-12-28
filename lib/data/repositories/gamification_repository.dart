@@ -114,6 +114,12 @@ class GamificationRepository {
     await _deductXp(taskXpFor(priority), XpSource.task);
   }
 
+  /// Undoing a delete is not a new completion: it cancels out the deduction and
+  /// leaves the streak alone.
+  Future<void> onTaskRestored(TaskPriority priority) async {
+    await _awardXp(taskXpFor(priority), XpSource.task);
+  }
+
   /// Re-settles XP when a completed task's priority is edited, so a later
   /// uncheck refunds exactly what the task is already holding.
   ///

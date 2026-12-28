@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,6 +10,8 @@ import '../database/database.dart';
 import '../models/enums.dart';
 import 'gamification_repository.dart';
 import 'settings_repository.dart';
+
+typedef DeletedTask = ({Task task, List<Subtask> subtasks});
 
 class TaskRepository {
   TaskRepository(
@@ -129,17 +133,44 @@ class TaskRepository {
     await _widget.refreshAll();
   }
 
-  Future<void> deleteTask(int id) async {
-    await _db.transaction(() async {
+  /// Returns what was removed so [restoreTask] can undo it, or null when the
+  /// task was already gone.
+  Future<DeletedTask?> deleteTask(int id) async {
+    final deleted = await _db.transaction(() async {
       final task = await (_db.select(_db.tasks)..where((t) => t.id.equals(id)))
           .getSingleOrNull();
+      final subtasks = await (_db.select(_db.subtasks)
+            ..where((s) => s.taskId.equals(id)))
+          .get();
       if (task != null && task.isCompleted) {
         await _gamification.onTaskUncompleted(task.priority);
       }
       await (_db.delete(_db.subtasks)..where((s) => s.taskId.equals(id))).go();
       await (_db.delete(_db.tasks)..where((t) => t.id.equals(id))).go();
+      return task == null ? null : (task: task, subtasks: subtasks);
     });
+    unawaited(_cleanUpDeleted(id));
+    return deleted;
+  }
+
+  /// Runs behind [deleteTask] so Undo never waits for the home-screen widgets.
+  /// Both calls handle their own failures.
+  Future<void> _cleanUpDeleted(int id) async {
     await _notifications.cancelTaskReminder(id);
+    await _widget.refreshAll();
+  }
+
+  /// Undoes [deleteTask]: same rows, same ids, and the XP the task was holding.
+  Future<void> restoreTask(DeletedTask deleted) async {
+    final task = deleted.task;
+    await _db.transaction(() async {
+      await _db.into(_db.tasks).insert(task);
+      for (final subtask in deleted.subtasks) {
+        await _db.into(_db.subtasks).insert(subtask);
+      }
+      if (task.isCompleted) await _gamification.onTaskRestored(task.priority);
+    });
+    if (!task.isCompleted) await _scheduleReminder(task);
     await _widget.refreshAll();
   }
 

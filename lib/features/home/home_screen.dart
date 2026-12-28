@@ -29,6 +29,7 @@ import '../../providers/task_providers.dart';
 import '../../widgets/battery_optimization.dart';
 import '../pomodoro/pomodoro_screen.dart';
 import '../profile/profile_screen.dart';
+import '../tasks/swipeable_task.dart';
 import '../tasks/task_form_screen.dart';
 
 /// Jarak konten ke tepi layar di board `01 Home` (kartu, judul section, dan
@@ -229,10 +230,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 SliverList.builder(
                   itemCount: tasks.length,
                   itemBuilder: (context, i) => Padding(
+                    key: ValueKey(tasks[i].id),
                     padding: EdgeInsets.only(
                       bottom: i == tasks.length - 1 ? 0 : _itemGap,
                     ),
-                    child: _TaskCard(task: tasks[i]),
+                    child: SwipeableTask(
+                      task: tasks[i],
+                      child: _TaskCard(task: tasks[i]),
+                    ),
                   ),
                 ),
               ),

@@ -1540,4 +1540,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupConfirmDropsMoney =>
       'This file was made before Tazk had money entries, so every money entry on this phone will be lost.';
+
+  @override
+  String get taskSwipeDone => 'Done';
+
+  @override
+  String get taskSwipeReopen => 'Reopen';
+
+  @override
+  String get taskDeleted => 'Task deleted';
 }

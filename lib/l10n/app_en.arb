@@ -578,5 +578,8 @@
   "moneyIconPerjalanan": "Travel",
   "moneyIconCantik": "Care",
   "moneyIconDonasi": "Donation",
-  "backupConfirmDropsMoney": "This file was made before Tazk had money entries, so every money entry on this phone will be lost."
+  "backupConfirmDropsMoney": "This file was made before Tazk had money entries, so every money entry on this phone will be lost.",
+  "taskSwipeDone": "Done",
+  "taskSwipeReopen": "Reopen",
+  "taskDeleted": "Task deleted"
 }

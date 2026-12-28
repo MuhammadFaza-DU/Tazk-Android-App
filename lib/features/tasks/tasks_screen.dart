@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/task_providers.dart';
 import '../search/search_screen.dart';
+import 'swipeable_task.dart';
 import 'task_form_screen.dart';
 
 /// Key tombol pencarian di header — pintu masuk layar Pencarian (board `26`
@@ -156,7 +157,13 @@ class _TaskList extends StatelessWidget {
       if (i > 0) {
         children.add(const SizedBox(height: TasksScreen._cardGap));
       }
-      children.add(_TaskCard(task: group[i]));
+      children.add(
+        SwipeableTask(
+          key: ValueKey(group[i].id),
+          task: group[i],
+          child: _TaskCard(task: group[i]),
+        ),
+      );
     }
     return children;
   }
