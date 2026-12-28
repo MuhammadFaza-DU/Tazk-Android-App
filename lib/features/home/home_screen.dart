@@ -473,7 +473,7 @@ class _LevelCard extends StatelessWidget {
   }
 }
 
-/// Streak pill `01 Home`: latar `honey`, label `ink`, ikon api 14.
+/// Streak pill `01 Home`: latar `honey`, label `on-honey`, ikon api 14.
 class _StreakPill extends StatelessWidget {
   const _StreakPill({required this.days});
 
@@ -498,12 +498,12 @@ class _StreakPill extends StatelessWidget {
           Icon(
             Icons.local_fire_department_rounded,
             size: 14,
-            color: colors.ink,
+            color: colors.onHoney,
           ),
           const SizedBox(width: 4),
           Text(
             l10n.homeStreakDays(days),
-            style: theme.textTheme.labelLarge?.copyWith(color: colors.ink),
+            style: theme.textTheme.labelLarge?.copyWith(color: colors.onHoney),
           ),
         ],
       ),

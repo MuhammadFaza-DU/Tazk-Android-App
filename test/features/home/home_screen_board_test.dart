@@ -135,7 +135,7 @@ void main() {
     ],
   };
 
-  Future<void> pumpHome(WidgetTester tester) async {
+  Future<void> pumpHome(WidgetTester tester, {ThemeData? theme}) async {
     // Board `01 Home` = 390dp lebar; tinggi dinaikkan supaya seluruh isi
     // (termasuk CTA di bawah) ikut ter-layout tanpa perlu scroll.
     tester.view.physicalSize = const Size(780, 2000);
@@ -161,7 +161,7 @@ void main() {
         ],
         child: MaterialApp(
           locale: const Locale('id'),
-          theme: AppTheme.light,
+          theme: theme ?? AppTheme.light,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const HomeScreen(),
@@ -171,6 +171,34 @@ void main() {
     // Frame pertama: skeleton. Pump singkat supaya stream provider selesai.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  for (final (name, theme) in [
+    ('light', AppTheme.light),
+    ('dark', AppTheme.dark),
+  ]) {
+    testWidgets('streak pill stays readable in the $name theme', (tester) async {
+      await pumpHome(tester, theme: theme);
+
+      final pill = find.byKey(const Key('home_streak_pill'));
+      final fill = (tester.widget<Container>(pill).decoration! as BoxDecoration)
+          .color!
+          .computeLuminance();
+      double contrast(Color color) {
+        final other = color.computeLuminance();
+        final (hi, lo) = fill > other ? (fill, other) : (other, fill);
+        return (hi + 0.05) / (lo + 0.05);
+      }
+
+      final label = tester.widget<Text>(
+        find.descendant(of: pill, matching: find.byType(Text)),
+      );
+      final flame = tester.widget<Icon>(
+        find.descendant(of: pill, matching: find.byType(Icon)),
+      );
+      expect(contrast(label.style!.color!), greaterThanOrEqualTo(4.5));
+      expect(contrast(flame.color!), greaterThanOrEqualTo(3));
+    });
   }
 
   testWidgets('header board: sapaan, tanggal hari ini, avatar inisial 48dp',

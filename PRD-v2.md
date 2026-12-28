@@ -214,7 +214,7 @@ Disetujui owner pada 2026-12-27, setelah v2.0.
 ## 4. Design & Tema (v2)
 
 Sumber kanonik: [`DESIGN.md`](./DESIGN.md). Ringkas:
-- **Palet:** Sage & Sand (light) / Dusk Forest (dark) — 19 token warna.
+- **Palet:** Sage & Sand (light) / Dusk Forest (dark) — 20 token warna.
 - **Font:** Fredoka (display/title/headline) + Plus Jakarta Sans (body/label/caption/angka).
 - **Maskot:** otter 3D clay dengan tunas; muncul di empty state, celebration, onboarding, profil, banner, dan widget (kecuali Calendar).
 - **Navigasi:** tab bar 5 (Home · Tasks · Habits · Uang · Lainnya) + sheet "Lainnya" (Kalender · Statistik · Profil · Pengaturan · Tentang). **Tanpa ☰.**

@@ -5,12 +5,12 @@ import 'package:tazk/core/theme/app_theme.dart';
 
 void main() {
   group('AppColors', () {
-    test('light & dark masing-masing 19 token non-null dan tidak identik', () {
+    test('light & dark masing-masing 20 token non-null dan tidak identik', () {
       final light = AppColors.light;
       final dark = AppColors.dark;
 
-      expect(_tokens(light).length, 19);
-      expect(_tokens(dark).length, 19);
+      expect(_tokens(light).length, 20);
+      expect(_tokens(dark).length, 20);
 
       for (final color in [..._tokens(light), ..._tokens(dark)]) {
         expect(color, isNotNull);
@@ -36,6 +36,7 @@ void main() {
       expect(AppColors.light.clay, const Color(0xFFC97B5A));
       expect(AppColors.light.clayContainer, const Color(0xFFF2DCD1));
       expect(AppColors.light.honey, const Color(0xFFD69A3C));
+      expect(AppColors.light.onHoney, const Color(0xFF26251F));
       expect(AppColors.light.honeyContainer, const Color(0xFFF6E4C2));
       expect(AppColors.light.danger, const Color(0xFFA5432A));
       expect(AppColors.light.warning, const Color(0xFFB4791F));
@@ -58,6 +59,7 @@ void main() {
       expect(AppColors.dark.clay, const Color(0xFFE0A183));
       expect(AppColors.dark.clayContainer, const Color(0xFF3A2620));
       expect(AppColors.dark.honey, const Color(0xFFF2C765));
+      expect(AppColors.dark.onHoney, const Color(0xFF0F1A14));
       expect(AppColors.dark.honeyContainer, const Color(0xFF3A3220));
       expect(AppColors.dark.danger, const Color(0xFFF0A48C));
       expect(AppColors.dark.warning, const Color(0xFFEBCB7E));
@@ -105,6 +107,7 @@ List<Color> _tokens(AppColors c) {
     c.clay,
     c.clayContainer,
     c.honey,
+    c.onHoney,
     c.honeyContainer,
     c.danger,
     c.warning,

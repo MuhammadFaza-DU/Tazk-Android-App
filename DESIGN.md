@@ -17,6 +17,7 @@ colors:
   clay: "#C97B5A"
   clay-container: "#F2DCD1"
   honey: "#D69A3C"
+  on-honey: "#26251F"
   honey-container: "#F6E4C2"
   danger: "#A5432A"
   warning: "#B4791F"
@@ -140,7 +141,7 @@ Tazk is a daily productivity tool for Gen Z students and young workers, used in 
 
 Two colors carry text on `primary`: `on-primary` for the main label and `on-primary-muted` for a secondary line beneath it. `on-primary` measures 7.03:1 against `primary` and `on-primary-muted` measures 5.65:1, so the muted step is a deliberate hierarchy, not a faded copy.
 
-`honey` marks progress and reward: XP, streaks, and badges. `clay` is the secondary accent and its container backs high-priority signals. `danger` labels destructive actions and `warning` marks attention states.
+`honey` marks progress and reward: XP, streaks, and badges. Text and icons on it use `on-honey` (6.25:1 light, 11.15:1 dark), never `ink`, which turns light in the dark theme. `clay` is the secondary accent and its container backs high-priority signals. `danger` labels destructive actions and `warning` marks attention states.
 
 `warning` is not a text color. It measures 3.27:1 on `canvas`, 3.50:1 on `surface`, and 2.95:1 on `honey-container`, so it clears only the large-text threshold and never the small-text one. Use it for icons, dots, and borders; use `warning-strong` for any warning text at body size.
 
@@ -164,6 +165,7 @@ The specification in use has no theme-aware token syntax, so the values above ar
 | `clay` | `#C97B5A` | `#E0A183` |
 | `clay-container` | `#F2DCD1` | `#3A2620` |
 | `honey` | `#D69A3C` | `#F2C765` |
+| `on-honey` | `#26251F` | `#0F1A14` |
 | `honey-container` | `#F6E4C2` | `#3A3220` |
 | `danger` | `#A5432A` | `#F0A48C` |
 | `warning` | `#B4791F` | `#EBCB7E` |

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Design system v2 — tema "Sage & Sand" (light) / "Dusk Forest" (dark).
 ///
-/// 19 token semantik yang memetakan 1:1 ke `DESIGN.md` (section `colors` untuk
+/// 20 token semantik yang memetakan 1:1 ke `DESIGN.md` (section `colors` untuk
 /// light, tabel "Themes" untuk dark). Akses lewat `context.colors.<token>`.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
@@ -21,6 +21,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.clay,
     required this.clayContainer,
     required this.honey,
+    required this.onHoney,
     required this.honeyContainer,
     required this.danger,
     required this.warning,
@@ -70,6 +71,9 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Penanda progress & reward (XP, streak, badge).
   final Color honey;
 
+  /// Teks & ikon di atas `honey`. `ink` terbalik jadi terang di tema gelap.
+  final Color onHoney;
+
   /// Latar `honey` (chip prioritas).
   final Color honeyContainer;
 
@@ -101,6 +105,7 @@ class AppColors extends ThemeExtension<AppColors> {
     clay: Color(0xFFC97B5A),
     clayContainer: Color(0xFFF2DCD1),
     honey: Color(0xFFD69A3C),
+    onHoney: Color(0xFF26251F),
     honeyContainer: Color(0xFFF6E4C2),
     danger: Color(0xFFA5432A),
     warning: Color(0xFFB4791F),
@@ -124,6 +129,7 @@ class AppColors extends ThemeExtension<AppColors> {
     clay: Color(0xFFE0A183),
     clayContainer: Color(0xFF3A2620),
     honey: Color(0xFFF2C765),
+    onHoney: Color(0xFF0F1A14),
     honeyContainer: Color(0xFF3A3220),
     danger: Color(0xFFF0A48C),
     warning: Color(0xFFEBCB7E),
@@ -147,6 +153,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? clay,
     Color? clayContainer,
     Color? honey,
+    Color? onHoney,
     Color? honeyContainer,
     Color? danger,
     Color? warning,
@@ -168,6 +175,7 @@ class AppColors extends ThemeExtension<AppColors> {
       clay: clay ?? this.clay,
       clayContainer: clayContainer ?? this.clayContainer,
       honey: honey ?? this.honey,
+      onHoney: onHoney ?? this.onHoney,
       honeyContainer: honeyContainer ?? this.honeyContainer,
       danger: danger ?? this.danger,
       warning: warning ?? this.warning,
@@ -196,6 +204,7 @@ class AppColors extends ThemeExtension<AppColors> {
       clay: Color.lerp(clay, other.clay, t)!,
       clayContainer: Color.lerp(clayContainer, other.clayContainer, t)!,
       honey: Color.lerp(honey, other.honey, t)!,
+      onHoney: Color.lerp(onHoney, other.onHoney, t)!,
       honeyContainer: Color.lerp(honeyContainer, other.honeyContainer, t)!,
       danger: Color.lerp(danger, other.danger, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
