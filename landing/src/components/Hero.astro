@@ -15,14 +15,14 @@ const t = dict[Astro.props.lang].hero;
   <div class="hero__text">
     <h1 id="judul">{t.title.split(" ").map((word, i) => <Fragment><span style={`--i:${i}`}>{word}</span>{" "}</Fragment>)}</h1>
     <p class="hero__lead">{t.lead}</p>
-    <form class="plant" data-empty={t.plant.empty} data-done={t.plant.done} novalidate>
+    <form class="plant" data-empty={t.plant.empty} data-done={t.plant.done} novalidate aria-busy="true">
       <label class="plant__field">
         <span>{t.plant.label}</span>
-        <input type="text" name="tugas" maxlength="40" placeholder={t.plant.example} autocomplete="off" enterkeyhint="done" />
+        <input type="text" maxlength="40" placeholder={t.plant.example} autocomplete="off" enterkeyhint="done" aria-describedby="plant-note" disabled />
       </label>
-      <Button submit>{t.plant.cta}</Button>
+      <Button submit disabled>{t.plant.cta}</Button>
     </form>
-    <p class="hero__note" role="status">{t.note}</p>
+    <p class="hero__note" id="plant-note" role="status">{t.note}</p>
   </div>
   <Scene>
     <div class="duo">

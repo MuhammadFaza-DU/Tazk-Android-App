@@ -268,11 +268,11 @@
   },
   "weight": {
     "count": 35,
-    "encodedKB": 860.6,
+    "encodedKB": 845.1,
     "byInitiatorKB": {
-      "link": 106.3,
-      "img": 722.2,
-      "script": 19.8,
+      "link": 81.5,
+      "img": 743.1,
+      "script": 8.2,
       "css": 9.6,
       "other": 2.8
     }

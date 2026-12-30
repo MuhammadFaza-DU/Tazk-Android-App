@@ -8,6 +8,7 @@
 //      CHROME (default the Windows Chrome path).
 // Exit 0 = every gate passed. Exit 1 = at least one failed (details printed + JSON written).
 import { chromium } from "playwright-core";
+import { checkInteractions } from "./interactions.mjs";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -283,6 +284,7 @@ const FORCE =
   await ctx.close();
 }
 
+failures.push(...await checkInteractions(browser, BASE));
 await browser.close();
 result.failures = failures;
 writeFileSync(path.join(ART, "landing-gates.json"), JSON.stringify(result, null, 2));

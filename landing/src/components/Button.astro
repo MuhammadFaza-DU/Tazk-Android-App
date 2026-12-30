@@ -5,6 +5,7 @@ interface Props extends HTMLAttributes<"a"> {
   small?: boolean;
   /** Set for a submit button. Without it the button is a link. */
   submit?: boolean;
+  disabled?: boolean;
 }
 const { small = false, submit = false, class: extra, ...rest } = Astro.props;
 const Tag = submit ? "button" : "a";

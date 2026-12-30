@@ -42,7 +42,7 @@ import Footer from "../../components/Footer.astro";
       </li>
       <li>
         <strong>Alarms &amp; reminders</strong> (optional), so reminders arrive
-        on time. Without it, they may be up to 15 minutes late.
+        on time. Without it, Android may delay reminders.
       </li>
       <li>
         <strong>Home-screen widget</strong>, so you can check items without
@@ -54,15 +54,17 @@ import Footer from "../../components/Footer.astro";
         decline it.
       </li>
       <li>
-        <strong>File picker</strong>, only when you export or import a JSON
-        backup.
+        <strong>File picker</strong> to open a JSON backup and the share menu to
+        export one. Tazk doesn’t need access to your entire storage.
       </li>
     </ul>
 
     <h2>Location</h2>
     <p>
       The place feature on a task opens Maps through a link. Tazk does not read
-      GPS and does not store your location.
+      GPS. If you add a place to a task, its text is stored on your device and
+      included in backups. When you choose Open in Maps, that text is passed to
+      the map app.
     </p>
 
     <h2>No ads and no analytics</h2>
@@ -74,7 +76,9 @@ import Footer from "../../components/Footer.astro";
     <h2>Backup and restore</h2>
     <p>
       You can export all data to a JSON file at any time and import it back on
-      another device. That file belongs entirely to you.
+      another device. It contains personal and money records, so keep it
+      somewhere safe. Tazk does not keep a copy on its servers. The app you
+      share it with may upload it. Check that the file was saved there.
     </p>
   </main>
   <Footer lang="en" />

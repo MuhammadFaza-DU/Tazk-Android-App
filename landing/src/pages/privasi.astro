@@ -43,8 +43,7 @@ import Footer from "../components/Footer.astro";
       </li>
       <li>
         <strong>Alarm &amp; pengingat</strong> (opsional), supaya pengingat
-        muncul tepat waktu. Tanpa izin ini, pengingat bisa terlambat sampai
-        15 menit.
+        muncul tepat waktu. Tanpa izin ini, Android bisa menunda pengingat.
       </li>
       <li>
         <strong>Widget layar utama</strong>, agar kamu bisa mencentang tanpa
@@ -56,15 +55,17 @@ import Footer from "../components/Footer.astro";
         memperbarui. Kamu boleh menolaknya.
       </li>
       <li>
-        <strong>Pemilih berkas</strong>, hanya saat kamu mengekspor atau
-        mengimpor cadangan JSON.
+        <strong>Pemilih file</strong> untuk membuka cadangan JSON dan menu
+        berbagi untuk mengekspornya. Tazk tidak meminta akses ke seluruh penyimpanan.
       </li>
     </ul>
 
     <h2>Lokasi</h2>
     <p>
       Fitur lokasi pada tugas membuka aplikasi Maps lewat tautan. Tazk tidak
-      membaca GPS dan tidak menyimpan lokasimu.
+      membaca GPS. Jika kamu menambahkan lokasi pada tugas, teksnya disimpan di
+      perangkatmu dan ikut masuk ke cadangan. Saat kamu memilih Buka di Maps,
+      teks itu diteruskan ke aplikasi peta.
     </p>
 
     <h2>Tanpa iklan dan tanpa analitik</h2>
@@ -76,7 +77,10 @@ import Footer from "../components/Footer.astro";
     <h2>Cadangan dan pemulihan</h2>
     <p>
       Kamu bisa mengekspor seluruh data ke berkas JSON kapan saja, dan
-      mengimpornya kembali di perangkat lain. Berkas itu sepenuhnya milikmu.
+      mengimpornya kembali di perangkat lain. Berkas itu berisi catatan pribadi
+      dan keuanganmu, jadi simpan di tempat yang aman. Tazk tidak menyimpan
+      salinan cadangan di server. Aplikasi tujuan bisa mengunggah file sesuai
+      pengaturannya. Setelah berbagi, periksa apakah file sudah tersimpan di sana.
     </p>
   </main>
   <Footer lang="id" />

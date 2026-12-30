@@ -43,25 +43,32 @@ const field = $("input", form);
 const note = $(".hero__note");
 const heroSign = $("[data-sign]", bed);
 const endSign = $(".end [data-sign]");
+const submit = $("button[type=submit]", form);
 
-// Long text shrinks until every line fits on the board. One endless word may break as a last resort.
+// The status always carries the full text. The illustrated board has limited room.
 function write(sign, text) {
+  sign.dataset.full = text;
   const words = document.createElement("span");
   words.textContent = text;
   sign.replaceChildren(words);
   const board = sign.offsetWidth;
   if (!board) return;
   sign.classList.remove("is-broken");
-  let size = board * 0.128;
+  const minimum = 12;
+  let size = Math.max(board * 0.128, minimum);
   const fits = () => {
     sign.style.fontSize = `${size}px`;
     return words.offsetHeight <= sign.clientHeight && words.scrollWidth <= board;
   };
-  while (!fits() && size > board * 0.072) size *= 0.95;
+  while (!fits() && size > minimum) size = Math.max(minimum, size * 0.95);
   if (!fits()) sign.classList.add("is-broken");
-  while (!fits() && size > board * 0.05) size *= 0.95;
+  const letters = Array.from(text);
+  while (!fits() && letters.length) {
+    letters.pop();
+    words.textContent = letters.join("").trimEnd() + "…";
+  }
 }
-const refit = () => [heroSign, endSign].forEach((s) => s.textContent && write(s, s.textContent));
+const refit = () => [heroSign, endSign].forEach((s) => s.textContent && write(s, s.dataset.full || s.textContent));
 document.fonts.ready.then(refit);
 
 let round = 0;
@@ -69,12 +76,11 @@ let slip;
 async function plant(text) {
   const mine = ++round;
   slip?.remove();
-  // The closing scene belongs to the same plant, so its sign follows right away.
-  write(endSign, text);
   const done = () => {
+    write(endSign, text);
     write(heroSign, text);
     duo.classList.add("is-grown");
-    note.textContent = form.dataset.done;
+    note.textContent = form.dataset.done.replace("{task}", () => text);
   };
   field.value = "";
   if (calm.matches) return done();
@@ -162,6 +168,13 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
   const text = field.value.trim().replace(/\s+/g, " ");
   if (!text) {
+    round++;
+    slip?.remove();
+    slip = null;
+    form.classList.remove("is-sending");
+    duo.classList.remove("is-digging");
+    if (heroSign.dataset.full) duo.classList.add("is-grown");
+    field.setAttribute("aria-invalid", "true");
     note.textContent = form.dataset.empty;
     const box = $(".plant__field");
     box.classList.remove("is-asked");
@@ -170,10 +183,15 @@ form.addEventListener("submit", (e) => {
     field.focus();
     return;
   }
+  field.removeAttribute("aria-invalid");
   // Closes the keyboard on phones, so the valley is visible again.
   if (matchMedia("(pointer: coarse)").matches) field.blur();
   plant(text);
 });
+field.disabled = false;
+submit.disabled = false;
+form.removeAttribute("aria-busy");
+form.classList.add("is-ready");
 
 /* ---------- Closing: water the plant ---------- */
 

@@ -156,7 +156,10 @@ for (const type of ["pointerup", "pointercancel", "keyup", "blur", "dragstart"])
 /* ---------- Language and top bar ---------- */
 
 for (const link of document.querySelectorAll("[data-setlang]")) {
-  link.addEventListener("click", () => save("tazk-lang", link.dataset.setlang));
+  link.addEventListener("click", () => {
+    save("tazk-lang", link.dataset.setlang);
+    link.hash = location.hash;
+  });
 }
 
 const bar = document.querySelector(".bar");

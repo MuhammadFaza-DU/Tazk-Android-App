@@ -95,15 +95,15 @@ const id: Copy = {
   downloadAndroid: "Unduh untuk Android",
   hero: {
     title: "Selesai lebih tenang.",
-    lead: "Tugas, habit, sesi fokus, dan catatan uang dalam satu tempat. Semuanya tersimpan di HP-mu.",
-    note: "Gratis, tanpa akun, dan tanpa iklan",
+    lead: "Atur tugas, habit, sesi fokus, dan catatan uang di Android. Gratis, tanpa akun dan tanpa iklan.",
+    note: "Coba tanam satu tugas. Demo ini tidak menyimpan tugasmu atau menambahkannya ke aplikasi.",
     greet: "Sapa maskot Tazk",
     plant: {
       label: "Satu hal untuk diselesaikan",
       example: "misalnya, beli sayur",
       cta: "Tanam",
       empty: "Tulis satu hal dulu, misalnya beli sayur.",
-      done: "Sudah ditanam. Lihat hasilnya di bawah.",
+      done: "“{task}” sudah ditanam! Gulir ke akhir halaman untuk melihatnya tumbuh.",
     },
   },
   day: {
@@ -177,7 +177,7 @@ const id: Copy = {
       },
       {
         q: "Apakah dataku dikirim keluar?",
-        a: "Tidak. Tazk tidak punya akun dan tidak mengunggah apa pun secara otomatis. Datamu tersimpan di HP. Hal yang kamu tanam di halaman ini juga tidak dikirim atau disimpan.",
+        a: "Tazk menyimpan catatan di HP tanpa mengunggahnya otomatis. Kamu bisa membagikan cadangan atau membuka lokasi di Maps. Teks yang kamu tanam di demo ini tidak dikirim atau disimpan.",
       },
       {
         q: "Kapan Tazk memakai internet?",
@@ -191,7 +191,7 @@ const id: Copy = {
     move: {
       q: "Sudah pakai Tazk, bagaimana cara memperbaruinya?",
       update: "Dari Tazk 2.5.1 atau lebih baru, unduh APK lalu langsung pasang. Jangan hapus Tazk, supaya datamu tetap ada.",
-      lead: "Dari Tazk 2.0.1, versi baru tidak bisa langsung dipasang. Menghapus Tazk juga menghapus datanya, jadi buat cadangan dulu.",
+      lead: "Khusus Tazk 2.0.1: jangan hapus aplikasi lama sebelum memastikan file cadangan tersimpan di luar Tazk. Menghapus aplikasi juga menghapus datanya.",
       steps: [
         "Di Tazk lama, buka Lainnya > Pengaturan > Cadangkan & pulihkan, lalu pilih Ekspor data.",
         "Simpan filenya di luar Tazk, misalnya di Google Drive. Pastikan filenya sudah ada di sana.",
@@ -217,7 +217,7 @@ const id: Copy = {
       },
       {
         title: "Izinkan pemasangan.",
-        body: "Android akan bertanya sekali untuk sumber ini.",
+        body: "Jika diminta, izinkan pemasangan dari browser atau pengelola file yang kamu gunakan.",
       },
       {
         title: "Buat tugas pertamamu.",
@@ -250,15 +250,15 @@ const en: Copy = {
   downloadAndroid: "Download for Android",
   hero: {
     title: "Done, calmer.",
-    lead: "Tasks, habits, focus sessions, and money tracking in one place. Everything stays on your phone.",
-    note: "Free, no account, and no ads",
+    lead: "Manage tasks, habits, focus sessions, and money on Android. Free, with no account or ads.",
+    note: "Try planting a task. This demo won’t save it or add it to the app.",
     greet: "Say hi to the Tazk mascot",
     plant: {
       label: "One thing to get done",
       example: "Type anything",
       cta: "Plant it",
       empty: "Write one thing first, for example buy vegetables.",
-      done: "Planted. Scroll to the end to see it grow.",
+      done: "You planted “{task}”! Scroll to the end to see it grow.",
     },
   },
   day: {
@@ -332,7 +332,7 @@ const en: Copy = {
       },
       {
         q: "Is my data sent anywhere?",
-        a: "No. Tazk has no accounts and never uploads anything automatically. Your data stays on your phone. What you plant on this page is not sent or saved either.",
+        a: "Tazk stores your records on your phone without automatic uploads. You can choose to share a backup or open a place in Maps. This demo doesn’t send or save what you plant.",
       },
       {
         q: "When does Tazk use the internet?",
@@ -346,7 +346,7 @@ const en: Copy = {
     move: {
       q: "Already using Tazk? Here is how to update",
       update: "From Tazk 2.5.1 or later, download the APK and install it right away. Keep Tazk installed so your data stays.",
-      lead: "From Tazk 2.0.1, the new version cannot be installed directly. Uninstalling Tazk also deletes its data, so make a backup first.",
+      lead: "Tazk 2.0.1 only: keep the old app until you’ve checked that your backup is saved outside Tazk. Uninstalling the app also deletes its data.",
       steps: [
         "In your current Tazk, open More > Settings > Back up & restore, then choose Export data.",
         "Save the file outside Tazk, for example in Google Drive. Check that the file is really there.",
@@ -372,7 +372,7 @@ const en: Copy = {
       },
       {
         title: "Allow the install.",
-        body: "Android will ask once for this source.",
+        body: "If prompted, allow installation from the browser or file manager you’re using.",
       },
       {
         title: "Create your first task.",

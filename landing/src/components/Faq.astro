@@ -38,7 +38,7 @@ const t = dict[lang].faq;
       {/* The app links here, and browsers open a closed <details> when the target is inside it. */}
       <div class="faq__answer" id="pindah">
         <p>{soft(t.move.update, lang)}</p>
-        <p>{soft(t.move.lead, lang)}</p>
+        <p><strong>{soft(t.move.lead, lang)}</strong></p>
         <ol>
           {t.move.steps.map((step) => <li>{soft(step, lang)}</li>)}
         </ol>
