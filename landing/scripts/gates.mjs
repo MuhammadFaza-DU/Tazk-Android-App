@@ -234,6 +234,28 @@ for (const theme of ["light", "dark"]) {
     if (dark[key] !== expected[key]) failures.push(`dark ${key} is ${dark[key]}, expected ${expected[key]}`);
   }
   result.dark = dark;
+  for (const scene of [".hero", ".end"]) {
+    await page.locator(scene).evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+    await page.waitForSelector(`${scene}.is-seen`);
+    const moving = await page.locator(`${scene} .fly`).evaluateAll(flies =>
+      flies.length > 0 && flies.every(fly => {
+        const drift = fly.getAnimations().find(a => a.animationName === "drift");
+        if (drift?.playState !== "running" || getComputedStyle(fly).opacity === "0") return false;
+        // Sample the return trip without waiting for a full cycle.
+        const { duration, delay } = drift.effect.getTiming();
+        drift.currentTime = delay + duration * 1.1;
+        const from = getComputedStyle(fly).transform;
+        drift.currentTime = delay + duration * 1.5;
+        return getComputedStyle(fly).transform !== from;
+      })
+    );
+    if (!moving) failures.push(`Night fireflies stop after one cycle in ${scene}`);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    if (await page.locator(`${scene} .fly`).evaluateAll(flies => flies.some(fly => fly.getAnimations().length))) {
+      failures.push(`Night fireflies still move with reduced motion in ${scene}`);
+    }
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
   await ctx.close();
 }
 

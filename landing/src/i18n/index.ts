@@ -104,7 +104,7 @@ const id: Copy = {
   hero: {
     title: "Selesai Lebih Tenang.",
     lead: "Atur Tugas, Habit, Sesi Fokus, dan Catatan Uang di Android. Gratis, tanpa Akun, dan tanpa Iklan.",
-    note: "Coba tanam satu tugas. Demo ini tidak menyimpan tugasmu atau menambahkannya ke aplikasi.",
+    note: "Tanam satu tugas, lalu lihat tunasnya tumbuh.",
     greet: "Sapa maskot Tazk",
     plant: {
       label: "Satu Hal untuk Diselesaikan",
@@ -270,7 +270,7 @@ const en: Copy = {
   hero: {
     title: "Done, Calmer.",
     lead: "Manage Tasks, Habits, Focus Sessions, and Money on Android. Free, with No Account or Ads.",
-    note: "Try planting a task. This demo won’t save it or add it to the app.",
+    note: "Plant a task and watch it grow.",
     greet: "Say hi to the Tazk mascot",
     plant: {
       label: "One Thing to Get Done",
