@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://tazk-manager-mfdu.vercel.app/en/"><img alt="Download APK" src="https://img.shields.io/badge/Download-APK-4A5A44?style=flat-square&logo=android&logoColor=white"></a>
   <a href="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.1-4A5A44?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.2-4A5A44?style=flat-square">
   <img alt="Min SDK" src="https://img.shields.io/badge/Android-10%2B-4A5A44?style=flat-square&logo=android&logoColor=white">
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-C97B5A?style=flat-square">
@@ -33,15 +33,15 @@
 ## Screenshots
 
 <p align="center">
-  <img src="landing/public/img/layar/en/home-terang-281.webp" alt="Home: level and XP, today's tasks and habits, and the focus timer" width="156">
-  <img src="landing/public/img/layar/en/habits-terang-281.webp" alt="Habits: the week, progress for the day, and a list to check off" width="156">
-  <img src="landing/public/img/layar/en/fokus-terang-281.webp" alt="Pomodoro: focus timer linked to a habit" width="156">
-  <img src="landing/public/img/layar/en/uang-terang-281.webp" alt="Money: what is left, income, expenses, and entries by day" width="156">
-  <img src="landing/public/img/layar/en/statistik-terang-281.webp" alt="Statistics: completion rate, focus time, XP, and habit heatmap" width="156">
+  <img src="landing/public/img/layar/en/home-terang-282.webp" alt="Home: level and XP, today's tasks and habits, and the focus timer" width="156">
+  <img src="landing/public/img/layar/en/habits-terang-282.webp" alt="Habits: the week, progress for the day, and a list to check off" width="156">
+  <img src="landing/public/img/layar/en/fokus-terang-282.webp" alt="Pomodoro: focus timer linked to a habit" width="156">
+  <img src="landing/public/img/layar/en/uang-terang-282.webp" alt="Money: what is left, income, expenses, and entries by day" width="156">
+  <img src="landing/public/img/layar/en/statistik-terang-282.webp" alt="Statistics: completion rate, focus time, XP, and habit heatmap" width="156">
 </p>
 
 <p align="center">
-  <sub>Version 2.8.1 with sample data. Light theme, English.</sub>
+  <sub>Version 2.8.2 with sample data. Light theme, English.</sub>
 </p>
 
 ---
@@ -63,7 +63,7 @@ the cost of your meal without opening the full app.
 | **Calendar** | Tasks and habits in one view, with a per-day detail panel |
 | **Money** | Track income, expenses, and your balance in whole rupiah. Create categories, search all transactions, or compare spending with a monthly recap and a six-month chart. Tazk keeps one ledger. |
 | **Statistics** | Completion rate, focus minutes, XP per period, a 13×7 habit heatmap, and one insight line. A metric with no data shows a dash, never a fake zero |
-| **Gamification** | XP, levels, streaks, freezes, badges, cosmetic unlocks |
+| **Gamification** | XP, levels, streaks, freezes, badges, and cosmetic unlocks. Undo the last task or habit you completed today and your streak returns to yesterday’s count. Your personal best and badges stay unlocked. |
 | **Reminders** | Tasks, habits, streak warnings, and finished focus sessions |
 | **Widgets** | Five home screen variants with scrollable lists, plus a quick-add button for money. All follow the app theme |
 | **Backup** | JSON export and import up to 10 MiB, SHA-256 checksum, a preview before restoring, and a reminder after 30 days |
@@ -79,11 +79,11 @@ The app is distributed as a signed APK, not through the Play Store.
 | APK details | Production build |
 |---|---|
 | Package | `com.tazk.tazk` |
-| Version | `2.8.1` (2081) |
+| Version | `2.8.2` (2082) |
 | Min SDK | `29` (Android 10) |
 | Target SDK | `36` |
 | Size | 59.3 MB (59,245,386 bytes, ARM and ARM64 in one APK) |
-| SHA-256 | `e45864734bfc3094d02bc5461a84de83e82f39668c88dfef05552351aa8f7224` |
+| SHA-256 | `48f2953af0bf024e7fafc53196471011297acda9ceeb64155f794ceaf8a8bd1e` |
 | Signing | release keystore, per-ABI split builds also available |
 
 > **Upgrading from 2.0.1?** Export a backup from Settings and keep
@@ -130,7 +130,7 @@ upload your records or check for updates in the background.
 |---|---|
 | Framework | Flutter 3.50.4 / Dart 3.14.4 |
 | State | Riverpod 2.6 |
-| Storage | Drift + SQLite, schema v12, every migration covered by a test |
+| Storage | Drift + SQLite, schema v13, every migration covered by a test |
 | Notifications | flutter_local_notifications + timezone, exact alarms |
 | Widgets | home_widget + Kotlin RemoteViewsService, own broadcast receiver for taps |
 | Calendar | table_calendar |
@@ -210,10 +210,11 @@ These results describe the documented release checks. Device coverage varies by 
 | Check | Result |
 |---|---|
 | `dart analyze` | 0 issues |
-| `flutter test` | 1,024 tests passed |
+| `flutter test` | 1,043 tests passed |
 | CI (GitHub Actions) | passing on `main` |
 | Landing gates | contrast AA light and dark, 0 horizontal overflow 320 to 1440, reduced motion honored, page under budget |
-| 2.8.1 | Home tests cover timer updates, pause, navigation, both themes and languages, and 200% text at 320 dp. Installation over 2.8.0, widgets after reboot, alarm delivery, file sharing, and restore still need physical device checks. |
+| 2.8.2 | Tests cover undoing the last completion, mixed tasks and habits, freezes, reminder scheduling, migration from schema v12, and backup restore. Tasks checked before the upgrade have no recorded completion time. Installing over 2.8.1, widget updates, and alarm delivery still need physical device checks. |
+| 2.8.1 | Home tests cover timer updates, pause, navigation, both themes and languages, and 200% text at 320 dp. |
 | 2.7.0 (Tazk Dev) | Forms, tabs, both themes, all six widgets, and habit reminders on a Galaxy A52 running Android 14. Reboot behavior and a focus session with the app closed still need device checks for this build. |
 | Earlier device checks | On the same phone, v2.0 covered manual updates, profile, level-ups, widget taps, and the XP refund after deleting a task. A later Flutter 3.50.4 development build covered five widgets, reminders, and a reboot. |
 | APK integrity | published SHA-256 matches the uploaded artifact |

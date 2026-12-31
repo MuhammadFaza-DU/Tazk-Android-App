@@ -68,6 +68,21 @@ void main() {
   }
 
   group('activeDays', () {
+    test('keeps historical net XP unchanged on mixed legacy days', () async {
+      now = DateTime(2026, 11, 14, 10);
+      await addXp(day(1), amount: -15);
+      await db
+          .into(db.xpEvents)
+          .insert(
+            XpEventsCompanion.insert(
+              createdAt: Value(day(1)),
+              amount: 15,
+              source: XpSource.habit,
+            ),
+          );
+      expect(await gamification.activeDays(), isEmpty);
+    });
+
     test('hanya mengembalikan hari yang punya XP bersih positif', () async {
       now = DateTime(2026, 11, 14, 10);
       await addXp(day(3));

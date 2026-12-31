@@ -70,7 +70,10 @@ void main() {
       await gamification.onTaskCompleted(priority);
       final completed = await db.select(db.userProfile).getSingle();
 
-      await gamification.onTaskUncompleted(priority);
+      await gamification.onTaskUncompleted(
+        priority,
+        completedAt: DateTime.now(),
+      );
       final refunded = await db.select(db.userProfile).getSingle();
 
       expect(completed.xp, GamificationRepository.taskXpFor(priority));

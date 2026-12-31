@@ -1,12 +1,12 @@
 {
-  "version": "2.8.1",
+  "version": "2.8.2",
   "releasedAt": "2026-12-31",
   "changes": {
-    "id": "Level, XP, dan streak kini tampil di bawah sapaan di Home. Di bawah daftar habit, kartu Fokus menampilkan sisa waktu Pomodoro, termasuk saat dijeda. Ketuk Kembali ke Sesi Fokus untuk membuka sesi yang sama.",
-    "en": "Your level, XP, and streak now appear below the greeting on Home. The focus card below your habits shows the time left in your Pomodoro session, even when paused. Tap the button to return to that session."
+    "id": "Kalau kamu membatalkan centang terakhir hari ini, streak kembali ke angka kemarin. Selama masih ada satu tugas atau kebiasaan yang selesai hari ini, streak tetap bertambah.",
+    "en": "Undo the last task or habit you completed today and your streak returns to yesterday’s count. If at least one is still complete, you keep today’s streak."
   },
   "sizeBytes": 59245386,
   "downloadUrl": "https://tazk-manager-mfdu.vercel.app/#pindah",
-  "notes": "Tazk 2.8.1: kartu Level lebih ringkas dan timer Pomodoro tampil di Home. Dari 2.5.1 atau lebih baru, langsung pasang tanpa menghapus Tazk. Dari 2.0.1, ikuti panduan pindah di halaman unduhan.",
-  "sha256": "e45864734bfc3094d02bc5461a84de83e82f39668c88dfef05552351aa8f7224"
+  "notes": "Tazk 2.8.2: streak kembali ke angka kemarin saat centang terakhir hari ini dibatalkan. Rekor dan lencana tetap tersimpan. Dari 2.5.1 atau lebih baru, langsung pasang tanpa menghapus Tazk. Dari 2.0.1, ikuti panduan pindah di halaman unduhan.",
+  "sha256": "48f2953af0bf024e7fafc53196471011297acda9ceeb64155f794ceaf8a8bd1e"
 }

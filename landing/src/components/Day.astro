@@ -2,6 +2,7 @@
 import type { Lang } from "../i18n";
 import { dict } from "../i18n";
 import { soft } from "../i18n/hyphen";
+import { version } from "../release";
 import Live from "./Live.astro";
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = dict[lang].day;
+const screenVersion = version.replaceAll(".", "");
 
 // Same order as `day.items` in i18n. The minutes set the clock and the sun behind the phone.
 const screens = ["home", "habits", "fokus", "uang", "statistik"];
@@ -70,7 +72,7 @@ const clock = (m: number) =>
                   {["terang", "gelap"].map((time) => (
                     <div class={`shot shot--${time}`}>
                       <img
-                        src={`/img/layar/${lang}/${screen}-${time}-281.webp`}
+                        src={`/img/layar/${lang}/${screen}-${time}-${screenVersion}.webp`}
                         width="720"
                         height="1558"
                         alt=""

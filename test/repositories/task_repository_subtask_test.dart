@@ -507,7 +507,7 @@ class _ThrowingGamification extends GamificationRepository {
   _ThrowingGamification(super.db, super.notifications, super.settings, super.widgets);
 
   @override
-  Future<void> onTaskCompleted(TaskPriority priority) async {
+  Future<void> onTaskCompleted(TaskPriority priority, {DateTime? at}) async {
     throw StateError('award failed');
   }
 }

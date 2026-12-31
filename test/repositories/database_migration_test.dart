@@ -7,6 +7,35 @@ import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
 
 void main() {
+  test(
+    'v12 keeps completed tasks and XP without inventing dates or activity',
+    () async {
+      final db = AppDatabase.forTesting(
+        NativeDatabase.memory(
+          setup: (raw) {
+            raw.execute('''
+        CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, date INTEGER,
+          time INTEGER, priority INTEGER, is_completed INTEGER, location TEXT,
+          auto_complete_subtasks INTEGER, category_id INTEGER, created_at INTEGER);
+        INSERT INTO tasks VALUES (1, 'Old', 1700000000, NULL, 1, 1, NULL, 1, NULL, 1600000000);
+        CREATE TABLE xp_events (id INTEGER PRIMARY KEY, created_at INTEGER,
+          amount INTEGER, source INTEGER);
+        INSERT INTO xp_events VALUES (1, 1700001000, 10, 0);
+        PRAGMA user_version = 12;
+      ''');
+          },
+        ),
+      );
+      addTearDown(db.close);
+      final task = await db.customSelect('SELECT * FROM tasks').getSingle();
+      expect(task.data, containsPair('is_completed', 1));
+      expect(task.data, containsPair('completed_at', null));
+      final xp = await db.customSelect('SELECT * FROM xp_events').getSingle();
+      expect(xp.data, containsPair('amount', 10));
+      expect(xp.data, containsPair('completion_delta', null));
+    },
+  );
+
   test('opens a version 1 database and adds custom habit columns', () async {
     final tempDir = await Directory.systemTemp.createTemp('tazk_db_migration_');
     final dbFile = File('${tempDir.path}${Platform.pathSeparator}tazk.sqlite');
@@ -229,7 +258,7 @@ void main() {
       );
       expect(
         await columnNames('xp_events'),
-        ['id', 'created_at', 'amount', 'source'],
+        ['id', 'created_at', 'amount', 'source', 'completion_delta'],
       );
 
       final focusIndexes = await indexNames('focus_sessions');

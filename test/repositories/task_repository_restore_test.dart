@@ -72,6 +72,9 @@ void main() {
     await tasks.completeTask(id);
     final now = DateTime.now();
     final earlier = DateTime(now.year, now.month, now.day - 3, 12);
+    await db
+        .update(db.tasks)
+        .write(TasksCompanion(completedAt: Value(earlier)));
     await db.update(db.xpEvents).write(
           XpEventsCompanion(createdAt: Value(earlier)),
         );

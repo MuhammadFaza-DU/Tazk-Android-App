@@ -215,7 +215,15 @@ class BackupRepository {
       _focusSessionFrom(row);
     }
     for (final row in _rows(data, 'xpEvents')) {
-      _xpEventFrom(row);
+      final event = _xpEventFrom(row);
+      final delta = event.completionDelta.value;
+      if (delta != null &&
+          delta != 0 &&
+          (delta != event.amount.value.sign ||
+              (event.source.value != XpSource.task &&
+                  event.source.value != XpSource.habit))) {
+        throw const BackupException('Invalid completion count.');
+      }
     }
     for (final row in _rows(data, 'moneyCategories')) {
       _moneyCategoryFrom(row);
@@ -440,6 +448,8 @@ class BackupRepository {
     'time': row.time?.toIso8601String(),
     'priority': row.priority.index,
     'isCompleted': row.isCompleted,
+    if (row.completedAt != null)
+      'completedAt': row.completedAt!.toIso8601String(),
     'location': row.location,
     'autoCompleteSubtasks': row.autoCompleteSubtasks,
     'categoryId': row.categoryId,
@@ -539,6 +549,7 @@ class BackupRepository {
     'createdAt': row.createdAt.toIso8601String(),
     'amount': row.amount,
     'source': row.source.index,
+    if (row.completionDelta != null) 'completionDelta': row.completionDelta,
   };
 
   Map<String, dynamic> _moneyCategoryJson(MoneyCategory row) => {
@@ -580,6 +591,7 @@ class BackupRepository {
     time: Value(row.dateOrNull('time')),
     priority: Value(TaskPriority.values[row.intValue('priority')]),
     isCompleted: Value(row.boolOr('isCompleted', false)),
+    completedAt: Value(row.dateOrNull('completedAt')),
     location: Value(row.stringOrNull('location')),
     autoCompleteSubtasks: Value(row.boolOr('autoCompleteSubtasks', true)),
     categoryId: Value(row.intOrNull('categoryId')),
@@ -694,6 +706,7 @@ class BackupRepository {
     createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
     amount: Value(row.intValue('amount')),
     source: Value(XpSource.values[row.intValue('source')]),
+    completionDelta: Value(row.intOrNull('completionDelta')),
   );
 
   MoneyCategoriesCompanion _moneyCategoryFrom(_Row row) =>

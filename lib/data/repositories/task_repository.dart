@@ -153,6 +153,7 @@ class TaskRepository {
         subtasks.isNotEmpty &&
         subtasks.asMap().keys.every(checkedIndices.contains);
     final task = await _db.transaction(() async {
+      final at = complete ? _gamification.activityTime : null;
       final id = await _db
           .into(_db.tasks)
           .insert(
@@ -165,6 +166,7 @@ class TaskRepository {
               autoCompleteSubtasks: Value(autoCompleteSubtasks),
               categoryId: Value(categoryId),
               isCompleted: Value(complete),
+              completedAt: Value(at),
             ),
           );
       for (final (index, title) in subtasks.indexed) {
@@ -179,7 +181,7 @@ class TaskRepository {
               ),
             );
       }
-      if (complete) await _gamification.onTaskCompleted(priority);
+      if (complete) await _gamification.onTaskCompleted(priority, at: at);
       return (_db.select(_db.tasks)..where((t) => t.id.equals(id))).getSingle();
     });
     await _afterSave(task, completed: complete);
@@ -193,6 +195,10 @@ class TaskRepository {
     } catch (error) {
       debugPrint('Task reminder cancellation failed: ${error.runtimeType}');
     }
+    await _refreshStreakAlarm();
+  }
+
+  Future<void> _refreshStreakAlarm() async {
     try {
       await _gamification.refreshStreakWarningNotification();
     } catch (error) {
@@ -201,7 +207,11 @@ class TaskRepository {
   }
 
   // Never invite a duplicate insert when only a post-commit refresh failed.
-  Future<void> _afterSave(Task task, {required bool completed}) async {
+  Future<void> _afterSave(
+    Task task, {
+    required bool completed,
+    bool reopened = false,
+  }) async {
     try {
       if (completed) {
         await _refreshCompletionAlarms(task.id);
@@ -213,6 +223,7 @@ class TaskRepository {
     } catch (error) {
       debugPrint('Task reminder refresh failed: ${error.runtimeType}');
     }
+    if (reopened) await _refreshStreakAlarm();
     unawaited(_widget.refreshAll());
   }
 
@@ -224,7 +235,10 @@ class TaskRepository {
         _db.tasks,
       )..where((t) => t.id.equals(task.id))).getSingleOrNull();
       if (existing == null) return null;
-      final updated = task.copyWith(isCompleted: existing.isCompleted);
+      final updated = task.copyWith(
+        isCompleted: existing.isCompleted,
+        completedAt: Value(existing.completedAt),
+      );
       await _db.update(_db.tasks).replace(updated);
       // Only a completed task holds XP.
       if (existing.isCompleted && existing.priority != task.priority) {
@@ -262,6 +276,7 @@ class TaskRepository {
       throw ArgumentError('Invalid task checklist');
     }
     var completed = false;
+    var reopened = false;
     final saved = await _db.transaction(() async {
       final currentTask = await (_db.select(
         _db.tasks,
@@ -360,14 +375,24 @@ class TaskRepository {
         ),
         autoCompleteSubtasks: auto,
         isCompleted: done,
+        completedAt: done == currentTask.isCompleted
+            ? const Value.absent()
+            : Value(done ? _gamification.activityTime : null),
       );
       await _db.update(_db.tasks).replace(updated);
 
       if (currentTask.isCompleted && !updated.isCompleted) {
-        await _gamification.onTaskUncompleted(currentTask.priority);
+        reopened = true;
+        await _gamification.onTaskUncompleted(
+          currentTask.priority,
+          completedAt: currentTask.completedAt,
+        );
       } else if (!currentTask.isCompleted && updated.isCompleted) {
         completed = true;
-        await _gamification.onTaskCompleted(updated.priority);
+        await _gamification.onTaskCompleted(
+          updated.priority,
+          at: updated.completedAt,
+        );
       } else if (currentTask.isCompleted &&
           updated.isCompleted &&
           currentTask.priority != updated.priority) {
@@ -415,7 +440,7 @@ class TaskRepository {
       }
       return updated;
     });
-    await _afterSave(saved, completed: completed);
+    await _afterSave(saved, completed: completed, reopened: reopened);
   }
 
   /// Returns what was removed so [restoreTask] can undo it, or null when the
@@ -429,12 +454,16 @@ class TaskRepository {
         _db.subtasks,
       )..where((s) => s.taskId.equals(id))).get();
       if (task != null && task.isCompleted) {
-        await _gamification.onTaskUncompleted(task.priority);
+        await _gamification.onTaskUncompleted(
+          task.priority,
+          completedAt: task.completedAt,
+        );
       }
       await (_db.delete(_db.subtasks)..where((s) => s.taskId.equals(id))).go();
       await (_db.delete(_db.tasks)..where((t) => t.id.equals(id))).go();
       return task == null ? null : (task: task, subtasks: subtasks);
     });
+    if (deleted?.task.isCompleted == true) await _refreshStreakAlarm();
     unawaited(_cleanUpDeleted(id));
     return deleted;
   }
@@ -454,9 +483,13 @@ class TaskRepository {
       for (final subtask in deleted.subtasks) {
         await _db.into(_db.subtasks).insert(subtask);
       }
-      if (task.isCompleted) await _gamification.onTaskRestored(task.priority);
+      if (task.isCompleted) await _gamification.onTaskRestored(task);
     });
-    if (!task.isCompleted) await _scheduleReminder(task);
+    if (task.isCompleted) {
+      await _refreshStreakAlarm();
+    } else {
+      await _scheduleReminder(task);
+    }
     await _widget.refreshAll();
   }
 
@@ -551,18 +584,28 @@ class TaskRepository {
           _db.subtasks,
         )..where((s) => s.taskId.equals(task.id))).get();
         if (subtasks.isEmpty || subtasks.any((s) => !s.isCompleted)) return;
+        final at = _gamification.activityTime;
         await (_db.update(_db.tasks)..where((t) => t.id.equals(task.id))).write(
-          const TasksCompanion(isCompleted: Value(true)),
+          TasksCompanion(
+            isCompleted: const Value(true),
+            completedAt: Value(at),
+          ),
         );
-        await _gamification.onTaskCompleted(task.priority);
+        await _gamification.onTaskCompleted(task.priority, at: at);
         completedTaskId = task.id;
       } else {
         // Siblings stay untouched: the user unchecked one box, not the list.
         if (!task.isCompleted) return;
         await (_db.update(_db.tasks)..where((t) => t.id.equals(task.id))).write(
-          const TasksCompanion(isCompleted: Value(false)),
+          const TasksCompanion(
+            isCompleted: Value(false),
+            completedAt: Value(null),
+          ),
         );
-        await _gamification.onTaskUncompleted(task.priority);
+        await _gamification.onTaskUncompleted(
+          task.priority,
+          completedAt: task.completedAt,
+        );
         uncompletedTask = task;
       }
     });
@@ -573,6 +616,7 @@ class TaskRepository {
     }
     final reminderTask = uncompletedTask;
     if (reminderTask != null) {
+      await _refreshStreakAlarm();
       await _scheduleReminder(reminderTask.copyWith(isCompleted: false));
       await _widget.refreshAll();
     }
@@ -605,12 +649,13 @@ class TaskRepository {
         _db.tasks,
       )..where((t) => t.id.equals(taskId))).getSingleOrNull();
       if (existing == null || existing.isCompleted) return false;
+      final at = _gamification.activityTime;
       await (_db.update(_db.tasks)..where((t) => t.id.equals(taskId))).write(
-        const TasksCompanion(isCompleted: Value(true)),
+        TasksCompanion(isCompleted: const Value(true), completedAt: Value(at)),
       );
       await (_db.update(_db.subtasks)..where((s) => s.taskId.equals(taskId)))
           .write(const SubtasksCompanion(isCompleted: Value(true)));
-      await _gamification.onTaskCompleted(existing.priority);
+      await _gamification.onTaskCompleted(existing.priority, at: at);
       return true;
     });
     if (!changed) return;
@@ -626,14 +671,21 @@ class TaskRepository {
       )..where((t) => t.id.equals(taskId))).getSingleOrNull();
       if (current == null || !current.isCompleted) return null;
       await (_db.update(_db.tasks)..where((t) => t.id.equals(taskId))).write(
-        const TasksCompanion(isCompleted: Value(false)),
+        const TasksCompanion(
+          isCompleted: Value(false),
+          completedAt: Value(null),
+        ),
       );
       await (_db.update(_db.subtasks)..where((s) => s.taskId.equals(taskId)))
           .write(const SubtasksCompanion(isCompleted: Value(false)));
-      await _gamification.onTaskUncompleted(current.priority);
+      await _gamification.onTaskUncompleted(
+        current.priority,
+        completedAt: current.completedAt,
+      );
       return current;
     });
     if (task == null) return;
+    await _refreshStreakAlarm();
     // Incomplete again — re-arm its reminder if the date is still upcoming.
     await _scheduleReminder(task.copyWith(isCompleted: false));
     await _widget.refreshAll();

@@ -286,6 +286,52 @@ void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
   group('exportBackupJson', () {
+    test('rejects an invalid completion count before replacing data', () async {
+      final db = _newDb();
+      await _seedRich(db);
+      final repo = BackupRepository(db);
+      final file = _decode(await repo.exportBackupJson());
+      final data = _dataOf(file);
+      data['xpEvents'] = [
+        _rowsOf(data, 'xpEvents').first..['completionDelta'] = 2,
+      ];
+      expect(
+        () => repo.prepareImport(_encode(file, data)),
+        throwsA(isA<BackupException>()),
+      );
+    });
+
+    test(
+      'completion dates and counts survive restore; old backups stay unknown',
+      () async {
+        final source = _newDb();
+        await _seedRich(source);
+        final file = _decode(await BackupRepository(source).exportBackupJson());
+        final data = _dataOf(file);
+        final task = _rowsOf(data, 'tasks').single;
+        final xp = _rowsOf(data, 'xpEvents').first;
+        final target = _newDb();
+        final repo = BackupRepository(target);
+        const completed = '2026-12-31T11:30:00.000';
+        data['tasks'] = [
+          task
+            ..['isCompleted'] = true
+            ..['completedAt'] = completed,
+        ];
+        data['xpEvents'] = [xp..['completionDelta'] = 1];
+        await repo.importBackupJson(_encode(file, data));
+        final saved = _dataOf(_decode(await repo.exportBackupJson()));
+        expect(_rowsOf(saved, 'tasks').single['completedAt'], completed);
+        expect(_rowsOf(saved, 'xpEvents').single['completionDelta'], 1);
+        task.remove('completedAt');
+        xp.remove('completionDelta');
+        await repo.importBackupJson(_encode(file, data));
+        final legacy = _dataOf(_decode(await repo.exportBackupJson()));
+        expect(_rowsOf(legacy, 'tasks').single['completedAt'], isNull);
+        expect(_rowsOf(legacy, 'xpEvents').single['completionDelta'], isNull);
+      },
+    );
+
     test(
       'only focus history transfers; stale active sessions never resume',
       () async {

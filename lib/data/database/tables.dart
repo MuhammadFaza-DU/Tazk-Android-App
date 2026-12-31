@@ -18,6 +18,8 @@ class Tasks extends Table {
   DateTimeColumn get time => dateTime().nullable()();
   IntColumn get priority => intEnum<TaskPriority>()();
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
+  // Unknown for tasks checked before v13. The due date is not a substitute.
+  DateTimeColumn get completedAt => dateTime().nullable()();
   TextColumn get location => text().nullable()();
   BoolColumn get autoCompleteSubtasks =>
       boolean().withDefault(const Constant(true))();
@@ -170,6 +172,8 @@ class XpEvents extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   IntColumn get amount => integer()();
   IntColumn get source => intEnum<XpSource>()();
+  // +1/-1 for today's checks/undos, 0 for other XP, null for legacy events.
+  IntColumn get completionDelta => integer().nullable()();
 }
 
 /// One expense or income, in whole rupiah.

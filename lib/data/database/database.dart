@@ -41,7 +41,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -148,6 +148,12 @@ class AppDatabase extends _$AppDatabase {
                 'WHERE habit_id = habits.id AND is_completed = 1) + 86400;');
           }
           if (from < 12) await startingMoneyToEntry();
+          if (from < 13) {
+            await _createTableIfMissing(m, tasks);
+            await _createTableIfMissing(m, xpEvents);
+            await _addColumnIfMissing(m, tasks, tasks.completedAt);
+            await _addColumnIfMissing(m, xpEvents, xpEvents.completionDelta);
+          }
         },
       );
 

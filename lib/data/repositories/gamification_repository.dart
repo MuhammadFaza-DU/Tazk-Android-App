@@ -119,19 +119,38 @@ class GamificationRepository {
   Stream<List<CosmeticUnlock>> watchCosmetics() =>
       _db.select(_db.cosmeticUnlocks).watch();
 
-  Future<void> onTaskCompleted(TaskPriority priority) async {
-    await _awardXp(taskXpFor(priority), XpSource.task);
-    await _registerActiveDay();
+  // The task, its XP event and the streak must agree even across midnight.
+  DateTime get activityTime => _now();
+
+  Future<void> onTaskCompleted(TaskPriority priority, {DateTime? at}) async {
+    final time = at ?? _now();
+    await _awardXp(taskXpFor(priority), XpSource.task, at: time, delta: 1);
+    await _registerActiveDay(_dateOnly(time));
   }
 
-  Future<void> onTaskUncompleted(TaskPriority priority) async {
-    await _deductXp(taskXpFor(priority), XpSource.task);
+  Future<void> onTaskUncompleted(
+    TaskPriority priority, {
+    required DateTime? completedAt,
+  }) async {
+    final time = _now();
+    final today = _dateOnly(time);
+    final sameDay = completedAt != null && _dateOnly(completedAt) == today;
+    await _deductXp(
+      taskXpFor(priority),
+      XpSource.task,
+      at: time,
+      delta: sameDay ? -1 : 0,
+    );
+    if (sameDay) await _undoIfLastCompletion(today);
   }
 
-  /// Undoing a delete is not a new completion: it cancels out the deduction and
-  /// leaves the streak alone.
-  Future<void> onTaskRestored(TaskPriority priority) async {
-    await _awardXp(taskXpFor(priority), XpSource.task);
+  Future<void> onTaskRestored(Task task) async {
+    final time = _now();
+    if (task.completedAt != null &&
+        _dateOnly(task.completedAt!) == _dateOnly(time)) {
+      return onTaskCompleted(task.priority, at: time);
+    }
+    await _awardXp(taskXpFor(task.priority), XpSource.task, at: time);
   }
 
   /// Re-settles XP when a completed task's priority is edited, so a later
@@ -149,16 +168,24 @@ class GamificationRepository {
     }
   }
 
-  Future<void> onHabitCompleted() async {
-    await _awardXp(habitXp, XpSource.habit);
-    await _registerActiveDay();
+  Future<void> onHabitCompleted({DateTime? at}) async {
+    final time = at ?? _now();
+    await _awardXp(habitXp, XpSource.habit, at: time, delta: 1);
+    await _registerActiveDay(_dateOnly(time));
   }
 
-  Future<void> onHabitUncompleted() async {
-    await _deductXp(habitXp, XpSource.habit);
+  Future<void> onHabitUncompleted({DateTime? at}) async {
+    final time = at ?? _now();
+    await _deductXp(habitXp, XpSource.habit, at: time, delta: -1);
+    await _undoIfLastCompletion(_dateOnly(time));
   }
 
-  Future<void> _awardXp(int amount, XpSource source) async {
+  Future<void> _awardXp(
+    int amount,
+    XpSource source, {
+    DateTime? at,
+    int delta = 0,
+  }) async {
     final profile = await ensureProfile();
     var xp = profile.xp + amount;
     var level = profile.level;
@@ -177,12 +204,15 @@ class GamificationRepository {
     }
     await (_db.update(_db.userProfile)..where((u) => u.id.equals(profile.id)))
         .write(UserProfileCompanion(xp: Value(xp), level: Value(level)));
-    await _db
-        .into(_db.xpEvents)
-        .insert(XpEventsCompanion.insert(amount: amount, source: source));
+    await _recordXp(amount, source, at ?? _now(), delta);
   }
 
-  Future<void> _deductXp(int amount, XpSource source) async {
+  Future<void> _deductXp(
+    int amount,
+    XpSource source, {
+    DateTime? at,
+    int delta = 0,
+  }) async {
     final profile = await ensureProfile();
     var xp = profile.xp - amount;
     var level = profile.level;
@@ -194,22 +224,75 @@ class GamificationRepository {
     if (xp < 0) xp = 0;
     await (_db.update(_db.userProfile)..where((u) => u.id.equals(profile.id)))
         .write(UserProfileCompanion(xp: Value(xp), level: Value(level)));
+    await _recordXp(-amount, source, at ?? _now(), delta);
+  }
+
+  Future<void> _recordXp(
+    int amount,
+    XpSource source,
+    DateTime at,
+    int delta,
+  ) async {
     await _db
         .into(_db.xpEvents)
-        .insert(XpEventsCompanion.insert(amount: -amount, source: source));
+        .insert(
+          XpEventsCompanion.insert(
+            amount: amount,
+            source: source,
+            createdAt: Value(at),
+            completionDelta: Value(delta),
+          ),
+        );
+  }
+
+  Future<void> _undoIfLastCompletion(DateTime today) async {
+    final state = await ensureStreakState();
+    if (state.currentStreak == 0 ||
+        state.lastActiveDate == null ||
+        _dateOnly(state.lastActiveDate!) != today) {
+      return;
+    }
+    final events =
+        await (_db.select(_db.xpEvents)..where(
+              (e) =>
+                  e.createdAt.isBiggerOrEqualValue(today) &
+                  e.createdAt.isSmallerThanValue(_addDays(today, 1)),
+            ))
+            .get();
+    if (_netActiveDays(events).isNotEmpty) return;
+
+    // Reverse only today's increment. Earlier days may be protected by freezes
+    // and therefore cannot be reconstructed by counting consecutive XP events.
+    final prior = state.currentStreak - 1;
+    final earnedFreeze =
+        prior > 0 && state.freezeProgressDays == 0 && state.freezeCount > 0;
+    final progress = earnedFreeze
+        ? freezeEveryDays - 1
+        : state.freezeProgressDays > 0
+        ? state.freezeProgressDays - 1
+        : 0;
+    await (_db.update(
+      _db.streakState,
+    )..where((s) => s.id.equals(state.id))).write(
+      StreakStateCompanion(
+        currentStreak: Value(prior),
+        lastActiveDate: Value(prior == 0 ? null : _addDays(today, -1)),
+        freezeCount: Value(state.freezeCount - (earnedFreeze ? 1 : 0)),
+        freezeProgressDays: Value(progress),
+      ),
+    );
   }
 
   // This runs inside the caller's transaction. TaskRepository and
   // HabitRepository refresh the streak alarm only after the commit succeeds.
-  Future<void> _registerActiveDay() async {
-    final today = _dateOnly(_now());
+  Future<void> _registerActiveDay(DateTime today) async {
     final state = await ensureStreakState();
     if (state.lastActiveDate != null &&
         _dateOnly(state.lastActiveDate!) == today) {
       return;
     }
 
-    final yesterday = today.subtract(const Duration(days: 1));
+    final yesterday = _addDays(today, -1);
     final continuesStreak =
         state.lastActiveDate != null &&
         _dateOnly(state.lastActiveDate!) == yesterday;
@@ -362,11 +445,8 @@ class GamificationRepository {
 
   /// Days (date-only, oldest first) on which at least one completion stuck.
   ///
-  /// Positive `xp_events` are the only trustworthy marker: habit logs back-
-  /// filled through the calendar and a task's due date both leave rows without
-  /// ever advancing the streak, so counting them would invent history. Amounts
-  /// are summed per day so a completion that was later undone nets back to zero
-  /// instead of leaving the day marked active forever.
+  /// Backfilled habits and task due dates do not count. New events record
+  /// completion counts independently of priority changes and old XP refunds.
   Future<List<DateTime>> activeDays({int lookbackDays = 60}) async {
     final start = _addDays(_dateOnly(_now()), -lookbackDays);
     final rows = await (_db.select(
@@ -385,19 +465,28 @@ class GamificationRepository {
   }
 
   List<DateTime> _netActiveDays(Iterable<XpEvent> events) {
-    final net = <DateTime, int>{};
+    final tasks = <DateTime, int>{};
+    final habits = <DateTime, int>{};
+    final legacyXp = <DateTime, int>{};
     for (final event in events) {
       if (!_completionSources.contains(event.source)) continue;
       final day = _dateOnly(event.createdAt);
-      net[day] = (net[day] ?? 0) + event.amount;
+      final delta = event.completionDelta;
+      if (delta == null) {
+        legacyXp[day] = (legacyXp[day] ?? 0) + event.amount;
+        continue;
+      }
+      final counts = event.source == XpSource.task ? tasks : habits;
+      counts[day] = (counts[day] ?? 0) + delta;
     }
-    final days =
-        net.entries
-            .where((entry) => entry.value > 0)
-            .map((entry) => entry.key)
-            .toList()
-          ..sort();
-    return days;
+    final days = {...legacyXp.keys, ...tasks.keys, ...habits.keys};
+    return days.where((day) {
+      final habitCount = habits[day] ?? 0;
+      if ((tasks[day] ?? 0) > 0 || habitCount > 0) return true;
+      // A habit checked before the upgrade can still be undone today. Its
+      // log identifies the day and the old award was always a flat 15 XP.
+      return (legacyXp[day] ?? 0) + habitCount * habitXp > 0;
+    }).toList()..sort();
   }
 
   /// Consecutive active days ending today, or ending yesterday when today has
@@ -421,19 +510,17 @@ class GamificationRepository {
   /// freeze stays intact, and running it on every app open is idempotent.
   /// Returns whether anything was written.
   Future<bool> repairStreakFromHistory({int lookbackDays = 400}) async {
-    final computed = await streakFromHistory(lookbackDays: lookbackDays);
-    if (computed == 0) return false;
-
-    final active = (await activeDays(lookbackDays: lookbackDays)).toSet();
-    final today = _dateOnly(_now());
-    final computedLastActive = active.contains(today)
-        ? today
-        : _addDays(today, -1);
-
     // Read-modify-write inside one transaction: the midnight isolate and a live
     // UI can both reach this, and a stale write would roll `lastActiveDate`
     // back and desynchronise the freeze counters.
     final changed = await _db.transaction(() async {
+      final computed = await streakFromHistory(lookbackDays: lookbackDays);
+      if (computed == 0) return false;
+      final today = _dateOnly(_now());
+      final computedLastActive =
+          (await activeDays(lookbackDays: 0)).contains(today)
+          ? today
+          : _addDays(today, -1);
       final state = await ensureStreakState();
       final newCurrent = computed > state.currentStreak
           ? computed
@@ -446,9 +533,8 @@ class GamificationRepository {
         return false;
       }
 
-      // Never move the active date backwards: a day whose completions were all
-      // undone still had activity, and rewinding it would break the next
-      // rollover's gap calculation.
+      // History repair can only advance the date. An explicit undo owns
+      // the reverse transition.
       final stored = state.lastActiveDate == null
           ? null
           : _dateOnly(state.lastActiveDate!);

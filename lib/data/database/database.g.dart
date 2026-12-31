@@ -321,6 +321,17 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _locationMeta = const VerificationMeta(
     'location',
   );
@@ -380,6 +391,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     time,
     priority,
     isCompleted,
+    completedAt,
     location,
     autoCompleteSubtasks,
     categoryId,
@@ -428,6 +440,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         isCompleted.isAcceptableOrUnknown(
           data['is_completed']!,
           _isCompletedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
         ),
       );
     }
@@ -493,6 +514,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_completed'],
       )!,
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
       location: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}location'],
@@ -528,6 +553,7 @@ class Task extends DataClass implements Insertable<Task> {
   final DateTime? time;
   final TaskPriority priority;
   final bool isCompleted;
+  final DateTime? completedAt;
   final String? location;
   final bool autoCompleteSubtasks;
   final int? categoryId;
@@ -539,6 +565,7 @@ class Task extends DataClass implements Insertable<Task> {
     this.time,
     required this.priority,
     required this.isCompleted,
+    this.completedAt,
     this.location,
     required this.autoCompleteSubtasks,
     this.categoryId,
@@ -559,6 +586,9 @@ class Task extends DataClass implements Insertable<Task> {
       );
     }
     map['is_completed'] = Variable<bool>(isCompleted);
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
     if (!nullToAbsent || location != null) {
       map['location'] = Variable<String>(location);
     }
@@ -578,6 +608,9 @@ class Task extends DataClass implements Insertable<Task> {
       time: time == null && nullToAbsent ? const Value.absent() : Value(time),
       priority: Value(priority),
       isCompleted: Value(isCompleted),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
       location: location == null && nullToAbsent
           ? const Value.absent()
           : Value(location),
@@ -603,6 +636,7 @@ class Task extends DataClass implements Insertable<Task> {
         serializer.fromJson<int>(json['priority']),
       ),
       isCompleted: serializer.fromJson<bool>(json['isCompleted']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       location: serializer.fromJson<String?>(json['location']),
       autoCompleteSubtasks: serializer.fromJson<bool>(
         json['autoCompleteSubtasks'],
@@ -623,6 +657,7 @@ class Task extends DataClass implements Insertable<Task> {
         $TasksTable.$converterpriority.toJson(priority),
       ),
       'isCompleted': serializer.toJson<bool>(isCompleted),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
       'location': serializer.toJson<String?>(location),
       'autoCompleteSubtasks': serializer.toJson<bool>(autoCompleteSubtasks),
       'categoryId': serializer.toJson<int?>(categoryId),
@@ -637,6 +672,7 @@ class Task extends DataClass implements Insertable<Task> {
     Value<DateTime?> time = const Value.absent(),
     TaskPriority? priority,
     bool? isCompleted,
+    Value<DateTime?> completedAt = const Value.absent(),
     Value<String?> location = const Value.absent(),
     bool? autoCompleteSubtasks,
     Value<int?> categoryId = const Value.absent(),
@@ -648,6 +684,7 @@ class Task extends DataClass implements Insertable<Task> {
     time: time.present ? time.value : this.time,
     priority: priority ?? this.priority,
     isCompleted: isCompleted ?? this.isCompleted,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
     location: location.present ? location.value : this.location,
     autoCompleteSubtasks: autoCompleteSubtasks ?? this.autoCompleteSubtasks,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
@@ -663,6 +700,9 @@ class Task extends DataClass implements Insertable<Task> {
       isCompleted: data.isCompleted.present
           ? data.isCompleted.value
           : this.isCompleted,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
       location: data.location.present ? data.location.value : this.location,
       autoCompleteSubtasks: data.autoCompleteSubtasks.present
           ? data.autoCompleteSubtasks.value
@@ -683,6 +723,7 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('time: $time, ')
           ..write('priority: $priority, ')
           ..write('isCompleted: $isCompleted, ')
+          ..write('completedAt: $completedAt, ')
           ..write('location: $location, ')
           ..write('autoCompleteSubtasks: $autoCompleteSubtasks, ')
           ..write('categoryId: $categoryId, ')
@@ -699,6 +740,7 @@ class Task extends DataClass implements Insertable<Task> {
     time,
     priority,
     isCompleted,
+    completedAt,
     location,
     autoCompleteSubtasks,
     categoryId,
@@ -714,6 +756,7 @@ class Task extends DataClass implements Insertable<Task> {
           other.time == this.time &&
           other.priority == this.priority &&
           other.isCompleted == this.isCompleted &&
+          other.completedAt == this.completedAt &&
           other.location == this.location &&
           other.autoCompleteSubtasks == this.autoCompleteSubtasks &&
           other.categoryId == this.categoryId &&
@@ -727,6 +770,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<DateTime?> time;
   final Value<TaskPriority> priority;
   final Value<bool> isCompleted;
+  final Value<DateTime?> completedAt;
   final Value<String?> location;
   final Value<bool> autoCompleteSubtasks;
   final Value<int?> categoryId;
@@ -738,6 +782,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.time = const Value.absent(),
     this.priority = const Value.absent(),
     this.isCompleted = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.location = const Value.absent(),
     this.autoCompleteSubtasks = const Value.absent(),
     this.categoryId = const Value.absent(),
@@ -750,6 +795,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.time = const Value.absent(),
     required TaskPriority priority,
     this.isCompleted = const Value.absent(),
+    this.completedAt = const Value.absent(),
     this.location = const Value.absent(),
     this.autoCompleteSubtasks = const Value.absent(),
     this.categoryId = const Value.absent(),
@@ -764,6 +810,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<DateTime>? time,
     Expression<int>? priority,
     Expression<bool>? isCompleted,
+    Expression<DateTime>? completedAt,
     Expression<String>? location,
     Expression<bool>? autoCompleteSubtasks,
     Expression<int>? categoryId,
@@ -776,6 +823,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (time != null) 'time': time,
       if (priority != null) 'priority': priority,
       if (isCompleted != null) 'is_completed': isCompleted,
+      if (completedAt != null) 'completed_at': completedAt,
       if (location != null) 'location': location,
       if (autoCompleteSubtasks != null)
         'auto_complete_subtasks': autoCompleteSubtasks,
@@ -791,6 +839,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<DateTime?>? time,
     Value<TaskPriority>? priority,
     Value<bool>? isCompleted,
+    Value<DateTime?>? completedAt,
     Value<String?>? location,
     Value<bool>? autoCompleteSubtasks,
     Value<int?>? categoryId,
@@ -803,6 +852,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       time: time ?? this.time,
       priority: priority ?? this.priority,
       isCompleted: isCompleted ?? this.isCompleted,
+      completedAt: completedAt ?? this.completedAt,
       location: location ?? this.location,
       autoCompleteSubtasks: autoCompleteSubtasks ?? this.autoCompleteSubtasks,
       categoryId: categoryId ?? this.categoryId,
@@ -833,6 +883,9 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (isCompleted.present) {
       map['is_completed'] = Variable<bool>(isCompleted.value);
     }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
     if (location.present) {
       map['location'] = Variable<String>(location.value);
     }
@@ -859,6 +912,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('time: $time, ')
           ..write('priority: $priority, ')
           ..write('isCompleted: $isCompleted, ')
+          ..write('completedAt: $completedAt, ')
           ..write('location: $location, ')
           ..write('autoCompleteSubtasks: $autoCompleteSubtasks, ')
           ..write('categoryId: $categoryId, ')
@@ -5178,8 +5232,25 @@ class $XpEventsTable extends XpEvents with TableInfo<$XpEventsTable, XpEvent> {
         type: DriftSqlType.int,
         requiredDuringInsert: true,
       ).withConverter<XpSource>($XpEventsTable.$convertersource);
+  static const VerificationMeta _completionDeltaMeta = const VerificationMeta(
+    'completionDelta',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, createdAt, amount, source];
+  late final GeneratedColumn<int> completionDelta = GeneratedColumn<int>(
+    'completion_delta',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    amount,
+    source,
+    completionDelta,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -5209,6 +5280,15 @@ class $XpEventsTable extends XpEvents with TableInfo<$XpEventsTable, XpEvent> {
     } else if (isInserting) {
       context.missing(_amountMeta);
     }
+    if (data.containsKey('completion_delta')) {
+      context.handle(
+        _completionDeltaMeta,
+        completionDelta.isAcceptableOrUnknown(
+          data['completion_delta']!,
+          _completionDeltaMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -5236,6 +5316,10 @@ class $XpEventsTable extends XpEvents with TableInfo<$XpEventsTable, XpEvent> {
           data['${effectivePrefix}source'],
         )!,
       ),
+      completionDelta: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completion_delta'],
+      ),
     );
   }
 
@@ -5253,11 +5337,13 @@ class XpEvent extends DataClass implements Insertable<XpEvent> {
   final DateTime createdAt;
   final int amount;
   final XpSource source;
+  final int? completionDelta;
   const XpEvent({
     required this.id,
     required this.createdAt,
     required this.amount,
     required this.source,
+    this.completionDelta,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5270,6 +5356,9 @@ class XpEvent extends DataClass implements Insertable<XpEvent> {
         $XpEventsTable.$convertersource.toSql(source),
       );
     }
+    if (!nullToAbsent || completionDelta != null) {
+      map['completion_delta'] = Variable<int>(completionDelta);
+    }
     return map;
   }
 
@@ -5279,6 +5368,9 @@ class XpEvent extends DataClass implements Insertable<XpEvent> {
       createdAt: Value(createdAt),
       amount: Value(amount),
       source: Value(source),
+      completionDelta: completionDelta == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completionDelta),
     );
   }
 
@@ -5294,6 +5386,7 @@ class XpEvent extends DataClass implements Insertable<XpEvent> {
       source: $XpEventsTable.$convertersource.fromJson(
         serializer.fromJson<int>(json['source']),
       ),
+      completionDelta: serializer.fromJson<int?>(json['completionDelta']),
     );
   }
   @override
@@ -5306,6 +5399,7 @@ class XpEvent extends DataClass implements Insertable<XpEvent> {
       'source': serializer.toJson<int>(
         $XpEventsTable.$convertersource.toJson(source),
       ),
+      'completionDelta': serializer.toJson<int?>(completionDelta),
     };
   }
 
@@ -5314,11 +5408,15 @@ class XpEvent extends DataClass implements Insertable<XpEvent> {
     DateTime? createdAt,
     int? amount,
     XpSource? source,
+    Value<int?> completionDelta = const Value.absent(),
   }) => XpEvent(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
     amount: amount ?? this.amount,
     source: source ?? this.source,
+    completionDelta: completionDelta.present
+        ? completionDelta.value
+        : this.completionDelta,
   );
   XpEvent copyWithCompanion(XpEventsCompanion data) {
     return XpEvent(
@@ -5326,6 +5424,9 @@ class XpEvent extends DataClass implements Insertable<XpEvent> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       amount: data.amount.present ? data.amount.value : this.amount,
       source: data.source.present ? data.source.value : this.source,
+      completionDelta: data.completionDelta.present
+          ? data.completionDelta.value
+          : this.completionDelta,
     );
   }
 
@@ -5335,13 +5436,15 @@ class XpEvent extends DataClass implements Insertable<XpEvent> {
           ..write('id: $id, ')
           ..write('createdAt: $createdAt, ')
           ..write('amount: $amount, ')
-          ..write('source: $source')
+          ..write('source: $source, ')
+          ..write('completionDelta: $completionDelta')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, createdAt, amount, source);
+  int get hashCode =>
+      Object.hash(id, createdAt, amount, source, completionDelta);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5349,7 +5452,8 @@ class XpEvent extends DataClass implements Insertable<XpEvent> {
           other.id == this.id &&
           other.createdAt == this.createdAt &&
           other.amount == this.amount &&
-          other.source == this.source);
+          other.source == this.source &&
+          other.completionDelta == this.completionDelta);
 }
 
 class XpEventsCompanion extends UpdateCompanion<XpEvent> {
@@ -5357,17 +5461,20 @@ class XpEventsCompanion extends UpdateCompanion<XpEvent> {
   final Value<DateTime> createdAt;
   final Value<int> amount;
   final Value<XpSource> source;
+  final Value<int?> completionDelta;
   const XpEventsCompanion({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.amount = const Value.absent(),
     this.source = const Value.absent(),
+    this.completionDelta = const Value.absent(),
   });
   XpEventsCompanion.insert({
     this.id = const Value.absent(),
     this.createdAt = const Value.absent(),
     required int amount,
     required XpSource source,
+    this.completionDelta = const Value.absent(),
   }) : amount = Value(amount),
        source = Value(source);
   static Insertable<XpEvent> custom({
@@ -5375,12 +5482,14 @@ class XpEventsCompanion extends UpdateCompanion<XpEvent> {
     Expression<DateTime>? createdAt,
     Expression<int>? amount,
     Expression<int>? source,
+    Expression<int>? completionDelta,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (createdAt != null) 'created_at': createdAt,
       if (amount != null) 'amount': amount,
       if (source != null) 'source': source,
+      if (completionDelta != null) 'completion_delta': completionDelta,
     });
   }
 
@@ -5389,12 +5498,14 @@ class XpEventsCompanion extends UpdateCompanion<XpEvent> {
     Value<DateTime>? createdAt,
     Value<int>? amount,
     Value<XpSource>? source,
+    Value<int?>? completionDelta,
   }) {
     return XpEventsCompanion(
       id: id ?? this.id,
       createdAt: createdAt ?? this.createdAt,
       amount: amount ?? this.amount,
       source: source ?? this.source,
+      completionDelta: completionDelta ?? this.completionDelta,
     );
   }
 
@@ -5415,6 +5526,9 @@ class XpEventsCompanion extends UpdateCompanion<XpEvent> {
         $XpEventsTable.$convertersource.toSql(source.value),
       );
     }
+    if (completionDelta.present) {
+      map['completion_delta'] = Variable<int>(completionDelta.value);
+    }
     return map;
   }
 
@@ -5424,7 +5538,8 @@ class XpEventsCompanion extends UpdateCompanion<XpEvent> {
           ..write('id: $id, ')
           ..write('createdAt: $createdAt, ')
           ..write('amount: $amount, ')
-          ..write('source: $source')
+          ..write('source: $source, ')
+          ..write('completionDelta: $completionDelta')
           ..write(')'))
         .toString();
   }
@@ -6945,6 +7060,7 @@ typedef $$TasksTableCreateCompanionBuilder =
       Value<DateTime?> time,
       required TaskPriority priority,
       Value<bool> isCompleted,
+      Value<DateTime?> completedAt,
       Value<String?> location,
       Value<bool> autoCompleteSubtasks,
       Value<int?> categoryId,
@@ -6958,6 +7074,7 @@ typedef $$TasksTableUpdateCompanionBuilder =
       Value<DateTime?> time,
       Value<TaskPriority> priority,
       Value<bool> isCompleted,
+      Value<DateTime?> completedAt,
       Value<String?> location,
       Value<bool> autoCompleteSubtasks,
       Value<int?> categoryId,
@@ -7041,6 +7158,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<bool> get isCompleted => $composableBuilder(
     column: $table.isCompleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7147,6 +7269,11 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get location => $composableBuilder(
     column: $table.location,
     builder: (column) => ColumnOrderings(column),
@@ -7212,6 +7339,11 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<bool> get isCompleted => $composableBuilder(
     column: $table.isCompleted,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
     builder: (column) => column,
   );
 
@@ -7309,6 +7441,7 @@ class $$TasksTableTableManager
                 Value<DateTime?> time = const Value.absent(),
                 Value<TaskPriority> priority = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<String?> location = const Value.absent(),
                 Value<bool> autoCompleteSubtasks = const Value.absent(),
                 Value<int?> categoryId = const Value.absent(),
@@ -7320,6 +7453,7 @@ class $$TasksTableTableManager
                 time: time,
                 priority: priority,
                 isCompleted: isCompleted,
+                completedAt: completedAt,
                 location: location,
                 autoCompleteSubtasks: autoCompleteSubtasks,
                 categoryId: categoryId,
@@ -7333,6 +7467,7 @@ class $$TasksTableTableManager
                 Value<DateTime?> time = const Value.absent(),
                 required TaskPriority priority,
                 Value<bool> isCompleted = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
                 Value<String?> location = const Value.absent(),
                 Value<bool> autoCompleteSubtasks = const Value.absent(),
                 Value<int?> categoryId = const Value.absent(),
@@ -7344,6 +7479,7 @@ class $$TasksTableTableManager
                 time: time,
                 priority: priority,
                 isCompleted: isCompleted,
+                completedAt: completedAt,
                 location: location,
                 autoCompleteSubtasks: autoCompleteSubtasks,
                 categoryId: categoryId,
@@ -10255,6 +10391,7 @@ typedef $$XpEventsTableCreateCompanionBuilder =
       Value<DateTime> createdAt,
       required int amount,
       required XpSource source,
+      Value<int?> completionDelta,
     });
 typedef $$XpEventsTableUpdateCompanionBuilder =
     XpEventsCompanion Function({
@@ -10262,6 +10399,7 @@ typedef $$XpEventsTableUpdateCompanionBuilder =
       Value<DateTime> createdAt,
       Value<int> amount,
       Value<XpSource> source,
+      Value<int?> completionDelta,
     });
 
 class $$XpEventsTableFilterComposer
@@ -10293,6 +10431,11 @@ class $$XpEventsTableFilterComposer
         column: $table.source,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<int> get completionDelta => $composableBuilder(
+    column: $table.completionDelta,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$XpEventsTableOrderingComposer
@@ -10323,6 +10466,11 @@ class $$XpEventsTableOrderingComposer
     column: $table.source,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get completionDelta => $composableBuilder(
+    column: $table.completionDelta,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$XpEventsTableAnnotationComposer
@@ -10345,6 +10493,11 @@ class $$XpEventsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<XpSource, int> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get completionDelta => $composableBuilder(
+    column: $table.completionDelta,
+    builder: (column) => column,
+  );
 }
 
 class $$XpEventsTableTableManager
@@ -10379,11 +10532,13 @@ class $$XpEventsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> amount = const Value.absent(),
                 Value<XpSource> source = const Value.absent(),
+                Value<int?> completionDelta = const Value.absent(),
               }) => XpEventsCompanion(
                 id: id,
                 createdAt: createdAt,
                 amount: amount,
                 source: source,
+                completionDelta: completionDelta,
               ),
           createCompanionCallback:
               ({
@@ -10391,11 +10546,13 @@ class $$XpEventsTableTableManager
                 Value<DateTime> createdAt = const Value.absent(),
                 required int amount,
                 required XpSource source,
+                Value<int?> completionDelta = const Value.absent(),
               }) => XpEventsCompanion.insert(
                 id: id,
                 createdAt: createdAt,
                 amount: amount,
                 source: source,
+                completionDelta: completionDelta,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

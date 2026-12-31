@@ -36,7 +36,10 @@ void main() {
   test('onTaskUncompleted inserts a negative event after completion', () async {
     final highXp = GamificationRepository.taskXpFor(TaskPriority.high);
     await gamification.onTaskCompleted(TaskPriority.high);
-    await gamification.onTaskUncompleted(TaskPriority.high);
+    await gamification.onTaskUncompleted(
+      TaskPriority.high,
+      completedAt: DateTime.now(),
+    );
 
     final events = await db.select(db.xpEvents).get();
 

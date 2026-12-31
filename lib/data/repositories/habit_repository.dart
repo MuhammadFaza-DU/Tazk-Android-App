@@ -226,7 +226,8 @@ class HabitRepository {
 
   Future<int> completeInTransaction(int habitId, DateTime date) async {
     final targetDate = _dateOnly(date);
-    final today = _dateOnly(_clock());
+    final now = _clock();
+    final today = _dateOnly(now);
     if (targetDate.isAfter(today)) return 0;
     final shouldApplyGamification = targetDate == today;
     final existing = await _logOn(habitId, targetDate);
@@ -247,7 +248,7 @@ class HabitRepository {
           .write(const HabitLogsCompanion(isCompleted: Value(true)));
     }
     if (shouldApplyGamification) {
-      await _gamification.onHabitCompleted();
+      await _gamification.onHabitCompleted(at: now);
       return GamificationRepository.habitXp;
     }
     return 0;
@@ -269,19 +270,21 @@ class HabitRepository {
   /// specific date (calendar vs today).
   Future<void> uncompleteHabitOnDate(int habitId, DateTime date) async {
     final targetDate = _dateOnly(date);
-    final existing =
-        await (_db.select(_db.habitLogs)..where(
-              (l) => l.habitId.equals(habitId) & l.date.equals(targetDate),
-            ))
-            .getSingleOrNull();
-    if (existing == null || !existing.isCompleted) return;
-    final isToday = targetDate == _dateOnly(_clock());
-    await _db.transaction(() async {
+    final changedToday = await _db.transaction(() async {
+      final now = _clock();
+      final existing = await _logOn(habitId, targetDate);
+      if (existing == null || !existing.isCompleted) return null;
       await (_db.update(_db.habitLogs)..where((l) => l.id.equals(existing.id)))
           .write(const HabitLogsCompanion(isCompleted: Value(false)));
-      if (isToday) await _gamification.onHabitUncompleted();
+      final isToday = targetDate == _dateOnly(now);
+      if (isToday) await _gamification.onHabitUncompleted(at: now);
+      return isToday;
     });
-    if (isToday) await _scheduleReminder(await _habit(habitId));
+    if (changedToday == null) return;
+    if (changedToday) {
+      await _gamification.refreshStreakWarningNotification();
+      await _scheduleReminder(await _habit(habitId));
+    }
     await _widget.refreshAll();
   }
 
