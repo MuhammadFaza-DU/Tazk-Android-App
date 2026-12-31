@@ -43,7 +43,7 @@ function check(p, start) {
 const pad = (n) => String(n).padStart(2, "0");
 
 export const screens = {
-  // Home shows today's tasks above the level card.
+  // The only task on Home is now complete.
   home(roots) {
     const p = parts(roots);
     const tick = check(p, 0.6);

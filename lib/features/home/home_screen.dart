@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/day_label.dart';
 import '../../core/widgets/animated_xp_progress.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_page_route.dart';
 import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/celebration_overlay.dart';
@@ -40,8 +42,7 @@ import '../tasks/swipeable_task.dart';
 import '../tasks/task_card.dart';
 import 'backup_reminder_card.dart';
 
-/// Jarak konten ke tepi layar di board `01 Home` (kartu, judul section, dan
-/// tombol CTA rata di 20dp).
+/// Jarak kartu dan judul bagian ke tepi layar Home.
 const double _pagePadding = 20;
 
 /// Jarak antar section (board: kartu level → "Tugas Hari Ini" → "Habits …").
@@ -84,6 +85,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final today = ref.watch(currentDateProvider);
     final todayHabits = ref.watch(todayHabitsProvider);
     final habitRecords = ref.watch(habitRecordsProvider).valueOrNull;
+    final focus = ref.watch(pomodoroControllerProvider);
 
     ref.listen(streakStateProvider, (previous, next) {
       final prevDays = previous?.valueOrNull?.currentStreak ?? 0;
@@ -138,9 +140,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         tasksAsync.asData?.value.isEmpty == true &&
         habitsAsync.asData?.value.isEmpty == true &&
         lateTasks.isEmpty;
-    final canStart = ref.watch(
-      pomodoroControllerProvider.select((c) => c.isEditable),
-    );
     bool done(Habit h) => habitRecords?[h.id]?[today]?.done ?? false;
 
     return Scaffold(
@@ -157,14 +156,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               top: 20,
               bottom: 16,
             ),
-            if (!canStart)
-              _box(
-                AppButton.primary(
-                  label: l10n.focusBackToSession,
-                  onPressed: _openPomodoro,
-                ),
-                bottom: 12,
+            _box(
+              _LevelCard(
+                profile: profile,
+                streak: streak,
+                onProfile: _openProfile,
               ),
+              bottom: _sectionGap,
+            ),
             if (empty)
               _box(
                 Column(
@@ -236,32 +235,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ...todayHabits.where(done),
               ], l10n),
             ],
-            if (canStart)
-              _box(
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppButton.primary(
-                    label: l10n.homeStartPomodoroButton,
-                    onPressed: _openPomodoro,
-                    height: 59,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    labelStyle: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(fontSize: 15),
-                  ),
-                ),
-                top: _sectionGap,
-                bottom: 24,
-              ),
             _box(
-              _LevelCard(
-                profile: profile,
-                streak: streak,
-                onProfile: _openProfile,
-              ),
-              top: canStart ? 0 : 16,
+              _HomeFocusCard(controller: focus, onOpen: _openPomodoro),
+              top: _sectionGap,
               bottom: 12,
             ),
             _box(const NotificationPermissionBanner()),
@@ -573,7 +549,6 @@ class _LevelCard extends StatelessWidget {
         ? streakRankForDays(streakDays).label(context)
         : null;
 
-    final large = MediaQuery.textScalerOf(context).scale(14) > 19;
     return Semantics(
       button: true,
       label: l10n.navProfile,
@@ -582,7 +557,7 @@ class _LevelCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         child: Container(
           key: const Key('home_level_card'),
-          padding: const EdgeInsets.all(16), // spacing.lg
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           decoration: BoxDecoration(
             color: colors.primary,
             borderRadius: BorderRadius.circular(24), // rounded.xl
@@ -606,11 +581,9 @@ class _LevelCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  if (!large) Flexible(child: _StreakPill(days: streakDays)),
                   Icon(Icons.chevron_right_rounded, color: colors.onPrimary),
                 ],
               ),
-              if (large) _StreakPill(days: streakDays),
               const SizedBox(height: 10),
               AnimatedXpProgress(
                 value: needed == 0 ? 0 : xp / needed,
@@ -619,14 +592,16 @@ class _LevelCard extends StatelessWidget {
                 trackColor: colors.xpTrack,
                 fillColor: colors.honey,
               ),
-              const SizedBox(height: 8),
               InkWell(
                 onTap: () => Navigator.of(context)
                     .push(AppPageRoute(builder: (_) => const StatsScreen())),
-                child: ConstrainedBox(
+                child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
+                  alignment: Alignment.centerLeft,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Wrap(
                     spacing: 12,
+                    runSpacing: 4,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Semantics(
@@ -643,6 +618,28 @@ class _LevelCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (streakDays > 0)
+                        Row(
+                          key: const Key('home_streak_meta'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.local_fire_department_rounded,
+                              color: colors.onPrimaryMuted,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              l10n.homeStreakDays(streakDays),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colors.onPrimaryMuted,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -674,48 +671,157 @@ class _LevelCard extends StatelessWidget {
   }
 }
 
-/// Streak pill `01 Home`: latar `honey`, label `on-honey`, ikon api 14.
-class _StreakPill extends StatelessWidget {
-  const _StreakPill({required this.days});
+class _HomeFocusCard extends StatelessWidget {
+  const _HomeFocusCard({required this.controller, required this.onOpen});
 
-  final int days;
+  final PomodoroController controller;
+  final VoidCallback onOpen;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
+    final idle = controller.isEditable;
+    final status = switch (controller.status) {
+      PomodoroSessionStatus.idle => l10n.pomodoroStatusIdle,
+      PomodoroSessionStatus.running => l10n.pomodoroStatusRunning,
+      PomodoroSessionStatus.paused => l10n.pomodoroStatusPaused,
+    };
 
-    return Container(
-      key: const Key('home_streak_pill'),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: colors.honey,
-        borderRadius: BorderRadius.circular(999), // rounded.pill
-      ),
-      child: Row(
+    return AppCard(
+      key: const Key('home_focus_card'),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      child: Column(
+        key: const Key('home_focus_content'),
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            Icons.local_fire_department_rounded,
-            size: 14,
-            color: colors.onHoney,
+          CustomPaint(
+            key: const Key('home_focus_clock'),
+            size: const Size(48, 54),
+            painter: _SproutClock(theme.brightness),
           ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: SwapText(
-              l10n.homeStreakDays(days),
-              maxLines: null,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: colors.onHoney,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
+          const SizedBox(height: 6),
+          ValueListenableBuilder<Duration>(
+            valueListenable: controller.remainingNotifier,
+            builder: (context, remaining, _) {
+              final value = idle ? controller.sessionDuration : remaining;
+              final minutes = value.inMinutes.toString().padLeft(2, '0');
+              final seconds = value.inSeconds
+                  .remainder(60)
+                  .toString()
+                  .padLeft(2, '0');
+              return FittedBox(
+                key: const Key('home_focus_timer'),
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$minutes:$seconds',
+                  softWrap: false,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.ink,
+                    fontSize: 40,
+                    height: 1.2,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 4),
+          Text(
+            status,
+            key: const Key('home_focus_status'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelLarge?.copyWith(color: colors.inkMuted),
+          ),
+          const SizedBox(height: 14),
+          AppButton.primary(
+            key: const Key('home_focus_action'),
+            label: idle
+                ? l10n.homeStartPomodoroButton
+                : l10n.focusBackToSession,
+            icon: idle ? Icons.play_arrow_rounded : Icons.open_in_new_rounded,
+            onPressed: onOpen,
           ),
         ],
       ),
     );
   }
+}
+
+/// Decorative dial only. The digital readout carries the actual session time.
+class _SproutClock extends CustomPainter {
+  const _SproutClock(this.brightness);
+
+  final Brightness brightness;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final dark = brightness == Brightness.dark;
+    final rim = dark ? const Color(0xFFABC780) : const Color(0xFF879447);
+    final edge = dark ? const Color(0xFF789D60) : const Color(0xFF596E39);
+    const amber = Color(0xFFCB771D);
+    const center = Offset(24, 32);
+    final brush = Paint()..strokeCap = StrokeCap.round;
+
+    canvas.save();
+    canvas.scale(size.width / 48, size.height / 54);
+    canvas.drawPath(
+      Path()
+        ..moveTo(24, 12)
+        ..cubicTo(17, 13, 12, 10, 11, 4)
+        ..cubicTo(18, 3, 23, 5, 24, 12),
+      brush..color = edge,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(24, 12)
+        ..cubicTo(23, 4, 29, 0, 38, 1)
+        ..cubicTo(37, 8, 32, 12, 24, 12),
+      brush..color = rim,
+    );
+    canvas.drawCircle(const Offset(24, 33), 21, brush..color = edge);
+    canvas.drawCircle(center, 21, brush..color = rim);
+    canvas.drawCircle(center, 17.2, brush..color = const Color(0xFFFFF2D5));
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: 16.5),
+      -math.pi / 2,
+      math.pi * .61,
+      false,
+      brush
+        ..color = const Color(0xFFF1AD3E)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
+    brush
+      ..style = PaintingStyle.fill
+      ..color = const Color(0xFF815531);
+    // The hand occupies the first marker.
+    for (var i = 1; i < 8; i++) {
+      final angle = (i + .5) * math.pi / 4;
+      canvas.drawCircle(
+        center + Offset.fromDirection(angle, 12.5),
+        1.15,
+        brush,
+      );
+    }
+    canvas.drawLine(
+      center,
+      const Offset(36, 36.3),
+      brush
+        ..strokeWidth = 2.6
+        ..color = amber,
+    );
+    canvas.drawCircle(center, 3.5, brush);
+    canvas.drawCircle(center, 2.3, brush..color = const Color(0xFFF6B646));
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SproutClock oldDelegate) =>
+      oldDelegate.brightness != brightness;
 }
 
 class _TodayHeading extends StatelessWidget {

@@ -24,23 +24,25 @@ const C =
         ink: "#e8f0e7", muted: "#9daf9f", tint: "#20362a", cell: "#1c2c21",
       };
 
-// Middle of the box that gets ticked, and the title next to it.
+// Checkbox and title in the original 390 dp coordinate system.
+// Home uses a 420 dp viewport so the entire focus card fits.
+const homeScale = 390 / 420;
 const ticks = {
-  home: { y: 401.5, title: id ? 569.4 : 395.7, line: 374 },
+  home: { y: 648.9, title: id ? 569.4 : 395.7, line: 621.4 },
   habits: { y: 1070.8, title: id ? 282 : 306.6, line: 1054 },
 };
 const row = ticks[screen as keyof typeof ticks];
 const c = id ? "." : ",";
 const tops = [777, 804, 786, 786, 786, 759, 741];
-const remaining = id ? "Tersisa 2 tugas" : "2 tasks left";
+const remaining = id ? "Tersisa 1 tugas" : "1 task left";
 ---
 
 <svg class="live" data-live viewBox="0 0 720 1558" aria-hidden="true">
   {
     screen === "home" && (
       <>
-        <rect x="462" y="274" width="225" height="50" fill={C.canvas} />
-        <text data-k="left" data-start={remaining} data-end={id ? "Tersisa 1 tugas" : "1 task left"} x="683.1" y="309" font-size="27.7" letter-spacing=".46" fill={C.muted} text-anchor="end">{remaining}</text>
+        <rect x="481" y="484" width="210" height="48" fill={C.canvas} />
+        <text data-k="left" data-start={remaining} data-end={id ? "Semua selesai" : "All done"} x="685.7" y="518" font-size="25.7" letter-spacing=".43" fill={C.muted} text-anchor="end">{remaining}</text>
       </>
     )
   }
@@ -57,14 +59,14 @@ const remaining = id ? "Tersisa 2 tugas" : "2 tasks left";
   }
   {
     row && (
-      <>
+      <g transform={screen === "home" ? `scale(${homeScale})` : undefined}>
         <rect data-k="dim" x="146" y={row.line - 21} width={row.title - 144} height="40" fill={C.card} />
         <line data-k="strike" x1="147.7" x2={row.title} y1={row.line} y2={row.line} stroke={C.muted} stroke-width="2.8" />
         <g data-k="box">
           <rect x="73.8" y={row.y - 18.5} width="37" height="37" rx="11" fill={C.primary} />
           <path data-k="tick" d={`M84 ${row.y + 0.9}l5.5 5.5 11.1-12`} pathLength="1" stroke={C.on} />
         </g>
-      </>
+      </g>
     )
   }
   {

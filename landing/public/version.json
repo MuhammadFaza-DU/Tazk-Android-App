@@ -1,12 +1,12 @@
 {
-  "version": "2.8.0",
+  "version": "2.8.1",
   "releasedAt": "2026-12-31",
   "changes": {
-    "id": "Perubahan subtugas kini disimpan bersama tugasnya. Sebelum memulihkan cadangan, kamu bisa memeriksa jumlah tugas, habit, dan catatan uang. Tampilan juga lebih mudah dibaca saat teks diperbesar.",
-    "en": "Subtask edits now save together with the task. You can check the number of tasks, habits, and money entries before restoring a backup. Screens are easier to read with larger text."
+    "id": "Level, XP, dan streak kini tampil di bawah sapaan di Home. Di bawah daftar habit, kartu Fokus menampilkan sisa waktu Pomodoro, termasuk saat dijeda. Ketuk Kembali ke Sesi Fokus untuk membuka sesi yang sama.",
+    "en": "Your level, XP, and streak now appear below the greeting on Home. The focus card below your habits shows the time left in your Pomodoro session, even when paused. Tap the button to return to that session."
   },
-  "sizeBytes": 59228914,
+  "sizeBytes": 59245386,
   "downloadUrl": "https://tazk-manager-mfdu.vercel.app/#pindah",
-  "notes": "Tazk 2.8.0: onboarding, Home, habit, fokus, uang, kalender, statistik, profil, pengaturan, backup, dan widget diperbaiki untuk teks besar, aksesibilitas, kegagalan pemulihan, serta tema terang dan gelap. Dari 2.5.1 atau lebih baru, langsung pasang tanpa menghapus Tazk. Dari 2.0.1, ikuti panduan pindah di halaman unduhan.",
-  "sha256": "25aee03fa9a57fcc08a09aea8edc7d0bc0dc8032d7dda38e56fb41ecbf6eb09c"
+  "notes": "Tazk 2.8.1: kartu Level lebih ringkas dan timer Pomodoro tampil di Home. Dari 2.5.1 atau lebih baru, langsung pasang tanpa menghapus Tazk. Dari 2.0.1, ikuti panduan pindah di halaman unduhan.",
+  "sha256": "e45864734bfc3094d02bc5461a84de83e82f39668c88dfef05552351aa8f7224"
 }

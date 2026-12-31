@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://tazk-manager-mfdu.vercel.app/en/"><img alt="Download APK" src="https://img.shields.io/badge/Download-APK-4A5A44?style=flat-square&logo=android&logoColor=white"></a>
   <a href="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.0-4A5A44?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.1-4A5A44?style=flat-square">
   <img alt="Min SDK" src="https://img.shields.io/badge/Android-10%2B-4A5A44?style=flat-square&logo=android&logoColor=white">
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-C97B5A?style=flat-square">
@@ -33,24 +33,27 @@
 ## Screenshots
 
 <p align="center">
-  <img src="landing/public/img/layar/en/home-terang-280.webp" alt="Home: today's tasks and habits" width="156">
-  <img src="landing/public/img/layar/en/habits-terang-280.webp" alt="Habits: the week, progress for the day, and a list to check off" width="156">
-  <img src="landing/public/img/layar/en/fokus-terang-280.webp" alt="Pomodoro: focus timer linked to a habit" width="156">
-  <img src="landing/public/img/layar/en/uang-terang-280.webp" alt="Money: what is left, income, expenses, and entries by day" width="156">
-  <img src="landing/public/img/layar/en/statistik-terang-280.webp" alt="Statistics: completion rate, focus time, XP, and habit heatmap" width="156">
+  <img src="landing/public/img/layar/en/home-terang-281.webp" alt="Home: level and XP, today's tasks and habits, and the focus timer" width="156">
+  <img src="landing/public/img/layar/en/habits-terang-281.webp" alt="Habits: the week, progress for the day, and a list to check off" width="156">
+  <img src="landing/public/img/layar/en/fokus-terang-281.webp" alt="Pomodoro: focus timer linked to a habit" width="156">
+  <img src="landing/public/img/layar/en/uang-terang-281.webp" alt="Money: what is left, income, expenses, and entries by day" width="156">
+  <img src="landing/public/img/layar/en/statistik-terang-281.webp" alt="Statistics: completion rate, focus time, XP, and habit heatmap" width="156">
 </p>
 
 <p align="center">
-  <sub>Version 2.8.0 with sample data. Light theme, English.</sub>
+  <sub>Version 2.8.1 with sample data. Light theme, English.</sub>
 </p>
 
 ---
 
 ## What it does
 
-Start on **Home** to see what’s due. Link a Pomodoro session to a habit like
-reading, then check your focus time in **Statistics**. After lunch, use the
-Money widget to log the cost of your meal without opening the full app.
+**Home** shows your level, XP, and streak above today’s tasks and habits.
+The focus card below them shows your chosen duration or the time left in
+your current Pomodoro session, even when paused. Tap the button to return
+to that session. You can link a session to a habit like reading and review
+your focus time in **Statistics**. After lunch, use the Money widget to log
+the cost of your meal without opening the full app.
 
 | Area | What you get |
 |---|---|
@@ -76,10 +79,11 @@ The app is distributed as a signed APK, not through the Play Store.
 | APK details | Production build |
 |---|---|
 | Package | `com.tazk.tazk` |
-| Version | `2.8.0` (2080) |
+| Version | `2.8.1` (2081) |
 | Min SDK | `29` (Android 10) |
 | Target SDK | `36` |
-| Size | 59.3 MB (59,228,914 bytes, ARM and ARM64 in one APK) |
+| Size | 59.3 MB (59,245,386 bytes, ARM and ARM64 in one APK) |
+| SHA-256 | `e45864734bfc3094d02bc5461a84de83e82f39668c88dfef05552351aa8f7224` |
 | Signing | release keystore, per-ABI split builds also available |
 
 > **Upgrading from 2.0.1?** Export a backup from Settings and keep
@@ -206,10 +210,10 @@ These results describe the documented release checks. Device coverage varies by 
 | Check | Result |
 |---|---|
 | `dart analyze` | 0 issues |
-| `flutter test` | 1,013 tests passed |
+| `flutter test` | 1,024 tests passed |
 | CI (GitHub Actions) | passing on `main` |
 | Landing gates | contrast AA light and dark, 0 horizontal overflow 320 to 1440, reduced motion honored, page under budget |
-| 2.8.0 | Automated tests and Flutter renders. A physical phone is still needed to verify installation over 2.7.x, widgets after reboot, alarm delivery, and file sharing and restore. |
+| 2.8.1 | Home tests cover timer updates, pause, navigation, both themes and languages, and 200% text at 320 dp. Installation over 2.8.0, widgets after reboot, alarm delivery, file sharing, and restore still need physical device checks. |
 | 2.7.0 (Tazk Dev) | Forms, tabs, both themes, all six widgets, and habit reminders on a Galaxy A52 running Android 14. Reboot behavior and a focus session with the app closed still need device checks for this build. |
 | Earlier device checks | On the same phone, v2.0 covered manual updates, profile, level-ups, widget taps, and the XP refund after deleting a task. A later Flutter 3.50.4 development build covered five widgets, reminders, and a reboot. |
 | APK integrity | published SHA-256 matches the uploaded artifact |

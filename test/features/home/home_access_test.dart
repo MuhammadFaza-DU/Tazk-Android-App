@@ -50,7 +50,7 @@ void main() {
     }
     await app.close();
   });
-  testWidgets('new user sees both actions before XP, with a short greeting', (
+  testWidgets('new user sees a short greeting and XP above both actions', (
     tester,
   ) async {
     final app = await AppHarness.pump(
@@ -79,18 +79,11 @@ void main() {
     for (final label in ['Tambah Tugas', 'Tambah Habit']) {
       expect(find.text(label).hitTestable(), findsOneWidget);
     }
-    final scroll = find.byType(Scrollable).first;
-    final position = tester.state<ScrollableState>(scroll).position;
-    final actionsEnd =
-        tester.getBottomLeft(find.text('Tambah Habit')).dy + position.pixels;
     final level = find.byKey(const Key('home_level_card'));
-    // The sliver below the fold is offstage until the viewport reaches it.
-    await tester.scrollUntilVisible(level, 150, scrollable: scroll);
-    await app.settle();
     expect(level.hitTestable(), findsOneWidget);
     expect(
-      tester.getTopLeft(level).dy + position.pixels,
-      greaterThan(actionsEnd),
+      tester.getBottomLeft(level).dy,
+      lessThan(tester.getTopLeft(find.text('Tambah Tugas')).dy),
     );
     await app.close();
   });

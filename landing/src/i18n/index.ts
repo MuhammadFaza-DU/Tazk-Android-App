@@ -126,7 +126,7 @@ const id: Copy = {
       {
         step: "Home",
         title: "Pagi, Lihat Apa yang Perlu Selesai",
-        body: "Tugas dan habit hari ini ada di satu layar. Centang yang sudah beres, atau batalkan kalau salah.",
+        body: "Lihat level dan XP, centang tugas dan habit hari ini, lalu cek sisa waktu fokus di Home.",
       },
       {
         step: "Habits",
@@ -292,7 +292,7 @@ const en: Copy = {
       {
         step: "Home",
         title: "Morning: See What Needs Doing",
-        body: "Today's tasks and habits share one screen. Check off what's done, or undo a mistake.",
+        body: "On Home, see your level and XP, check off today’s tasks and habits, and keep an eye on your focus timer.",
       },
       {
         step: "Habits",

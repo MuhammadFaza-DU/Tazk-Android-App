@@ -224,7 +224,7 @@ export async function checkInteractions(browser, base) {
         }
         for (const theme of ["terang", "gelap"]) {
           const values = await enlarged.locator(`.phone__screen .shot--${theme} :is([data-k=left], [data-k=count], [data-k=percent])`).allTextContents();
-          const expected = [lang === "id" ? "Tersisa 1 tugas" : "1 task left", "3/4",
+          const expected = [lang === "id" ? "Semua selesai" : "All done", "3/4",
             lang === "id" ? "Rp989.000" : "Rp989,000", "76%"];
           if (JSON.stringify(values) !== JSON.stringify(expected)) failures.push(`Wrong demo results (${lang}, ${theme}): ${values}`);
         }
