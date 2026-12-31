@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/motion/swap_text.dart';
 import '../../core/motion/touch_surface.dart';
@@ -104,6 +105,8 @@ class ProfileScreen extends ConsumerWidget {
     final unlockedCosmetics = cosmeticsAsync.valueOrNull;
     final completedToday =
         todayTasks?.where((task) => task.isCompleted).length ?? 0;
+    final numbers = NumberFormat.decimalPattern(l10n.localeName);
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     return AppScaffold(
       title: l10n.profileScreenTitle,
@@ -149,36 +152,52 @@ class ProfileScreen extends ConsumerWidget {
                 : () => _openRenameDialog(context, ref, profile.name),
           ),
           const SizedBox(height: _blockGap),
-          Row(
-            key: profileStatRowKey,
-            children: [
-              Expanded(
-                child: _StatTile(
-                  key: ValueKey(streak == null),
-                  icon: Icons.local_fire_department_rounded,
-                  value: '${streak?.currentStreak ?? 0}',
-                  label: l10n.profileStreakDaysLabel,
-                ),
-              ),
-              const SizedBox(width: 8), // spacing.sm
-              Expanded(
-                child: _StatTile(
-                  key: ValueKey(todayTasks == null),
-                  icon: Icons.check_rounded,
-                  value: '$completedToday',
-                  label: l10n.profileTasksDoneTodayLabel,
-                ),
-              ),
-              const SizedBox(width: 8), // spacing.sm
-              Expanded(
-                child: _StatTile(
-                  key: ValueKey(unlockedBadges == null),
-                  icon: Icons.military_tech_rounded,
-                  value: '${unlockedBadges?.length ?? 0}',
-                  label: l10n.profileBadgesLabel,
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, box) {
+              final width = large ? box.maxWidth : (box.maxWidth - 16) / 3;
+              return Wrap(
+                key: profileStatRowKey,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  SizedBox(
+                    width: width,
+                    child: _StatTile(
+                      key: ValueKey(streak == null),
+                      icon: Icons.local_fire_department_rounded,
+                      value: streak == null
+                          ? l10n.statsValueDash
+                          : numbers.format(streak.currentStreak),
+                      label: l10n.profileStreakDaysLabel,
+                    ),
+                  ),
+                  SizedBox(
+                    width: width,
+                    child: _StatTile(
+                      key: ValueKey(todayTasks == null),
+                      icon: Icons.check_rounded,
+                      value: todayTasks == null
+                          ? l10n.statsValueDash
+                          : numbers.format(completedToday),
+                      label: l10n.profileTasksDoneTodayLabel,
+                    ),
+                  ),
+                  SizedBox(
+                    width: width,
+                    child: _StatTile(
+                      key: ValueKey(unlockedBadges == null),
+                      icon: Icons.military_tech_rounded,
+                      value: unlockedBadges == null
+                          ? l10n.statsValueDash
+                          : numbers.format(unlockedBadges.length),
+                      label: unlockedBadges?.length == 1
+                          ? l10n.profileBadgeSingle
+                          : l10n.profileBadgesLabel,
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: _blockGap),
           // Riwayat 7 hari: menjawab "kenapa streak tidak naik" dengan
@@ -203,8 +222,10 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: _headingGap),
           badgesAsync.when(
-            data: (badges) =>
-                _BadgeGrid(unlockedRanks: badges.map((b) => b.rank).toSet()),
+            data: (badges) => _BadgeGrid(
+              unlockedRanks: badges.map((b) => b.rank).toSet(),
+              streak: streak?.currentStreak,
+            ),
             loading: () => const SkeletonList(rows: 2),
             error: (_, _) => Text(l10n.stateErrorMessage),
           ),
@@ -384,7 +405,7 @@ class _ProfileCard extends StatelessWidget {
               const SizedBox(height: 12), // spacing.md
               SwapText(
                 name,
-                maxLines: 2,
+                maxLines: null,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineLarge?.copyWith(
                   color: colors.ink,
@@ -395,8 +416,6 @@ class _ProfileCard extends StatelessWidget {
                 Text(
                   joinedLabel!,
                   textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.inkMuted,
                   ),
@@ -407,8 +426,8 @@ class _ProfileCard extends StatelessWidget {
             ],
           ),
           Positioned(
-            top: -8,
-            right: -8,
+            top: 0,
+            right: 0,
             child: AppIconButton(
               icon: Icon(Icons.edit_rounded, size: 18, color: colors.primary),
               tooltip: AppLocalizations.of(context)!.editNameTooltip,
@@ -491,7 +510,7 @@ class _AvatarPicture extends StatelessWidget {
 
 /// Satu-satunya tempat "Level" muncul di layar: baris `primary` (komponen
 /// `progress-card` di `DESIGN.md`) dengan XP bar `honey` di atas track
-/// `primary-soft`, tinggi 8.
+/// `xpTrack`, tinggi 8.
 class _LevelPill extends StatelessWidget {
   const _LevelPill({required this.level, required this.progress});
 
@@ -518,6 +537,7 @@ class _LevelPill extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: box.maxWidth * .75),
               child: SwapText(
                 AppLocalizations.of(context)!.levelLabel(level),
+                maxLines: null,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: colors.onPrimary,
                 ),
@@ -529,7 +549,7 @@ class _LevelPill extends StatelessWidget {
                 value: progress,
                 level: level,
                 height: 8, // progress-track
-                trackColor: colors.primarySoft,
+                trackColor: colors.xpTrack,
                 fillColor: colors.honey,
               ),
             ),
@@ -577,14 +597,9 @@ class _StatTile extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4), // spacing.xs
-          FitLine(
-            style: theme.textTheme.bodySmall,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.inkMuted,
-              ),
-            ),
+          Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
           ),
         ],
       ),
@@ -616,12 +631,17 @@ class _FreezeInfo extends StatelessWidget {
             icon: Icons.ac_unit_rounded,
             text: l10n.freezeAvailableLabel(freezeCount),
           ),
-          const SizedBox(height: 8), // spacing.sm
+          const SizedBox(height: 8),
           _FreezeRow(
             icon: Icons.hourglass_empty_rounded,
             text: l10n.freezeProgressLabel(
               freezeEveryDays - freezeProgressDays,
             ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.profileFreezeHelp,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
       ),
@@ -669,22 +689,19 @@ class _SectionHeading extends StatelessWidget {
     final theme = Theme.of(context);
     final trailing = this.trailing;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
       children: [
-        Expanded(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.headlineSmall?.copyWith(color: colors.ink),
-          ),
+        Text(
+          title,
+          style: theme.textTheme.headlineSmall?.copyWith(color: colors.ink),
         ),
         if (trailing != null) ...[
-          const SizedBox(width: 12), // spacing.md
           SwapText(
             trailing,
+            maxLines: null,
             style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),
           ),
         ],
@@ -697,9 +714,42 @@ class _SectionHeading extends StatelessWidget {
 /// Indonesia dua kata ("Sang Master") muat satu baris; area label dipatok dua
 /// baris supaya dasar label sejajar antar-tile dalam satu baris.
 class _BadgeGrid extends StatelessWidget {
-  const _BadgeGrid({required this.unlockedRanks});
+  const _BadgeGrid({required this.unlockedRanks, required this.streak});
+  final int? streak;
 
   final Set<StreakRank> unlockedRanks;
+
+  void _showGoal(BuildContext context, StreakRank rank) {
+    final l10n = AppLocalizations.of(context)!;
+    var goal = 1;
+    while (streakRankForDays(goal).index < rank.index) {
+      goal++;
+    }
+    final current = streak;
+    showAppSheet<void>(
+      context,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              rank.label(context),
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            const SizedBox(height: 12),
+            Text(l10n.profileBadgeGoal(goal)),
+            if (unlockedRanks.contains(rank))
+              Text(l10n.tileUnlockedLabel)
+            else if (current != null) ...[
+              Text(l10n.profileBadgeProgress(current, goal)),
+              if (current < goal) Text(l10n.profileBadgeNext(goal - current)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -710,7 +760,10 @@ class _BadgeGrid extends StatelessWidget {
       key: profileBadgeGridKey,
       builder: (context, constraints) {
         const gap = 8.0; // spacing.sm
-        const columns = 3;
+        final columns =
+            (constraints.maxWidth / MediaQuery.textScalerOf(context).scale(100))
+                .floor()
+                .clamp(1, 3);
         final tileWidth =
             (constraints.maxWidth - gap * (columns - 1)) / columns;
 
@@ -736,6 +789,7 @@ class _BadgeGrid extends StatelessWidget {
                     isUnlocked: unlockedRanks.contains(rank),
                     icon: Icons.military_tech_rounded,
                     label: rank.label(context),
+                    onTap: () => _showGoal(context, rank),
                     unlockedBackground: colors.honeyContainer,
                     unlockedIconColor: colors.warningStrong,
                     shine: shining,
@@ -766,11 +820,14 @@ class _CosmeticGrid extends StatelessWidget {
       lastUnlocked + 10,
       lastUnlocked + 20,
     ].where((m) => m <= 100).toList();
-    const columns = 4;
 
     return LayoutBuilder(
       key: profileCosmeticsGridKey,
       builder: (context, constraints) {
+        final columns =
+            (constraints.maxWidth / MediaQuery.textScalerOf(context).scale(80))
+                .floor()
+                .clamp(1, 4);
         const gap = 8.0; // spacing.sm
         final tileWidth =
             (constraints.maxWidth - gap * (columns - 1)) / columns;
@@ -892,6 +949,7 @@ class _CollectionTile extends StatelessWidget {
     required this.unlockedIconColor,
     this.shine = false,
     this.labelAreaHeight,
+    this.onTap,
   });
 
   final bool isUnlocked;
@@ -906,6 +964,7 @@ class _CollectionTile extends StatelessWidget {
   /// Tinggi area label tetap (dua baris). `null` = ikuti isi (kosmetik),
   /// supaya tile berlabel satu baris tetap sama tinggi dengan yang dua baris.
   final double? labelAreaHeight;
+  final VoidCallback? onTap;
 
   static const BorderRadius _radius = BorderRadius.all(Radius.circular(12));
 
@@ -919,9 +978,7 @@ class _CollectionTile extends StatelessWidget {
 
     final labelText = Text(
       label,
-      maxLines: 2,
       softWrap: true,
-      overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
       style: theme.textTheme.bodySmall?.copyWith(
         color: isUnlocked ? colors.ink : colors.inkMuted,
@@ -946,15 +1003,13 @@ class _CollectionTile extends StatelessWidget {
           if (labelAreaHeight == null)
             labelText
           else
-            SizedBox(
-              height: labelAreaHeight,
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: labelAreaHeight!),
               child: Align(alignment: Alignment.topCenter, child: labelText),
             ),
           const SizedBox(height: 2),
           Text(
             status,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: theme.textTheme.labelSmall?.copyWith(
               color: isUnlocked ? colors.ink : colors.inkMuted,
@@ -964,7 +1019,16 @@ class _CollectionTile extends StatelessWidget {
       ),
     );
 
-    final semantified = Semantics(label: '$label, $status', child: tile);
+    final semantified = Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: '$label, $status',
+      button: onTap != null,
+      onTap: onTap,
+      child: onTap == null
+          ? tile
+          : InkWell(borderRadius: _radius, onTap: onTap, child: tile),
+    );
 
     if (!shine || !isUnlocked) return semantified;
     return ShineSweep(borderRadius: _radius, child: semantified);

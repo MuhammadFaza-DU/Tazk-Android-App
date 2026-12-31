@@ -25,11 +25,10 @@ DateTime _today() {
   return DateTime(now.year, now.month, now.day);
 }
 
-Future<int> _insertTask(
-  AppDatabase db, {
-  bool isCompleted = false,
-}) {
-  return db.into(db.tasks).insert(
+Future<int> _insertTask(AppDatabase db, {bool isCompleted = false}) {
+  return db
+      .into(db.tasks)
+      .insert(
         TasksCompanion.insert(
           title: 'task',
           date: _today(),
@@ -40,16 +39,17 @@ Future<int> _insertTask(
 }
 
 Future<int> _insertFocus(AppDatabase db, int minutes) {
-  return db.into(db.focusSessions).insert(
-        FocusSessionsCompanion.insert(
-          startedAt: _today(),
-          minutes: minutes,
-        ),
+  return db
+      .into(db.focusSessions)
+      .insert(
+        FocusSessionsCompanion.insert(startedAt: _today(), minutes: minutes),
       );
 }
 
 Future<int> _insertXp(AppDatabase db, int amount) {
-  return db.into(db.xpEvents).insert(
+  return db
+      .into(db.xpEvents)
+      .insert(
         XpEventsCompanion(
           createdAt: Value(_today()),
           amount: Value(amount),
@@ -59,14 +59,18 @@ Future<int> _insertXp(AppDatabase db, int amount) {
 }
 
 Future<int> _insertHabitWithLog(AppDatabase db, String name) async {
-  final id = await db.into(db.habits).insert(
+  final id = await db
+      .into(db.habits)
+      .insert(
         HabitsCompanion.insert(
           name: name,
           frequency: HabitFrequency.daily,
           isActive: const Value(true),
         ),
       );
-  await db.into(db.habitLogs).insert(
+  await db
+      .into(db.habitLogs)
+      .insert(
         HabitLogsCompanion.insert(
           habitId: id,
           date: _today(),
@@ -112,8 +116,9 @@ Future<void> _disposeScreen(WidgetTester tester) async {
 
 void main() {
   group('StatsScreen — struktur board 07 Statistik', () {
-    testWidgets('struktur: segmented + 2 kartu stat + XP + heatmap + insight',
-        (tester) async {
+    testWidgets('struktur: segmented + 2 kartu stat + XP + heatmap + insight', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -194,31 +199,34 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('hanya data habit (0 task, 0 fokus): kartu heatmap tetap tampil, '
-        'dua kartu stat berisi dash (bukan EmptyState)', (tester) async {
-      final db = AppDatabase.forTesting(NativeDatabase.memory());
-      addTearDown(db.close);
+    testWidgets(
+      'hanya data habit (0 task, 0 fokus): kartu heatmap tetap tampil, '
+      'dua kartu stat berisi dash (bukan EmptyState)',
+      (tester) async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
 
-      // Kasus nyata yang tertangkap di HP: pengguna hanya mencatat habit.
-      await _insertHabitWithLog(db, 'Strecing + Joging');
+        // Kasus nyata yang tertangkap di HP: pengguna hanya mencatat habit.
+        await _insertHabitWithLog(db, 'Strecing + Joging');
 
-      await _pumpScreen(tester, db);
+        await _pumpScreen(tester, db);
 
-      expect(find.byKey(statsEmptyKey), findsNothing);
-      expect(find.byKey(statsHeatmapCardKey), findsOneWidget);
-      expect(find.byKey(statsHeatmapKey), findsOneWidget);
-      expect(find.byKey(statsCompletionCardKey), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byKey(statsCompletionCardKey),
-          matching: find.text('–'),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('0%'), findsNothing);
+        expect(find.byKey(statsEmptyKey), findsNothing);
+        expect(find.byKey(statsHeatmapCardKey), findsOneWidget);
+        expect(find.byKey(statsHeatmapKey), findsOneWidget);
+        expect(find.byKey(statsCompletionCardKey), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(statsCompletionCardKey),
+            matching: find.text('–'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('0%'), findsNothing);
 
-      await _disposeScreen(tester);
-    });
+        await _disposeScreen(tester);
+      },
+    );
 
     testWidgets('kartu XP tanpa event: judul tetap, tanpa angka "0 XP"', (
       tester,
@@ -233,7 +241,10 @@ void main() {
 
       final card = find.byKey(statsXpCardKey);
       expect(card, findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text('0 XP')), findsNothing);
+      expect(
+        find.descendant(of: card, matching: find.text('0 XP')),
+        findsNothing,
+      );
       expect(
         find.descendant(of: card, matching: find.text('Belum ada XP')),
         findsOneWidget,
@@ -270,8 +281,7 @@ void main() {
 
       await _pumpScreen(tester, db);
 
-      BarChart chart() =>
-          tester.widget<BarChart>(find.byKey(statsBarChartKey));
+      BarChart chart() => tester.widget<BarChart>(find.byKey(statsBarChartKey));
       expect(chart().data.length, 7);
 
       await tester.tap(find.byKey(statsSegmentKey(StatsPeriod.month)));
@@ -291,48 +301,57 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('segmented mengubah periode: judul XP jadi "XP bulanan"',
-        (tester) async {
-      final db = AppDatabase.forTesting(NativeDatabase.memory());
-      addTearDown(db.close);
+    testWidgets(
+      'segmented mengubah periode: judul XP jadi "XP 30 Hari Terakhir"',
+      (tester) async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
 
-      await _insertTask(db, isCompleted: true);
+        await _insertTask(db, isCompleted: true);
 
-      await _pumpScreen(tester, db);
+        await _pumpScreen(tester, db);
 
-      expect(find.text('XP mingguan'), findsOneWidget);
+        expect(find.text('XP Minggu Ini'), findsOneWidget);
 
-      await tester.tap(find.byKey(statsSegmentKey(StatsPeriod.month)));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 2400));
-      await tester.pump();
+        await tester.tap(find.byKey(statsSegmentKey(StatsPeriod.month)));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 2400));
+        await tester.pump();
 
-      expect(find.text('XP bulanan'), findsOneWidget);
+        expect(find.text('XP 30 Hari Terakhir'), findsOneWidget);
 
-      await _disposeScreen(tester);
-    });
+        await _disposeScreen(tester);
+      },
+    );
 
-    testWidgets('reduce motion: tanpa ticker idle, tap tetap mengubah tampilan',
-        (tester) async {
-      final db = AppDatabase.forTesting(NativeDatabase.memory());
-      addTearDown(db.close);
+    testWidgets(
+      'reduce motion: tanpa ticker idle, tap tetap mengubah tampilan',
+      (tester) async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
 
-      await _pumpScreen(tester, db, disableAnimations: true);
+        await _pumpScreen(tester, db, disableAnimations: true);
 
-      await tester.pumpAndSettle();
-      expect(tester.binding.hasScheduledFrame, isFalse);
+        await tester.pumpAndSettle();
+        expect(tester.binding.hasScheduledFrame, isFalse);
 
-      expect(find.text('Belum ada data minggu ini'), findsOneWidget);
+        expect(find.text('Belum ada data minggu ini'), findsOneWidget);
 
-      await tester.tap(find.byKey(statsSegmentKey(StatsPeriod.month)));
-      await tester.pumpAndSettle();
-      expect(find.text('Belum ada data bulan ini'), findsOneWidget);
+        await tester.tap(find.byKey(statsSegmentKey(StatsPeriod.month)));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Belum ada data dalam 30 hari terakhir'),
+          findsOneWidget,
+        );
 
-      await _disposeScreen(tester);
-    });
+        await _disposeScreen(tester);
+      },
+    );
 
-    testWidgets('insight: task selesai + habit -> "paling produktif"', (tester) async {
+    testWidgets('insight: task selesai + habit -> "paling produktif"', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -341,7 +360,9 @@ void main() {
 
       await _pumpScreen(tester, db);
 
+      await tester.scrollUntilVisible(find.byKey(statsInsightCardKey), 150);
       expect(find.textContaining('paling produktif'), findsOneWidget);
+      expect(find.text('Minum air'), findsOneWidget);
 
       await _disposeScreen(tester);
     });
@@ -362,9 +383,7 @@ void main() {
       tester.view.devicePixelRatio = 3;
       tester.view.platformDispatcher.textScaleFactorTestValue = 1.6;
       addTearDown(tester.view.reset);
-      addTearDown(
-        tester.view.platformDispatcher.clearTextScaleFactorTestValue,
-      );
+      addTearDown(tester.view.platformDispatcher.clearTextScaleFactorTestValue);
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
@@ -381,8 +400,9 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('F1: hanya sesi fokus (0 task) -> task dash, fokus durasi',
-        (tester) async {
+    testWidgets('F1: hanya sesi fokus (0 task) -> task dash, fokus durasi', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -409,8 +429,9 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('F2: pil segmented berada di rentang yang dipilih',
-        (tester) async {
+    testWidgets('F2: pil segmented berada di rentang yang dipilih', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -433,8 +454,9 @@ void main() {
       ('id', ['S', 'S', 'R', 'K', 'J', 'S', 'M']),
       ('en', ['M', 'T', 'W', 'T', 'F', 'S', 'S']),
     ]) {
-      testWidgets('huruf hari grafik XP mengikuti bahasa app: $locale',
-          (tester) async {
+      testWidgets('huruf hari grafik XP mengikuti bahasa app: $locale', (
+        tester,
+      ) async {
         final db = AppDatabase.forTesting(NativeDatabase.memory());
         addTearDown(db.close);
 
@@ -448,42 +470,44 @@ void main() {
       });
     }
 
-    testWidgets('F3: insight masih loading -> placeholder kosong, bukan klaim',
-        (tester) async {
-      final db = AppDatabase.forTesting(NativeDatabase.memory());
-      addTearDown(db.close);
+    testWidgets(
+      'F3: insight masih loading -> placeholder kosong, bukan klaim',
+      (tester) async {
+        final db = AppDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(db.close);
 
-      await _insertTask(db, isCompleted: true);
+        await _insertTask(db, isCompleted: true);
 
-      // insightProvider tak pernah selesai → layar harus render placeholder.
-      final completer = Completer<StatsInsight?>();
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            appDatabaseProvider.overrideWithValue(db),
-            insightProvider.overrideWith((_) => completer.future),
-          ],
-          child: MaterialApp(
-            locale: const Locale('id'),
-            theme: AppTheme.light,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: const StatsScreen(),
+        // insightProvider tak pernah selesai → layar harus render placeholder.
+        final completer = Completer<StatsInsight?>();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              insightProvider.overrideWith((_) => completer.future),
+            ],
+            child: MaterialApp(
+              locale: const Locale('id'),
+              theme: AppTheme.light,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const StatsScreen(),
+            ),
           ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 2400));
-      await tester.pump();
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump(const Duration(milliseconds: 2400));
+        await tester.pump();
 
-      expect(
-        find.byKey(const ValueKey('stats-insight-loading')),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Insight muncul'), findsNothing);
+        expect(
+          find.byKey(const ValueKey('stats-insight-loading')),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Insight muncul'), findsNothing);
 
-      await _disposeScreen(tester);
-    });
+        await _disposeScreen(tester);
+      },
+    );
   });
 }

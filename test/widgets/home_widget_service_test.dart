@@ -15,8 +15,11 @@ import 'package:tazk/widgets/widget_push_gate.dart';
 /// not under test here.
 class _TasksHabitsGate extends WidgetPushGate {
   @override
-  Future<Set<String>> mountedProviders() async =>
-      {'tasksHabits', 'tasksOnly', 'habitsOnly'};
+  Future<Set<String>> mountedProviders() async => {
+    'tasksHabits',
+    'tasksOnly',
+    'habitsOnly',
+  };
 }
 
 /// Mounts just the calendar widget, for the calendar push.
@@ -53,15 +56,15 @@ void main() {
     updated = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'saveWidgetData') {
-        final args = (call.arguments as Map).cast<String, Object?>();
-        saved[args['id'] as String] = args['data'];
-      }
-      if (call.method == 'updateWidget') {
-        updated.add((call.arguments as Map)['qualifiedAndroidName']);
-      }
-      return true;
-    });
+          if (call.method == 'saveWidgetData') {
+            final args = (call.arguments as Map).cast<String, Object?>();
+            saved[args['id'] as String] = args['data'];
+          }
+          if (call.method == 'updateWidget') {
+            updated.add((call.arguments as Map)['qualifiedAndroidName']);
+          }
+          return true;
+        });
     addTearDown(
       () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null),
@@ -69,6 +72,46 @@ void main() {
   });
 
   tearDown(() async => db.close());
+
+  test(
+    'a failed launcher write is reported after restore and can be retried',
+    () async {
+      var fail = true;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            if (fail) throw PlatformException(code: 'unavailable');
+            return true;
+          });
+      final service = HomeWidgetService(db, settings, gate: _TasksHabitsGate());
+      await expectLater(service.refreshAll(), completes);
+      await expectLater(service.refreshAfterRestore(), throwsStateError);
+      fail = false;
+      await expectLater(service.refreshAfterRestore(), completes);
+    },
+  );
+
+  for (final method in ['saveWidgetData', 'updateWidget']) {
+    test(
+      'restore reports $method returning false and retries the launcher',
+      () async {
+        var rejected = true;
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          if (call.method == method && rejected) return false;
+          return true;
+        });
+        final service = HomeWidgetService(
+          db,
+          settings,
+          gate: _TasksHabitsGate(),
+        );
+        await expectLater(service.refreshAfterRestore(), throwsStateError);
+        rejected = false;
+        await expectLater(service.refreshAfterRestore(), completes);
+      },
+    );
+  }
 
   Future<int> addTask(
     String title, {
@@ -141,22 +184,22 @@ void main() {
   test('titles, buttons, and check labels follow the app language', () async {
     final service = HomeWidgetService(db, settings, gate: _AllGate());
     Map<String, Object?> chrome() => {
-          for (final key in [
-            'today_title',
-            'tasks_title',
-            'habits_title',
-            'mark_done',
-            'mark_undone',
-          ])
-            key: saved['tazk_widget_$key'],
-        };
+      for (final key in [
+        'today_title',
+        'tasks_title',
+        'habits_title',
+        'mark_done',
+        'mark_undone',
+      ])
+        key: saved['tazk_widget_$key'],
+    };
 
     await settings.updateLanguage(AppLanguage.english);
     await service.refreshAll();
     expect(chrome(), {
       'today_title': 'Today',
-      'tasks_title': "Today's tasks",
-      'habits_title': "Today's habits",
+      'tasks_title': "Today's Tasks",
+      'habits_title': "Today's Habits",
       'mark_done': 'Mark done',
       'mark_undone': 'Mark not done',
     });
@@ -164,9 +207,9 @@ void main() {
     await settings.updateLanguage(AppLanguage.indonesian);
     await service.refreshAll();
     expect(chrome(), {
-      'today_title': 'Hari ini',
-      'tasks_title': 'Tasks hari ini',
-      'habits_title': 'Habits hari ini',
+      'today_title': 'Hari Ini',
+      'tasks_title': 'Tugas Hari Ini',
+      'habits_title': 'Habits Hari Ini',
       'mark_done': 'Tandai selesai',
       'mark_undone': 'Tandai belum selesai',
     });
@@ -177,7 +220,11 @@ void main() {
     await addTask('Sudah', done: true);
     final habit = await addHabit('Baca');
     await addHabit('Minum air', done: true);
-    await HomeWidgetService(db, settings, gate: _TasksHabitsGate()).refreshAll();
+    await HomeWidgetService(
+      db,
+      settings,
+      gate: _TasksHabitsGate(),
+    ).refreshAll();
 
     expect(column('today', 'title'), ['Laporan', 'Baca']);
     expect(column('today', 'kind'), ['task', 'habit']);
@@ -195,7 +242,11 @@ void main() {
     await addTask('ringan pagi', priority: TaskPriority.low, hour: 5);
     await addHabit('kapan saja');
     await addHabit('sore', hour: 16);
-    await HomeWidgetService(db, settings, gate: _TasksHabitsGate()).refreshAll();
+    await HomeWidgetService(
+      db,
+      settings,
+      gate: _TasksHabitsGate(),
+    ).refreshAll();
     expect(column('today', 'title'), [
       'penting pagi',
       'penting malam',
@@ -242,7 +293,8 @@ void main() {
     await addTask('Jumat', on: DateTime(2026, 11, 6), done: true);
     await service.showCalendarDay(DateTime(2026, 11, 4));
 
-    final days = (list('calendar')['days'] as List).cast<Map<String, dynamic>>();
+    final days = (list('calendar')['days'] as List)
+        .cast<Map<String, dynamic>>();
     expect(
       [for (final day in days) day['day']],
       [for (var i = 2; i <= 8; i++) '2026110$i'],
@@ -252,15 +304,10 @@ void main() {
     expect(list('calendar')['day'], '20261104');
     expect(days[2]['title'], 'Rabu, 4 Nov');
     // The dot is for what is left, so a finished day has none.
-    expect([for (final day in days) day['left']], [
-      false,
-      false,
-      true,
-      false,
-      false,
-      false,
-      false,
-    ]);
+    expect(
+      [for (final day in days) day['left']],
+      [false, false, true, false, false, false, false],
+    );
     expect(days[2]['label'], 'Rabu, 4 Nov, masih ada yang belum selesai');
     expect(column('calendar', 'title'), ['Rabu']);
   });
@@ -287,12 +334,35 @@ void main() {
     expect(list('calendar')['day'], '20261104');
   });
 
-  test('one widget receives at most a hundred rows', () async {
-    for (var i = 0; i < 101; i++) {
-      await addTask('Task $i');
-    }
-    await HomeWidgetService(db, settings, gate: _TasksHabitsGate()).refreshAll();
-    expect(list('tasks')['rows'], hasLength(100));
-    expect(list('tasks')['left'], '101 lagi');
+  test('one active day is singular in the English launcher', () async {
+    await settings.updateLanguage(AppLanguage.english);
+    await db
+        .into(db.streakState)
+        .insert(StreakStateCompanion.insert(currentStreak: const Value(1)));
+    await HomeWidgetService(db, settings, gate: _AllGate()).refreshAll();
+    expect(saved['tazk_streak_days_text'], '1 day');
   });
+
+  test(
+    'one widget receives at most a hundred rows and explains the limit',
+    () async {
+      for (var i = 0; i < 101; i++) {
+        await addTask('Task $i');
+      }
+      await HomeWidgetService(
+        db,
+        settings,
+        gate: _TasksHabitsGate(),
+      ).refreshAll();
+      expect(list('tasks')['rows'], hasLength(100));
+      expect(list('tasks')['left'], '100/101 · Buka Tazk');
+      await settings.updateLanguage(AppLanguage.english);
+      await HomeWidgetService(
+        db,
+        settings,
+        gate: _TasksHabitsGate(),
+      ).refreshAll();
+      expect(list('today')['left'], '100/101 · Open Tazk');
+    },
+  );
 }

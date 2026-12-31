@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:table_calendar/table_calendar.dart';
 
@@ -13,6 +14,8 @@ import '../../core/theme/app_motion.dart';
 import '../../core/utils/day_label.dart';
 import '../../core/utils/habit_due.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_dialog.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_snackbar.dart';
@@ -108,7 +111,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       overlay,
       l10n.taskMovedMessage(task.title, l10n.longDay(date)),
       actionLabel: l10n.moneyUndo,
-      onAction: () => repo.updateTask(task),
+      onAction: () async {
+        try {
+          await repo.updateTask(task);
+        } catch (error) {
+          debugPrint('CalendarScreen: undo move failed: $error');
+          if (overlay.mounted) showAppSnackbar(overlay, l10n.saveFailed);
+        }
+      },
     );
   }
 
@@ -129,6 +139,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             child: SwapText(
               l10n.monthAndYear(_month),
               key: calendarMonthLabelKey,
+              maxLines: null,
               style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(color: colors.ink),
             ),
@@ -167,12 +178,50 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     Widget day({required bool scrolls}) => SlideSwitcher(
       expand: scrolls,
       order: daysBetween(_first, _day),
-      child: _DayPanel(day: _day, scrolls: scrolls),
+      child: _DayPanel(
+        day: _day,
+        scrolls: scrolls,
+        onMove: (task) async {
+          final picked = await pickAppDate(
+            context,
+            initialDate: task.date,
+            firstDate: _first,
+            lastDate: _last,
+          );
+          if (mounted && picked != null) await _move(task, picked);
+        },
+      ),
     );
 
     return AppScaffold(
       title: l10n.navCalendar,
       actions: [
+        AppIconButton(
+          icon: const Icon(Icons.view_list_rounded),
+          tooltip: l10n.calendarList,
+          onPressed: () async {
+            final month = _month;
+            final picked = await showAppSheet<DateTime>(
+              context,
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: DateTime(month.year, month.month + 1, 0).day,
+                itemBuilder: (context, index) {
+                  final day = DateTime(month.year, month.month, index + 1);
+                  return ListTile(
+                    minTileHeight: 48,
+                    selected: day == _day,
+                    title: Text(
+                      DateFormat.yMMMMEEEEd(l10n.localeName).format(day),
+                    ),
+                    onTap: () => Navigator.pop(context, day),
+                  );
+                },
+              ),
+            );
+            if (mounted && picked != null) _select(picked);
+          },
+        ),
         AppIconButton(
           key: calendarAddButtonKey,
           icon: const Icon(Icons.add_rounded),
@@ -186,7 +235,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         ),
       ],
       body: LayoutBuilder(
-        builder: (context, box) => box.maxHeight < _roomy
+        builder: (context, box) =>
+            box.maxHeight < _roomy ||
+                MediaQuery.textScalerOf(context).scale(1) > 1.5
             ? ListView(children: [header, grid, day(scrolls: false)])
             : Column(
                 children: [
@@ -226,8 +277,14 @@ class _Grid extends ConsumerWidget {
     final weekday = Theme.of(context).textTheme.labelSmall
         ?.copyWith(color: colors.inkMuted);
     final today = ref.watch(currentDateProvider);
-    final tasks =
-        ref.watch(tasksInMonthProvider(month)).valueOrNull ?? const <Task>[];
+    final tasks = [
+      for (var offset = -1; offset <= 1; offset++)
+        ...?ref
+            .watch(
+              tasksInMonthProvider(DateTime(month.year, month.month + offset)),
+            )
+            .valueOrNull,
+    ];
     final habits =
         ref.watch(activeHabitsProvider).valueOrNull ?? const <Habit>[];
     final records = ref.watch(habitRecordsProvider).valueOrNull;
@@ -237,7 +294,11 @@ class _Grid extends ConsumerWidget {
       for (final task in tasks)
         if (!task.isCompleted) dateOnly(task.date),
       if (records != null)
-        for (var d = 1; d <= DateTime(month.year, month.month + 1, 0).day; d++)
+        for (
+          var d = -5;
+          d <= DateTime(month.year, month.month + 1, 0).day + 6;
+          d++
+        )
           if (DateTime(month.year, month.month, d) case final day
               when habits.any(
                 (habit) =>
@@ -253,48 +314,51 @@ class _Grid extends ConsumerWidget {
       return DragTarget<Task>(
         onAcceptWithDetails: (details) => onDrop(details.data, day),
         builder: (context, dragged, _) => Center(
-          child: Semantics(
-            button: true,
-            selected: chosen,
-            label: openDays.contains(day)
-                ? l10n.calendarLeftOn(l10n.longDay(day))
-                : l10n.longDay(day),
-            excludeSemantics: true,
+          child: SizedBox(
+            width: 48,
+            height: 48,
             child: TouchSurface(
               radius: 10,
-              child: AnimatedContainer(
-                key: calendarDayKey(day),
-                duration: context.motion(AppMotion.quick),
-                curve: AppMotion.easeStandard,
-                width: 44,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: chosen
-                      ? colors.primary
-                      : dragged.isNotEmpty
-                      ? colors.primaryContainer
-                      : colors.primary.withValues(alpha: 0),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: colors.honey.withValues(
-                      alpha: day == today && !chosen ? 1 : 0,
+              child: Center(
+                child: SizedBox(
+                  width: 44,
+                  height: 40,
+                  child: AnimatedContainer(
+                    key: calendarDayKey(day),
+                    duration: context.motion(AppMotion.quick),
+                    curve: AppMotion.easeStandard,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: chosen
+                          ? colors.primary
+                          : dragged.isNotEmpty
+                          ? colors.primaryContainer
+                          : colors.primary.withValues(alpha: 0),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: colors.honey.withValues(
+                          alpha: day == today ? 1 : 0,
+                        ),
+                        width: 2,
+                      ),
                     ),
-                    width: 2,
-                  ),
-                ),
-                child: GlideColor(
-                  chosen
-                      ? colors.onPrimary
-                      : outside
-                      ? colors.inkMuted
-                      : colors.ink,
-                  builder: (context, color) => FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      '${day.day}',
-                      style: Theme.of(context).textTheme.labelLarge
-                          ?.copyWith(color: color),
+                    child: GlideColor(
+                      chosen
+                          ? colors.onPrimary
+                          : outside
+                          ? colors.inkMuted
+                          : colors.ink,
+                      builder: (context, color) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '${day.day}',
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(color: color),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -307,13 +371,14 @@ class _Grid extends ConsumerWidget {
 
     return Container(
       key: calendarGridCardKey,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: colors.border),
       ),
       child: TableCalendar<Object>(
+        locale: l10n.localeName,
         firstDay: first,
         lastDay: last,
         focusedDay: month,
@@ -336,31 +401,54 @@ class _Grid extends ConsumerWidget {
           markerBuilder: (context, moment, _) {
             final day = dateOnly(moment);
             final open = openDays.contains(day);
-            return Positioned(
-              bottom: 9,
-              child: IgnorePointer(
-                child: AnimatedScale(
-                  scale: open ? 1 : 0,
-                  duration: context.motion(AppMotion.quick),
-                  curve: AppMotion.easeStandard,
-                  child: AnimatedContainer(
-                    key: open ? calendarMarkerKey(day) : null,
-                    duration: context.motion(AppMotion.quick),
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: day == selected ? colors.onPrimary : colors.honey,
+            // CellContent excludes its descendants. Merge status from its
+            // sibling into the same date node, keeping the native tap action.
+            return Positioned.fill(
+              child: Semantics(
+                button: true,
+                selected: day == selected,
+                label: [
+                  if (day == today) l10n.dayTodayLower,
+                  if (day.month != month.month) l10n.calendarOutside,
+                  if (open) l10n.calendarOpen,
+                ].join(', '),
+                child: IgnorePointer(
+                  child: Align(
+                    alignment: const Alignment(0, .68),
+                    child: AnimatedScale(
+                      scale: open ? 1 : 0,
+                      duration: context.motion(AppMotion.quick),
+                      curve: AppMotion.easeStandard,
+                      child: AnimatedContainer(
+                        key: open ? calendarMarkerKey(day) : null,
+                        duration: context.motion(AppMotion.quick),
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: day == selected
+                                ? colors.onPrimary
+                                : colors.warningStrong,
+                            width: 1.5,
+                          ),
+                          color: day == selected
+                              ? colors.onPrimary
+                              : colors.honey,
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             );
           },
-          dowBuilder: (context, day) => Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(l10n.weekdayShort(day.weekday), style: weekday),
+          dowBuilder: (context, day) => ExcludeSemantics(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.weekdayShort(day.weekday), style: weekday),
+              ),
             ),
           ),
           defaultBuilder: (_, day, _) => cell(day),
@@ -375,7 +463,12 @@ class _Grid extends ConsumerWidget {
 
 /// The tasks and habits of [day], one card each.
 class _DayPanel extends ConsumerWidget {
-  const _DayPanel({required this.day, required this.scrolls});
+  const _DayPanel({
+    required this.day,
+    required this.scrolls,
+    required this.onMove,
+  });
+  final ValueChanged<Task> onMove;
 
   final DateTime day;
   final bool scrolls;
@@ -447,13 +540,28 @@ class _DayPanel extends ConsumerWidget {
             ValueKey('task-${task.id}'),
             _Movable(
               task: task,
-              child: SwipeableTask(
-                task: task,
-                child: TaskCard(
-                  key: taskCardKey(task.id),
-                  task: task,
-                  canDuplicate: false,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SwipeableTask(
+                      task: task,
+                      child: TaskCard(
+                        key: taskCardKey(task.id),
+                        task: task,
+                        canDuplicate: false,
+                      ),
+                    ),
+                  ),
+                  AppIconButton(
+                    icon: const Icon(Icons.edit_calendar_rounded),
+                    tooltip: l10n.calendarMoveAction,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 48,
+                      height: 48,
+                    ),
+                    onPressed: () => onMove(task),
+                  ),
+                ],
               ),
             ),
           ),
@@ -467,7 +575,7 @@ class _DayPanel extends ConsumerWidget {
               showKind: true,
             ),
           ),
-        if (tasks.isNotEmpty && scrolls)
+        if (tasks.isNotEmpty)
           GlideItem(
             const ValueKey('hint'),
             Text(

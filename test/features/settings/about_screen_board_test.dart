@@ -52,18 +52,17 @@ Future<void> _pumpScreen(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
       home: Builder(
         builder: (ctx) => Scaffold(
           body: Center(
             child: TextButton(
-              onPressed: () => Navigator.of(ctx).push(
-                AppPageRoute<void>(builder: (_) => const AboutScreen()),
-              ),
+              onPressed: () => Navigator.of(
+                ctx,
+              ).push(AppPageRoute<void>(builder: (_) => const AboutScreen())),
               child: const Text('go'),
             ),
           ),
@@ -125,13 +124,15 @@ void main() {
       expect(version.textAlign, TextAlign.center);
     });
 
-    testWidgets('deskripsi board terbungkus dua baris terpusat', (tester) async {
+    testWidgets('deskripsi board terbungkus dua baris terpusat', (
+      tester,
+    ) async {
       await _pumpScreen(tester);
 
       final description = tester.widget<Text>(find.byKey(aboutDescriptionKey));
       expect(
         description.data,
-        'Task, habit, dan fokus dalam satu tempat. Semua data tersimpan di HP-mu.',
+        'Kelola tugas, bangun habit, jalankan sesi fokus, dan catat uangmu dalam satu aplikasi.',
       );
       expect(description.textAlign, TextAlign.center);
       expect(description.style?.fontSize, 15);
@@ -174,7 +175,9 @@ void main() {
   });
 
   group('AboutScreen — versi bukan angka hardcode', () {
-    testWidgets('versi mengikuti package_info, bukan konstanta', (tester) async {
+    testWidgets('versi mengikuti package_info, bukan konstanta', (
+      tester,
+    ) async {
       await _pumpScreen(tester, version: '9.9.9', buildNumber: '3');
 
       expect(find.text('Versi 9.9.9'), findsOneWidget);
@@ -224,13 +227,13 @@ void main() {
       expect(dialog, findsOneWidget);
       // Judul dialog sama dengan label baris, jadi dicari di dalam dialog.
       expect(
-        find.descendant(
-          of: dialog,
-          matching: find.text('Kebijakan privasi'),
-        ),
+        find.descendant(of: dialog, matching: find.text('Kebijakan Privasi')),
         findsOneWidget,
       );
       expect(find.textContaining('Tidak ada akun'), findsOneWidget);
+      for (final term in ['GPS', 'Maps', 'JSON', 'keuanganmu', 'pembaruan']) {
+        expect(find.textContaining(term), findsOneWidget);
+      }
       expect(find.text('OK'), findsOneWidget);
 
       await tester.tap(find.text('OK'));
@@ -371,8 +374,8 @@ void main() {
     testWidgets('label baris dan footer mengikuti locale en', (tester) async {
       await _pumpScreen(tester, locale: 'en');
 
-      expect(find.text('Privacy policy'), findsOneWidget);
-      expect(find.text('Open source licenses'), findsOneWidget);
+      expect(find.text('Privacy Policy'), findsOneWidget);
+      expect(find.text('Open Source Licenses'), findsOneWidget);
       expect(find.textContaining('Built with Flutter'), findsOneWidget);
       expect(find.text('About Tazk'), findsOneWidget);
     });

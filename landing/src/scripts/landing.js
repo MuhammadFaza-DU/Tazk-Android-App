@@ -242,6 +242,35 @@ const actors = layers.map((layer) => live[layer.dataset.layer]($$("[data-live]",
 // Scroll only picks the screen. The change then plays to the end by itself, so it never rests halfway.
 let screen = 0;
 let since = Infinity;
+const zoom = $("[data-zoom]");
+const preview = $(".preview");
+const previewScreen = $(".preview__screen", preview);
+const unavailable = $("[data-shot-error]");
+const currentShot = () => $(root.dataset.theme === "dark" ? ".shot--gelap" : ".shot--terang", layers[screen]);
+function checkShot() {
+  const image = $("img", currentShot());
+  unavailable.hidden = !image.complete || image.naturalWidth > 0;
+  zoom.hidden = !image.naturalWidth || !preview.showModal;
+}
+for (const image of $$(".shot img", phone)) {
+  image.addEventListener("load", checkShot);
+  image.addEventListener("error", checkShot);
+}
+new MutationObserver(checkShot).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+checkShot();
+zoom.addEventListener("click", () => {
+  // Freeze the current frame so the enlarged numbers match the phone.
+  const shot = currentShot().cloneNode(true);
+  shot.className = "shot";
+  previewScreen.replaceChildren(shot);
+  $("#preview-title").textContent = $("span", steps[screen]).textContent;
+  preview.showModal();
+  preview.scrollTop = 0;
+});
+preview.addEventListener("close", () => previewScreen.replaceChildren());
+preview.addEventListener("click", e => {
+  if (e.target === preview) preview.close();
+});
 function pick(progress) {
   const pos = progress * layers.length;
   // A small margin keeps tiny scrolls at a border from flipping back and forth.
@@ -251,6 +280,7 @@ function pick(progress) {
 function show(next) {
   if (next === screen) return;
   screen = next;
+  checkShot();
   since = calm.matches ? -Infinity : performance.now() + 380;
   actors[next].draw(calm.matches ? 99 : 0);
 }
@@ -283,6 +313,7 @@ function drawDay(now) {
     layer.style.setProperty("--dim", (cover * 0.4).toFixed(3));
   });
   captions.forEach((c, i) => {
+    c.setAttribute("aria-hidden", String(i !== screen));
     const o = springs[`o${i}`].x;
     c.style.opacity = clamp(o * 2 - 1);
     c.style.transform = `translate3d(0, ${(1 - o) * (i < screen ? -34 : 34)}px, 0)`;
@@ -306,6 +337,11 @@ function drawDay(now) {
 
 steps.forEach((b, i) =>
   b.addEventListener("click", () => {
+    if (place.flow) {
+      show(i);
+      wake();
+      return;
+    }
     const top = place.track + (place.run * (i + 0.5)) / layers.length;
     // While the phone is pinned the page can move at once: only the chosen screen slides in, not the ones between.
     const pinned = scrollY >= place.track - 2 && scrollY <= place.track + place.run + 2;
@@ -325,9 +361,13 @@ const end = $(".end");
 let place;
 function measure() {
   const y = (el) => el.getBoundingClientRect().top + scrollY;
+  const flow = innerHeight < 530 || innerHeight < parseFloat(getComputedStyle(root).fontSize) * 35 ||
+    (innerWidth <= 900 && innerHeight < 690);
+  track.classList.toggle("is-flow", flow);
   const box = arc.getBoundingClientRect();
   const frame = $(".day__phone").getBoundingClientRect();
   place = {
+    flow,
     h: innerHeight,
     track: y(track),
     run: track.offsetHeight - stage.offsetHeight,
@@ -338,8 +378,8 @@ function measure() {
 
 function goals() {
   const { h } = place;
-  const fill = clamp((scrollY - place.track) / place.run);
-  pick(fill);
+  const fill = place.flow ? (screen + .5) / layers.length : clamp((scrollY - place.track) / place.run);
+  if (!place.flow) pick(fill);
   const goal = { hero: clamp(scrollY / h), end: clamp((place.end - scrollY) / h), fill, time: MINUTES[screen] };
   const y = (i) => springs[`y${i}`]?.x ?? (i <= screen ? 0 : 1);
   const top = layers.findLastIndex((_, i) => y(i) < 0.999);
@@ -403,7 +443,7 @@ function draw(now) {
     const t = (now - since) / 1000;
     if (t >= 0 && t !== -Infinity) actors[screen].draw(t);
     // The running timer changes once a second, so it does not need every frame.
-    if (actors[screen].length === Infinity && t > 1.6) setTimeout(wake, 250);
+    if (actors[screen].tick && t > 1.6 && t < actors[screen].length) setTimeout(wake, 250);
     else if (since === Infinity || t < actors[screen].length) moving = true;
   }
   frame = moving ? requestAnimationFrame(draw) : 0;
@@ -424,7 +464,14 @@ else actors[0].draw(0);
 draw(0);
 addEventListener("scroll", wake, { passive: true });
 addEventListener("resize", remeasure);
-calm.addEventListener("change", wake);
+calm.addEventListener("change", () => {
+  if (calm.matches) {
+    actors[screen].draw(99);
+    since = -Infinity;
+    $$("[data-in].is-waiting").forEach(el => el.classList.remove("is-waiting"));
+  }
+  wake();
+});
 new ResizeObserver(remeasure).observe(document.body);
 
 // Decode images before they show, so their first appearance does not hold up a frame. Lazy ones follow once they load.
@@ -457,7 +504,8 @@ document.addEventListener("click", (e) => {
   if (!target) return;
   e.preventDefault();
   if (link.hash !== location.hash) history.pushState(null, "", link.hash === "#main" ? location.pathname : link.hash);
-  go(target);
+  if (link.hash === "#pindah") openGuide();
+  else go(target);
   target.tabIndex = -1;
   target.focus({ preventScroll: true });
 });
@@ -465,6 +513,29 @@ document.addEventListener("click", (e) => {
 /* ---------- Questions ---------- */
 
 const faq = $(".faq");
+const copy = $("[data-copy]", faq);
+if (copy) {
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    const status = $("[data-copy-status]", faq);
+    const code = $("code", faq);
+    copy.disabled = true;
+    status.textContent = "";
+    try {
+      await navigator.clipboard.writeText(code.textContent.trim());
+      status.textContent = copy.dataset.success;
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      status.textContent = copy.dataset.failure;
+    } finally {
+      copy.disabled = false;
+    }
+  });
+}
 const cards = $$("details", faq);
 const isOpen = (card) => card.open && !card.classList.contains("is-closing");
 function react() {
@@ -549,6 +620,8 @@ const rows = $$("button", list);
 const leftText = $("[data-left]");
 const emptyText = $(".w__empty");
 const reset = $("[data-reset]");
+const undo = $("[data-undo]");
+const completed = [];
 const START = 265;
 let xp = START;
 
@@ -598,11 +671,13 @@ async function leave(b) {
     if (leaving.get(b) !== mine) return;
   }
   leaving.delete(b);
+  completed.push(b);
+  undo.hidden = false;
   reset.hidden = false;
   if (document.activeElement === b) {
     const open = rows.filter((other) => !other.hidden && other !== b);
-    const next = open.find((other) => rows.indexOf(other) > rows.indexOf(b)) ?? open.at(-1) ?? reset;
-    next.focus({ preventScroll: true });
+    const next = open.find((other) => rows.indexOf(other) > rows.indexOf(b)) ?? open.at(-1) ?? undo;
+    next.focus();
   }
   b.hidden = true;
   count();
@@ -622,18 +697,37 @@ for (const b of rows) {
     else leaving.delete(b);
   });
 }
+undo.addEventListener("click", () => {
+  const row = completed.pop();
+  if (!row) return;
+  row.hidden = false;
+  row.click();
+  count();
+  row.focus();
+  undo.hidden = completed.length === 0;
+  reset.hidden = !completed.length && !leaving.size;
+});
 reset.addEventListener("click", () => {
   leaving.clear();
+  completed.length = 0;
+  undo.hidden = true;
   for (const b of rows) {
     b.getAnimations().forEach((a) => a.effect?.getKeyframes().some((k) => k.height) && a.cancel());
     b.hidden = false;
     b.setAttribute("aria-checked", "false");
   }
   setXp(START);
+  xpStatus.textContent = reset.dataset.status.replace("{xp}", START);
+  gain.getAnimations().forEach(a => a.cancel());
+  gain.textContent = "";
+  list.style.minHeight = "";
   count();
-  rows[0].focus({ preventScroll: true });
+  rows[0].focus();
   reset.hidden = true;
 });
-addEventListener("resize", () => {
-  if (rows.every((b) => !b.hidden)) list.style.minHeight = "";
-});
+let listWidth = list.offsetWidth;
+new ResizeObserver(() => {
+  if (list.offsetWidth === listWidth) return;
+  listWidth = list.offsetWidth;
+  list.style.minHeight = "";
+}).observe(list);

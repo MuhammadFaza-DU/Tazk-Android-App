@@ -108,7 +108,7 @@ void main() {
         'Lari pagi',
         'Malam',
         'Tidur awal',
-        'Kapan saja',
+        'Kapan Saja',
         'Minum air',
         'Berikutnya',
         'Berenang',
@@ -121,7 +121,7 @@ void main() {
           reason: '${order[i]} comes after ${order[i - 1]}',
         );
       }
-      expect(find.text('Siang dan sore'), findsNothing);
+      expect(find.text('Siang dan Sore'), findsNothing);
       expect(find.text('Rab, 30 Des'), findsOneWidget);
       expect(find.text('2 hari lagi'), findsOneWidget);
       // Every third day since 1 December: the 28th is one of them.
@@ -148,7 +148,7 @@ void main() {
         find.text('Rabu, 30 Des belum tiba, jadi belum bisa dicentang.'),
         findsOneWidget,
       );
-      expect(find.text('Siang dan sore'), findsOneWidget);
+      expect(find.text('Siang dan Sore'), findsOneWidget);
       expect(find.byKey(habitsSummaryKey), findsNothing);
       for (final box in tester.widgetList<CompletionCheckbox>(
         find.byType(CompletionCheckbox),
@@ -205,7 +205,7 @@ void main() {
       expect(find.text('4 Jan sampai 10 Jan'), findsOneWidget);
       expect(
         _top(tester, 'Bayar kos'),
-        greaterThan(_top(tester, 'Kapan saja')),
+        greaterThan(_top(tester, 'Kapan Saja')),
       );
       await app.close();
     });
@@ -235,16 +235,17 @@ void main() {
       seed: _seed,
       size: tall,
     );
-    await app.tap(find.text('Semua habit'));
+    expect(find.text('Per Hari'), findsOneWidget);
+    await app.tap(find.text('Semua Habit'));
 
     final order = [
-      'Tiap hari',
+      'Tiap Hari',
       'Minum air',
-      'Hari tertentu',
+      'Hari Tertentu',
       'Berenang',
-      'Tiap beberapa hari',
+      'Tiap Beberapa Hari',
       'Siram kaktus',
-      'Tiap bulan',
+      'Tiap Bulan',
       'Bayar kos',
       'Tiap tanggal 5',
     ];
@@ -286,6 +287,103 @@ void main() {
   });
 
   group('form', () {
+    for (final limit in [1, 1440]) {
+      testWidgets('one switch, invalid targets and boundary $limit', (
+        tester,
+      ) async {
+        final app = await AppHarness.pump(
+          tester,
+          const HabitsScreen(),
+          size: const Size(320, 640),
+          textScale: 2,
+          reduceMotion: true,
+        );
+        await app.tap(find.byKey(habitsAddButtonKey));
+        await tester.enterText(find.byType(TextFormField).first, 'Baca');
+        await app.tap(find.byKey(habitFormRhythmKey(HabitRhythm.weekdays)));
+        final day = find.byKey(habitFormDayKey(1));
+        expect(tester.getSize(day).width, greaterThanOrEqualTo(48));
+        await app.tap(day);
+        final toggle = find.text('Gunakan Target Waktu');
+        await tester.scrollUntilVisible(
+          toggle,
+          240,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await app.tap(toggle);
+        final named = find.bySemanticsLabel('Gunakan Target Waktu');
+        expect(named, findsOneWidget);
+        expect(
+          tester.getSemantics(named).flagsCollection.isToggled.name,
+          'isTrue',
+        );
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        final field = find.descendant(
+          of: find.byKey(habitFormTargetRowKey),
+          matching: find.byType(TextFormField),
+        );
+        final save = find.byKey(habitFormSaveButtonKey);
+        for (final value in ['', '0', '1441', '14400']) {
+          await tester.enterText(field, value);
+          await tester.scrollUntilVisible(
+            save,
+            150,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await app.tap(save);
+          expect(
+            find.text('Masukkan target antara 1 dan 1.440 menit.'),
+            findsOneWidget,
+          );
+          expect(await app.db.select(app.db.habits).get(), isEmpty);
+        }
+        await tester.enterText(field, '$limit');
+        await app.tap(save);
+        expect((await _habit(app.db)).targetMinutes, limit);
+        await app.close();
+      });
+    }
+    testWidgets('week targets and readable dated history at 200%', (
+      tester,
+    ) async {
+      final app = await AppHarness.pump(
+        tester,
+        const HabitsScreen(),
+        size: const Size(320, 640),
+        textScale: 2,
+        seed: (db) => _add(db, 'Baca', target: 1440),
+      );
+      expect(
+        tester.getSize(find.byKey(habitsDayKey(testToday))).width,
+        greaterThanOrEqualTo(48),
+      );
+      await tester.scrollUntilVisible(
+        find.byKey(habitCardKey(1)),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await app.tap(find.byKey(habitCardKey(1)));
+      final scroll = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('Frekuensi'),
+        200,
+        scrollable: scroll,
+      );
+      expect(_top(tester, 'Frekuensi'), lessThan(_top(tester, 'Tiap Hari')));
+      await tester.scrollUntilVisible(
+        find.text('Lihat Tanggal'),
+        200,
+        scrollable: scroll,
+      );
+      await app.tap(find.text('Lihat Tanggal'));
+      expect(
+        find.textContaining('28 Desember 2026: belum selesai'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('27 Desember 2026: terlewat'), findsOneWidget);
+      await app.close();
+    });
+
     testWidgets('a Wednesday habit says when it first shows up', (
       tester,
     ) async {
@@ -514,14 +612,21 @@ void main() {
             const Offset(0, 900),
           );
           await app.settle();
-          await app.tap(
-            find.text(language == 'id' ? 'Semua habit' : 'All habits'),
+          final byDay = find.text(language == 'id' ? 'Per Hari' : 'By Day');
+          final all = find.text(
+            language == 'id' ? 'Semua Habit' : 'All Habits',
           );
+          expect(byDay, findsOneWidget);
+          expect(all, findsOneWidget);
+          await app.tap(all);
+          expect(find.byKey(habitsWeekLabelKey), findsNothing);
           await tester.drag(
             find.byType(Scrollable).first,
             const Offset(0, -900),
           );
           await app.settle();
+          await app.tap(byDay);
+          expect(find.byKey(habitsWeekLabelKey), findsOneWidget);
           await app.close();
 
           final habit = Habit(

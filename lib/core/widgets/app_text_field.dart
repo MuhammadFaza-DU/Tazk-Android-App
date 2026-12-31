@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 
 /// Design system v2 input — `filled` `surface`, hint `ink-muted`, border radius
-/// `md` (14) warna `border`, focused → `primary`. Isi teks memakai typography
+/// `md` (14) warna `controlBorder`, focused → `primary`. Isi teks memakai typography
 /// body (PJS 15, `ink`).
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -67,7 +67,7 @@ class AppTextField extends StatelessWidget {
 
     final enabledBorder = OutlineInputBorder(
       borderRadius: radius,
-      borderSide: BorderSide(color: colors.border),
+      borderSide: BorderSide(color: colors.controlBorder),
     );
     final focusedBorder = OutlineInputBorder(
       borderRadius: radius,
@@ -98,19 +98,27 @@ class AppTextField extends StatelessWidget {
         fillColor: colors.surface,
         hintText: hintText,
         labelText: labelText,
-        hintStyle: hintStyle ??
+        hintStyle:
+            hintStyle ??
             theme.textTheme.bodyMedium?.copyWith(color: colors.inkMuted),
-        labelStyle: theme.textTheme.labelLarge?.copyWith(color: colors.inkMuted),
-        floatingLabelStyle:
-            theme.textTheme.labelLarge?.copyWith(color: colors.primary),
+        labelStyle: theme.textTheme.labelLarge?.copyWith(
+          color: colors.inkMuted,
+        ),
+        floatingLabelStyle: theme.textTheme.labelLarge?.copyWith(
+          color: colors.primary,
+        ),
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
         enabledBorder: enabledBorder,
         border: enabledBorder,
         focusedBorder: focusedBorder,
-        disabledBorder: enabledBorder,
+        disabledBorder: enabledBorder.copyWith(
+          borderSide: BorderSide(color: colors.border),
+        ),
         errorBorder: errorBorder,
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: radius,

@@ -36,7 +36,9 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
     for (final day in activeDays) {
-      await db.into(db.xpEvents).insert(
+      await db
+          .into(db.xpEvents)
+          .insert(
             XpEventsCompanion.insert(
               amount: 15,
               source: XpSource.task,
@@ -78,7 +80,9 @@ void main() {
       .widgetList<StreakHistoryDay>(find.byType(StreakHistoryDay))
       .toList();
 
-  testWidgets('menampilkan 7 hari dan menandai hari yang aktif', (tester) async {
+  testWidgets('menampilkan 7 hari dan menandai hari yang aktif', (
+    tester,
+  ) async {
     await pumpStrip(
       tester,
       activeDays: [dayBefore(3), dayBefore(2), dayBefore(0)],
@@ -116,7 +120,7 @@ void main() {
   testWidgets('judul section memakai salinan lokal', (tester) async {
     await pumpStrip(tester, activeDays: [dayBefore(0)]);
 
-    expect(find.text('7 HARI TERAKHIR'), findsOneWidget);
+    expect(find.text('7 Hari Terakhir'), findsOneWidget);
 
     await disposeStrip(tester);
   });

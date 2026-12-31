@@ -16,7 +16,7 @@ class ErrorState extends StatelessWidget {
     required this.title,
     required this.message,
     required this.onRetry,
-    this.retryLabel = 'Coba lagi',
+    this.retryLabel = 'Coba Lagi',
   });
 
   final String title;

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -51,10 +52,13 @@ class TaskRepository {
     final end = start.add(const Duration(days: 1));
     return (_db.select(_db.tasks)
           ..where(
-            (t) => t.date.isBiggerOrEqualValue(start) & t.date.isSmallerThanValue(end),
+            (t) =>
+                t.date.isBiggerOrEqualValue(start) &
+                t.date.isSmallerThanValue(end),
           )
           ..orderBy([
-            (t) => OrderingTerm(expression: t.priority, mode: OrderingMode.desc),
+            (t) =>
+                OrderingTerm(expression: t.priority, mode: OrderingMode.desc),
             (t) => OrderingTerm(expression: t.time, nulls: NullsOrder.last),
             (t) => OrderingTerm(expression: t.id, mode: OrderingMode.asc),
           ]))
@@ -62,63 +66,69 @@ class TaskRepository {
   }
 
   static List<OrderingTerm Function($TasksTable)> get _dayOrder => [
-        (t) => OrderingTerm(expression: t.date),
-        (t) => OrderingTerm(expression: t.priority, mode: OrderingMode.desc),
-        (t) => OrderingTerm(expression: t.time, nulls: NullsOrder.last),
-        (t) => OrderingTerm(expression: t.id),
-      ];
+    (t) => OrderingTerm(expression: t.date),
+    (t) => OrderingTerm(expression: t.priority, mode: OrderingMode.desc),
+    (t) => OrderingTerm(expression: t.time, nulls: NullsOrder.last),
+    (t) => OrderingTerm(expression: t.id),
+  ];
 
   /// Everything from [today] on, and what is left of the days before it.
-  Stream<List<Task>> watchOpenTasks(DateTime today) => (_db.select(_db.tasks)
-        ..where((t) =>
-            t.date.isBiggerOrEqualValue(today) | t.isCompleted.equals(false))
-        ..orderBy(_dayOrder))
-      .watch();
+  Stream<List<Task>> watchOpenTasks(DateTime today) =>
+      (_db.select(_db.tasks)
+            ..where(
+              (t) =>
+                  t.date.isBiggerOrEqualValue(today) |
+                  t.isCompleted.equals(false),
+            )
+            ..orderBy(_dayOrder))
+          .watch();
 
   /// Tasks of any day with [text] in their title, place, or category. What is
   /// left to do comes first, and `%` and `_` are ordinary characters.
   Stream<List<Task>> watchTasksMatching(String text) {
-    final pattern = '%${text.replaceAllMapped(
-      RegExp(r'[\\%_]'),
-      (match) => '\\${match[0]}',
-    )}%';
+    final pattern =
+        '%${text.replaceAllMapped(RegExp(r'[\\%_]'), (match) => '\\${match[0]}')}%';
     Expression<bool> matches(Expression<String> column) =>
         column.like(pattern, escapeChar: r'\');
-    final query = _db.select(_db.tasks).join([
-      leftOuterJoin(
-        _db.categories,
-        _db.categories.id.equalsExp(_db.tasks.categoryId),
-        useColumns: false,
-      ),
-    ])
-      ..where(matches(_db.tasks.title) |
-          matches(coalesce([_db.tasks.location, const Constant('')])) |
-          matches(coalesce([_db.categories.name, const Constant('')])))
-      ..orderBy([
-        OrderingTerm(expression: _db.tasks.isCompleted),
-        for (final order in _dayOrder) order(_db.tasks),
-      ]);
+    final query =
+        _db.select(_db.tasks).join([
+            leftOuterJoin(
+              _db.categories,
+              _db.categories.id.equalsExp(_db.tasks.categoryId),
+              useColumns: false,
+            ),
+          ])
+          ..where(
+            matches(_db.tasks.title) |
+                matches(coalesce([_db.tasks.location, const Constant('')])) |
+                matches(coalesce([_db.categories.name, const Constant('')])),
+          )
+          ..orderBy([
+            OrderingTerm(expression: _db.tasks.isCompleted),
+            for (final order in _dayOrder) order(_db.tasks),
+          ]);
     return query.watch().map(
-          (rows) => [for (final row in rows) row.readTable(_db.tasks)],
-        );
+      (rows) => [for (final row in rows) row.readTable(_db.tasks)],
+    );
   }
 
   Stream<List<Task>> watchTasksInMonth(DateTime month) {
     final start = DateTime(month.year, month.month, 1);
     final end = DateTime(month.year, month.month + 1, 1);
-    return (_db.select(_db.tasks)
-          ..where(
-            (t) => t.date.isBiggerOrEqualValue(start) & t.date.isSmallerThanValue(end),
-          ))
+    return (_db.select(_db.tasks)..where(
+          (t) =>
+              t.date.isBiggerOrEqualValue(start) &
+              t.date.isSmallerThanValue(end),
+        ))
         .watch();
   }
 
   /// Single source of truth for subtask order: explicit [Subtask.position],
   /// then [Subtask.id] so rows sharing a position still order deterministically.
   List<OrderingTerm Function($SubtasksTable)> get _subtaskOrder => [
-        (s) => OrderingTerm(expression: s.position),
-        (s) => OrderingTerm(expression: s.id),
-      ];
+    (s) => OrderingTerm(expression: s.position),
+    (s) => OrderingTerm(expression: s.id),
+  ];
 
   Stream<List<Subtask>> watchSubtasks(int taskId) {
     return (_db.select(_db.subtasks)
@@ -136,36 +146,83 @@ class TaskRepository {
     bool autoCompleteSubtasks = true,
     int? categoryId,
     List<String> subtasks = const [],
+    Set<int> checkedIndices = const {},
   }) async {
-    final id = await _db.transaction(() async {
-      final id = await _db.into(_db.tasks).insert(TasksCompanion.insert(
-          title: title,
-          date: date,
-          time: Value(time),
-          priority: priority,
-          location: Value(location),
-          autoCompleteSubtasks: Value(autoCompleteSubtasks),
-          categoryId: Value(categoryId),
-        ));
-      for (final subtask in subtasks) {
-        await addSubtask(id, subtask);
+    final complete =
+        autoCompleteSubtasks &&
+        subtasks.isNotEmpty &&
+        subtasks.asMap().keys.every(checkedIndices.contains);
+    final task = await _db.transaction(() async {
+      final id = await _db
+          .into(_db.tasks)
+          .insert(
+            TasksCompanion.insert(
+              title: title,
+              date: date,
+              time: Value(time),
+              priority: priority,
+              location: Value(location),
+              autoCompleteSubtasks: Value(autoCompleteSubtasks),
+              categoryId: Value(categoryId),
+              isCompleted: Value(complete),
+            ),
+          );
+      for (final (index, title) in subtasks.indexed) {
+        await _db
+            .into(_db.subtasks)
+            .insert(
+              SubtasksCompanion.insert(
+                taskId: id,
+                title: title,
+                position: Value(index + 1),
+                isCompleted: Value(checkedIndices.contains(index)),
+              ),
+            );
       }
-      return id;
+      if (complete) await _gamification.onTaskCompleted(priority);
+      return (_db.select(_db.tasks)..where((t) => t.id.equals(id))).getSingle();
     });
-    final task = await (_db.select(_db.tasks)..where((t) => t.id.equals(id))).getSingle();
-    if (!task.isCompleted) await _scheduleReminder(task);
-    // The form closes without waiting for the home-screen widgets.
+    await _afterSave(task, completed: complete);
+    return task.id;
+  }
+
+  // Keep reminder failures independent once the completion is committed.
+  Future<void> _refreshCompletionAlarms(int id) async {
+    try {
+      await _notifications.cancelTaskReminder(id);
+    } catch (error) {
+      debugPrint('Task reminder cancellation failed: ${error.runtimeType}');
+    }
+    try {
+      await _gamification.refreshStreakWarningNotification();
+    } catch (error) {
+      debugPrint('Streak warning refresh failed: ${error.runtimeType}');
+    }
+  }
+
+  // Never invite a duplicate insert when only a post-commit refresh failed.
+  Future<void> _afterSave(Task task, {required bool completed}) async {
+    try {
+      if (completed) {
+        await _refreshCompletionAlarms(task.id);
+      } else if (task.isCompleted) {
+        await _notifications.cancelTaskReminder(task.id);
+      } else {
+        await _scheduleReminder(task);
+      }
+    } catch (error) {
+      debugPrint('Task reminder refresh failed: ${error.runtimeType}');
+    }
     unawaited(_widget.refreshAll());
-    return id;
   }
 
   /// Saves the details of [task]. Its completion is ignored: that belongs to
   /// [completeTask] and [toggleSubtask], and a form may hold an older copy.
   Future<void> updateTask(Task task) async {
     final saved = await _db.transaction(() async {
-      final existing =
-          await (_db.select(_db.tasks)..where((t) => t.id.equals(task.id)))
-              .getSingleOrNull();
+      final existing = await (_db.select(
+        _db.tasks,
+      )..where((t) => t.id.equals(task.id))).getSingleOrNull();
       if (existing == null) return null;
       final updated = task.copyWith(isCompleted: existing.isCompleted);
       await _db.update(_db.tasks).replace(updated);
@@ -188,15 +245,189 @@ class TaskRepository {
     unawaited(_widget.refreshAll());
   }
 
+  /// Apply only edits relative to the snapshot. New rows have temporary
+  /// negative IDs; SQLite assigns their real IDs inside this transaction.
+  Future<void> updateTaskWithChecklist(
+    Task task, {
+    required Task original,
+    required List<Subtask> before,
+    required List<Subtask> draft,
+  }) async {
+    final baseline = {for (final s in before) s.id: s};
+    final requested = {for (final s in draft) s.id: s};
+    if (task.id != original.id ||
+        requested.length != draft.length ||
+        [...before, ...draft].any((s) => s.taskId != task.id) ||
+        draft.any((s) => s.id >= 0 && !baseline.containsKey(s.id))) {
+      throw ArgumentError('Invalid task checklist');
+    }
+    var completed = false;
+    final saved = await _db.transaction(() async {
+      final currentTask = await (_db.select(
+        _db.tasks,
+      )..where((t) => t.id.equals(task.id))).getSingleOrNull();
+      if (currentTask == null) throw StateError('Task was removed');
+      final rows =
+          await (_db.select(_db.subtasks)
+                ..where((s) => s.taskId.equals(task.id))
+                ..orderBy(_subtaskOrder))
+              .get();
+      final live = {for (final s in rows) s.id: s};
+      final removed = baseline.keys.toSet().difference(requested.keys.toSet());
+      for (final id in removed) {
+        await (_db.delete(
+          _db.subtasks,
+        )..where((s) => s.taskId.equals(task.id) & s.id.equals(id))).go();
+      }
+      final reordered = !listEquals(
+        baseline.keys.where(requested.containsKey).toList(),
+        requested.keys.where(baseline.containsKey).toList(),
+      );
+      // Preserve the current order unless explicitly reordered. Concurrent
+      // additions survive and concurrent deletions are never resurrected.
+      final remaining = rows.where((s) => requested.containsKey(s.id)).iterator;
+      final merged = <Subtask>[];
+      var checksChanged = false;
+      for (final item in draft) {
+        if (!baseline.containsKey(item.id)) {
+          merged.add(item);
+          continue;
+        }
+        if (!live.containsKey(item.id)) continue;
+        if (!reordered) remaining.moveNext();
+        final row = reordered ? live[item.id]! : remaining.current;
+        final edit = requested[row.id];
+        if (edit != null &&
+            edit.isCompleted != baseline[row.id]!.isCompleted &&
+            edit.isCompleted != row.isCompleted) {
+          checksChanged = true;
+          merged.add(row.copyWith(isCompleted: edit.isCompleted));
+        } else {
+          merged.add(row);
+        }
+      }
+      for (final (index, row) in rows.indexed) {
+        if (!baseline.containsKey(row.id)) {
+          merged.insert(index.clamp(0, merged.length), row);
+        }
+      }
+      final auto = task.autoCompleteSubtasks == original.autoCompleteSubtasks
+          ? currentTask.autoCompleteSubtasks
+          : task.autoCompleteSubtasks;
+      final allDone = merged.isNotEmpty && merged.every((s) => s.isCompleted);
+      final membershipChanged =
+          removed.any(live.containsKey) ||
+          draft.any((s) => !baseline.containsKey(s.id));
+      var done = currentTask.isCompleted;
+      if (checksChanged ||
+          membershipChanged ||
+          (auto && !currentTask.autoCompleteSubtasks)) {
+        if (allDone && auto) done = true;
+        if (!allDone &&
+            merged.isNotEmpty &&
+            (checksChanged || membershipChanged)) {
+          done = false;
+        }
+      }
+      final date = task.date == original.date ? currentTask.date : task.date;
+      final time = task.time == original.time ? currentTask.time : task.time;
+      final updated = currentTask.copyWith(
+        title: task.title == original.title ? currentTask.title : task.title,
+        date: date,
+        time: Value(
+          time == null
+              ? null
+              : DateTime(
+                  date.year,
+                  date.month,
+                  date.day,
+                  time.hour,
+                  time.minute,
+                ),
+        ),
+        location: Value(
+          task.location == original.location
+              ? currentTask.location
+              : task.location,
+        ),
+        priority: task.priority == original.priority
+            ? currentTask.priority
+            : task.priority,
+        categoryId: Value(
+          task.categoryId == original.categoryId
+              ? currentTask.categoryId
+              : task.categoryId,
+        ),
+        autoCompleteSubtasks: auto,
+        isCompleted: done,
+      );
+      await _db.update(_db.tasks).replace(updated);
+
+      if (currentTask.isCompleted && !updated.isCompleted) {
+        await _gamification.onTaskUncompleted(currentTask.priority);
+      } else if (!currentTask.isCompleted && updated.isCompleted) {
+        completed = true;
+        await _gamification.onTaskCompleted(updated.priority);
+      } else if (currentTask.isCompleted &&
+          updated.isCompleted &&
+          currentTask.priority != updated.priority) {
+        await _gamification.onTaskPriorityChanged(
+          currentTask.priority,
+          updated.priority,
+        );
+      }
+
+      for (final (index, subtask) in merged.indexed) {
+        final old = live[subtask.id];
+        if (old == null) {
+          await _db
+              .into(_db.subtasks)
+              .insert(
+                SubtasksCompanion.insert(
+                  taskId: task.id,
+                  title: subtask.title,
+                  position: Value(index + 1),
+                  isCompleted: Value(subtask.isCompleted),
+                ),
+              );
+          continue;
+        }
+        final position = reordered || membershipChanged
+            ? index + 1
+            : old.position;
+        if (old.position == position &&
+            old.isCompleted == subtask.isCompleted) {
+          continue;
+        }
+        await (_db.update(
+              _db.subtasks,
+            )..where((s) => s.id.equals(subtask.id) & s.taskId.equals(task.id)))
+            .write(
+              SubtasksCompanion(
+                isCompleted: old.isCompleted == subtask.isCompleted
+                    ? const Value.absent()
+                    : Value(subtask.isCompleted),
+                position: old.position == position
+                    ? const Value.absent()
+                    : Value(position),
+              ),
+            );
+      }
+      return updated;
+    });
+    await _afterSave(saved, completed: completed);
+  }
+
   /// Returns what was removed so [restoreTask] can undo it, or null when the
   /// task was already gone.
   Future<DeletedTask?> deleteTask(int id) async {
     final deleted = await _db.transaction(() async {
-      final task = await (_db.select(_db.tasks)..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
-      final subtasks = await (_db.select(_db.subtasks)
-            ..where((s) => s.taskId.equals(id)))
-          .get();
+      final task = await (_db.select(
+        _db.tasks,
+      )..where((t) => t.id.equals(id))).getSingleOrNull();
+      final subtasks = await (_db.select(
+        _db.subtasks,
+      )..where((s) => s.taskId.equals(id))).get();
       if (task != null && task.isCompleted) {
         await _gamification.onTaskUncompleted(task.priority);
       }
@@ -232,12 +463,15 @@ class TaskRepository {
   Future<int> addSubtask(int taskId, String title) {
     return _db.transaction(() async {
       final maxPosition = _db.subtasks.position.max();
-      final row = await (_db.selectOnly(_db.subtasks)
-            ..addColumns([maxPosition])
-            ..where(_db.subtasks.taskId.equals(taskId)))
-          .getSingle();
+      final row =
+          await (_db.selectOnly(_db.subtasks)
+                ..addColumns([maxPosition])
+                ..where(_db.subtasks.taskId.equals(taskId)))
+              .getSingle();
       final position = (row.read(maxPosition) ?? 0) + 1;
-      return _db.into(_db.subtasks).insert(
+      return _db
+          .into(_db.subtasks)
+          .insert(
             SubtasksCompanion.insert(
               taskId: taskId,
               title: title,
@@ -249,9 +483,9 @@ class TaskRepository {
 
   /// Returns what was removed so [restoreSubtask] can undo it.
   Future<Subtask?> deleteSubtask(int id) async {
-    final deleted = await (_db.delete(_db.subtasks)
-          ..where((s) => s.id.equals(id)))
-        .goAndReturn();
+    final deleted = await (_db.delete(
+      _db.subtasks,
+    )..where((s) => s.id.equals(id))).goAndReturn();
     return deleted.firstOrNull;
   }
 
@@ -266,13 +500,12 @@ class TaskRepository {
   /// nothing, so the stored order is never left half-applied.
   Future<void> reorderSubtasks(int taskId, List<int> orderedSubtaskIds) {
     return _db.transaction(() async {
-      final currentIds = (await (_db.select(_db.subtasks)
-                ..where((s) => s.taskId.equals(taskId)))
-              .get())
-          .map((s) => s.id)
-          .toSet();
+      final currentIds = (await (_db.select(
+        _db.subtasks,
+      )..where((s) => s.taskId.equals(taskId))).get()).map((s) => s.id).toSet();
       final requestedIds = orderedSubtaskIds.toSet();
-      final isPermutation = orderedSubtaskIds.length == currentIds.length &&
+      final isPermutation =
+          orderedSubtaskIds.length == currentIds.length &&
           requestedIds.length == orderedSubtaskIds.length &&
           requestedIds.containsAll(currentIds);
       if (!isPermutation) {
@@ -283,10 +516,11 @@ class TaskRepository {
         );
       }
       for (var index = 0; index < orderedSubtaskIds.length; index++) {
-        await (_db.update(_db.subtasks)
-              ..where((s) =>
+        await (_db.update(_db.subtasks)..where(
+              (s) =>
                   s.id.equals(orderedSubtaskIds[index]) &
-                  s.taskId.equals(taskId)))
+                  s.taskId.equals(taskId),
+            ))
             .write(SubtasksCompanion(position: Value(index + 1)));
       }
     });
@@ -300,40 +534,41 @@ class TaskRepository {
     // One transaction, not several: a failing award must roll the tick back with
     // it, and interleaved taps must read the task the previous tap wrote.
     await _db.transaction(() async {
-      final subtask = await (_db.select(_db.subtasks)
-            ..where((s) => s.id.equals(subtaskId)))
-          .getSingleOrNull();
+      final subtask = await (_db.select(
+        _db.subtasks,
+      )..where((s) => s.id.equals(subtaskId))).getSingleOrNull();
       if (subtask == null || subtask.isCompleted == completed) return;
       await (_db.update(_db.subtasks)..where((s) => s.id.equals(subtaskId)))
           .write(SubtasksCompanion(isCompleted: Value(completed)));
       // Re-read inside the transaction; a pre-transaction snapshot can be stale.
-      final task = await (_db.select(_db.tasks)
-            ..where((t) => t.id.equals(subtask.taskId)))
-          .getSingleOrNull();
+      final task = await (_db.select(
+        _db.tasks,
+      )..where((t) => t.id.equals(subtask.taskId))).getSingleOrNull();
       if (task == null) return;
       if (completed) {
         if (!task.autoCompleteSubtasks || task.isCompleted) return;
-        final subtasks = await (_db.select(_db.subtasks)
-              ..where((s) => s.taskId.equals(task.id)))
-            .get();
+        final subtasks = await (_db.select(
+          _db.subtasks,
+        )..where((s) => s.taskId.equals(task.id))).get();
         if (subtasks.isEmpty || subtasks.any((s) => !s.isCompleted)) return;
-        await (_db.update(_db.tasks)..where((t) => t.id.equals(task.id)))
-            .write(const TasksCompanion(isCompleted: Value(true)));
+        await (_db.update(_db.tasks)..where((t) => t.id.equals(task.id))).write(
+          const TasksCompanion(isCompleted: Value(true)),
+        );
         await _gamification.onTaskCompleted(task.priority);
         completedTaskId = task.id;
       } else {
         // Siblings stay untouched: the user unchecked one box, not the list.
         if (!task.isCompleted) return;
-        await (_db.update(_db.tasks)..where((t) => t.id.equals(task.id)))
-            .write(const TasksCompanion(isCompleted: Value(false)));
+        await (_db.update(_db.tasks)..where((t) => t.id.equals(task.id))).write(
+          const TasksCompanion(isCompleted: Value(false)),
+        );
         await _gamification.onTaskUncompleted(task.priority);
         uncompletedTask = task;
       }
     });
     final completedId = completedTaskId;
     if (completedId != null) {
-      await _notifications.cancelTaskReminder(completedId);
-      await _gamification.refreshStreakWarningNotification();
+      await _refreshCompletionAlarms(completedId);
       await _widget.refreshAll();
     }
     final reminderTask = uncompletedTask;
@@ -344,10 +579,11 @@ class TaskRepository {
   }
 
   Future<Task> duplicateTask(Task task) async {
-    final subtasks = await (_db.select(_db.subtasks)
-          ..where((s) => s.taskId.equals(task.id))
-          ..orderBy(_subtaskOrder))
-        .get();
+    final subtasks =
+        await (_db.select(_db.subtasks)
+              ..where((s) => s.taskId.equals(task.id))
+              ..orderBy(_subtaskOrder))
+            .get();
     final newId = await createTask(
       title: task.title,
       date: task.date,
@@ -358,37 +594,46 @@ class TaskRepository {
       categoryId: task.categoryId,
       subtasks: [for (final subtask in subtasks) subtask.title],
     );
-    return (_db.select(_db.tasks)..where((t) => t.id.equals(newId))).getSingle();
+    return (_db.select(
+      _db.tasks,
+    )..where((t) => t.id.equals(newId))).getSingle();
   }
 
   Future<void> completeTask(int taskId) async {
-    final existing = await (_db.select(_db.tasks)..where((t) => t.id.equals(taskId)))
-        .getSingleOrNull();
-    if (existing == null || existing.isCompleted) return;
-    await _db.transaction(() async {
-      await (_db.update(_db.tasks)..where((t) => t.id.equals(taskId)))
-          .write(const TasksCompanion(isCompleted: Value(true)));
+    final changed = await _db.transaction(() async {
+      final existing = await (_db.select(
+        _db.tasks,
+      )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+      if (existing == null || existing.isCompleted) return false;
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(taskId))).write(
+        const TasksCompanion(isCompleted: Value(true)),
+      );
       await (_db.update(_db.subtasks)..where((s) => s.taskId.equals(taskId)))
           .write(const SubtasksCompanion(isCompleted: Value(true)));
       await _gamification.onTaskCompleted(existing.priority);
+      return true;
     });
-    await _notifications.cancelTaskReminder(taskId);
-    await _gamification.refreshStreakWarningNotification();
+    if (!changed) return;
+    await _refreshCompletionAlarms(taskId);
     await _widget.refreshAll();
   }
 
   /// PRD gap F: allow unchecking a completed task (toggle).
   Future<void> uncompleteTask(int taskId) async {
-    final task = await (_db.select(_db.tasks)..where((t) => t.id.equals(taskId)))
-        .getSingleOrNull();
-    if (task == null || !task.isCompleted) return;
-    await _db.transaction(() async {
-      await (_db.update(_db.tasks)..where((t) => t.id.equals(taskId)))
-          .write(const TasksCompanion(isCompleted: Value(false)));
+    final task = await _db.transaction(() async {
+      final current = await (_db.select(
+        _db.tasks,
+      )..where((t) => t.id.equals(taskId))).getSingleOrNull();
+      if (current == null || !current.isCompleted) return null;
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(taskId))).write(
+        const TasksCompanion(isCompleted: Value(false)),
+      );
       await (_db.update(_db.subtasks)..where((s) => s.taskId.equals(taskId)))
           .write(const SubtasksCompanion(isCompleted: Value(false)));
-      await _gamification.onTaskUncompleted(task.priority);
+      await _gamification.onTaskUncompleted(current.priority);
+      return current;
     });
+    if (task == null) return;
     // Incomplete again — re-arm its reminder if the date is still upcoming.
     await _scheduleReminder(task.copyWith(isCompleted: false));
     await _widget.refreshAll();
@@ -401,13 +646,17 @@ class TaskRepository {
   Future<void> rescheduleAllReminders() async {
     final today = DateTime.now();
     final startOfToday = DateTime(today.year, today.month, today.day);
-    final tasks = await (_db.select(_db.tasks)
-          ..where((t) =>
-              t.isCompleted.equals(false) &
-              t.date.isBiggerOrEqualValue(startOfToday)))
-        .get();
+    final tasks =
+        await (_db.select(_db.tasks)..where(
+              (t) =>
+                  t.isCompleted.equals(false) &
+                  t.date.isBiggerOrEqualValue(startOfToday),
+            ))
+            .get();
     for (final task in tasks) {
       await _scheduleReminder(task);
     }
   }
+
+  Future<void> cancelAllReminders() => _notifications.cancelAllTaskReminders();
 }

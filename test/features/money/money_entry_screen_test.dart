@@ -30,8 +30,12 @@ class _StubbornRepository extends MoneyRepository {
   }) async {
     await hold?.future;
     if (fail) throw StateError('disk full');
-    return super
-        .addEntry(category: category, amount: amount, day: day, note: note);
+    return super.addEntry(
+      category: category,
+      amount: amount,
+      day: day,
+      note: note,
+    );
   }
 }
 
@@ -63,7 +67,7 @@ void main() {
     await h.tap(find.byKey(moneyAddButtonKey));
     double top() => tester.getTopLeft(find.byKey(moneyAmountKey)).dy;
     final before = top();
-    await tester.tap(find.text('Uang masuk').hitTestable());
+    await tester.tap(find.text('Uang Masuk').hitTestable());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 8));
     expect(top(), moreOrLessEquals(before, epsilon: 6));
@@ -76,12 +80,12 @@ void main() {
       'diurungkan', (tester) async {
     final h = await MoneyHarness.pump(tester);
     await h.tap(find.byKey(moneyAddButtonKey));
-    expect(find.text('Pilih kategori'), findsOneWidget);
+    expect(find.text('Pilih Kategori'), findsOneWidget);
     await h.tap(find.byKey(moneySaveKey));
     expect(find.byType(MoneyEntryScreen), findsOneWidget);
 
     await h.tap(find.byKey(moneyCategoryTileKey('jajan')));
-    expect(find.text('Isi nominal'), findsOneWidget);
+    expect(find.text('Isi Nominal'), findsOneWidget);
     await press(h, const [
       MoneyPadKey.one,
       MoneyPadKey.eight,
@@ -106,8 +110,9 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('pesan tersimpan hilang sendiri walau punya tombol',
-      (tester) async {
+  testWidgets('pesan tersimpan hilang sendiri walau punya tombol', (
+    tester,
+  ) async {
     final h = await MoneyHarness.pump(tester);
     await fill(h);
     await h.tap(find.byKey(moneySaveKey));
@@ -118,8 +123,9 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('tombol angka: nol di depan, hapus, dan batas nominal',
-      (tester) async {
+  testWidgets('tombol angka: nol di depan, hapus, dan batas nominal', (
+    tester,
+  ) async {
     final h = await MoneyHarness.pump(tester);
     await h.tap(find.byKey(moneyAddButtonKey));
     await press(h, const [MoneyPadKey.tripleZero, MoneyPadKey.zero]);
@@ -140,8 +146,9 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('dua ketukan cepat pada Simpan membuat satu catatan',
-      (tester) async {
+  testWidgets('dua ketukan cepat pada Simpan membuat satu catatan', (
+    tester,
+  ) async {
     late _StubbornRepository repo;
     final h = await MoneyHarness.pump(
       tester,
@@ -164,8 +171,9 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('kembali saat penyimpanan berjalan tidak menutup layar utama',
-      (tester) async {
+  testWidgets('kembali saat penyimpanan berjalan tidak menutup layar utama', (
+    tester,
+  ) async {
     late _StubbornRepository repo;
     final h = await MoneyHarness.pump(
       tester,
@@ -183,8 +191,9 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('gagal menyimpan: isian tetap ada dan bisa dicoba lagi',
-      (tester) async {
+  testWidgets('gagal menyimpan: isian tetap ada dan bisa dicoba lagi', (
+    tester,
+  ) async {
     late _StubbornRepository repo;
     final h = await MoneyHarness.pump(
       tester,
@@ -207,10 +216,18 @@ void main() {
 
   testWidgets('ubah dan hapus, keduanya bisa diurungkan', (tester) async {
     late int id;
-    final h = await MoneyHarness.pump(tester, seed: (db) async {
-      id = await seedEntry(db, 'makan', 15000, DateTime(2026, 12, 27, 7, 40),
-          note: 'Nasi telur');
-    });
+    final h = await MoneyHarness.pump(
+      tester,
+      seed: (db) async {
+        id = await seedEntry(
+          db,
+          'makan',
+          15000,
+          DateTime(2026, 12, 27, 7, 40),
+          note: 'Nasi telur',
+        );
+      },
+    );
     final before = (await h.entries()).single;
 
     await h.tap(find.byKey(moneyEntryKey(id)));
@@ -234,21 +251,23 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('ganti jenis mengosongkan kategori dan mengganti pilihannya',
-      (tester) async {
+  testWidgets('ganti jenis mengosongkan kategori dan mengganti pilihannya', (
+    tester,
+  ) async {
     final h = await MoneyHarness.pump(tester);
     await fill(h);
-    await h.tap(find.text('Uang masuk').last);
+    await h.tap(find.text('Uang Masuk').last);
     expect(find.byKey(moneyCategoryTileKey('jajan')), findsNothing);
-    expect(find.text('Pilih kategori'), findsOneWidget);
+    expect(find.text('Pilih Kategori'), findsOneWidget);
     await h.tap(find.byKey(moneyCategoryTileKey('kiriman')));
     await h.tap(find.byKey(moneySaveKey));
     expect((await h.entries()).single.isIncome, isTrue);
     await h.dispose();
   });
 
-  testWidgets('kategori sendiri: buat, langsung terpilih, ubah, lalu hapus',
-      (tester) async {
+  testWidgets('kategori sendiri: buat, langsung terpilih, ubah, lalu hapus', (
+    tester,
+  ) async {
     final h = await MoneyHarness.pump(tester);
     await h.tap(find.byKey(moneyAddButtonKey));
     await h.tap(find.byKey(moneyCategoryAddTileKey));
@@ -260,7 +279,7 @@ void main() {
 
     final row = (await h.db.select(h.db.moneyCategories).get()).single;
     expect((row.name, row.icon), ('Servis motor', 'hewan'));
-    expect(find.text('Isi nominal'), findsOneWidget);
+    expect(find.text('Isi Nominal'), findsOneWidget);
 
     // Nama kembar: pesan muncul, lembar tetap terbuka.
     await h.tap(find.byKey(moneyCategoryAddTileKey));
@@ -282,7 +301,7 @@ void main() {
     await h.tap(find.text('Hapus').last);
     expect(find.text('Bensin'), findsNothing);
     expect(find.text('Servis motor'), findsOneWidget);
-    expect(find.text('Pilih kategori'), findsOneWidget);
+    expect(find.text('Pilih Kategori'), findsOneWidget);
     await h.dispose();
   });
 
@@ -300,8 +319,7 @@ void main() {
       category: category,
       amount: 5,
       day: moneyTestNow,
-    ))
-        .id;
+    )).id;
     await h.repo.deleteCategory(category.customId!);
     await h.settle();
 
@@ -316,32 +334,34 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('keyboard di HP pendek: catatan tetap fokus dan Simpan terjangkau',
-      (tester) async {
-    final h = await MoneyHarness.pump(tester, size: const Size(320, 640));
-    await fill(h);
-    await h.tap(find.byKey(moneyNoteFieldKey));
-    // Papan ketik naik bertahap seperti di HP.
-    for (final inset in [60.0, 180.0, 300.0]) {
-      tester.view.viewInsets = FakeViewPadding(bottom: inset);
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    await h.settle();
-    expect(tester.takeException(), isNull);
-    expect(find.byType(MoneyKeypad), findsNothing);
-    final field = tester.state<EditableTextState>(
-      find.descendant(
-        of: find.byKey(moneyNoteFieldKey),
-        matching: find.byType(EditableText),
-      ),
-    );
-    expect(field.widget.focusNode.hasFocus, isTrue);
-    tester.testTextInput.enterText('Es kopi');
-    await tester.pump();
-    await h.tap(find.byKey(moneySaveKey));
-    expect((await h.entries()).single.note, 'Es kopi');
-    await h.dispose();
-  });
+  testWidgets(
+    'keyboard di HP pendek: catatan tetap fokus dan Simpan terjangkau',
+    (tester) async {
+      final h = await MoneyHarness.pump(tester, size: const Size(320, 640));
+      await fill(h);
+      await h.tap(find.byKey(moneyNoteFieldKey));
+      // Papan ketik naik bertahap seperti di HP.
+      for (final inset in [60.0, 180.0, 300.0]) {
+        tester.view.viewInsets = FakeViewPadding(bottom: inset);
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await h.settle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(MoneyKeypad), findsNothing);
+      final field = tester.state<EditableTextState>(
+        find.descendant(
+          of: find.byKey(moneyNoteFieldKey),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(field.widget.focusNode.hasFocus, isTrue);
+      tester.testTextInput.enterText('Es kopi');
+      await tester.pump();
+      await h.tap(find.byKey(moneySaveKey));
+      expect((await h.entries()).single.note, 'Es kopi');
+      await h.dispose();
+    },
+  );
 
   for (final (name, size, scale) in [
     ('320 dengan teks 200%', const Size(320, 640), 2.0),

@@ -171,9 +171,9 @@ class PillTabBar extends StatelessWidget {
     required this.destinations,
     required this.moreLabel,
   }) : assert(
-          destinations.length == AppShell.tabCount,
-          'Tab bar v2 punya tepat ${AppShell.tabCount} layar tab',
-        );
+         destinations.length == AppShell.tabCount,
+         'Tab bar v2 punya tepat ${AppShell.tabCount} layar tab',
+       );
 
   final int selectedIndex;
   final ValueChanged<int> onSelect;
@@ -187,20 +187,22 @@ class PillTabBar extends StatelessWidget {
     // Safe area ditambah manual (bukan SafeArea) supaya jarak ke gesture bar
     // tetap 16dp di atas inset, bukan tertimpa inset saja.
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final large = MediaQuery.textScalerOf(context).scale(12) > 15;
+    final inset = MediaQuery.sizeOf(context).width < 360 || large
+        ? 6.0
+        : AppShell.tabBarInset;
 
     return Padding(
       key: shellTabBarInsetKey,
       padding: EdgeInsets.only(
-        left: AppShell.tabBarInset,
-        right: AppShell.tabBarInset,
+        left: inset,
+        right: inset,
         bottom: AppShell.tabBarInset + bottomInset,
       ),
       child: Container(
         key: shellTabBarKey,
-        height: AppShell.tabBarHeight,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppShell.tabBarPadding,
-        ),
+        height: large ? 76 : AppShell.tabBarHeight,
+        padding: const EdgeInsets.symmetric(horizontal: AppShell.tabBarPadding),
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(AppShell.tabBarRadius),
@@ -338,19 +340,21 @@ class _PillTabItem extends StatelessWidget {
                         child: Icon(icon, size: 22, color: ink),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        label,
-                        // Pill-nya setinggi 62; lewat 1,3x label meluap ke bawah.
-                        textScaler: MediaQuery.textScalerOf(context)
-                            .clamp(maxScaleFactor: 1.3),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: ink,
-                          // Bobot ikut menandai item aktif, bukan warna saja.
-                          fontWeight: selected
-                              ? FontWeight.w600
-                              : FontWeight.w400,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: ink,
+                              // Bobot ikut menandai item aktif, bukan warna saja.
+                              fontWeight: selected
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -390,35 +394,50 @@ class _MoreSheet extends StatelessWidget {
               showDivider: false,
               leading: _SheetIcon(icon: Icons.calendar_month_outlined),
               title: l10n.navCalendar,
-              trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: colors.inkMuted,
+              ),
               onTap: () => _push(context, const CalendarScreen()),
             ),
             ListRow(
               showDivider: false,
               leading: _SheetIcon(icon: Icons.insights_outlined),
               title: l10n.navStats,
-              trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: colors.inkMuted,
+              ),
               onTap: () => _push(context, const StatsScreen()),
             ),
             ListRow(
               showDivider: false,
               leading: _SheetIcon(icon: Icons.person_outline_rounded),
               title: l10n.navProfile,
-              trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: colors.inkMuted,
+              ),
               onTap: () => _push(context, const ProfileScreen()),
             ),
             ListRow(
               showDivider: false,
               leading: _SheetIcon(icon: Icons.settings_outlined),
               title: l10n.navSettings,
-              trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: colors.inkMuted,
+              ),
               onTap: () => _push(context, const SettingsScreen()),
             ),
             ListRow(
               showDivider: false,
               leading: _SheetIcon(icon: Icons.info_outline_rounded),
               title: l10n.navAbout,
-              trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: colors.inkMuted,
+              ),
               onTap: () => _push(context, const AboutScreen()),
             ),
             // dev-only: galeri komponen design system. Tidak pernah tampil di
@@ -428,7 +447,10 @@ class _MoreSheet extends StatelessWidget {
                 showDivider: false,
                 leading: _SheetIcon(icon: Icons.widgets_outlined),
                 title: 'Komponen (dev)',
-                trailing: Icon(Icons.chevron_right_rounded, color: colors.inkMuted),
+                trailing: Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.inkMuted,
+                ),
                 onTap: () => _push(context, const ComponentPreviewScreen()),
               ),
             const SizedBox(height: 8),

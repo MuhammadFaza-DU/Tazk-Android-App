@@ -18,7 +18,7 @@ import 'package:tazk/providers/database_provider.dart';
 /// Board (780×1366 px, dibagi 2 → frame 390dp) menunjukkan:
 /// - kartu profil `surface` berbingkai: maskot `otter-portrait` dalam
 ///   lingkaran 84dp, nama Fredoka 22 `ink`, lalu SATU baris `primary` berisi
-///   `Level {n}` + XP bar (`honey` di atas track `primary-soft`),
+///   `Level {n}` + XP bar (`honey` di atas `xpTrack`),
 /// - tiga stat tile sejajar: streak, tugas selesai, badge,
 /// - "Koleksi Badge" + "3 dari 6" berisi 6 kartu kotak (ikon di atas, label di
 ///   bawah; terkunci = gembok + `surface-alt`),
@@ -38,7 +38,9 @@ Future<void> _insertProfile(
   int level = 12,
   int xp = 640,
 }) async {
-  await db.into(db.userProfile).insert(
+  await db
+      .into(db.userProfile)
+      .insert(
         UserProfileCompanion(
           name: Value(name),
           level: Value(level),
@@ -48,24 +50,24 @@ Future<void> _insertProfile(
 }
 
 Future<void> _insertStreak(AppDatabase db, {required int currentStreak}) async {
-  await db.into(db.streakState).insert(
-        StreakStateCompanion(currentStreak: Value(currentStreak)),
-      );
+  await db
+      .into(db.streakState)
+      .insert(StreakStateCompanion(currentStreak: Value(currentStreak)));
 }
 
 Future<void> _unlockBadges(AppDatabase db, List<StreakRank> ranks) async {
   for (final rank in ranks) {
-    await db.into(db.badgeUnlocks).insert(
-          BadgeUnlocksCompanion.insert(rank: rank),
-        );
+    await db
+        .into(db.badgeUnlocks)
+        .insert(BadgeUnlocksCompanion.insert(rank: rank));
   }
 }
 
 Future<void> _unlockCosmetics(AppDatabase db, List<int> milestones) async {
   for (final milestone in milestones) {
-    await db.into(db.cosmeticUnlocks).insert(
-          CosmeticUnlocksCompanion.insert(levelMilestone: milestone),
-        );
+    await db
+        .into(db.cosmeticUnlocks)
+        .insert(CosmeticUnlocksCompanion.insert(levelMilestone: milestone));
   }
 }
 
@@ -74,7 +76,9 @@ Future<void> _insertTask(
   required String title,
   bool isCompleted = false,
 }) async {
-  await db.into(db.tasks).insert(
+  await db
+      .into(db.tasks)
+      .insert(
         TasksCompanion.insert(
           title: title,
           date: _today(),
@@ -140,8 +144,10 @@ void main() {
       expect(mascot.height, 84);
 
       // Nama.
-      expect(find.descendant(of: card, matching: find.text('Faza')),
-          findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('Faza')),
+        findsOneWidget,
+      );
 
       // "Level" HANYA sekali di seluruh layar.
       expect(find.textContaining('Level'), findsOneWidget);
@@ -158,9 +164,7 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('tiga stat tile: streak, tugas selesai, badge', (
-      tester,
-    ) async {
+    testWidgets('tiga stat tile: streak, tugas selesai, badge', (tester) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -185,16 +189,22 @@ void main() {
       );
 
       // Angka besar.
-      expect(find.descendant(of: row, matching: find.text('15')),
-          findsOneWidget);
-      expect(find.descendant(of: row, matching: find.text('2')),
-          findsOneWidget);
-      expect(find.descendant(of: row, matching: find.text('3')),
-          findsOneWidget);
+      expect(
+        find.descendant(of: row, matching: find.text('15')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('2')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('3')),
+        findsOneWidget,
+      );
 
       // Label kecil.
       expect(find.text('hari streak'), findsOneWidget);
-      expect(find.text('tugas selesai'), findsOneWidget);
+      expect(find.text('Tugas Selesai Hari Ini'), findsOneWidget);
       expect(find.text('badge'), findsOneWidget);
 
       // Ikon: api (streak), centang (tugas), medali (badge). Dicakup ke baris
@@ -203,7 +213,10 @@ void main() {
       expect(find.byIcon(Icons.local_fire_department_rounded), findsOneWidget);
       final statRow = find.byKey(profileStatRowKey);
       expect(
-        find.descendant(of: statRow, matching: find.byIcon(Icons.check_rounded)),
+        find.descendant(
+          of: statRow,
+          matching: find.byIcon(Icons.check_rounded),
+        ),
         findsOneWidget,
       );
 
@@ -308,6 +321,10 @@ void main() {
       expect(badgeTile.width, closeTo(111.33, 0.05));
 
       // 4 kolom kosmetik: (350 - 3*8) / 4 = 81.5.
+      await tester.scrollUntilVisible(
+        find.byKey(profileCosmeticTileKey(10)),
+        150,
+      );
       final cosmeticTile = tester.getSize(
         find.byKey(profileCosmeticTileKey(10)),
       );
@@ -382,9 +399,7 @@ void main() {
       tester.view.devicePixelRatio = 3;
       tester.view.platformDispatcher.textScaleFactorTestValue = 1.6;
       addTearDown(tester.view.reset);
-      addTearDown(
-        tester.view.platformDispatcher.clearTextScaleFactorTestValue,
-      );
+      addTearDown(tester.view.platformDispatcher.clearTextScaleFactorTestValue);
 
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
@@ -403,7 +418,9 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Level 100'), findsOneWidget);
       expect(find.text('6 dari 6'), findsOneWidget);
+      await tester.scrollUntilVisible(find.byKey(profileCosmeticsGridKey), 200);
       expect(find.byIcon(Icons.lock_outline_rounded), findsNWidgets(2));
+      expect(tester.takeException(), isNull);
 
       await _disposeScreen(tester);
     });

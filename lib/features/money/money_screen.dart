@@ -47,12 +47,11 @@ class MoneyScreen extends ConsumerStatefulWidget {
 }
 
 class _MoneyScreenState extends ConsumerState<MoneyScreen> {
-  // Leaves room to scroll the last card clear of the button.
   static const _padding = EdgeInsets.fromLTRB(
     AppScaffold.gutter,
     0,
     AppScaffold.gutter,
-    104,
+    44,
   );
 
   _MoneyView _view = _MoneyView.entries;
@@ -135,15 +134,20 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     int balance,
     List<MoneyCategoryInfo> custom,
   ) => [
-    _Hero(balance: balance, month: shown.month, entries: shown.entries),
-    const SizedBox(height: 16),
-    PillSegmented<_MoneyView>(
-      segments: [
-        (_MoneyView.entries, l10n.moneyTabEntries),
-        (_MoneyView.recap, l10n.moneyTabRecap),
+    Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Hero(balance: balance, month: shown.month, entries: shown.entries),
+        const SizedBox(height: 16),
+        PillSegmented<_MoneyView>(
+          segments: [
+            (_MoneyView.entries, l10n.moneyTabEntries),
+            (_MoneyView.recap, l10n.moneyTabRecap),
+          ],
+          value: _view,
+          onChanged: (view) => setState(() => _view = view),
+        ),
       ],
-      value: _view,
-      onChanged: (view) => setState(() => _view = view),
     ),
     SlideSwitcher(
       order: _view.index,
@@ -174,27 +178,34 @@ class _FadeAboveTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canvas = context.colors.canvas;
-    return Stack(
-      children: [
-        Positioned.fill(child: child),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 40,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [canvas.withValues(alpha: 0), canvas],
+    // Keep the viewport itself above Catat, even midway through a scroll.
+    final labelHeight = MediaQuery.textScalerOf(context).scale(22);
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: 32 + (labelHeight + 16).clamp(56, double.infinity),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(child: child),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 40,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [canvas.withValues(alpha: 0), canvas],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -287,7 +298,7 @@ class _MonthRow extends ConsumerWidget {
                         heightFactor: 1,
                         child: SwapText(
                           l10n.monthAndYear(month),
-                          maxLines: 2,
+                          maxLines: null,
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(color: colors.ink),
@@ -417,6 +428,18 @@ class _Hero extends ConsumerWidget {
                         fontWeight: FontWeight.w600,
                         color: colors.onPrimary,
                       ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: Text(
+                    [
+                      l10n.moneyBalancePeriod,
+                      if (balance < 0) l10n.moneyNegativeBalance,
+                    ].join(' '),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colors.onPrimary,
                     ),
                   ),
                 ),

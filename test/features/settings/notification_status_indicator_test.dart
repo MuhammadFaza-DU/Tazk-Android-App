@@ -28,16 +28,18 @@ class FakeExactAlarmController extends ExactAlarmController {
 }
 
 Widget _wrap(NotificationPermissionState permissionState) {
+  final db = AppDatabase.forTesting(NativeDatabase.memory());
+  addTearDown(db.close);
   return ProviderScope(
     overrides: [
-      appDatabaseProvider.overrideWithValue(
-        AppDatabase.forTesting(NativeDatabase.memory()),
-      ),
+      appDatabaseProvider.overrideWithValue(db),
       notificationPermissionProvider.overrideWith(
         () => FakePermissionController(permissionState),
       ),
       exactAlarmProvider.overrideWith(
-        () => FakeExactAlarmController(const ExactAlarmState(status: ExactAlarmStatus.allowed)),
+        () => FakeExactAlarmController(
+          const ExactAlarmState(status: ExactAlarmStatus.allowed),
+        ),
       ),
     ],
     child: MaterialApp(
@@ -59,29 +61,45 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1));
   }
 
-  testWidgets('settings shows passive status indicator (denied -> Mati)',
-      (tester) async {
-    await tester.pumpWidget(_wrap(const NotificationPermissionState(
-      status: NotificationPermissionStatus.denied,
-    )));
+  testWidgets(
+    'denied Android permission explains why enabled reminders are blocked',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const NotificationPermissionState(
+            status: NotificationPermissionStatus.denied,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Izin Notifikasi Android'), findsOneWidget);
+      expect(
+        find.text(
+          'Pengingat aktif di Tazk, tetapi Android memblokir notifikasi.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.notifications_off_rounded), findsOneWidget);
+      await tearDown(tester);
+    },
+  );
+
+  testWidgets('settings shows passive status indicator (granted -> Aktif)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const NotificationPermissionState(
+          status: NotificationPermissionStatus.granted,
+        ),
+      ),
+    );
     await tester.pump();
 
-    expect(find.text('Status notifikasi'), findsOneWidget);
-    expect(find.text('Mati'), findsOneWidget);
-    expect(find.byIcon(Icons.notifications_off_rounded), findsOneWidget);
-    await tearDown(tester);
-  });
-
-  testWidgets('settings shows passive status indicator (granted -> Aktif)',
-      (tester) async {
-    await tester.pumpWidget(_wrap(const NotificationPermissionState(
-      status: NotificationPermissionStatus.granted,
-    )));
-    await tester.pump();
-
-    expect(find.text('Status notifikasi'), findsOneWidget);
-    // Now 2 tiles show "Aktif" (notification + exact alarm) so allow multiple.
-    expect(find.text('Aktif'), findsWidgets);
+    expect(find.text('Izin Notifikasi Android'), findsOneWidget);
+    expect(find.text('Aktif'), findsNWidgets(2));
     expect(find.byIcon(Icons.notifications_active_rounded), findsOneWidget);
     await tearDown(tester);
   });

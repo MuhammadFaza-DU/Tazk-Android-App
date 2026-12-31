@@ -13,11 +13,13 @@ class BarDatum {
   const BarDatum({
     required this.label,
     required this.value,
+    this.semanticLabel,
     this.highlight = false,
   });
 
   final String label;
   final int value;
+  final String? semanticLabel;
   final bool highlight;
 }
 
@@ -67,8 +69,9 @@ class BarChart extends StatefulWidget {
     return List<Rect>.generate(n, (i) {
       final d = data[i];
       final left = i * (slotWidth + gap);
-      final height =
-          d.value > 0 ? math.max(6.0, plotHeight * d.value / maxValue) : 6.0;
+      final height = d.value > 0
+          ? math.max(6.0, plotHeight * d.value / maxValue)
+          : 6.0;
       final top = plotHeight - height;
       return Rect.fromLTWH(left, top, slotWidth, height);
     });
@@ -82,9 +85,7 @@ class BarChart extends StatefulWidget {
       return [for (final d in data) d.label];
     }
     final step = (n + 6) ~/ 7;
-    return [
-      for (var i = 0; i < n; i++) (i % step == 0) ? data[i].label : '',
-    ];
+    return [for (var i = 0; i < n; i++) (i % step == 0) ? data[i].label : ''];
   }
 
   @override
@@ -165,10 +166,15 @@ class _BarChartState extends State<BarChart>
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final gap = BarChart.resolveBarGap(width, n, barGap);
-        final rects =
-            BarChart.barRects(width, data, barGap: barGap, plotHeight: plotHeight);
+        final rects = BarChart.barRects(
+          width,
+          data,
+          barGap: barGap,
+          plotHeight: plotHeight,
+        );
         final slotWidth = (width - gap * (n - 1)) / n;
-        final labels = BarChart._labels(n, data, slotWidth);
+        final scale = MediaQuery.textScalerOf(context).scale(1);
+        final labels = BarChart._labels(n, data, slotWidth / scale);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -182,33 +188,50 @@ class _BarChartState extends State<BarChart>
                   data: data,
                   colors: colors,
                 ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final datum in data)
+                      Expanded(
+                        child: Semantics(
+                          container: true,
+                          label:
+                              datum.semanticLabel ??
+                              '${datum.label}: ${datum.value} XP',
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                for (var i = 0; i < n; i++) ...[
-                  if (i > 0) SizedBox(width: gap),
-                  SizedBox(
-                    width: slotWidth,
-                    child: labels[i].isEmpty
-                        ? const SizedBox.shrink()
-                        : OverflowBox(
-                            minWidth: 0,
-                            maxWidth: 64,
-                            fit: OverflowBoxFit.deferToChild,
-                            child: Text(
-                              labels[i],
-                              maxLines: 1,
-                              softWrap: false,
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.bodySmall
-                                  ?.copyWith(color: colors.inkMuted),
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (var i = 0; i < n; i++) ...[
+                    if (i > 0) SizedBox(width: gap),
+                    SizedBox(
+                      width: slotWidth,
+                      child: labels[i].isEmpty
+                          ? const SizedBox.shrink()
+                          : OverflowBox(
+                              minWidth: 0,
+                              maxWidth: 64,
+                              fit: OverflowBoxFit.deferToChild,
+                              child: Text(
+                                labels[i],
+                                maxLines: 1,
+                                softWrap: false,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colors.inkMuted,
+                                ),
+                              ),
                             ),
-                          ),
-                  ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ],
         );
@@ -249,8 +272,7 @@ class _BarPainter extends CustomPainter {
       paint.color = isStub
           ? colors.surfaceAlt
           : (d.highlight ? colors.honey : colors.primaryContainer);
-      final radius =
-          math.min(7.0, math.min(rect.width / 2, rect.height / 2));
+      final radius = math.min(7.0, math.min(rect.width / 2, rect.height / 2));
       canvas.drawRRect(
         RRect.fromRectAndRadius(rect, Radius.circular(radius)),
         paint,

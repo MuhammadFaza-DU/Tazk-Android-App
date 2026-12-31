@@ -20,7 +20,7 @@ import 'widget_push_gate.dart';
 /// Pushes today's tasks/habits and current streak into Android homescreen widgets.
 class HomeWidgetService {
   HomeWidgetService(this._db, this._settings, {WidgetPushGate? gate})
-      : _gate = gate ?? WidgetPushGate();
+    : _gate = gate ?? WidgetPushGate();
 
   final AppDatabase _db;
   final SettingsRepository _settings;
@@ -51,12 +51,31 @@ class HomeWidgetService {
 
   /// The Kotlin package stays the same in every flavor, while the application
   /// id does not, so the class is addressed by its full name.
-  static Future<void> _updateProvider(String className) =>
-      HomeWidget.updateWidget(qualifiedAndroidName: 'com.tazk.tazk.$className');
+  static Future<void> _updateProvider(String className) async {
+    final updated = await HomeWidget.updateWidget(
+      qualifiedAndroidName: 'com.tazk.tazk.$className',
+    );
+    if (updated != true) throw StateError('Widget update not confirmed');
+  }
+
+  static Future<void> _save(String key, Object value) async {
+    // Android returns the preferences commit result, including false on failure.
+    if (await HomeWidget.saveWidgetData(key, value) != true) {
+      throw StateError('Widget write not confirmed');
+    }
+  }
 
   Future<void>? _running;
   Future<void>? _queued;
   bool _isReading = false;
+  bool _lastPushFailed = false;
+
+  /// Ordinary edits are already saved even when the launcher is unavailable.
+  /// A restore also offers to retry the launcher update separately.
+  Future<void> refreshAfterRestore() async {
+    await refreshAll();
+    if (_lastPushFailed) throw StateError('Widget update failed');
+  }
 
   /// Calls made before the running push reads the database share that push. A
   /// later one may follow a change it already missed, so it pushes again.
@@ -79,13 +98,12 @@ class HomeWidgetService {
       final mounted = await _gate.mountedProviders();
       _isReading = true;
       final now = DateTime.now();
-      await HomeWidget.saveWidgetData(
-        'tazk_widget_day',
-        int.parse(widgetDayKey(now)),
-      );
+      await _save('tazk_widget_day', int.parse(widgetDayKey(now)));
       final widgetSettings = await _settings.ensureSettings();
-      await HomeWidget.saveWidgetData(
-          'tazk_widget_dark', widgetSettings.themeMode == AppThemeMode.dark);
+      await _save(
+        'tazk_widget_dark',
+        widgetSettings.themeMode == AppThemeMode.dark,
+      );
       if (mounted.isNotEmpty) await _pushLabels(widgetSettings.language);
       await Future.wait([
         if (mounted.contains('tasksHabits') ||
@@ -96,8 +114,10 @@ class HomeWidgetService {
         if (mounted.contains('calendar')) _pushCalendar(),
         if (mounted.contains('money')) _pushMoney(),
       ]);
+      _lastPushFailed = false;
     } catch (error) {
-      debugPrint('HomeWidgetService: refreshAll failed: $error');
+      _lastPushFailed = true;
+      debugPrint('HomeWidgetService: refreshAll failed: ${error.runtimeType}');
     }
   }
 
@@ -114,7 +134,7 @@ class HomeWidgetService {
       'previous_week': l10n.weekPrevious,
       'next_week': l10n.weekNext,
     }.entries) {
-      await HomeWidget.saveWidgetData('tazk_widget_$key', value);
+      await _save('tazk_widget_$key', value);
     }
   }
 
@@ -137,7 +157,7 @@ class HomeWidgetService {
       dark: settings.themeMode == AppThemeMode.dark,
     );
     final categories = await MoneyRepository(_db).topExpenseCategories();
-    await HomeWidget.saveWidgetData(
+    await _save(
       moneyDataKey,
       jsonEncode({
         'title': l10n.moneyEntryTitle,
@@ -268,11 +288,17 @@ class HomeWidgetService {
             if (day.day.isAfter(DateTime.now())) 'locked': true,
           },
     ];
-    await HomeWidget.saveWidgetData(
+    await _save(
       'tazk_list_$name',
       jsonEncode({
         'day': widgetDayKey(day.day),
-        'left': rows.isEmpty ? '' : l10n.widgetLeft(rows.length),
+        'left': rows.isEmpty
+            ? ''
+            : rows.length > maxRows
+            ? l10n.widgetMore(maxRows, rows.length)
+            : l10n.widgetLeft(rows.length),
+        if (rows.length > maxRows)
+          'overflow': l10n.widgetMore(maxRows, rows.length),
         'empty': hadAny ? l10n.widgetAllDone : empty,
         'rows': rows.take(maxRows).toList(),
         ...extra,
@@ -332,26 +358,27 @@ class HomeWidgetService {
     final days = state?.currentStreak ?? 0;
     final settings = await _settings.ensureSettings();
     final l10n = await _l10n(settings.language);
-    final rankLabel = days > 0 ? _rankLabel(streakRankForDays(days), l10n) : '-';
+    final rankLabel = days > 0
+        ? _rankLabel(streakRankForDays(days), l10n)
+        : '-';
 
     // PRD 3.7 + gap D2: streak widget must respect the app language, not
     // hardcode Indonesian. Push fully-localized strings for the launcher.
-    final daysText = '$days ${l10n.widgetStreakDaysSuffix}';
+    final daysText = l10n.homeStreakDays(days);
     final activeText = l10n.widgetStreakActiveLabel;
-    await HomeWidget.saveWidgetData('tazk_streak_days', days);
-    await HomeWidget.saveWidgetData('tazk_streak_days_text', daysText);
-    await HomeWidget.saveWidgetData('tazk_streak_rank', rankLabel);
-    await HomeWidget.saveWidgetData('tazk_streak_active_text', activeText);
+    await _save('tazk_streak_days', days);
+    await _save('tazk_streak_days_text', daysText);
+    await _save('tazk_streak_rank', rankLabel);
+    await _save('tazk_streak_active_text', activeText);
     await _updateProvider(streakProviderName);
   }
 
   String _rankLabel(StreakRank rank, AppLocalizations l10n) => switch (rank) {
-        StreakRank.perintis => l10n.rankPerintis,
-        StreakRank.petarung => l10n.rankPetarung,
-        StreakRank.penakluk => l10n.rankPenakluk,
-        StreakRank.sangAhli => l10n.rankSangAhli,
-        StreakRank.sangMaster => l10n.rankSangMaster,
-        StreakRank.legenda => l10n.rankLegenda,
-      };
-
+    StreakRank.perintis => l10n.rankPerintis,
+    StreakRank.petarung => l10n.rankPetarung,
+    StreakRank.penakluk => l10n.rankPenakluk,
+    StreakRank.sangAhli => l10n.rankSangAhli,
+    StreakRank.sangMaster => l10n.rankSangMaster,
+    StreakRank.legenda => l10n.rankLegenda,
+  };
 }

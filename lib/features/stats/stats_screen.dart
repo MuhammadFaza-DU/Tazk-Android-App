@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/motion/slide_switcher.dart';
 import '../../core/motion/swap_text.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
+import '../../core/utils/day_label.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/bar_chart.dart';
@@ -16,6 +18,7 @@ import '../../core/widgets/skeleton_list.dart';
 import '../../data/repositories/stats_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/stats_providers.dart';
+import '../../providers/current_date_provider.dart';
 import 'stats_segmented.dart';
 
 export 'stats_segmented.dart';
@@ -37,6 +40,26 @@ String formatDuration(int minutes, AppLocalizations l10n) {
   if (h > 0) return l10n.statsDurationHoursMinutes(h, m);
   return l10n.statsDurationMinutes(m);
 }
+
+String formatStatsNumber(int value, AppLocalizations l10n) =>
+    NumberFormat.decimalPattern(l10n.localeName).format(value);
+
+String _range(DateTime start, DateTime exclusiveEnd, AppLocalizations l10n) {
+  final end = DateTime(
+    exclusiveEnd.year,
+    exclusiveEnd.month,
+    exclusiveEnd.day - 1,
+  );
+  final fmt = DateFormat.yMMMd(l10n.localeName);
+  return start == end
+      ? fmt.format(start)
+      : '${fmt.format(start)} – ${fmt.format(end)}';
+}
+
+String _spokenDuration(int minutes, AppLocalizations l10n) => [
+  if (minutes >= 60) l10n.statsHoursLong(minutes ~/ 60),
+  if (minutes < 60 || minutes % 60 != 0) l10n.statsMinutesLong(minutes % 60),
+].join(' ');
 
 String _xpTitle(StatsPeriod period, AppLocalizations l10n) => switch (period) {
   StatsPeriod.week => l10n.statsXpWeek,
@@ -80,6 +103,7 @@ class StatsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final period = ref.watch(statsPeriodProvider);
+    final range = StatsRange.of(period, ref.watch(currentDateProvider));
 
     final summaryAsync = ref.watch(statsSummaryProvider);
     final xpAsync = ref.watch(xpPerDayProvider);
@@ -99,6 +123,17 @@ class StatsScreen extends ConsumerWidget {
           StatsSegmented(
             period: period,
             onChanged: (p) => ref.read(statsPeriodProvider.notifier).state = p,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _range(range.start, range.end, l10n),
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          Text(
+            l10n.statsCompared(
+              _range(range.previousStart, range.previousEnd, l10n),
+            ),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: _blockGap),
           _buildDataBlocks(
@@ -128,6 +163,7 @@ class StatsScreen extends ConsumerWidget {
   ) {
     if (summaryAsync.hasError || xpAsync.hasError || heatmapAsync.hasError) {
       return ErrorState(
+        retryLabel: l10n.stateRetryAction,
         title: l10n.stateErrorTitle,
         message: l10n.stateErrorMessage,
         onRetry: () {
@@ -172,17 +208,28 @@ class StatsScreen extends ConsumerWidget {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AnimatedSize(
-                  duration: context.motion(AppMotion.base),
-                  curve: AppMotion.easeStandard,
-                  alignment: Alignment.topCenter,
-                  clipBehavior: Clip.none,
-                  child: _StatRow(l10n: l10n, period: period, summary: summary),
-                ),
+                if (context.reduceMotion)
+                  _StatRow(l10n: l10n, period: period, summary: summary)
+                else
+                  AnimatedSize(
+                    duration: context.motion(AppMotion.base),
+                    curve: AppMotion.easeStandard,
+                    alignment: Alignment.topCenter,
+                    clipBehavior: Clip.none,
+                    child: _StatRow(
+                      l10n: l10n,
+                      period: period,
+                      summary: summary,
+                    ),
+                  ),
                 const SizedBox(height: _blockGap),
                 _XpCard(xp: xp, xpTitle: _xpTitle(period, l10n), l10n: l10n),
                 const SizedBox(height: _blockGap),
-                _HeatmapCard(heatmap: heatmap, l10n: l10n),
+                _HeatmapCard(
+                  heatmap: heatmap,
+                  l10n: l10n,
+                  today: ref.watch(currentDateProvider),
+                ),
               ],
             ),
     );
@@ -207,40 +254,64 @@ class _StatRow extends StatelessWidget {
     final completion = summary.completion;
     final focus = summary.focus;
 
-    return IntrinsicHeight(
-      child: Row(
-        key: statsStatRowKey,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _StatCard(
-              key: statsCompletionCardKey,
-              label: l10n.statsTasksDone,
-              value: completion.hasData
-                  ? '${(completion.rate * 100).round()}%'
-                  : l10n.statsValueDash,
-              delta: completion.hasData
-                  ? _completionDelta(completion.deltaPoints, vsLabel, l10n)
-                  : l10n.statsNoComparison,
-              change: completion.deltaPoints,
-            ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stack =
+            constraints.maxWidth < 320 ||
+            MediaQuery.textScalerOf(context).scale(1) > 1.3;
+        final cards = [
+          _StatCard(
+            key: statsCompletionCardKey,
+            label: l10n.statsTasksDone,
+            value: completion.hasData
+                ? '${(completion.rate * 100).round()}%'
+                : l10n.statsValueDash,
+            delta: completion.hasData
+                ? _completionDelta(completion.deltaPoints, vsLabel, l10n)
+                : l10n.statsNoComparison,
+            change: completion.deltaPoints,
           ),
-          const SizedBox(width: 8), // spacing.sm
-          Expanded(
-            child: _StatCard(
-              key: statsFocusCardKey,
-              label: l10n.statsFocusTime,
-              value: focus.hasData
-                  ? formatDuration(focus.minutes, l10n)
-                  : l10n.statsValueDash,
-              delta: focus.hasData
-                  ? _focusDelta(focus.deltaMinutes, vsLabel, l10n)
-                  : l10n.statsNoComparison,
-              change: focus.hasData ? focus.deltaMinutes : null,
-            ),
+          _StatCard(
+            key: statsFocusCardKey,
+            label: l10n.statsFocusTime,
+            spokenValue: focus.hasData
+                ? _spokenDuration(focus.minutes, l10n)
+                : null,
+            spokenDelta: focus.hasData
+                ? '${focus.deltaMinutes > 0
+                      ? '+'
+                      : focus.deltaMinutes < 0
+                      ? '-'
+                      : ''}${_spokenDuration(focus.deltaMinutes.abs(), l10n)} $vsLabel'
+                : null,
+            value: focus.hasData
+                ? formatDuration(focus.minutes, l10n)
+                : l10n.statsValueDash,
+            delta: focus.hasData
+                ? _focusDelta(focus.deltaMinutes, vsLabel, l10n)
+                : l10n.statsNoComparison,
+            change: focus.hasData ? focus.deltaMinutes : null,
           ),
-        ],
-      ),
+        ];
+        if (stack) {
+          return Column(
+            key: statsStatRowKey,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [cards[0], const SizedBox(height: 8), cards[1]],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            key: statsStatRowKey,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: cards[0]),
+              const SizedBox(width: 8),
+              Expanded(child: cards[1]),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -250,7 +321,12 @@ class _StatRow extends StatelessWidget {
     AppLocalizations l10n,
   ) {
     if (deltaPoints == null) return l10n.statsNoComparison;
-    return '${deltaPoints > 0 ? '+' : ''}$deltaPoints% $vsLabel';
+    final sign = deltaPoints > 0
+        ? '+'
+        : deltaPoints < 0
+        ? '-'
+        : '';
+    return '$sign${l10n.statsPoints(deltaPoints.abs())} $vsLabel';
   }
 
   String _focusDelta(int delta, String vsLabel, AppLocalizations l10n) {
@@ -267,11 +343,15 @@ class _StatCard extends StatelessWidget {
     required this.value,
     required this.delta,
     required this.change,
+    this.spokenValue,
+    this.spokenDelta,
   });
 
   final String label;
   final String value;
   final String delta;
+  final String? spokenValue;
+  final String? spokenDelta;
 
   /// Naik, turun, atau tetap. Null kalau tidak ada pembandingnya.
   final int? change;
@@ -302,7 +382,12 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 4), // spacing.xs
           FitLine(
             style: valueStyle,
-            child: SwapText(value, softWrap: false, style: valueStyle),
+            child: SwapText(
+              value,
+              semanticsLabel: spokenValue,
+              softWrap: false,
+              style: valueStyle,
+            ),
           ),
           const SizedBox(height: 4), // spacing.xs
           Row(
@@ -325,7 +410,8 @@ class _StatCard extends StatelessWidget {
               Expanded(
                 child: SwapText(
                   delta,
-                  maxLines: 3,
+                  maxLines: null,
+                  semanticsLabel: spokenDelta,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.inkMuted,
                   ),
@@ -359,22 +445,21 @@ class _XpCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 12,
             children: [
-              Expanded(
-                child: SwapText(
-                  xpTitle,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colors.ink,
-                  ),
-                ),
+              SwapText(
+                xpTitle,
+                maxLines: null,
+                style: theme.textTheme.labelLarge?.copyWith(color: colors.ink),
               ),
-              const SizedBox(width: 12), // spacing.md
               // Tanpa XP, angka "0 XP" di samping "Belum ada XP" saling
               // bertentangan: sembunyikan total, biarkan baris kosongnya bicara.
               if (!allZero)
                 SwapText(
-                  '$totalXp XP',
+                  '${formatStatsNumber(totalXp, l10n)} XP',
+                  maxLines: null,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.inkMuted,
                   ),
@@ -400,6 +485,8 @@ class _XpCard extends StatelessWidget {
                         for (final b in xp)
                           BarDatum(
                             label: b.label(l10n.localeName),
+                            semanticLabel:
+                                '${(xp.length == 12 ? DateFormat.yMMMM(l10n.localeName) : DateFormat.yMMMMEEEEd(l10n.localeName)).format(b.start)}: ${formatStatsNumber(b.value, l10n)} XP',
                             value: b.value,
                             highlight: b.isToday,
                           ),
@@ -428,7 +515,12 @@ class _InsideCard extends CustomClipper<Rect> {
 
 /// Kartu konsistensi habit: judul + hitungan hari + heatmap + legenda.
 class _HeatmapCard extends StatelessWidget {
-  const _HeatmapCard({required this.heatmap, required this.l10n});
+  const _HeatmapCard({
+    required this.heatmap,
+    required this.l10n,
+    required this.today,
+  });
+  final DateTime today;
 
   final List<List<int>> heatmap;
   final AppLocalizations l10n;
@@ -438,33 +530,31 @@ class _HeatmapCard extends StatelessWidget {
     final colors = context.colors;
     final theme = Theme.of(context);
     final allZero = heatmap.every((col) => col.every((level) => level == 0));
+    final monday = mondayOf(today);
+    DateTime at(int index) => DateTime(
+      monday.year,
+      monday.month,
+      monday.day - (heatmap.length - 1) * 7 + index,
+    );
+    final levels = [
+      l10n.statsNone,
+      l10n.statsFew,
+      l10n.statsMost,
+      l10n.statsAll,
+    ];
+    final dates = DateFormat.yMMMMEEEEd(l10n.localeName);
 
     return AppCard(
       key: statsHeatmapCardKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.statsHabitConsistency,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: colors.ink,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12), // spacing.md
-              // Board menulis "90 hari" tapi grid 13x7 = 91 sel; pakai 91 (jujur).
-              Text(
-                l10n.statsDaysCount(91),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.inkMuted,
-                ),
-              ),
-            ],
+          Text(l10n.statsHabitConsistency, style: theme.textTheme.labelLarge),
+          Text(
+            l10n.statsHeatmapSemantics(
+              _range(at(0), at(heatmap.length * 7), l10n),
+            ),
+            style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 12), // spacing.md
           if (allZero)
@@ -481,6 +571,33 @@ class _HeatmapCard extends StatelessWidget {
             rareLabel: l10n.statsLegendRare,
             frequentLabel: l10n.statsLegendFrequent,
           ),
+          if (!allZero)
+            Material(
+              color: Colors.transparent,
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                minTileHeight: 48,
+                expansionAnimationStyle: context.reduceMotion
+                    ? AnimationStyle.noAnimation
+                    : null,
+                title: Text(l10n.statsDetails),
+                expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, level)
+                      in heatmap
+                          .expand((week) => week)
+                          .indexed
+                          .toList()
+                          .reversed)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        '${dates.format(at(index))}: ${at(index).isAfter(today) ? l10n.statsFuture : levels[level]}',
+                      ),
+                    ),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -502,17 +619,33 @@ class _InsightCard extends StatelessWidget {
     // Saat masih loading kita jangan mengklaim "belum ada insight": tampilkan
     // placeholder kosong setinggi satu baris.
     final Widget textChild;
+    final value = insight.valueOrNull;
+    final style = theme.textTheme.bodySmall?.copyWith(color: colors.ink);
     if (insight.isLoading && !insight.hasValue) {
       textChild = Text(
         '',
         key: const ValueKey('stats-insight-loading'),
         style: theme.textTheme.bodySmall?.copyWith(color: colors.ink),
       );
+    } else if (insight.hasError) {
+      textChild = Text(l10n.stateErrorMessage, style: style);
+    } else if (value == null || value.isEmpty) {
+      textChild = Text(l10n.statsInsightEmpty, style: style);
     } else {
-      textChild = SwapText(
-        _insightText,
-        maxLines: null,
-        style: theme.textTheme.bodySmall?.copyWith(color: colors.ink),
+      textChild = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (value.productiveWeekday case final int day)
+            Text(
+              l10n.statsInsightProductive(_dayName(day, l10n)),
+              style: style,
+            ),
+          if (value.consistentHabitName case final String name) ...[
+            if (value.productiveWeekday != null) const SizedBox(height: 8),
+            Text(l10n.statsHabitTitle, style: theme.textTheme.labelLarge),
+            Text(name, style: style),
+          ],
+        ],
       );
     }
 
@@ -532,19 +665,5 @@ class _InsightCard extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String get _insightText {
-    // Error maupun tanpa data: kita memang tidak punya insight.
-    if (insight.hasError) return l10n.statsInsightEmpty;
-    final value = insight.valueOrNull;
-    if (value == null || value.isEmpty) return l10n.statsInsightEmpty;
-    final sentences = <String>[
-      if (value.productiveWeekday != null)
-        l10n.statsInsightProductive(_dayName(value.productiveWeekday!, l10n)),
-      if (value.consistentHabitName != null)
-        l10n.statsInsightConsistentHabit(value.consistentHabitName!),
-    ];
-    return sentences.join(' ');
   }
 }

@@ -5,8 +5,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_page_route.dart';
 import '../../core/widgets/app_scaffold.dart';
-import '../../core/widgets/list_row.dart';
+import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/pill_segmented.dart';
+import '../../data/database/database.dart';
 import '../../data/models/enums.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/exact_alarm_permission_provider.dart';
@@ -19,7 +20,18 @@ import 'backup_screen.dart';
 import 'battery_optimization_row.dart';
 import 'categories_screen.dart';
 import 'notification_settings_screen.dart';
+import 'settings_row.dart';
 import 'update_check_row.dart';
+
+int reminderCount(AppSetting settings) {
+  return [
+    settings.notifyTasks,
+    settings.notifyHabits,
+    settings.notifyStreakWarning,
+    settings.notifyFreezeUsed,
+    settings.notifyFocusSession,
+  ].where((enabled) => enabled).length;
+}
 
 /// Layar Pengaturan — fidelity board `design-export/08 Pengaturan.png`
 /// (780×1482 px, dibagi 2 → frame 390dp).
@@ -27,58 +39,46 @@ import 'update_check_row.dart';
 /// Hasil ukur board:
 /// - gutter kiri/kanan 20 (border kartu di x=39-40 px), radius kartu `md`,
 ///   satu kartu per grup berisi baris berdivider;
-/// - label grup huruf besar `ink-muted` 13/w600, rata tepi kartu, 16 di atas
+/// - label grup `ink-muted` 13/w600, rata tepi kartu, 16 di atas
 ///   kartu, 24 dari kartu sebelumnya;
 /// - tiap baris: petak ikon 30×30 `primary-container` radius 8 + ikon 18
 ///   `primary`, judul `body` 15, sub-judul `caption` 12 `ink-muted`, chevron
 ///   18 `ink-muted` di kanan;
 /// - urutan grup: Pemberitahuan → Tampilan → Bahasa → Kategori → Data →
 ///   Lainnya (Data ditambahkan T10.2 bersama baris cadangkan/pulihkan).
-///
-/// Deviasi yang disengaja (dicatat di laporan): gutter memakai 16 (aturan
-/// DESIGN "satu wrapper, padding diterapkan sekali" + konsisten dengan 12 layar
-/// lain), dan pemilih tema/bahasa berupa [PillSegmented] (bukan baris nilai +
-/// chevron) karena brief memintanya dan l10n tidak punya string "Tema" /
-/// "Ikuti sistem".
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(appSettingsProvider).valueOrNull;
+    final state = ref.watch(appSettingsProvider);
+    final settings = state.isLoading || state.hasError
+        ? null
+        : state.requireValue;
     final permission = ref.watch(notificationPermissionProvider);
     final l10n = AppLocalizations.of(context)!;
     final repo = ref.read(settingsRepositoryProvider);
     final colors = context.colors;
 
-    final themeMode = settings?.themeMode ?? AppThemeMode.light;
-    final language = settings?.language ?? AppLanguage.indonesian;
-    final permissionEnabled =
-        permission.status != NotificationPermissionStatus.denied;
+    Future<void> saveSetting(Future<void> Function() save) async {
+      try {
+        await save();
+      } catch (error) {
+        debugPrint('settings preference write failed: $error');
+        if (context.mounted) {
+          showAppSnackbar(context, l10n.settingsWriteFailed);
+        }
+      }
+    }
+
+    final count = settings == null ? null : reminderCount(settings);
+    final denied = permission.status == NotificationPermissionStatus.denied;
+    final exact = ref.watch(exactAlarmProvider).status;
 
     void openNotificationSettings() {
       Navigator.of(
         context,
       ).push(AppPageRoute(builder: (_) => const NotificationSettingsScreen()));
-    }
-
-    /// Baris pengingat: petak ikon + judul + status on/off + chevron. Board
-    /// memakai chevron (bukan toggle) karena toggle nyatanya ada di layar
-    /// Notifikasi yang dibuka baris ini.
-    Widget reminderRow({
-      required IconData icon,
-      required String title,
-      required bool enabled,
-      bool showDivider = true,
-    }) {
-      return ListRow(
-        leading: _IconTile(icon),
-        title: title,
-        subtitle: enabled ? l10n.notifStatusEnabled : l10n.notifStatusDisabled,
-        trailing: const _Chevron(),
-        showDivider: showDivider,
-        onTap: openNotificationSettings,
-      );
     }
 
     return AppScaffold(
@@ -92,72 +92,74 @@ class SettingsScreen extends ConsumerWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
-                reminderRow(
-                  icon: Icons.notifications_rounded,
-                  title: l10n.notifTaskLabel,
-                  enabled: settings?.notifyTasks ?? true,
-                ),
-                reminderRow(
-                  icon: Icons.repeat_rounded,
-                  title: l10n.notifHabitLabel,
-                  enabled: settings?.notifyHabits ?? true,
-                ),
-                reminderRow(
-                  icon: Icons.local_fire_department_rounded,
-                  title: l10n.notifStreakWarningLabel,
-                  enabled: settings?.notifyStreakWarning ?? true,
-                ),
-                // Baris ke-4 = perluasan produk (board 08 hanya punya 3);
-                // deviasinya dicatat di laporan T9.2.
-                reminderRow(
-                  icon: Icons.timer_rounded,
-                  title: l10n.notifFocusSessionLabel,
-                  enabled: settings?.notifyFocusSession ?? true,
-                ),
-                ListRow(
-                  leading: _IconTile(
-                    permissionEnabled
-                        ? Icons.notifications_active_rounded
-                        : Icons.notifications_off_rounded,
-                    tint: permissionEnabled ? null : colors.danger,
+                if (count == null)
+                  SettingsLoadStatus(loading: state.isLoading)
+                else
+                  SettingsRow(
+                    leading: const _IconTile(Icons.notifications_rounded),
+                    title: l10n.settingsReminders,
+                    subtitle: l10n.settingsReminderCount(count),
+                    trailing: const _Chevron(),
+                    onTap: openNotificationSettings,
                   ),
+                SettingsRow(
+                  leading: _IconTile(switch (permission.status) {
+                    NotificationPermissionStatus.unknown =>
+                      Icons.help_outline_rounded,
+                    NotificationPermissionStatus.granted =>
+                      Icons.notifications_active_rounded,
+                    NotificationPermissionStatus.denied =>
+                      Icons.notifications_off_rounded,
+                  }, tint: denied ? colors.danger : null),
                   title: l10n.notifStatusLabel,
-                  subtitle: permissionEnabled
-                      ? l10n.notifStatusEnabled
-                      : l10n.notifStatusDisabled,
+                  subtitle: switch (permission.status) {
+                    NotificationPermissionStatus.unknown =>
+                      l10n.settingsUnknown,
+                    NotificationPermissionStatus.granted =>
+                      l10n.notifStatusEnabled,
+                    NotificationPermissionStatus.denied =>
+                      (count ?? 0) > 0
+                          ? l10n.settingsAndroidBlocked
+                          : l10n.notifStatusDisabled,
+                  },
                   trailing: const _Chevron(),
                   onTap: () async {
                     await ref
                         .read(notificationServiceProvider)
                         .openOsNotificationSettings();
                     // Re-query saat balik dari pengaturan sistem.
-                    ref.read(notificationPermissionProvider.notifier).check();
+                    if (context.mounted) {
+                      await ref
+                          .read(notificationPermissionProvider.notifier)
+                          .check();
+                    }
                   },
                 ),
-                Consumer(
-                  builder: (context, ref, _) {
-                    final exact = ref.watch(exactAlarmProvider);
-                    final allowed = exact.status != ExactAlarmStatus.denied;
-                    final l10n2 = AppLocalizations.of(context)!;
-                    return ListRow(
-                      leading: _IconTile(
-                        allowed
-                            ? Icons.alarm_on_rounded
-                            : Icons.alarm_off_rounded,
-                        tint: allowed ? null : colors.danger,
-                      ),
-                      title: l10n2.exactAlarmSettingsTitle,
-                      subtitle: allowed
-                          ? l10n2.exactAlarmActive
-                          : l10n2.exactAlarmInactive,
-                      trailing: const _Chevron(),
-                      onTap: () async {
-                        await ref
-                            .read(notificationServiceProvider)
-                            .requestExactAlarmPermission();
-                        ref.read(exactAlarmProvider.notifier).check();
-                      },
-                    );
+                SettingsRow(
+                  leading: _IconTile(
+                    switch (exact) {
+                      ExactAlarmStatus.unknown => Icons.help_outline_rounded,
+                      ExactAlarmStatus.allowed => Icons.alarm_on_rounded,
+                      ExactAlarmStatus.denied => Icons.alarm_off_rounded,
+                    },
+                    tint: exact == ExactAlarmStatus.denied
+                        ? colors.danger
+                        : null,
+                  ),
+                  title: l10n.exactAlarmSettingsTitle,
+                  subtitle: switch (exact) {
+                    ExactAlarmStatus.unknown => l10n.settingsUnknown,
+                    ExactAlarmStatus.allowed => l10n.exactAlarmActive,
+                    ExactAlarmStatus.denied => l10n.exactAlarmInactive,
+                  },
+                  trailing: const _Chevron(),
+                  onTap: () async {
+                    await ref
+                        .read(notificationServiceProvider)
+                        .requestExactAlarmPermission();
+                    if (context.mounted) {
+                      await ref.read(exactAlarmProvider.notifier).check();
+                    }
                   },
                 ),
                 // Pengecualian optimasi baterai bisa diubah kapan saja. Dulu
@@ -168,42 +170,42 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
 
-          const SizedBox(height: 24), // spacing.xl — antar-grup
-          _SectionLabel(l10n.settingsAppearance),
-          AppCard(
-            child: PillSegmented<AppThemeMode>(
-              strong: true,
-              segments: [
-                (AppThemeMode.light, l10n.themeLight),
-                (AppThemeMode.dark, l10n.themeDark),
-              ],
-              value: themeMode,
-              onChanged: repo.updateThemeMode,
+          if (settings != null) ...[
+            const SizedBox(height: 24), // spacing.xl — antar-grup
+            _SectionLabel(l10n.settingsAppearance),
+            AppCard(
+              child: PillSegmented<AppThemeMode>(
+                strong: true,
+                segments: [
+                  (AppThemeMode.light, l10n.themeLight),
+                  (AppThemeMode.dark, l10n.themeDark),
+                ],
+                value: settings.themeMode,
+                onChanged: (value) =>
+                    saveSetting(() => repo.updateThemeMode(value)),
+              ),
             ),
-          ),
 
-          const SizedBox(height: 24),
-          _SectionLabel(l10n.settingsLanguage),
-          AppCard(
-            child: PillSegmented<AppLanguage>(
-              strong: true,
-              segments: [
-                (AppLanguage.indonesian, l10n.languageIndonesian),
-                (AppLanguage.english, l10n.languageEnglish),
-              ],
-              value: language,
-              onChanged: repo.updateLanguage,
+            const SizedBox(height: 24),
+            _SectionLabel(l10n.settingsLanguage),
+            AppCard(
+              child: PillSegmented<AppLanguage>(
+                strong: true,
+                segments: [
+                  (AppLanguage.indonesian, l10n.languageIndonesian),
+                  (AppLanguage.english, l10n.languageEnglish),
+                ],
+                value: settings.language,
+                onChanged: (value) =>
+                    saveSetting(() => repo.updateLanguage(value)),
+              ),
             ),
-          ),
-
+          ],
           const SizedBox(height: 24),
-          // Grup baru — board `08` belum memilikinya (deviasi tercatat di
-          // laporan T7.3). Ditaruh sebelum LAINNYA supaya grup DATA (T10) tetap
-          // berisi backup/ekspor saja.
           _SectionLabel(l10n.settingsCategories),
           AppCard(
             padding: EdgeInsets.zero,
-            child: ListRow(
+            child: SettingsRow(
               leading: const _IconTile(Icons.label_outline_rounded),
               title: l10n.manageCategoriesLabel,
               trailing: const _Chevron(),
@@ -222,16 +224,15 @@ class SettingsScreen extends ConsumerWidget {
           _SectionLabel(l10n.settingsData),
           AppCard(
             padding: EdgeInsets.zero,
-            child: ListRow(
+            child: SettingsRow(
               leading: const _IconTile(Icons.save_alt_rounded),
               title: l10n.settingsBackupLabel,
               subtitle: l10n.settingsBackupSubtitle,
               trailing: const _Chevron(),
               showDivider: false,
               onTap: () {
-                Navigator.of(
-                  context,
-                ).push(AppPageRoute(builder: (_) => const BackupScreen()));
+                Navigator.of(context)
+                    .push(AppPageRoute(builder: (_) => const BackupScreen()));
               },
             ),
           ),
@@ -246,7 +247,7 @@ class SettingsScreen extends ConsumerWidget {
                 // keputusan owner). Ditambah di atas Tentang di grup LAINNYA.
                 const UpdateCheckRow(),
                 Divider(height: 1, thickness: 1, color: colors.border),
-                ListRow(
+                SettingsRow(
                   leading: const _IconTile(Icons.info_outline_rounded),
                   title: l10n.settingsAbout,
                   trailing: const _Chevron(),
@@ -266,7 +267,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// Label grup: huruf besar `label` (13/w600) warna `ink-muted`, rata tepi
+/// Label grup: `label` (13/w600) warna `ink-muted`, rata tepi
 /// kartu (tanpa inset), 16 di atas kartu berikutnya.
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel(this.text);
@@ -280,11 +281,9 @@ class _SectionLabel extends StatelessWidget {
       child: Semantics(
         header: true,
         child: Text(
-          text.toUpperCase(),
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: context.colors.inkMuted,
-            letterSpacing: 0.4,
-          ),
+          text,
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: context.colors.inkMuted, letterSpacing: 0.4),
         ),
       ),
     );

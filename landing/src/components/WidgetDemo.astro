@@ -27,7 +27,10 @@ const rows = [
       <p class="sr" role="status" data-xp-status></p>
       <span class="xp__gain" aria-hidden="true"></span>
     </div>
-    <button class="tap w-reset" type="button" data-reset hidden>{t.reset}</button>
+    <div class="w-actions">
+      <button class="tap w-reset" type="button" data-undo hidden>{t.undo}</button>
+      <button class="tap w-reset" type="button" data-reset data-status={t.resetStatus} hidden>{t.reset}</button>
+    </div>
   </div>
   <div class="home">
     <Scene wall lazy />
@@ -59,9 +62,9 @@ const rows = [
             </button>
           ))
         }
-        <p class="w__empty" hidden>
+        <p class="w__empty" role="status" hidden>
           <img src="/img/maskot/tidur.webp" width="680" height="534" alt="" loading="lazy" />
-          {t.empty}
+          {t.empty.replace("{count}", String(rows.length)).replace("{xp}", String(rows.reduce((total, row) => total + row.xp, 0)))}
         </p>
       </div>
     </div>

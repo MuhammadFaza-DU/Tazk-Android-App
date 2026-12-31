@@ -1,6 +1,7 @@
 import 'gamification_repository.dart';
 import 'habit_repository.dart';
 import 'task_repository.dart';
+import '../../notifications/notification_service.dart';
 import '../../widgets/home_widget_service.dart';
 
 /// Coordinates the once-per-day rollover work: evaluating a missed streak day,
@@ -37,6 +38,15 @@ class DailyMaintenanceService {
     await _tasks.rescheduleAllReminders();
     await _habits.rescheduleAllReminders();
   }
+
+  Future<void> rescheduleAfterRestore() =>
+      NotificationService.checkReminderUpdates(() async {
+        // The replacement may omit tasks whose alarms are still on the device.
+        // Habit rescheduling already clears its own range.
+        await _tasks.cancelAllReminders();
+        await rescheduleAllReminders();
+        await _gamification.refreshStreakWarningNotification();
+      });
 
   Future<void> runDailyRollover() async {
     final today = _dateOnly(_now());

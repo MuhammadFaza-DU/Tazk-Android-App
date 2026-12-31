@@ -43,20 +43,16 @@ function check(p, start) {
 const pad = (n) => String(n).padStart(2, "0");
 
 export const screens = {
-  // A task gets checked: it is crossed out, one less is left, and XP goes up by 15.
+  // Home shows today's tasks above the level card.
   home(roots) {
     const p = parts(roots);
     const tick = check(p, 0.6);
-    const [left, points] = ["left", "points"].map((k) => p.all[k][0].dataset.rest);
+    const { start, end } = p.all.left[0].dataset;
     return {
-      length: 2.6,
+      length: 1.4,
       draw(t) {
         tick(t);
-        p.text("left", (t < 1.1 ? 2 : 1) + left);
-        const gain = span(t, 1.15, 0.8);
-        p.text("points", Math.round(mix(265, 280, gain)) + points);
-        p.attr("xp", "opacity", gain > 0 ? 1 : 0);
-        p.attr("xp", "width", mix(15, 37.5, gain));
+        p.text("left", t < 1.1 ? start : end);
       },
     };
   },
@@ -75,13 +71,14 @@ export const screens = {
       },
     };
   },
-  // The timer winds to 18:18, then runs in real time.
+  // Show a short sample without running a real focus session.
   fokus(roots) {
     const p = parts(roots);
     return {
-      length: Infinity,
+      length: 4.5,
+      tick: true,
       draw(t) {
-        const left = t < 1.5 ? Math.round(mix(1500, 1098, span(t, 0, 1.4))) : Math.max(0, 1098 - Math.floor(t - 1.5));
+        const left = t < 1.5 ? Math.round(mix(1500, 1098, span(t, 0, 1.4))) : 1098 - Math.floor(Math.min(t, 4.5) - 1.5);
         const text = `${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
         for (let i = 0; i < 5; i++) p.text(`t${i}`, text[i]);
         p.attr("arc", "stroke-dashoffset", (1 - left / 1500).toFixed(4));

@@ -54,6 +54,29 @@ class StatsSegmented extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
+        if (width / MediaQuery.textScalerOf(context).scale(1) < 260) {
+          return Column(
+            key: statsSegmentedKey,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (value, label) in entries)
+                Semantics(
+                  key: statsSegmentKey(value),
+                  selected: period == value,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      backgroundColor: period == value
+                          ? colors.primaryContainer
+                          : colors.surfaceAlt,
+                    ),
+                    onPressed: () => onChanged(value),
+                    child: Text(label),
+                  ),
+                ),
+            ],
+          );
+        }
 
         return SizedBox(
           key: statsSegmentedKey,

@@ -137,7 +137,7 @@ void main() {
 
       // Copy board: dua mode, label memakai token l10n.
       expect(find.text('Terkait Habit'), findsOneWidget);
-      expect(find.text('Bebas Mandiri'), findsOneWidget);
+      expect(find.text('Fokus Bebas'), findsOneWidget);
 
       // Default = mode bebas → pill di paruh kanan track.
       final trackRect = tester.getRect(track);
@@ -214,10 +214,7 @@ void main() {
       expect(style.fontFamily, 'Fredoka');
       expect(style.fontSize, 44); // board 196×64px @2x
       expect(style.fontWeight, FontWeight.w600);
-      expect(
-        style.fontFeatures,
-        contains(const FontFeature.tabularFigures()),
-      );
+      expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
 
       final handle = tester.ensureSemantics();
       expect(find.bySemanticsLabel('25:00'), findsOneWidget);
@@ -320,14 +317,14 @@ void main() {
       await disposeScreen(tester);
     });
 
-    testWidgets('berjalan: "Pause" + tombol hentikan persegi 57×48', (
+    testWidgets('berjalan: "Jeda" + tombol hentikan persegi 57×48', (
       tester,
     ) async {
       await controller.start();
       await pumpScreen(tester);
 
       final primary = find.byKey(const Key('pomodoro_primary_action'));
-      expect(tester.widget<AppButton>(primary).label, 'Pause');
+      expect(tester.widget<AppButton>(primary).label, 'Jeda');
       final stop = find.byKey(const Key('pomodoro_stop_button'));
       expect(stop, findsOneWidget);
       expect(tester.getSize(stop), const Size(57, 48)); // board 114×102px @2x
@@ -375,14 +372,14 @@ void main() {
       handle.dispose();
     }
 
-    testWidgets('ketuk angka waktu membuka sheet "Atur durasi" saat idle', (
+    testWidgets('ketuk angka waktu membuka sheet "Atur Durasi" saat idle', (
       tester,
     ) async {
       await pumpScreen(tester);
 
       await openSheet(tester);
 
-      expect(find.text('Atur durasi'), findsOneWidget);
+      expect(find.text('Atur Durasi'), findsOneWidget);
 
       await disposeScreen(tester);
     });
@@ -467,31 +464,35 @@ void main() {
       await disposeScreen(tester);
     });
 
-    testWidgets('tekan lama chip 15 membuka "Ubah chip durasi" & menyimpan 40', (
-      tester,
-    ) async {
-      await pumpScreen(tester);
+    testWidgets(
+      'tekan lama chip 15 membuka "Ubah chip durasi" & menyimpan 40',
+      (tester) async {
+        await pumpScreen(tester);
 
-      await tester.longPress(
-        find.byKey(const Key('pomodoro_duration_chip_15')),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 2400));
-      expect(find.text('Ubah pilihan durasi'), findsOneWidget);
+        await tester.longPress(
+          find.byKey(const Key('pomodoro_duration_chip_15')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 2400));
+        expect(find.text('Ubah Durasi Pilihan'), findsOneWidget);
 
-      await tester.enterText(
-        find.byKey(const Key('pomodoro_duration_field')),
-        '40',
-      );
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('pomodoro_duration_save')));
-      await pumpSheetClose(tester);
+        await tester.enterText(
+          find.byKey(const Key('pomodoro_duration_field')),
+          '40',
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('pomodoro_duration_save')));
+        await pumpSheetClose(tester);
 
-      expect(find.byKey(const Key('pomodoro_duration_chip_40')), findsOneWidget);
-      expect(find.text('40'), findsOneWidget);
+        expect(
+          find.byKey(const Key('pomodoro_duration_chip_40')),
+          findsOneWidget,
+        );
+        expect(find.text('40'), findsOneWidget);
 
-      await disposeScreen(tester);
-    });
+        await disposeScreen(tester);
+      },
+    );
 
     testWidgets('chip yang diubah nilainya berfungsi memilih durasi', (
       tester,
@@ -525,7 +526,10 @@ void main() {
     ) async {
       await SettingsRepository(db).updateFocusPresets([15, 25, 50, 90]);
       await pumpScreen(tester);
-      expect(find.byKey(const Key('pomodoro_duration_chip_90')), findsOneWidget);
+      expect(
+        find.byKey(const Key('pomodoro_duration_chip_90')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('pomodoro_duration_chip_60')), findsNothing);
       await disposeScreen(tester);
     });

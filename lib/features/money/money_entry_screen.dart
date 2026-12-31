@@ -138,6 +138,7 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
   late MoneyKind _kind;
   late String? _category;
   late int _amount;
+  bool _overLimit = false;
   late DateTime _day;
   late final TextEditingController _note;
 
@@ -197,8 +198,15 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
 
   void _press(MoneyPadKey key) {
     final next = key.applyTo(_amount);
-    if (next > kMoneyMaxAmount || next == _amount) return;
-    setState(() => _amount = next);
+    if (next > kMoneyMaxAmount) {
+      if (!_overLimit) setState(() => _overLimit = true);
+      return;
+    }
+    if (next == _amount) return;
+    setState(() {
+      _overLimit = false;
+      _amount = next;
+    });
   }
 
   Future<void> _run(Future<_MoneyResult> Function() action) async {
@@ -317,7 +325,7 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
       child: _buildPad(
         l10n,
         keyboardOpen: keyboardOpen,
-        saveLabel: missing ?? l10n.moneySave,
+        missing: missing,
         onSave: onSave,
       ),
     );
@@ -340,17 +348,18 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
             // The pad stays put while the categories scroll. When the screen is
             // too short for both, everything scrolls together instead.
             final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
-            final padHeight = (keyboardOpen ? 200 : 370) + 60 * (scale - 1);
-            if (box.maxHeight >= 56 + 120 + padHeight) {
+            final padHeight = (keyboardOpen ? 245 : 425) + 140 * (scale - 1);
+            final paddedGrid = Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+              child: grid,
+            );
+            if (box.maxHeight >= 56 + 96 + padHeight) {
               return Column(
                 children: [
                   kinds,
                   Expanded(
                     child: _FadingBottom(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                        child: grid,
-                      ),
+                      child: SingleChildScrollView(child: paddedGrid),
                     ),
                   ),
                   pad,
@@ -361,16 +370,15 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
               child: Column(
                 children: [
                   kinds,
-                  AnimatedSize(
-                    duration: context.motion(AppMotion.base),
-                    curve: AppMotion.easeStandard,
-                    alignment: Alignment.topCenter,
-                    clipBehavior: Clip.none,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-                      child: grid,
+                  if (context.reduceMotion)
+                    paddedGrid
+                  else
+                    AnimatedSize(
+                      duration: AppMotion.base,
+                      curve: AppMotion.easeStandard,
+                      alignment: Alignment.topCenter,
+                      child: paddedGrid,
                     ),
-                  ),
                   pad,
                 ],
               ),
@@ -384,7 +392,7 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
   Widget _buildPad(
     AppLocalizations l10n, {
     required bool keyboardOpen,
-    required String saveLabel,
+    required String? missing,
     required VoidCallback? onSave,
   }) {
     final colors = context.colors;
@@ -425,12 +433,16 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
         ),
       ),
     );
-    final noteField = AppTextField(
-      key: moneyNoteFieldKey,
-      controller: _note,
-      hintText: l10n.moneyNoteHint,
-      textInputAction: TextInputAction.done,
-      inputFormatters: [LengthLimitingTextInputFormatter(kMoneyNoteMaxLength)],
+    final noteField = Semantics(
+      label: l10n.moneyNoteHint,
+      child: AppTextField(
+        key: moneyNoteFieldKey,
+        controller: _note,
+        textInputAction: TextInputAction.done,
+        inputFormatters: [
+          LengthLimitingTextInputFormatter(kMoneyNoteMaxLength),
+        ],
+      ),
     );
 
     const topCorners = BorderRadius.vertical(top: Radius.circular(24));
@@ -482,20 +494,62 @@ class _MoneyEntryScreenState extends ConsumerState<MoneyEntryScreen> {
                 const SizedBox.square(dimension: 8),
                 Flexible(
                   fit: scale > 1.4 ? FlexFit.loose : FlexFit.tight,
-                  child: noteField,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ExcludeSemantics(
+                        child: Text(
+                          l10n.moneyNoteHint,
+                          style: textTheme.bodySmall,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      noteField,
+                    ],
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
+            Semantics(
+              liveRegion: true,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: 22 * scale),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final hint in [
+                      ?missing,
+                      if (_overLimit || _amount == kMoneyMaxAmount)
+                        l10n.moneyAmountMaximum(
+                          formatMoney(kMoneyMaxAmount, l10n.localeName),
+                        ),
+                    ])
+                      Text(
+                        hint,
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.inkMuted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
             if (keyboardOpen)
               AppButton.primary(
                 key: moneySaveKey,
-                label: saveLabel,
+                label: l10n.moneySave,
                 expanded: true,
                 onPressed: onSave,
               )
             else
-              MoneyKeypad(onKey: _press, saveLabel: saveLabel, onSave: onSave),
+              MoneyKeypad(
+                onKey: _press,
+                saveLabel: l10n.moneySave,
+                onSave: onSave,
+              ),
           ],
         ),
       ),

@@ -29,6 +29,8 @@ import '../../providers/gamification_providers.dart';
 import '../../providers/habit_providers.dart';
 import '../../providers/task_providers.dart';
 import '../../widgets/battery_optimization.dart';
+import '../calendar/calendar_screen.dart';
+import '../stats/stats_screen.dart';
 import '../habits/habit_card.dart';
 import '../habits/habit_form_screen.dart';
 import '../pomodoro/pomodoro_controller.dart';
@@ -122,7 +124,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         .length;
 
     final rawName = profile?.name.trim() ?? '';
-    final displayName = rawName.isEmpty ? l10n.appTitle : rawName;
+    final displayName = rawName.isEmpty
+        ? l10n.appTitle
+        : rawName.split(RegExp(r'\s+')).first;
+    final lateTasks =
+        ref
+            .watch(openTasksProvider)
+            .valueOrNull
+            ?.where((task) => task.date.isBefore(today) && !task.isCompleted)
+            .toList() ??
+        const <Task>[];
+    final empty =
+        tasksAsync.asData?.value.isEmpty == true &&
+        habitsAsync.asData?.value.isEmpty == true &&
+        lateTasks.isEmpty;
+    final canStart = ref.watch(
+      pomodoroControllerProvider.select((c) => c.isEditable),
+    );
+    bool done(Habit h) => habitRecords?[h.id]?[today]?.done ?? false;
 
     return Scaffold(
       body: SafeArea(
@@ -136,61 +155,118 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onAvatarTap: _openProfile,
               ),
               top: 20,
-              // Board: jarak sapaan → kartu level ~14dp (lebih rapat daripada
-              // jarak antar section); pakai token `lg` (16).
               bottom: 16,
+            ),
+            if (!canStart)
+              _box(
+                AppButton.primary(
+                  label: l10n.focusBackToSession,
+                  onPressed: _openPomodoro,
+                ),
+                bottom: 12,
+              ),
+            if (empty)
+              _box(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppButton.primary(
+                      label: l10n.homeAddTask,
+                      onPressed: () => openTaskForm(context),
+                    ),
+                    const SizedBox(height: 8),
+                    AppButton.ghost(
+                      label: l10n.homeAddHabit,
+                      onPressed: _addHabit,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(l10n.homeNoTasksTitle, textAlign: TextAlign.center),
+                  ],
+                ),
+              )
+            else ...[
+              if (lateTasks.isNotEmpty)
+                _box(
+                  ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    title: Text(
+                      '${l10n.tasksLate} (${lateTasks.length})',
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(color: context.colors.danger),
+                    ),
+                    children: [
+                      for (final task in lateTasks)
+                        TaskCard(
+                          key: ValueKey('late_${task.id}'),
+                          task: task,
+                          showDate: true,
+                          canDuplicate: false,
+                        ),
+                    ],
+                  ),
+                  bottom: 8,
+                ),
+              _box(
+                _TodayHeading(
+                  title: l10n.homeTasksToday,
+                  action: tasks.isNotEmpty
+                      ? _CountLabel(l10n.homeTasksRemaining(remainingTasks))
+                      : null,
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 8)),
+              _tasks(tasksAsync, l10n),
+              const SliverToBoxAdapter(child: SizedBox(height: _sectionGap)),
+              _box(
+                _TodayHeading(
+                  title: l10n.homeHabitsToday,
+                  action: todayHabits.isNotEmpty && habitRecords != null
+                      ? _CountLabel(
+                          l10n.homeHabitsProgress(
+                            doneHabits,
+                            todayHabits.length,
+                          ),
+                        )
+                      : null,
+                ),
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 8)),
+              _habits(habitsAsync, [
+                ...todayHabits.where((h) => !done(h)),
+                ...todayHabits.where(done),
+              ], l10n),
+            ],
+            if (canStart)
+              _box(
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppButton.primary(
+                    label: l10n.homeStartPomodoroButton,
+                    onPressed: _openPomodoro,
+                    height: 59,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    labelStyle: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(fontSize: 15),
+                  ),
+                ),
+                top: _sectionGap,
+                bottom: 24,
+              ),
+            _box(
+              _LevelCard(
+                profile: profile,
+                streak: streak,
+                onProfile: _openProfile,
+              ),
+              top: canStart ? 0 : 16,
+              bottom: 12,
             ),
             _box(const NotificationPermissionBanner()),
             _box(const ExactAlarmBanner()),
-            _box(const BackupReminderCard()),
-            _box(_LevelCard(profile: profile, streak: streak)),
-            const SliverToBoxAdapter(child: SizedBox(height: _sectionGap)),
-            _box(
-              SectionHeader(
-                title: l10n.homeTasksToday,
-                action: tasksAsync.hasValue
-                    ? _CountLabel(l10n.homeTasksRemaining(remainingTasks))
-                    : null,
-              ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            _tasks(tasksAsync, l10n),
-            const SliverToBoxAdapter(child: SizedBox(height: _sectionGap)),
-            _box(
-              SectionHeader(
-                title: l10n.homeHabitsToday,
-                action: habitsAsync.hasValue
-                    ? _CountLabel(
-                        l10n.homeHabitsProgress(doneHabits, todayHabits.length),
-                      )
-                    : null,
-              ),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            _habits(habitsAsync, todayHabits, l10n),
-            _box(
-              Align(
-                alignment: Alignment.centerLeft,
-                child: AppButton.primary(
-                  label:
-                      ref.watch(
-                        pomodoroControllerProvider.select((c) => c.isEditable),
-                      )
-                      ? l10n.homeStartPomodoroButton
-                      : l10n.focusBackToSession,
-                  onPressed: _openPomodoro,
-                  height: 59,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 23,
-                    vertical: 12,
-                  ),
-                  labelStyle: Theme.of(context).textTheme.labelLarge
-                      ?.copyWith(fontSize: 15),
-                ),
-              ),
-              top: _sectionGap,
-              bottom: 24,
-            ),
+            _box(const BackupReminderCard(), bottom: 16),
           ],
         ),
       ),
@@ -246,12 +322,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 title: l10n.homeNoTasksTitle,
                 message: l10n.homeNoTasksBody,
                 action: AppButton.primary(
-                  label: l10n.stateEmptyTasksAction,
+                  label: l10n.homeAddTask,
                   onPressed: () => openTaskForm(context),
                 ),
               ),
             ),
-          for (final task in tasks)
+          for (final task in [
+            ...tasks.where((t) => !t.isCompleted),
+            ...tasks.where((t) => t.isCompleted),
+          ])
             _item(
               ValueKey('task-${task.id}'),
               SwipeableTask(
@@ -293,12 +372,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   : l10n.habitsNoneOn(l10n.longDay(today)),
               action: habits.isEmpty
                   ? AppButton.primary(
-                      label: l10n.addHabitTitle,
-                      onPressed: () => Navigator.of(context).push(
-                        AppPageRoute<void>(
-                          builder: (_) => const HabitFormScreen(),
-                        ),
-                      ),
+                      label: l10n.homeAddHabit,
+                      onPressed: _addHabit,
                     )
                   : null,
             ),
@@ -315,6 +390,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ]),
       _ => _box(const SkeletonList(rows: 2)),
     };
+  }
+
+  void _addHabit() {
+    Navigator.of(context)
+        .push(AppPageRoute<void>(builder: (_) => const HabitFormScreen()));
   }
 
   void _openPomodoro() {
@@ -355,19 +435,48 @@ class _HomeHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l10n.homeGreeting(name),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.displayLarge?.copyWith(
-                  fontSize: 28,
-                  color: colors.ink,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.homeGreeting(name),
+                  maxLines: 1,
+                  style: theme.textTheme.displayLarge?.copyWith(
+                    fontSize: 28,
+                    color: colors.ink,
+                  ),
                 ),
               ),
-              Text(
-                DateFormat('EEEE, d MMMM', l10n.localeName).format(today),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.inkMuted,
+              Tooltip(
+                message: l10n.navCalendar,
+                child: InkWell(
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(AppPageRoute(builder: (_) => const CalendarScreen())),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_month_outlined,
+                          size: 20,
+                          color: colors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            DateFormat(
+                              'EEEE, d MMMM',
+                              l10n.localeName,
+                            ).format(today),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.inkMuted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -384,7 +493,7 @@ class _HomeHeader extends StatelessWidget {
 String _initialOf(String name) {
   final trimmed = name.trim();
   if (trimmed.isEmpty) return '?';
-  return String.fromCharCode(trimmed.runes.first).toUpperCase();
+  return trimmed.characters.first.toUpperCase();
 }
 
 class _ProfileAvatar extends StatelessWidget {
@@ -404,6 +513,8 @@ class _ProfileAvatar extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10n.navProfile,
+      excludeSemantics: true,
+      onTap: onTap,
       child: TouchSurface(
         radius: 24,
         child: Material(
@@ -417,10 +528,13 @@ class _ProfileAvatar extends StatelessWidget {
               width: diameter,
               height: diameter,
               child: Center(
-                child: Text(
-                  initial,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: colors.ink,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    initial,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: colors.ink,
+                    ),
                   ),
                 ),
               ),
@@ -435,7 +549,12 @@ class _ProfileAvatar extends StatelessWidget {
 /// Kartu gamifikasi `01 Home` — latar `primary`, radius `xl` (24), padding 16.
 /// Bukan kartu surface: dia satu-satunya bidang berwarna penuh di layar.
 class _LevelCard extends StatelessWidget {
-  const _LevelCard({required this.profile, required this.streak});
+  const _LevelCard({
+    required this.profile,
+    required this.streak,
+    required this.onProfile,
+  });
+  final VoidCallback onProfile;
 
   final UserProfileData? profile;
   final StreakStateData? streak;
@@ -454,54 +573,102 @@ class _LevelCard extends StatelessWidget {
         ? streakRankForDays(streakDays).label(context)
         : null;
 
-    return Container(
-      key: const Key('home_level_card'),
-      padding: const EdgeInsets.all(16), // spacing.lg
-      decoration: BoxDecoration(
-        color: colors.primary,
-        borderRadius: BorderRadius.circular(24), // rounded.xl
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final large = MediaQuery.textScalerOf(context).scale(14) > 19;
+    return Semantics(
+      button: true,
+      label: l10n.navProfile,
+      child: InkWell(
+        onTap: onProfile,
+        borderRadius: BorderRadius.circular(24),
+        child: Container(
+          key: const Key('home_level_card'),
+          padding: const EdgeInsets.all(16), // spacing.lg
+          decoration: BoxDecoration(
+            color: colors.primary,
+            borderRadius: BorderRadius.circular(24), // rounded.xl
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: FitLine(
-                  style: theme.textTheme.headlineLarge,
-                  child: SwapText(
-                    l10n.levelLabel(level),
-                    softWrap: false,
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      color: colors.onPrimary,
+              Row(
+                children: [
+                  Expanded(
+                    child: FitLine(
+                      style: theme.textTheme.headlineLarge,
+                      child: SwapText(
+                        l10n.levelLabel(level),
+                        softWrap: false,
+                        style: theme.textTheme.headlineLarge?.copyWith(
+                          color: colors.onPrimary,
+                        ),
+                      ),
                     ),
+                  ),
+                  const SizedBox(width: 12),
+                  if (!large) Flexible(child: _StreakPill(days: streakDays)),
+                  Icon(Icons.chevron_right_rounded, color: colors.onPrimary),
+                ],
+              ),
+              if (large) _StreakPill(days: streakDays),
+              const SizedBox(height: 10),
+              AnimatedXpProgress(
+                value: needed == 0 ? 0 : xp / needed,
+                level: level,
+                height: 8,
+                trackColor: colors.xpTrack,
+                fillColor: colors.honey,
+              ),
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () => Navigator.of(context)
+                    .push(AppPageRoute(builder: (_) => const StatsScreen())),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Wrap(
+                    spacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Semantics(
+                        container: true,
+                        liveRegion: true,
+                        child: SwapText(
+                          rankLabel == null
+                              ? l10n.homeXpProgress(xp, needed)
+                              : l10n.homeXpMeta(xp, needed, rankLabel),
+                          maxLines: null,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onPrimaryMuted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.insights_outlined,
+                            color: colors.onPrimary,
+                            size: 18,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              l10n.homeViewStats,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: colors.onPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              _StreakPill(days: streakDays),
             ],
           ),
-          const SizedBox(height: 10),
-          AnimatedXpProgress(
-            value: needed == 0 ? 0 : xp / needed,
-            level: level,
-            height: 8,
-            trackColor: colors.primarySoft,
-            fillColor: colors.honey,
-          ),
-          const SizedBox(height: 8),
-          SwapText(
-            rankLabel == null
-                ? l10n.homeXpProgress(xp, needed)
-                : l10n.homeXpMeta(xp, needed, rankLabel),
-            maxLines: null,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colors.onPrimaryMuted,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -535,12 +702,39 @@ class _StreakPill extends StatelessWidget {
             color: colors.onHoney,
           ),
           const SizedBox(width: 4),
-          SwapText(
-            l10n.homeStreakDays(days),
-            style: theme.textTheme.labelLarge?.copyWith(color: colors.onHoney),
+          Flexible(
+            child: SwapText(
+              l10n.homeStreakDays(days),
+              maxLines: null,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.onHoney,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _TodayHeading extends StatelessWidget {
+  const _TodayHeading({required this.title, this.action});
+  final String title;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(14) <= 15 &&
+        MediaQuery.sizeOf(context).width >= 390) {
+      return SectionHeader(title: title, action: action);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.headlineLarge),
+        ?action,
+      ],
     );
   }
 }
@@ -553,7 +747,10 @@ class _CountLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SwapText(
     text,
-    style: Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(color: context.colors.inkMuted),
+    maxLines: null,
+    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+      color: context.colors.inkMuted,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
   );
 }

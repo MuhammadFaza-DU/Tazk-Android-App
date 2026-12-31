@@ -21,9 +21,11 @@ class BatteryExemptionController extends Notifier<BatteryExemptionState> {
   Future<void> check() async {
     final ignoring = await BatteryOptimization.isIgnoring();
     state = BatteryExemptionState(
-      status: ignoring
-          ? BatteryExemptionStatus.exempt
-          : BatteryExemptionStatus.restricted,
+      status: switch (ignoring) {
+        true => BatteryExemptionStatus.exempt,
+        false => BatteryExemptionStatus.restricted,
+        null => BatteryExemptionStatus.unknown,
+      },
     );
   }
 
@@ -39,5 +41,5 @@ class BatteryExemptionController extends Notifier<BatteryExemptionState> {
 
 final batteryExemptionProvider =
     NotifierProvider<BatteryExemptionController, BatteryExemptionState>(
-  BatteryExemptionController.new,
-);
+      BatteryExemptionController.new,
+    );

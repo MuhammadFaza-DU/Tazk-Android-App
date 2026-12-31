@@ -116,9 +116,9 @@ Future<AppDatabase> _pumpFormHost(
           builder: (context) => Scaffold(
             body: Center(
               child: FilledButton(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => formWidget),
-                ),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .push(MaterialPageRoute(builder: (_) => formWidget)),
                 child: const Text('BUKA FORM'),
               ),
             ),
@@ -157,9 +157,9 @@ Future<int> _insertCategory(
   String name, {
   CategoryColor color = CategoryColor.sage,
 }) {
-  return db.into(db.categories).insert(
-        CategoriesCompanion.insert(name: name, color: color),
-      );
+  return db
+      .into(db.categories)
+      .insert(CategoriesCompanion.insert(name: name, color: color));
 }
 
 /// Repository yang gagal dengan galat **bukan** `ArgumentError`, dipakai untuk
@@ -176,13 +176,15 @@ class _FailingRepository extends CategoryRepository {
 
 void main() {
   group('CategoriesScreen â€” empty state', () {
-    testWidgets('menampilkan EmptyState saat belum ada kategori', (tester) async {
+    testWidgets('menampilkan EmptyState saat belum ada kategori', (
+      tester,
+    ) async {
       final db = await _pumpCategories(tester);
       await tester.pumpAndSettle();
 
       expect(find.byType(EmptyState), findsOneWidget);
       expect(find.text('Belum ada kategori'), findsOneWidget);
-      expect(find.text('Buat kategori'), findsOneWidget);
+      expect(find.text('Buat Kategori'), findsOneWidget);
       // Judul layar + aksi tambah tetap ada di header.
       expect(find.byKey(categoriesAddButtonKey), findsOneWidget);
       expect(await db.select(db.categories).get(), isEmpty);
@@ -196,11 +198,11 @@ void main() {
       await _pumpCategories(tester);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Buat kategori'));
+      await tester.tap(find.text('Buat Kategori'));
       await tester.pumpAndSettle();
 
       expect(find.byKey(categoryEditorSheetKey), findsOneWidget);
-      expect(find.text('Kategori baru'), findsOneWidget);
+      expect(find.text('Kategori Baru'), findsOneWidget);
 
       await _disposeScreen(tester);
     });
@@ -242,53 +244,51 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('nama duplikat ditolak dengan galat inline, sheet tetap terbuka', (
-      tester,
-    ) async {
-      final db = await _pumpCategories(
-        tester,
-        seed: (db) => _insertCategory(db, 'Kerja'),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'nama duplikat ditolak dengan galat inline, sheet tetap terbuka',
+      (tester) async {
+        final db = await _pumpCategories(
+          tester,
+          seed: (db) => _insertCategory(db, 'Kerja'),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(categoriesAddButtonKey));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(categoryNameFieldKey), 'kErJa');
-      await tester.pump();
-      await tester.tap(find.byKey(categorySaveButtonKey));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byKey(categoriesAddButtonKey));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(categoryNameFieldKey), 'kErJa');
+        await tester.pump();
+        await tester.tap(find.byKey(categorySaveButtonKey));
+        await tester.pumpAndSettle();
 
-      expect(find.byKey(categoryEditorSheetKey), findsOneWidget);
-      expect(find.text('Nama kategori itu sudah dipakai'), findsOneWidget);
-      expect(await db.select(db.categories).get(), hasLength(1));
-      // Tombol simpan hidup lagi setelah galat (bukan terkunci selamanya).
-      expect(
-        tester.widget<AppButton>(find.byKey(categorySaveButtonKey)).onPressed,
-        isNotNull,
-      );
+        expect(find.byKey(categoryEditorSheetKey), findsOneWidget);
+        expect(find.text('Nama kategori itu sudah dipakai'), findsOneWidget);
+        expect(await db.select(db.categories).get(), hasLength(1));
+        // Tombol simpan hidup lagi setelah galat (bukan terkunci selamanya).
+        expect(
+          tester.widget<AppButton>(find.byKey(categorySaveButtonKey)).onPressed,
+          isNotNull,
+        );
 
-      // Dan memang masih bisa menyimpan setelah namanya dibetulkan.
-      await tester.enterText(find.byKey(categoryNameFieldKey), 'Belanja');
-      await tester.pump();
-      await tester.tap(find.byKey(categorySaveButtonKey));
-      await tester.pumpAndSettle();
+        // Dan memang masih bisa menyimpan setelah namanya dibetulkan.
+        await tester.enterText(find.byKey(categoryNameFieldKey), 'Belanja');
+        await tester.pump();
+        await tester.tap(find.byKey(categorySaveButtonKey));
+        await tester.pumpAndSettle();
 
-      expect(find.byKey(categoryEditorSheetKey), findsNothing);
-      final names = (await db.select(db.categories).get())
-          .map((row) => row.name)
-          .toList();
-      expect(names..sort(), ['Belanja', 'Kerja']);
+        expect(find.byKey(categoryEditorSheetKey), findsNothing);
+        final names = (await db.select(db.categories).get())
+            .map((row) => row.name)
+            .toList();
+        expect(names..sort(), ['Belanja', 'Kerja']);
 
-      await _disposeScreen(tester);
-    });
+        await _disposeScreen(tester);
+      },
+    );
 
     testWidgets(
       'galat tak terduga memakai pesan umum dan tombol simpan tidak terkunci',
       (tester) async {
-        await _pumpCategories(
-          tester,
-          repository: _FailingRepository.new,
-        );
+        await _pumpCategories(tester, repository: _FailingRepository.new);
         await tester.pumpAndSettle();
 
         await tester.tap(find.byKey(categoriesAddButtonKey));
@@ -300,7 +300,10 @@ void main() {
 
         // Pesan umum, bukan teks teknis, dan sheet tetap terbuka.
         expect(find.byKey(categoryEditorSheetKey), findsOneWidget);
-        expect(find.text('Kategori belum tersimpan. Coba lagi.'), findsOneWidget);
+        expect(
+          find.text('Kategori belum tersimpan. Coba lagi.'),
+          findsOneWidget,
+        );
         // Inti perbaikan: `_saving` kembali false lewat `finally`, jadi tombol
         // simpan bisa ditekan lagi.
         expect(
@@ -319,8 +322,11 @@ void main() {
       final db = await _pumpCategories(
         tester,
         seed: (db) async {
-          categoryId =
-              await _insertCategory(db, 'Kerja', color: CategoryColor.sky);
+          categoryId = await _insertCategory(
+            db,
+            'Kerja',
+            color: CategoryColor.sky,
+          );
         },
       );
       await tester.pumpAndSettle();
@@ -329,7 +335,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Sheet ubah memakai pemilih warna yang sudah terisi warna sekarang.
-      expect(find.text('Ubah kategori'), findsOneWidget);
+      expect(find.text('Ubah Kategori'), findsOneWidget);
       expect(
         _isSelected(tester, CategoryColor.sky),
         isTrue,
@@ -359,8 +365,11 @@ void main() {
       final db = await _pumpCategories(
         tester,
         seed: (db) async {
-          categoryId =
-              await _insertCategory(db, 'Kerja', color: CategoryColor.sky);
+          categoryId = await _insertCategory(
+            db,
+            'Kerja',
+            color: CategoryColor.sky,
+          );
         },
       );
       await tester.pumpAndSettle();
@@ -381,8 +390,11 @@ void main() {
       final row = (await db.select(db.categories).get()).single;
       expect(row.id, categoryId);
       expect(row.name, 'Pekerjaan');
-      expect(row.color, CategoryColor.plum,
-          reason: 'warna baru harus tersimpan lewat updateCategoryColor');
+      expect(
+        row.color,
+        CategoryColor.plum,
+        reason: 'warna baru harus tersimpan lewat updateCategoryColor',
+      );
 
       // Baris di daftar memakai titik warna baru.
       final dot = tester.widget<CategoryColorDot>(
@@ -409,10 +421,16 @@ void main() {
       // bukan mengecil di bawah lantai tap target.
       for (final color in CategoryColor.values) {
         final size = tester.getSize(find.byKey(categoryColorOptionKey(color)));
-        expect(size.width, greaterThanOrEqualTo(48),
-            reason: 'lebar sasaran warna ${color.name}');
-        expect(size.height, greaterThanOrEqualTo(48),
-            reason: 'tinggi sasaran warna ${color.name}');
+        expect(
+          size.width,
+          greaterThanOrEqualTo(48),
+          reason: 'lebar sasaran warna ${color.name}',
+        );
+        expect(
+          size.height,
+          greaterThanOrEqualTo(48),
+          reason: 'tinggi sasaran warna ${color.name}',
+        );
       }
       expect(tester.takeException(), isNull);
 
@@ -428,9 +446,14 @@ void main() {
       final db = await _pumpCategories(
         tester,
         seed: (db) async {
-          categoryId =
-              await _insertCategory(db, 'Kerja', color: CategoryColor.sage);
-          taskId = await db.into(db.tasks).insert(
+          categoryId = await _insertCategory(
+            db,
+            'Kerja',
+            color: CategoryColor.sage,
+          );
+          taskId = await db
+              .into(db.tasks)
+              .insert(
                 TasksCompanion.insert(
                   title: 'Laporan',
                   date: DateTime(2026, 11, 1),
@@ -438,7 +461,9 @@ void main() {
                   categoryId: Value(categoryId),
                 ),
               );
-          habitId = await db.into(db.habits).insert(
+          habitId = await db
+              .into(db.habits)
+              .insert(
                 HabitsCompanion.insert(
                   name: 'Baca',
                   frequency: HabitFrequency.daily,
@@ -452,7 +477,7 @@ void main() {
       // Batal dulu: tidak ada yang terhapus.
       await tester.tap(find.byKey(categoryDeleteButtonKey(categoryId)));
       await tester.pumpAndSettle();
-      expect(find.text('Hapus kategori?'), findsOneWidget);
+      expect(find.text('Hapus Kategori?'), findsOneWidget);
       await tester.tap(find.text('Batal'));
       await tester.pumpAndSettle();
       expect(await db.select(db.categories).get(), hasLength(1));
@@ -467,12 +492,12 @@ void main() {
       expect(find.byType(EmptyState), findsOneWidget);
       expect(await db.select(db.categories).get(), isEmpty);
 
-      final task =
-          await (db.select(db.tasks)..where((t) => t.id.equals(taskId)))
-              .getSingle();
-      final habit =
-          await (db.select(db.habits)..where((h) => h.id.equals(habitId)))
-              .getSingle();
+      final task = await (db.select(
+        db.tasks,
+      )..where((t) => t.id.equals(taskId))).getSingle();
+      final habit = await (db.select(
+        db.habits,
+      )..where((h) => h.id.equals(habitId))).getSingle();
       expect(task.title, 'Laporan');
       expect(task.categoryId, isNull);
       expect(habit.name, 'Baca');
@@ -583,8 +608,8 @@ void main() {
     ) async {
       final db = await _pumpFormHost(
         tester,
-        seed: (db) => CategoryRepository(db)
-            .createCategory('Kerja', CategoryColor.sage),
+        seed: (db) =>
+            CategoryRepository(db).createCategory('Kerja', CategoryColor.sage),
         form: (_) => const TaskFormScreen(),
       );
 
@@ -608,16 +633,18 @@ void main() {
         seed: (db) async {
           categoryId = await CategoryRepository(db)
               .createCategory('Kerja', CategoryColor.sage);
-          final taskId = await db.into(db.tasks).insert(
+          final taskId = await db
+              .into(db.tasks)
+              .insert(
                 TasksCompanion.insert(
                   title: 'Laporan',
                   date: DateTime(2026, 11, 1),
                   priority: TaskPriority.medium,
                 ),
               );
-          stored = await (db.select(db.tasks)
-                ..where((t) => t.id.equals(taskId)))
-              .getSingle();
+          stored = await (db.select(
+            db.tasks,
+          )..where((t) => t.id.equals(taskId))).getSingle();
         },
         form: (_) => TaskFormScreen(task: stored),
       );
@@ -670,7 +697,8 @@ void main() {
       expect(
         habit.categoryId,
         categoryId,
-        reason: 'Habit Form wajib memanggil setHabitCategory setelah createHabit',
+        reason:
+            'Habit Form wajib memanggil setHabitCategory setelah createHabit',
       );
 
       await _disposeScreen(tester);
@@ -686,15 +714,17 @@ void main() {
         seed: (db) async {
           categoryId = await CategoryRepository(db)
               .createCategory('Sehat', CategoryColor.honey);
-          final habitId = await db.into(db.habits).insert(
+          final habitId = await db
+              .into(db.habits)
+              .insert(
                 HabitsCompanion.insert(
                   name: 'Baca',
                   frequency: HabitFrequency.daily,
                 ),
               );
-          stored = await (db.select(db.habits)
-                ..where((h) => h.id.equals(habitId)))
-              .getSingle();
+          stored = await (db.select(
+            db.habits,
+          )..where((h) => h.id.equals(habitId))).getSingle();
         },
         form: (_) => HabitFormScreen(habit: stored),
       );
@@ -714,11 +744,11 @@ void main() {
       expect(
         habit.categoryId,
         categoryId,
-        reason: 'Habit Form wajib memanggil setHabitCategory setelah updateHabit',
+        reason:
+            'Habit Form wajib memanggil setHabitCategory setelah updateHabit',
       );
 
       await _disposeScreen(tester);
     });
   });
 }
-

@@ -343,14 +343,14 @@ void main() {
         findsOneWidget,
       );
       // Label streak memakai key l10n yang sudah ada.
-      expect(find.text('Streak aktif'), findsOneWidget);
-      expect(find.text('Total selesai'), findsOneWidget);
+      expect(find.text('Streak Aktif'), findsOneWidget);
+      expect(find.text('Total Selesai'), findsOneWidget);
       expect(find.text('Konsistensi'), findsOneWidget);
 
       // Kartu ringkasan: tiga baris label + nilai.
       expect(find.byKey(habitDetailSummaryKey), findsOneWidget);
       expect(find.text('Frekuensi'), findsOneWidget);
-      expect(find.text('Tiap hari'), findsOneWidget);
+      expect(find.text('Tiap Hari'), findsOneWidget);
       expect(find.text('Pengingat'), findsOneWidget);
       expect(find.text('20.00'), findsOneWidget);
       expect(find.text('Target'), findsOneWidget);
@@ -358,7 +358,7 @@ void main() {
 
       // Judul histori + hitungan jendela 28 hari.
       expect(find.byKey(habitDetailHistoryHeaderKey), findsOneWidget);
-      expect(find.text('Histori 4 minggu'), findsOneWidget);
+      expect(find.text('Riwayat 4 Minggu'), findsOneWidget);
       expect(find.text('18 dari 28'), findsOneWidget);
 
       // Grid 7×4 = 28 sel + legenda empat langkah.
@@ -367,12 +367,15 @@ void main() {
       }
       expect(find.byKey(habitHistoryCellKey(28)), findsNothing);
       expect(find.byKey(habitDetailLegendKey), findsOneWidget);
-      expect(find.text('lewat'), findsOneWidget);
+      expect(find.text('terlewat'), findsOneWidget);
+      expect(find.text('belum selesai'), findsOneWidget);
+      expect(find.text('sebagian selesai'), findsOneWidget);
+      expect(find.text('tidak dijadwalkan'), findsOneWidget);
       expect(find.text('selesai'), findsOneWidget);
 
       // CTA board.
       expect(find.byKey(habitDetailStartFocusKey), findsOneWidget);
-      expect(find.text('Mulai sesi fokus'), findsOneWidget);
+      expect(find.text('Mulai Sesi Fokus'), findsOneWidget);
 
       await _disposeScreen(tester);
     });
@@ -446,6 +449,20 @@ void main() {
         colors.primarySoft,
       ); // 2 hari lalu sebagian
       expect(_cellColor(tester, 24), colors.surfaceAlt); // 3 hari lalu terlewat
+      for (final (index, icon) in [
+        (27, Icons.radio_button_unchecked_rounded),
+        (26, Icons.check_rounded),
+        (25, Icons.timelapse_rounded),
+        (24, Icons.remove_rounded),
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byKey(habitHistoryCellKey(index)),
+            matching: find.byIcon(icon),
+          ),
+          findsOneWidget,
+        );
+      }
 
       await _disposeScreen(tester);
     });

@@ -62,7 +62,20 @@ void main() {
     await pumpRow(tester);
 
     expect(switchOf(tester).value, isFalse);
-    expect(find.text('Jangan optimalkan baterai'), findsOneWidget);
+    expect(find.text('Aktivitas Latar Belakang'), findsOneWidget);
+    expect(find.bySemanticsLabel('Aktivitas Latar Belakang'), findsOneWidget);
+  });
+
+  testWidgets('gagal membaca status baterai tidak menyalakan sakelar', (
+    tester,
+  ) async {
+    messenger.setMockMethodCallHandler(
+      channel,
+      (_) async => throw PlatformException(code: 'offline'),
+    );
+    await pumpRow(tester);
+    expect(find.text('Status belum diketahui'), findsOneWidget);
+    expect(find.byType(AppSwitch), findsNothing);
   });
 
   testWidgets('sakelar hidup saat app sudah dikecualikan', (tester) async {

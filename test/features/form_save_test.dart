@@ -63,7 +63,9 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   }
 
-  Future<Task> seedTask() => db.into(db.tasks).insertReturning(
+  Future<Task> seedTask() => db
+      .into(db.tasks)
+      .insertReturning(
         TasksCompanion.insert(
           title: 'Laporan',
           date: DateTime(2026, 12, 28),
@@ -71,27 +73,31 @@ void main() {
         ),
       );
 
-  Future<List<String>> subtasks() async =>
-      [for (final s in await db.select(db.subtasks).get()) s.title];
+  Future<List<String>> subtasks() async => [
+    for (final s in await db.select(db.subtasks).get()) s.title,
+  ];
 
   Future<void> typeItem(WidgetTester tester, String text) =>
       tester.enterText(find.byKey(taskFormAddItemFieldKey), text);
 
-  testWidgets('item checklist yang ditambahkan saat mengedit tersimpan',
-      (tester) async {
+  testWidgets('item checklist yang ditambahkan saat mengedit tersimpan', (
+    tester,
+  ) async {
     await open(tester, TaskFormScreen(task: await seedTask()));
     await typeItem(tester, 'Cari sumber');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settle(tester);
 
     expect(find.text('Cari sumber'), findsOneWidget);
+    expect(await subtasks(), isEmpty);
+    await tester.tap(find.byKey(taskFormSaveButtonKey));
+    await settle(tester);
     expect(await subtasks(), ['Cari sumber']);
     await close(tester);
   });
 
   for (final editing in [false, true]) {
-    testWidgets(
-        'item yang masih diketik ikut tersimpan saat '
+    testWidgets('item yang masih diketik ikut tersimpan saat '
         '${editing ? 'mengedit' : 'membuat'} tugas', (tester) async {
       await open(
         tester,
@@ -118,12 +124,16 @@ void main() {
     await tester.tap(find.byKey(taskFormRemoveSubtaskKey(1)));
     await settle(tester);
 
+    expect(await subtasks(), ['satu', 'dua']);
+    await tester.tap(find.byKey(taskFormSaveButtonKey));
+    await settle(tester);
     expect(await subtasks(), ['dua']);
     await close(tester);
   });
 
-  testWidgets('dua ketukan cepat pada Simpan hanya membuat satu tugas',
-      (tester) async {
+  testWidgets('dua ketukan cepat pada Simpan hanya membuat satu tugas', (
+    tester,
+  ) async {
     await open(tester, const TaskFormScreen());
     await tester.enterText(find.byType(TextFormField).first, 'Laporan');
     await tester.tap(find.byKey(taskFormSaveButtonKey));
@@ -135,8 +145,9 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('dua ketukan cepat pada Simpan hanya membuat satu habit',
-      (tester) async {
+  testWidgets('dua ketukan cepat pada Simpan hanya membuat satu habit', (
+    tester,
+  ) async {
     await open(tester, const HabitFormScreen());
     await tester.enterText(find.byType(TextFormField).first, 'Minum air');
     await tester.tap(find.byKey(habitFormSaveButtonKey));
@@ -152,8 +163,9 @@ void main() {
     ('tugas', const TaskFormScreen(), taskFormSaveButtonKey),
     ('habit', const HabitFormScreen(), habitFormSaveButtonKey),
   ]) {
-    testWidgets('kembali saat $name sedang disimpan tidak menutup layar lain',
-        (tester) async {
+    testWidgets('kembali saat $name sedang disimpan tidak menutup layar lain', (
+      tester,
+    ) async {
       await open(tester, form);
       await tester.enterText(find.byType(TextFormField).first, 'x');
       await tester.tap(find.byKey(save));
@@ -165,8 +177,9 @@ void main() {
     });
   }
 
-  testWidgets('menyimpan form tidak membatalkan tugas yang baru selesai',
-      (tester) async {
+  testWidgets('menyimpan form tidak membatalkan tugas yang baru selesai', (
+    tester,
+  ) async {
     final task = await seedTask();
     await db
         .into(db.subtasks)

@@ -1,10 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tazk/data/models/backup_file.dart';
-import 'package:tazk/features/settings/backup_io.dart';
 
-/// Impor backup membaca seluruh file ke memori sebelum validasi apa pun
-/// (`readAsString` → `jsonDecode` → INSERT per baris). Tanpa batas ukuran,
-/// file raksasa membuat app kehabisan memori atau ANR.
+/// The picker, repository and share sheet enforce the same UTF-8 budget.
 void main() {
   group('ensureBackupSizeWithinLimit', () {
     test('file kosong diterima', () {
@@ -32,7 +29,7 @@ void main() {
       );
     });
 
-    test('batas berada pada 10 MB', () {
+    test('batas berada pada 10 MiB', () {
       expect(kMaxBackupBytes, 10 * 1024 * 1024);
     });
   });

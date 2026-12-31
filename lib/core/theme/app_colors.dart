@@ -41,6 +41,9 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Setiap separator (pengganti bayangan).
   final Color border;
 
+  /// Interactive outlines need more contrast than decorative dividers.
+  Color get controlBorder => Color.lerp(inkMuted, surface, .2)!;
+
   /// Teks utama.
   final Color ink;
 
@@ -73,6 +76,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   /// Teks & ikon di atas `honey`. `ink` terbalik jadi terang di tema gelap.
   final Color onHoney;
+
+  /// Keep the gold fill distinct even on the mint level card in dark mode.
+  Color get xpTrack => Color.lerp(primary, onHoney, .65)!;
 
   /// Latar `honey` (chip prioritas).
   final Color honeyContainer;
@@ -198,7 +204,11 @@ class AppColors extends ThemeExtension<AppColors> {
       inkMuted: Color.lerp(inkMuted, other.inkMuted, t)!,
       primary: Color.lerp(primary, other.primary, t)!,
       primarySoft: Color.lerp(primarySoft, other.primarySoft, t)!,
-      primaryContainer: Color.lerp(primaryContainer, other.primaryContainer, t)!,
+      primaryContainer: Color.lerp(
+        primaryContainer,
+        other.primaryContainer,
+        t,
+      )!,
       onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
       onPrimaryMuted: Color.lerp(onPrimaryMuted, other.onPrimaryMuted, t)!,
       clay: Color.lerp(clay, other.clay, t)!,

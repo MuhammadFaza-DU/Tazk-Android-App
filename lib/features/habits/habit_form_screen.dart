@@ -309,57 +309,60 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
         title: _old != null ? l10n.editHabitTitle : l10n.addHabitTitle,
         body: Form(
           key: _formKey,
-          child: ListView(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(_gutter, 4, _gutter, _gutter),
-            children: [
-              _FieldLabel(l10n.fieldNameLabel),
-              AppTextField(
-                controller: _name,
-                validator: (value) => (value ?? '').trim().isEmpty
-                    ? l10n.habitNameRequiredError
-                    : null,
-              ),
-              const SizedBox(height: 16),
-              _FieldLabel(l10n.fieldFrequencyLabel),
-              _rhythms(l10n),
-              GlideItems(
-                builder: (context, children) => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: children,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _FieldLabel(l10n.fieldNameLabel),
+                AppTextField(
+                  controller: _name,
+                  validator: (value) => (value ?? '').trim().isEmpty
+                      ? l10n.habitNameRequiredError
+                      : null,
                 ),
-                items: [
-                  if (_rhythm == HabitRhythm.weekdays)
-                    GlideItem(const ValueKey('days'), _weekdays(l10n)),
-                  if (_rhythm == HabitRhythm.interval)
-                    GlideItem(const ValueKey('interval'), _everyDays(l10n)),
-                  if (_rhythm == HabitRhythm.monthly)
-                    GlideItem(const ValueKey('month'), _dayOfMonth(l10n)),
-                  GlideItem(const ValueKey('start'), _startField(l10n)),
-                  if (_end case final end?)
-                    GlideItem(const ValueKey('end'), _endRow(l10n, end)),
-                  if (_info(l10n) case final info?)
-                    GlideItem(const ValueKey('info'), _InfoBox(info)),
-                ],
-              ),
-              const SizedBox(height: 16),
-              _FieldLabel(l10n.fieldCategoryOptionalLabel),
-              CategoryPicker(
-                value: _category,
-                onChanged: (value) => setState(() => _category = value),
-              ),
-              const SizedBox(height: 16),
-              _FieldLabel(l10n.fieldScheduledTimeOptionalLabel),
-              _reminder(l10n),
-              const SizedBox(height: 8),
-              _targetCard(l10n),
-              const SizedBox(height: 16),
-              AppButton.primary(
-                key: habitFormSaveButtonKey,
-                label: l10n.saveButton,
-                onPressed: _save,
-                expanded: true,
-              ),
-            ],
+                const SizedBox(height: 16),
+                _FieldLabel(l10n.fieldFrequencyLabel),
+                _rhythms(l10n),
+                GlideItems(
+                  builder: (context, children) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: children,
+                  ),
+                  items: [
+                    if (_rhythm == HabitRhythm.weekdays)
+                      GlideItem(const ValueKey('days'), _weekdays(l10n)),
+                    if (_rhythm == HabitRhythm.interval)
+                      GlideItem(const ValueKey('interval'), _everyDays(l10n)),
+                    if (_rhythm == HabitRhythm.monthly)
+                      GlideItem(const ValueKey('month'), _dayOfMonth(l10n)),
+                    GlideItem(const ValueKey('start'), _startField(l10n)),
+                    if (_end case final end?)
+                      GlideItem(const ValueKey('end'), _endRow(l10n, end)),
+                    if (_info(l10n) case final info?)
+                      GlideItem(const ValueKey('info'), _InfoBox(info)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _FieldLabel(l10n.fieldCategoryOptionalLabel),
+                CategoryPicker(
+                  value: _category,
+                  onChanged: (value) => setState(() => _category = value),
+                ),
+                const SizedBox(height: 16),
+                _FieldLabel(l10n.fieldScheduledTimeOptionalLabel),
+                _reminder(l10n),
+                const SizedBox(height: 8),
+                _targetCard(l10n),
+                const SizedBox(height: 16),
+                AppButton.primary(
+                  key: habitFormSaveButtonKey,
+                  label: l10n.saveButton,
+                  onPressed: _save,
+                  expanded: true,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -417,19 +420,32 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _FieldLabel(l10n.habitDaysLabel),
-        Row(
-          spacing: 5,
-          children: [
-            for (var weekday = 1; weekday <= 7; weekday++)
-              Expanded(
-                child: _Choice(
-                  key: habitFormDayKey(weekday),
-                  label: l10n.weekdayShort(weekday),
-                  selected: _days & 1 << (weekday - 1) != 0,
-                  onTap: () => setState(() => _days ^= 1 << (weekday - 1)),
-                ),
-              ),
-          ],
+        LayoutBuilder(
+          builder: (context, box) {
+            final columns =
+                box.maxWidth >= 7 * 48 + 30 &&
+                    MediaQuery.textScalerOf(context).scale(14) <= 17
+                ? 7
+                : 4;
+            return Wrap(
+              spacing: 5,
+              runSpacing: 6,
+              children: [
+                for (var weekday = 1; weekday <= 7; weekday++)
+                  SizedBox(
+                    width: (box.maxWidth - 5 * (columns - 1)) / columns,
+                    child: _Choice(
+                      key: habitFormDayKey(weekday),
+                      label: l10n.weekdayShort(weekday),
+                      semanticLabel: DateFormat.EEEE(l10n.localeName)
+                          .format(DateTime(2024, 1, weekday)),
+                      selected: _days & 1 << (weekday - 1) != 0,
+                      onTap: () => setState(() => _days ^= 1 << (weekday - 1)),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     ),
@@ -526,6 +542,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
                         Expanded(
                           child: SwapText(
                             label,
+                            maxLines: null,
                             style: Theme.of(context).textTheme.bodyLarge,
                           ),
                         ),
@@ -567,31 +584,24 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
 
   Widget _reminder(AppLocalizations l10n) {
     final time = _time;
-    return SizedBox(
+    return Wrap(
       key: habitFormReminderRowKey,
-      height: 48,
-      child: Row(
-        spacing: 8,
-        children: [
-          Flexible(
-            child: _ReminderPill(
-              icon: Icons.access_time_rounded,
-              label: time?.format(context) ?? l10n.habitPickTime,
-              filled: time != null,
-              onTap: _pickTime,
-            ),
+      spacing: 8,
+      children: [
+        _ReminderPill(
+          icon: Icons.access_time_rounded,
+          label: time?.format(context) ?? l10n.habitPickTime,
+          filled: time != null,
+          onTap: _pickTime,
+        ),
+        if (time != null)
+          _ReminderPill(
+            icon: Icons.close_rounded,
+            label: l10n.deleteButton,
+            filled: false,
+            onTap: () => setState(() => _time = null),
           ),
-          if (time != null)
-            Flexible(
-              child: _ReminderPill(
-                icon: Icons.close_rounded,
-                label: l10n.deleteButton,
-                filled: false,
-                onTap: () => setState(() => _time = null),
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -608,7 +618,13 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
         items: [
           GlideItem(
             const ValueKey('switch'),
-            MergeSemantics(
+            Semantics(
+              container: true,
+              excludeSemantics: true,
+              label: l10n.hasProgressLabel,
+              toggled: _hasTarget,
+              enabled: true,
+              onTap: () => setState(() => _hasTarget = !_hasTarget),
               child: TouchSurface(
                 child: InkWell(
                   onTap: () => setState(() => _hasTarget = !_hasTarget),
@@ -625,15 +641,27 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
                               ),
                         ),
                       ),
-                      AppSwitch(
-                        value: _hasTarget,
-                        onChanged: (value) =>
-                            setState(() => _hasTarget = value),
+                      ExcludeFocus(
+                        child: IgnorePointer(
+                          child: AppSwitch(
+                            value: _hasTarget,
+                            onChanged: (value) =>
+                                setState(() => _hasTarget = value),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
+            ),
+          ),
+          GlideItem(
+            const ValueKey('explanation'),
+            Text(
+              _hasTarget ? l10n.habitFocusHint : l10n.habitCheckHint,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.inkMuted),
             ),
           ),
           if (_hasTarget) GlideItem(const ValueKey('target'), _targetRow(l10n)),
@@ -645,66 +673,47 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
   Widget _targetRow(AppLocalizations l10n) {
     final colors = context.colors;
     final theme = Theme.of(context);
-    return GestureDetector(
+    return Column(
       key: habitFormTargetRowKey,
-      behavior: HitTestBehavior.opaque,
-      onTap: _targetFocus.requestFocus,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: colors.canvas,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.targetMinutesLabel,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: colors.inkMuted,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 96,
-                child: TextFormField(
-                  controller: _target,
-                  focusNode: _targetFocus,
-                  keyboardType: TextInputType.number,
-                  textAlign: TextAlign.right,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(4),
-                  ],
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.ink,
-                  ),
-                  validator: (_) =>
-                      _hasTarget && _number(_target, 1, 1440) == null
-                      ? l10n.targetMinutesInvalidError
-                      : null,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                    errorMaxLines: 3,
-                    errorStyle: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.danger,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.edit_outlined, size: 16, color: colors.inkMuted),
-            ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        ExcludeSemantics(
+          child: Text(
+            l10n.targetMinutesLabel,
+            style: theme.textTheme.labelLarge?.copyWith(color: colors.inkMuted),
           ),
         ),
-      ),
+        const SizedBox(height: 6),
+        Semantics(
+          label: l10n.targetMinutesLabel,
+          child: TextFormField(
+            controller: _target,
+            focusNode: _targetFocus,
+            keyboardType: TextInputType.number,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: colors.ink,
+            ),
+            validator: (_) =>
+                _hasTarget &&
+                    (!RegExp(r'^[0-9]+$').hasMatch(_target.text.trim()) ||
+                        _number(_target, 1, 1440) == null)
+                ? l10n.targetMinutesInvalidError
+                : null,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: colors.canvas,
+              suffixIcon: const Icon(Icons.edit_outlined, size: 18),
+              errorMaxLines: 10,
+              errorStyle: theme.textTheme.bodySmall?.copyWith(
+                color: colors.danger,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -756,18 +765,23 @@ class _Choice extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.oneOfMany = false,
+    this.semanticLabel,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final bool oneOfMany;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Semantics(
       button: true,
+      label: semanticLabel ?? label,
+      excludeSemantics: true,
+      onTap: onTap,
       selected: selected,
       inMutuallyExclusiveGroup: oneOfMany,
       child: TouchSurface(
@@ -786,18 +800,16 @@ class _Choice extends StatelessWidget {
             child: InkWell(
               onTap: onTap,
               child: Container(
-                height: 48,
+                constraints: const BoxConstraints(minHeight: 48),
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: GlideColor(
-                    selected ? colors.onPrimary : colors.inkMuted,
-                    builder: (context, color) => Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelLarge
-                          ?.copyWith(color: color),
-                    ),
+                child: GlideColor(
+                  selected ? colors.onPrimary : colors.inkMuted,
+                  builder: (context, color) => Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: color),
                   ),
                 ),
               ),
@@ -837,7 +849,7 @@ class _ReminderPill extends StatelessWidget {
           child: GlideColor(
             filled ? colors.primaryContainer : colors.surface,
             builder: (context, fill) => Container(
-              height: 36,
+              constraints: const BoxConstraints(minHeight: 36),
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 color: fill,
@@ -854,6 +866,7 @@ class _ReminderPill extends StatelessWidget {
                   Flexible(
                     child: SwapText(
                       label,
+                      maxLines: null,
                       style: Theme.of(context).textTheme.labelLarge
                           ?.copyWith(color: foreground),
                     ),

@@ -52,6 +52,10 @@ const t = dict[lang].faq;
           <div class="faq__answer">
             <p>{soft(t.check.a, lang)}</p>
             <code>{sha256}</code>
+            <div class="checksum">
+              <button type="button" class="tap" data-copy data-success={t.check.copied} data-failure={t.check.manual} hidden>{t.check.copy}</button>
+              <span data-copy-status role="status"></span>
+            </div>
             <p>
               {soft(t.check.source, lang)} <a href={repoHref}>GitHub</a>.
             </p>

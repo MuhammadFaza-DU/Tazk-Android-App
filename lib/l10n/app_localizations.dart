@@ -170,7 +170,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitTotalDoneLabel.
   ///
   /// In id, this message translates to:
-  /// **'Total selesai'**
+  /// **'Total Selesai'**
   String get habitTotalDoneLabel;
 
   /// No description provided for @habitConsistencyLabel.
@@ -200,8 +200,14 @@ abstract class AppLocalizations {
   /// No description provided for @habitHistoryWindowTitle.
   ///
   /// In id, this message translates to:
-  /// **'Histori 4 minggu'**
+  /// **'Riwayat 4 Minggu'**
   String get habitHistoryWindowTitle;
+
+  /// No description provided for @habitHistoryDates.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Tanggal'**
+  String get habitHistoryDates;
 
   /// No description provided for @habitLegendMissed.
   ///
@@ -236,7 +242,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitDayPartialSemantics.
   ///
   /// In id, this message translates to:
-  /// **'sebagian'**
+  /// **'sebagian selesai'**
   String get habitDayPartialSemantics;
 
   /// No description provided for @habitDayNotDueSemantics.
@@ -260,13 +266,13 @@ abstract class AppLocalizations {
   /// No description provided for @deleteTaskTitle.
   ///
   /// In id, this message translates to:
-  /// **'Hapus task ini?'**
+  /// **'Hapus Tugas Ini?'**
   String get deleteTaskTitle;
 
   /// No description provided for @deleteTaskBody.
   ///
   /// In id, this message translates to:
-  /// **'Task ini akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.'**
+  /// **'Tugas ini dan semua subtugasnya akan dihapus. Kamu bisa memilih Urungkan sesaat setelah menghapusnya.'**
   String get deleteTaskBody;
 
   /// No description provided for @startButton.
@@ -284,13 +290,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingAskName.
   ///
   /// In id, this message translates to:
-  /// **'Aku akan bantu kamu menyelesaikan hal kecil setiap hari. Siapa namamu?'**
+  /// **'Atur tugas, jaga kebiasaan, dan fokus setiap hari.'**
   String get onboardingAskName;
 
   /// No description provided for @onboardingNameLabel.
   ///
   /// In id, this message translates to:
-  /// **'Nama kamu'**
+  /// **'Nama Kamu'**
   String get onboardingNameLabel;
 
   /// No description provided for @onboardingNameHelper.
@@ -302,25 +308,25 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingPickTheme.
   ///
   /// In id, this message translates to:
-  /// **'Pilih tema'**
+  /// **'Pilih Tema'**
   String get onboardingPickTheme;
 
   /// No description provided for @onboardingPickThemeHint.
   ///
   /// In id, this message translates to:
-  /// **'Terang atau gelap, sesukamu. Bisa diganti kapan saja di Pengaturan.'**
+  /// **'Ketuk contoh untuk mencoba tema.'**
   String get onboardingPickThemeHint;
 
   /// No description provided for @onboardingPickLanguage.
   ///
   /// In id, this message translates to:
-  /// **'Pilih bahasa'**
+  /// **'Pilih Bahasa'**
   String get onboardingPickLanguage;
 
   /// No description provided for @onboardingPickLanguageHint.
   ///
   /// In id, this message translates to:
-  /// **'Pilih bahasa yang paling nyaman buatmu. Bisa diganti kapan saja.'**
+  /// **'Bahasa dan tema bisa diubah di Pengaturan.'**
   String get onboardingPickLanguageHint;
 
   /// No description provided for @onboardingNext.
@@ -380,13 +386,43 @@ abstract class AppLocalizations {
   /// No description provided for @homeStartPomodoroButton.
   ///
   /// In id, this message translates to:
-  /// **'Mulai sesi fokus'**
+  /// **'Mulai Sesi Fokus'**
   String get homeStartPomodoroButton;
+
+  /// No description provided for @homeAddTask.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Tugas'**
+  String get homeAddTask;
+
+  /// No description provided for @homeViewStats.
+  ///
+  /// In id, this message translates to:
+  /// **'Lihat Statistik'**
+  String get homeViewStats;
+
+  /// No description provided for @homeAddHabit.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah Habit'**
+  String get homeAddHabit;
+
+  /// No description provided for @homeBackupDetails.
+  ///
+  /// In id, this message translates to:
+  /// **'Mengapa Perlu Cadangan?'**
+  String get homeBackupDetails;
+
+  /// No description provided for @homeBackupReason.
+  ///
+  /// In id, this message translates to:
+  /// **'Jika HP hilang atau rusak, kamu bisa memulihkan data dari cadangan yang disimpan di tempat lain.'**
+  String get homeBackupReason;
 
   /// No description provided for @homeTasksRemaining.
   ///
   /// In id, this message translates to:
-  /// **'{count} sisa'**
+  /// **'{count, plural, =0{Semua selesai} other{Tersisa {count} tugas}}'**
   String homeTasksRemaining(int count);
 
   /// No description provided for @homeHabitsProgress.
@@ -452,13 +488,13 @@ abstract class AppLocalizations {
   /// No description provided for @editTaskTitle.
   ///
   /// In id, this message translates to:
-  /// **'Edit Task'**
+  /// **'Ubah Tugas'**
   String get editTaskTitle;
 
   /// No description provided for @addTaskTitle.
   ///
   /// In id, this message translates to:
-  /// **'Tambah Task'**
+  /// **'Tambah Tugas'**
   String get addTaskTitle;
 
   /// No description provided for @fieldTitleLabel.
@@ -482,7 +518,7 @@ abstract class AppLocalizations {
   /// No description provided for @fieldTimeOptionalLabel.
   ///
   /// In id, this message translates to:
-  /// **'Jam (opsional)'**
+  /// **'Jam (Opsional)'**
   String get fieldTimeOptionalLabel;
 
   /// No description provided for @fieldPriorityLabel.
@@ -512,26 +548,62 @@ abstract class AppLocalizations {
   /// No description provided for @fieldLocationOptionalLabel.
   ///
   /// In id, this message translates to:
-  /// **'Lokasi (opsional)'**
+  /// **'Lokasi (Opsional)'**
   String get fieldLocationOptionalLabel;
 
   /// No description provided for @checklistOptionalLabel.
   ///
   /// In id, this message translates to:
-  /// **'Checklist/Subtask (opsional)'**
+  /// **'Subtugas (Opsional)'**
   String get checklistOptionalLabel;
 
   /// No description provided for @addItemHint.
   ///
   /// In id, this message translates to:
-  /// **'Tambah item'**
+  /// **'Tambah Subtugas'**
   String get addItemHint;
 
   /// No description provided for @autoCompleteSubtasksLabel.
   ///
   /// In id, this message translates to:
-  /// **'Tandai tugas selesai saat semua subtask beres'**
+  /// **'Tandai tugas selesai saat semua subtugas selesai'**
   String get autoCompleteSubtasksLabel;
+
+  /// No description provided for @taskClearTime.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus Jam'**
+  String get taskClearTime;
+
+  /// No description provided for @taskRemoveSubtask.
+  ///
+  /// In id, this message translates to:
+  /// **'Hapus subtugas {title}'**
+  String taskRemoveSubtask(String title);
+
+  /// No description provided for @taskSubtasksLoading.
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat subtugas…'**
+  String get taskSubtasksLoading;
+
+  /// No description provided for @taskSubtasksError.
+  ///
+  /// In id, this message translates to:
+  /// **'Subtugas belum bisa dimuat.'**
+  String get taskSubtasksError;
+
+  /// No description provided for @taskChecklistSaveError.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan tugas dan subtugas belum tersimpan. Coba lagi.'**
+  String get taskChecklistSaveError;
+
+  /// No description provided for @taskSwipeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Geser ke kanan untuk mencentang atau membatalkan centang, ke kiri untuk menghapus.'**
+  String get taskSwipeHint;
 
   /// No description provided for @openInMapsTooltip.
   ///
@@ -548,7 +620,7 @@ abstract class AppLocalizations {
   /// No description provided for @subtaskProgress.
   ///
   /// In id, this message translates to:
-  /// **'{done}/{total} subtask'**
+  /// **'{done}/{total} subtugas'**
   String subtaskProgress(int done, int total);
 
   /// No description provided for @habitsScreenTitle.
@@ -632,25 +704,49 @@ abstract class AppLocalizations {
   /// No description provided for @fieldScheduledTimeOptionalLabel.
   ///
   /// In id, this message translates to:
-  /// **'Waktu (opsional)'**
+  /// **'Waktu (Opsional)'**
   String get fieldScheduledTimeOptionalLabel;
 
   /// No description provided for @hasProgressLabel.
   ///
   /// In id, this message translates to:
-  /// **'Progress bertahap?'**
+  /// **'Gunakan Target Waktu'**
   String get hasProgressLabel;
+
+  /// No description provided for @habitCheckHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cukup centang saat selesai. Aktifkan target waktu untuk mencatat menit fokus.'**
+  String get habitCheckHint;
+
+  /// No description provided for @habitFocusHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Setiap sesi fokus yang selesai untuk habit ini menambah menit menuju target harian.'**
+  String get habitFocusHint;
+
+  /// No description provided for @habitFreeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Cukup centang habit ini saat selesai. Fokus bebas hanya masuk ke riwayat fokus.'**
+  String get habitFreeHint;
+
+  /// No description provided for @habitUnavailableHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Hari ini tidak ada target yang tersisa untuk habit ini. Kamu bisa mulai fokus bebas.'**
+  String get habitUnavailableHint;
 
   /// No description provided for @targetMinutesLabel.
   ///
   /// In id, this message translates to:
-  /// **'Target waktu (menit)'**
+  /// **'Target (Menit)'**
   String get targetMinutesLabel;
 
   /// No description provided for @targetMinutesInvalidError.
   ///
   /// In id, this message translates to:
-  /// **'Masukkan target menit yang valid'**
+  /// **'Masukkan target antara 1 dan 1.440 menit.'**
   String get targetMinutesInvalidError;
 
   /// No description provided for @taskMovedMessage.
@@ -662,7 +758,7 @@ abstract class AppLocalizations {
   /// No description provided for @noTasksHabitsThisDate.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada task/habit di tanggal ini'**
+  /// **'Tidak ada tugas atau habit pada tanggal ini.'**
   String get noTasksHabitsThisDate;
 
   /// No description provided for @pomodoroScreenTitle.
@@ -680,7 +776,7 @@ abstract class AppLocalizations {
   /// No description provided for @modeFreeStanding.
   ///
   /// In id, this message translates to:
-  /// **'Bebas Mandiri'**
+  /// **'Fokus Bebas'**
   String get modeFreeStanding;
 
   /// No description provided for @selectHabitLabel.
@@ -692,7 +788,7 @@ abstract class AppLocalizations {
   /// No description provided for @pauseButton.
   ///
   /// In id, this message translates to:
-  /// **'Pause'**
+  /// **'Jeda'**
   String get pauseButton;
 
   /// No description provided for @resumeButton.
@@ -704,8 +800,56 @@ abstract class AppLocalizations {
   /// No description provided for @sessionCompleteTitle.
   ///
   /// In id, this message translates to:
-  /// **'Sesi selesai!'**
+  /// **'Sesi Selesai'**
   String get sessionCompleteTitle;
+
+  /// No description provided for @focusRest.
+  ///
+  /// In id, this message translates to:
+  /// **'Istirahat'**
+  String get focusRest;
+
+  /// No description provided for @focusNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai Sesi Lagi'**
+  String get focusNext;
+
+  /// No description provided for @focusNextFree.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai Fokus Bebas'**
+  String get focusNextFree;
+
+  /// No description provided for @focusStopHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Jika dihentikan, waktu sesi ini tidak akan tercatat di riwayat fokus.'**
+  String get focusStopHint;
+
+  /// No description provided for @focusStopHabitHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Jika dihentikan, waktu sesi ini tidak akan tercatat di riwayat fokus atau progres habit.'**
+  String get focusStopHabitHint;
+
+  /// No description provided for @focusLinkHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih habit dengan target waktu. Menit fokus akan ditambahkan saat sesi selesai.'**
+  String get focusLinkHint;
+
+  /// No description provided for @focusFreeHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Waktu fokus masuk ke riwayat tanpa menambah progres habit.'**
+  String get focusFreeHint;
+
+  /// No description provided for @focusEditPresets.
+  ///
+  /// In id, this message translates to:
+  /// **'Ubah Pilihan Durasi'**
+  String get focusEditPresets;
 
   /// No description provided for @profileScreenTitle.
   ///
@@ -740,8 +884,38 @@ abstract class AppLocalizations {
   /// No description provided for @profileTasksDoneTodayLabel.
   ///
   /// In id, this message translates to:
-  /// **'tugas selesai'**
+  /// **'Tugas Selesai Hari Ini'**
   String get profileTasksDoneTodayLabel;
+
+  /// No description provided for @profileBadgeSingle.
+  ///
+  /// In id, this message translates to:
+  /// **'Badge'**
+  String get profileBadgeSingle;
+
+  /// No description provided for @profileBadgeProgress.
+  ///
+  /// In id, this message translates to:
+  /// **'Streak saat ini: {current} dari {goal} hari.'**
+  String profileBadgeProgress(int current, int goal);
+
+  /// No description provided for @profileBadgeNext.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesaikan tugas atau habit setiap hari selama {days} hari lagi.'**
+  String profileBadgeNext(int days);
+
+  /// No description provided for @profileBadgeGoal.
+  ///
+  /// In id, this message translates to:
+  /// **'Syarat: streak {days} hari.'**
+  String profileBadgeGoal(int days);
+
+  /// No description provided for @profileFreezeHelp.
+  ///
+  /// In id, this message translates to:
+  /// **'Freeze melindungi streak saat kamu melewatkan satu hari. Tazk otomatis memakai satu freeze untuk setiap hari yang terlewat jika tersedia.'**
+  String get profileFreezeHelp;
 
   /// No description provided for @profileBadgesLabel.
   ///
@@ -884,8 +1058,44 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAbout.
   ///
   /// In id, this message translates to:
-  /// **'Tentang App'**
+  /// **'Tentang Tazk'**
   String get settingsAbout;
+
+  /// No description provided for @settingsWriteFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Perubahan belum tersimpan. Coba lagi.'**
+  String get settingsWriteFailed;
+
+  /// No description provided for @settingsScheduleFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilihan tersimpan. Jadwal pengingat belum diperbarui. Buka kembali Tazk untuk mencoba lagi.'**
+  String get settingsScheduleFailed;
+
+  /// No description provided for @settingsUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Status belum diketahui'**
+  String get settingsUnknown;
+
+  /// No description provided for @settingsReminders.
+  ///
+  /// In id, this message translates to:
+  /// **'Jenis Pengingat'**
+  String get settingsReminders;
+
+  /// No description provided for @settingsReminderCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} dari 5 aktif di Tazk'**
+  String settingsReminderCount(int count);
+
+  /// No description provided for @settingsAndroidBlocked.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat aktif di Tazk, tetapi Android memblokir notifikasi.'**
+  String get settingsAndroidBlocked;
 
   /// No description provided for @notificationsScreenTitle.
   ///
@@ -896,7 +1106,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifTaskLabel.
   ///
   /// In id, this message translates to:
-  /// **'Task'**
+  /// **'Tugas'**
   String get notifTaskLabel;
 
   /// No description provided for @notifHabitLabel.
@@ -905,10 +1115,16 @@ abstract class AppLocalizations {
   /// **'Habit'**
   String get notifHabitLabel;
 
+  /// No description provided for @habitTypeLabel.
+  ///
+  /// In id, this message translates to:
+  /// **'Habit'**
+  String get habitTypeLabel;
+
   /// No description provided for @notifStreakWarningLabel.
   ///
   /// In id, this message translates to:
-  /// **'Streak Warning'**
+  /// **'Pengingat Streak'**
   String get notifStreakWarningLabel;
 
   /// No description provided for @notifFreezeLabel.
@@ -920,25 +1136,25 @@ abstract class AppLocalizations {
   /// No description provided for @notifFocusSessionLabel.
   ///
   /// In id, this message translates to:
-  /// **'Sesi fokus'**
+  /// **'Sesi Fokus'**
   String get notifFocusSessionLabel;
 
   /// No description provided for @notifTaskSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Saat jam task tiba'**
+  /// **'Saat waktunya mengerjakan tugas'**
   String get notifTaskSubtitle;
 
   /// No description provided for @notifHabitSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Saat waktu habit tiba'**
+  /// **'Sesuai jadwal habit'**
   String get notifHabitSubtitle;
 
   /// No description provided for @notifStreakWarningSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Kalau belum ada yang selesai'**
+  /// **'Pukul 21.00 jika belum ada tugas atau habit yang selesai'**
   String get notifStreakWarningSubtitle;
 
   /// No description provided for @notifFreezeSubtitle.
@@ -950,13 +1166,13 @@ abstract class AppLocalizations {
   /// No description provided for @notifFocusSessionSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Saat timer Pomodoro habis'**
+  /// **'Saat sesi fokus selesai'**
   String get notifFocusSessionSubtitle;
 
   /// No description provided for @permissionBannerMessage.
   ///
   /// In id, this message translates to:
-  /// **'Notifikasi dimatikan. Aktifkan supaya pengingat task & habit berfungsi.'**
+  /// **'Notifikasi dimatikan. Aktifkan agar pengingat tugas dan habit berfungsi.'**
   String get permissionBannerMessage;
 
   /// No description provided for @permissionBannerAction.
@@ -968,7 +1184,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifStatusLabel.
   ///
   /// In id, this message translates to:
-  /// **'Status notifikasi'**
+  /// **'Izin Notifikasi Android'**
   String get notifStatusLabel;
 
   /// No description provided for @notifStatusEnabled.
@@ -980,7 +1196,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifStatusDisabled.
   ///
   /// In id, this message translates to:
-  /// **'Mati'**
+  /// **'Nonaktif'**
   String get notifStatusDisabled;
 
   /// No description provided for @dbResetMessage.
@@ -992,14 +1208,14 @@ abstract class AppLocalizations {
   /// No description provided for @widgetStreakActiveLabel.
   ///
   /// In id, this message translates to:
-  /// **'Streak aktif'**
+  /// **'Streak Aktif'**
   String get widgetStreakActiveLabel;
 
-  /// No description provided for @widgetStreakDaysSuffix.
+  /// No description provided for @widgetMore.
   ///
   /// In id, this message translates to:
-  /// **'hari'**
-  String get widgetStreakDaysSuffix;
+  /// **'{shown}/{total} · Buka Tazk'**
+  String widgetMore(int shown, int total);
 
   /// No description provided for @widgetTasksEmpty.
   ///
@@ -1028,7 +1244,7 @@ abstract class AppLocalizations {
   /// No description provided for @exactAlarmSettingsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Alarm presisi'**
+  /// **'Alarm Presisi'**
   String get exactAlarmSettingsTitle;
 
   /// No description provided for @exactAlarmActive.
@@ -1040,7 +1256,7 @@ abstract class AppLocalizations {
   /// No description provided for @exactAlarmInactive.
   ///
   /// In id, this message translates to:
-  /// **'Mati, pengingat bisa telat'**
+  /// **'Nonaktif. Pengingat bisa terlambat.'**
   String get exactAlarmInactive;
 
   /// No description provided for @aboutScreenTitle.
@@ -1058,7 +1274,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDescription.
   ///
   /// In id, this message translates to:
-  /// **'Task, habit, dan fokus dalam satu tempat. Semua data tersimpan di HP-mu.'**
+  /// **'Kelola tugas, bangun habit, jalankan sesi fokus, dan catat uangmu dalam satu aplikasi.'**
   String get aboutDescription;
 
   /// No description provided for @notifTaskReminderTitle.
@@ -1070,7 +1286,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifTaskReminderBody.
   ///
   /// In id, this message translates to:
-  /// **'Task ini dijadwalkan sekarang. Yuk selesaikan!'**
+  /// **'Tugas ini dijadwalkan sekarang. Yuk, selesaikan!'**
   String get notifTaskReminderBody;
 
   /// No description provided for @notifHabitReminderTitle.
@@ -1082,19 +1298,19 @@ abstract class AppLocalizations {
   /// No description provided for @notifHabitReminderBody.
   ///
   /// In id, this message translates to:
-  /// **'Habit ini dijadwalkan sekarang. Jaga streak kamu!'**
+  /// **'Sekarang waktunya untuk habit ini. Satu langkah kecil bisa menjaga streak-mu.'**
   String get notifHabitReminderBody;
 
   /// No description provided for @notifStreakWarningTitle.
   ///
   /// In id, this message translates to:
-  /// **'Jangan putus streak kamu!'**
+  /// **'Masih ada waktu untuk menjaga streak-mu'**
   String get notifStreakWarningTitle;
 
   /// No description provided for @notifStreakWarningBody.
   ///
   /// In id, this message translates to:
-  /// **'Belum ada task/habit yang selesai hari ini. Selesaikan sebelum tengah malam ya!'**
+  /// **'Selesaikan satu tugas atau habit sebelum tengah malam untuk melanjutkan streak hari ini.'**
   String get notifStreakWarningBody;
 
   /// No description provided for @notifFreezeUsedTitle.
@@ -1118,13 +1334,13 @@ abstract class AppLocalizations {
   /// No description provided for @stateEmptyTasksSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Tugas yang kamu buat muncul di sini.'**
+  /// **'Tambahkan tugas pertamamu untuk mulai mengatur hari ini.'**
   String get stateEmptyTasksSubtitle;
 
   /// No description provided for @stateEmptyTasksAction.
   ///
   /// In id, this message translates to:
-  /// **'Tambah tugas'**
+  /// **'Tambah Tugas'**
   String get stateEmptyTasksAction;
 
   /// No description provided for @stateErrorTitle.
@@ -1136,13 +1352,13 @@ abstract class AppLocalizations {
   /// No description provided for @stateErrorMessage.
   ///
   /// In id, this message translates to:
-  /// **'Coba lagi sebentar. Data lokalmu tetap aman.'**
+  /// **'Terjadi kendala. Coba lagi sebentar.'**
   String get stateErrorMessage;
 
   /// No description provided for @stateRetryAction.
   ///
   /// In id, this message translates to:
-  /// **'Coba lagi'**
+  /// **'Coba Lagi'**
   String get stateRetryAction;
 
   /// No description provided for @navStats.
@@ -1160,8 +1376,74 @@ abstract class AppLocalizations {
   /// No description provided for @statsPeriodMonth.
   ///
   /// In id, this message translates to:
-  /// **'Bulan'**
+  /// **'30 Hari'**
   String get statsPeriodMonth;
+
+  /// No description provided for @statsCompared.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibandingkan dengan {range}'**
+  String statsCompared(Object range);
+
+  /// No description provided for @statsPoints.
+  ///
+  /// In id, this message translates to:
+  /// **'{points} poin'**
+  String statsPoints(int points);
+
+  /// No description provided for @statsHoursLong.
+  ///
+  /// In id, this message translates to:
+  /// **'{hours} jam'**
+  String statsHoursLong(int hours);
+
+  /// No description provided for @statsMinutesLong.
+  ///
+  /// In id, this message translates to:
+  /// **'{minutes} menit'**
+  String statsMinutesLong(int minutes);
+
+  /// No description provided for @statsHabitTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Habit Paling Konsisten'**
+  String get statsHabitTitle;
+
+  /// No description provided for @statsDetails.
+  ///
+  /// In id, this message translates to:
+  /// **'Rincian Harian'**
+  String get statsDetails;
+
+  /// No description provided for @statsNone.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada yang selesai'**
+  String get statsNone;
+
+  /// No description provided for @statsFew.
+  ///
+  /// In id, this message translates to:
+  /// **'Kurang dari separuh selesai'**
+  String get statsFew;
+
+  /// No description provided for @statsMost.
+  ///
+  /// In id, this message translates to:
+  /// **'Setidaknya separuh selesai'**
+  String get statsMost;
+
+  /// No description provided for @statsAll.
+  ///
+  /// In id, this message translates to:
+  /// **'Semua selesai'**
+  String get statsAll;
+
+  /// No description provided for @statsFuture.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum tiba'**
+  String get statsFuture;
 
   /// No description provided for @statsPeriodYear.
   ///
@@ -1172,13 +1454,13 @@ abstract class AppLocalizations {
   /// No description provided for @statsTasksDone.
   ///
   /// In id, this message translates to:
-  /// **'task selesai'**
+  /// **'Tugas Selesai'**
   String get statsTasksDone;
 
   /// No description provided for @statsFocusTime.
   ///
   /// In id, this message translates to:
-  /// **'waktu fokus'**
+  /// **'Waktu Fokus'**
   String get statsFocusTime;
 
   /// No description provided for @statsDurationHoursMinutes.
@@ -1202,25 +1484,25 @@ abstract class AppLocalizations {
   /// No description provided for @statsXpWeek.
   ///
   /// In id, this message translates to:
-  /// **'XP mingguan'**
+  /// **'XP Minggu Ini'**
   String get statsXpWeek;
 
   /// No description provided for @statsXpMonth.
   ///
   /// In id, this message translates to:
-  /// **'XP bulanan'**
+  /// **'XP 30 Hari Terakhir'**
   String get statsXpMonth;
 
   /// No description provided for @statsXpYear.
   ///
   /// In id, this message translates to:
-  /// **'XP tahunan'**
+  /// **'XP Tahun Ini'**
   String get statsXpYear;
 
   /// No description provided for @statsHabitConsistency.
   ///
   /// In id, this message translates to:
-  /// **'Konsistensi habit'**
+  /// **'Konsistensi Habit · 91 Hari'**
   String get statsHabitConsistency;
 
   /// No description provided for @statsDaysCount.
@@ -1244,19 +1526,19 @@ abstract class AppLocalizations {
   /// No description provided for @statsVsLastWeek.
   ///
   /// In id, this message translates to:
-  /// **'vs minggu lalu'**
+  /// **'dari minggu lalu'**
   String get statsVsLastWeek;
 
   /// No description provided for @statsVsLastMonth.
   ///
   /// In id, this message translates to:
-  /// **'vs bulan lalu'**
+  /// **'dari 30 hari sebelumnya'**
   String get statsVsLastMonth;
 
   /// No description provided for @statsVsLastYear.
   ///
   /// In id, this message translates to:
-  /// **'vs tahun lalu'**
+  /// **'dari tahun lalu'**
   String get statsVsLastYear;
 
   /// No description provided for @statsEmptyWeek.
@@ -1268,7 +1550,7 @@ abstract class AppLocalizations {
   /// No description provided for @statsEmptyMonth.
   ///
   /// In id, this message translates to:
-  /// **'Belum ada data bulan ini'**
+  /// **'Belum ada data dalam 30 hari terakhir'**
   String get statsEmptyMonth;
 
   /// No description provided for @statsEmptyYear.
@@ -1364,19 +1646,19 @@ abstract class AppLocalizations {
   /// No description provided for @aboutPrivacyTitle.
   ///
   /// In id, this message translates to:
-  /// **'Kebijakan privasi'**
+  /// **'Kebijakan Privasi'**
   String get aboutPrivacyTitle;
 
   /// No description provided for @aboutPrivacyBody.
   ///
   /// In id, this message translates to:
-  /// **'Tazk bekerja sepenuhnya di HP-mu. Tidak ada akun, tidak ada server kami, dan data tidak pernah meninggalkan HP-mu. Aplikasi tidak meminta izin kamera, mikrofon, lokasi, atau penyimpanan. Semua catatan tugas, habit, dan sesi fokus tersimpan di database lokal perangkatmu. Kamu bisa membuat cadangan kapan saja dengan mengekspor file JSON ke tempat yang kamu pilih sendiri. Menghapus aplikasi menghapus seluruh data lokal.'**
+  /// **'Tidak ada akun yang diperlukan. Tazk menyimpan tugas, habit, sesi fokus, dan catatan uang di HP-mu tanpa mengunggahnya secara otomatis. Saat kamu memeriksa pembaruan, Tazk menghubungi situs Tazk untuk membaca versi terbaru.\n\nTazk tidak mengakses GPS, kamera, atau mikrofon. Teks lokasi yang kamu tulis tersimpan bersama tugas dan ikut dalam cadangan. Saat kamu membuka lokasi di Maps, teks itu diteruskan ke layanan peta.\n\nKamu memilih tempat menyimpan atau membagikan cadangan JSON. Siapa pun yang bisa membuka file itu dapat membaca catatan pribadi dan keuanganmu. Saat memulihkan data, kamu memilih file melalui Android tanpa memberi Tazk akses ke seluruh penyimpanan. Menghapus aplikasi akan menghapus data lokalnya.\n\nIzin notifikasi memungkinkan Tazk menampilkan pengingat. Akses alarm presisi membantu pengingat berbunyi sesuai jadwal. Pengecualian optimasi baterai membantu Tazk bekerja di latar belakang. Kamu bisa menambahkan widget untuk menampilkan catatan di layar utama.'**
   String get aboutPrivacyBody;
 
   /// No description provided for @aboutLicensesTitle.
   ///
   /// In id, this message translates to:
-  /// **'Lisensi open source'**
+  /// **'Lisensi Open Source'**
   String get aboutLicensesTitle;
 
   /// No description provided for @aboutFooter.
@@ -1412,7 +1694,7 @@ abstract class AppLocalizations {
   /// No description provided for @customDurationTitle.
   ///
   /// In id, this message translates to:
-  /// **'Atur durasi'**
+  /// **'Atur Durasi'**
   String get customDurationTitle;
 
   /// No description provided for @customDurationFieldLabel.
@@ -1436,7 +1718,7 @@ abstract class AppLocalizations {
   /// No description provided for @presetEditTitle.
   ///
   /// In id, this message translates to:
-  /// **'Ubah pilihan durasi'**
+  /// **'Ubah Durasi Pilihan'**
   String get presetEditTitle;
 
   /// No description provided for @presetEditHint.
@@ -1448,13 +1730,13 @@ abstract class AppLocalizations {
   /// No description provided for @fieldCategoryOptionalLabel.
   ///
   /// In id, this message translates to:
-  /// **'Kategori (opsional)'**
+  /// **'Kategori (Opsional)'**
   String get fieldCategoryOptionalLabel;
 
   /// No description provided for @categoryNoneLabel.
   ///
   /// In id, this message translates to:
-  /// **'Tanpa kategori'**
+  /// **'Tanpa Kategori'**
   String get categoryNoneLabel;
 
   /// No description provided for @settingsCategories.
@@ -1466,31 +1748,31 @@ abstract class AppLocalizations {
   /// No description provided for @manageCategoriesLabel.
   ///
   /// In id, this message translates to:
-  /// **'Kelola kategori'**
+  /// **'Kategori Tugas dan Habit'**
   String get manageCategoriesLabel;
 
   /// No description provided for @categoriesScreenTitle.
   ///
   /// In id, this message translates to:
-  /// **'Kelola kategori'**
+  /// **'Kategori Tugas dan Habit'**
   String get categoriesScreenTitle;
 
   /// No description provided for @addCategoryTitle.
   ///
   /// In id, this message translates to:
-  /// **'Kategori baru'**
+  /// **'Kategori Baru'**
   String get addCategoryTitle;
 
   /// No description provided for @editCategoryTitle.
   ///
   /// In id, this message translates to:
-  /// **'Ubah kategori'**
+  /// **'Ubah Kategori'**
   String get editCategoryTitle;
 
   /// No description provided for @categoryNameLabel.
   ///
   /// In id, this message translates to:
-  /// **'Nama kategori'**
+  /// **'Nama Kategori'**
   String get categoryNameLabel;
 
   /// No description provided for @categoryNameHint.
@@ -1508,13 +1790,13 @@ abstract class AppLocalizations {
   /// No description provided for @saveCategoryLabel.
   ///
   /// In id, this message translates to:
-  /// **'Simpan kategori'**
+  /// **'Simpan Kategori'**
   String get saveCategoryLabel;
 
   /// No description provided for @deleteCategoryTitle.
   ///
   /// In id, this message translates to:
-  /// **'Hapus kategori?'**
+  /// **'Hapus Kategori?'**
   String get deleteCategoryTitle;
 
   /// No description provided for @deleteCategoryBody.
@@ -1544,7 +1826,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryEmptyAction.
   ///
   /// In id, this message translates to:
-  /// **'Buat kategori'**
+  /// **'Buat Kategori'**
   String get categoryEmptyAction;
 
   /// No description provided for @categoryNameDuplicateError.
@@ -1558,6 +1840,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Kategori belum tersimpan. Coba lagi.'**
   String get categorySaveFailedMessage;
+
+  /// No description provided for @categoryDeleteFailedMessage.
+  ///
+  /// In id, this message translates to:
+  /// **'Kategori belum terhapus. Coba lagi.'**
+  String get categoryDeleteFailedMessage;
 
   /// No description provided for @categoryColorSage.
   ///
@@ -1604,50 +1892,116 @@ abstract class AppLocalizations {
   /// No description provided for @settingsBackupLabel.
   ///
   /// In id, this message translates to:
-  /// **'Cadangkan & pulihkan'**
+  /// **'Cadangkan & Pulihkan'**
   String get settingsBackupLabel;
 
   /// No description provided for @settingsBackupSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Ekspor atau impor file JSON'**
+  /// **'Ekspor atau pulihkan data dengan file JSON'**
   String get settingsBackupSubtitle;
 
   /// No description provided for @backupScreenTitle.
   ///
   /// In id, this message translates to:
-  /// **'Cadangkan & pulihkan'**
+  /// **'Cadangkan & Pulihkan'**
   String get backupScreenTitle;
 
   /// No description provided for @backupLocalNote.
   ///
   /// In id, this message translates to:
-  /// **'File tetap di perangkatmu. Tanpa akun, tanpa server.'**
+  /// **'Siapa pun yang bisa membuka file JSON ini dapat membaca data pribadi dan catatan uang, termasuk nama, tugas, lokasi, habit, dan riwayat aktivitas. Simpan di tempat aman.'**
   String get backupLocalNote;
 
   /// No description provided for @backupExportAction.
   ///
   /// In id, this message translates to:
-  /// **'Ekspor data'**
+  /// **'Ekspor Data'**
   String get backupExportAction;
 
   /// No description provided for @backupImportAction.
   ///
   /// In id, this message translates to:
-  /// **'Pulihkan data'**
+  /// **'Pulihkan Data'**
   String get backupImportAction;
 
   /// No description provided for @backupDriveDeferred.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada backup otomatis ke cloud; file JSON yang kamu ekspor adalah cadanganmu.'**
+  /// **'Tazk tidak menyimpan cadangan di server. Kamu memilih sendiri tempat menyimpan atau membagikan file.'**
   String get backupDriveDeferred;
 
   /// No description provided for @backupExportDone.
   ///
   /// In id, this message translates to:
-  /// **'File backup dibagikan.'**
+  /// **'File dibagikan. Pastikan aplikasi penerima sudah menyimpannya sebelum kamu menghapus Tazk.'**
   String get backupExportDone;
+
+  /// No description provided for @backupReadFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'File tidak bisa dibaca. Periksa akses ke file dan coba lagi.'**
+  String get backupReadFailed;
+
+  /// No description provided for @backupExportFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan gagal dibuat. Periksa ruang penyimpanan dan coba lagi.'**
+  String get backupExportFailed;
+
+  /// No description provided for @backupShareFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'File gagal dibagikan. Coba lagi.'**
+  String get backupShareFailed;
+
+  /// No description provided for @backupReminderFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'File dibagikan, tetapi pengingat cadangan gagal diperbarui. Pastikan file tersimpan.'**
+  String get backupReminderFailed;
+
+  /// No description provided for @backupPreparing.
+  ///
+  /// In id, this message translates to:
+  /// **'Menyiapkan cadangan…'**
+  String get backupPreparing;
+
+  /// No description provided for @backupChecking.
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa cadangan…'**
+  String get backupChecking;
+
+  /// No description provided for @backupRestoring.
+  ///
+  /// In id, this message translates to:
+  /// **'Memulihkan data…'**
+  String get backupRestoring;
+
+  /// No description provided for @backupRefreshing.
+  ///
+  /// In id, this message translates to:
+  /// **'Memperbarui pengingat dan widget…'**
+  String get backupRefreshing;
+
+  /// No description provided for @backupCreated.
+  ///
+  /// In id, this message translates to:
+  /// **'Dibuat: {date}'**
+  String backupCreated(String date);
+
+  /// No description provided for @backupNoDate.
+  ///
+  /// In id, this message translates to:
+  /// **'Tanggal pembuatan tidak tersedia.'**
+  String get backupNoDate;
+
+  /// No description provided for @backupExportTooLarge.
+  ///
+  /// In id, this message translates to:
+  /// **'Cadangan melebihi 10 MiB. File tidak dibagikan. Jangan hapus Tazk sebelum datamu aman.'**
+  String get backupExportTooLarge;
 
   /// No description provided for @backupImportDone.
   ///
@@ -1658,26 +2012,92 @@ abstract class AppLocalizations {
   /// No description provided for @backupImportInvalid.
   ///
   /// In id, this message translates to:
-  /// **'File backup tidak valid atau rusak.'**
+  /// **'Isi cadangan rusak atau tidak lengkap. Pilih file lain.'**
   String get backupImportInvalid;
 
   /// No description provided for @backupConfirmTitle.
   ///
   /// In id, this message translates to:
-  /// **'Timpa data lokal?'**
+  /// **'Timpa Data Lokal?'**
   String get backupConfirmTitle;
+
+  /// No description provided for @backupFocusActive.
+  ///
+  /// In id, this message translates to:
+  /// **'Selesaikan atau hentikan sesi fokus sebelum memulihkan data.'**
+  String get backupFocusActive;
+
+  /// No description provided for @backupShareUnknown.
+  ///
+  /// In id, this message translates to:
+  /// **'Tazk belum bisa memastikan file dibagikan. Periksa apakah cadangan tersimpan di aplikasi tujuan.'**
+  String get backupShareUnknown;
 
   /// No description provided for @backupConfirmBody.
   ///
   /// In id, this message translates to:
-  /// **'Data lokal saat ini akan diganti dengan isi backup. Tindakan ini tidak bisa dibatalkan.'**
+  /// **'Semua data di Tazk, termasuk profil, pengaturan, dan catatan uang, akan diganti dengan isi cadangan. Tindakan ini tidak bisa dibatalkan.'**
   String get backupConfirmBody;
 
   /// No description provided for @backupConfirmAction.
   ///
   /// In id, this message translates to:
-  /// **'Ya, timpa'**
+  /// **'Ya, Timpa'**
   String get backupConfirmAction;
+
+  /// No description provided for @backupSummary.
+  ///
+  /// In id, this message translates to:
+  /// **'Tugas: {tasks}\nHabit: {habits}\nCatatan uang: {money}'**
+  String backupSummary(Object tasks, Object habits, Object money);
+
+  /// No description provided for @backupVersion.
+  ///
+  /// In id, this message translates to:
+  /// **'Versi: {version}'**
+  String backupVersion(int version);
+
+  /// No description provided for @backupWrongVersion.
+  ///
+  /// In id, this message translates to:
+  /// **'Tazk belum mendukung versi cadangan ini. Periksa pembaruan aplikasi.'**
+  String get backupWrongVersion;
+
+  /// No description provided for @backupWrongFormat.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih file cadangan Tazk dalam format JSON.'**
+  String get backupWrongFormat;
+
+  /// No description provided for @backupStorageFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Pemulihan gagal. Data sebelumnya tetap utuh. Periksa ruang penyimpanan dan coba lagi.'**
+  String get backupStorageFailed;
+
+  /// No description provided for @backupRefreshFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Data sudah dipulihkan, tetapi sebagian pengingat atau widget belum diperbarui.'**
+  String get backupRefreshFailed;
+
+  /// No description provided for @backupRefreshRecovered.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengingat dan widget sudah diperbarui.'**
+  String get backupRefreshRecovered;
+
+  /// No description provided for @backupRetry.
+  ///
+  /// In id, this message translates to:
+  /// **'Coba Lagi'**
+  String get backupRetry;
+
+  /// No description provided for @backupTooLarge.
+  ///
+  /// In id, this message translates to:
+  /// **'Ukuran cadangan maksimal 10 MiB. File ini melebihi batas.'**
+  String get backupTooLarge;
 
   /// No description provided for @searchNoResultsTitle.
   ///
@@ -1688,13 +2108,13 @@ abstract class AppLocalizations {
   /// No description provided for @batteryTitle.
   ///
   /// In id, this message translates to:
-  /// **'Izinkan Tazk tetap berjalan'**
+  /// **'Izinkan Tazk Tetap Berjalan'**
   String get batteryTitle;
 
   /// No description provided for @batteryBody.
   ///
   /// In id, this message translates to:
-  /// **'Android menunda pekerjaan app yang lama tidak dibuka, sehingga centang di widget bisa tertahan. Beri pengecualian optimasi baterai agar widget dan pengingat tetap tepat waktu.'**
+  /// **'Android bisa menunda pengingat jika Tazk lama tidak dibuka. Izinkan Tazk berjalan di latar belakang agar pengingat lebih tepat waktu.'**
   String get batteryBody;
 
   /// No description provided for @batteryAllow.
@@ -1706,38 +2126,50 @@ abstract class AppLocalizations {
   /// No description provided for @batteryLater.
   ///
   /// In id, this message translates to:
-  /// **'Nanti saja'**
+  /// **'Nanti Saja'**
   String get batteryLater;
 
   /// No description provided for @batterySettingsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Jangan optimalkan baterai'**
+  /// **'Aktivitas Latar Belakang'**
   String get batterySettingsTitle;
 
   /// No description provided for @batterySettingsOn.
   ///
   /// In id, this message translates to:
-  /// **'Widget dan pengingat tetap sinkron'**
+  /// **'Tazk dikecualikan dari optimasi baterai.'**
   String get batterySettingsOn;
 
   /// No description provided for @batterySettingsOff.
   ///
   /// In id, this message translates to:
-  /// **'Pengingat bisa terlambat saat HP menghemat baterai'**
+  /// **'Optimasi baterai bisa menunda pengingat dan pembaruan widget.'**
   String get batterySettingsOff;
 
   /// No description provided for @updateCheckLabel.
   ///
   /// In id, this message translates to:
-  /// **'Pemeriksaan pembaruan'**
+  /// **'Periksa Pembaruan'**
   String get updateCheckLabel;
 
   /// No description provided for @updateCheckSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Periksa versi terbaru secara manual'**
+  /// **'Cari versi terbaru Tazk.'**
   String get updateCheckSubtitle;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa pembaruan…'**
+  String get updateChecking;
+
+  /// No description provided for @updateCheckedAt.
+  ///
+  /// In id, this message translates to:
+  /// **'Diperiksa {date} pukul {time}'**
+  String updateCheckedAt(String date, String time);
 
   /// No description provided for @updateBannerTitle.
   ///
@@ -1760,7 +2192,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateCheckUpToDate.
   ///
   /// In id, this message translates to:
-  /// **'Kamu pakai versi terbaru'**
+  /// **'Tazk sudah menggunakan versi terbaru.'**
   String get updateCheckUpToDate;
 
   /// No description provided for @updateCheckFailed.
@@ -1772,7 +2204,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileJoinedMonths.
   ///
   /// In id, this message translates to:
-  /// **'Bergabung {months} bulan lalu'**
+  /// **'{months, plural, =1{Bergabung 1 bulan lalu} other{Bergabung {months} bulan lalu}}'**
   String profileJoinedMonths(int months);
 
   /// No description provided for @profileJoinedThisMonth.
@@ -1796,7 +2228,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakHistoryTitle.
   ///
   /// In id, this message translates to:
-  /// **'7 hari terakhir'**
+  /// **'7 Hari Terakhir'**
   String get streakHistoryTitle;
 
   /// No description provided for @streakHistoryActive.
@@ -1814,13 +2246,13 @@ abstract class AppLocalizations {
   /// No description provided for @freezeAvailableLabel.
   ///
   /// In id, this message translates to:
-  /// **'{count} freeze tersedia'**
+  /// **'{count, plural, =1{1 freeze tersedia} other{{count} freeze tersedia}}'**
   String freezeAvailableLabel(int count);
 
   /// No description provided for @freezeProgressLabel.
   ///
   /// In id, this message translates to:
-  /// **'{days} hari menuju freeze berikutnya'**
+  /// **'{days, plural, =1{1 hari lagi menuju freeze berikutnya} other{{days} hari lagi menuju freeze berikutnya}}'**
   String freezeProgressLabel(int days);
 
   /// No description provided for @levelUpTitle.
@@ -1838,19 +2270,19 @@ abstract class AppLocalizations {
   /// No description provided for @widgetTodayTitle.
   ///
   /// In id, this message translates to:
-  /// **'Hari ini'**
+  /// **'Hari Ini'**
   String get widgetTodayTitle;
 
   /// No description provided for @widgetTasksTitle.
   ///
   /// In id, this message translates to:
-  /// **'Tasks hari ini'**
+  /// **'Tugas Hari Ini'**
   String get widgetTasksTitle;
 
   /// No description provided for @widgetHabitsTitle.
   ///
   /// In id, this message translates to:
-  /// **'Habits hari ini'**
+  /// **'Habits Hari Ini'**
   String get widgetHabitsTitle;
 
   /// No description provided for @widgetMarkDone.
@@ -1886,25 +2318,37 @@ abstract class AppLocalizations {
   /// No description provided for @moneyBalanceNow.
   ///
   /// In id, this message translates to:
-  /// **'Sisa uang'**
+  /// **'Sisa Uang'**
   String get moneyBalanceNow;
+
+  /// No description provided for @moneyBalancePeriod.
+  ///
+  /// In id, this message translates to:
+  /// **'Saldo mencakup bulan sebelumnya. Uang masuk dan keluar hanya untuk bulan yang dipilih.'**
+  String get moneyBalancePeriod;
+
+  /// No description provided for @moneyNegativeBalance.
+  ///
+  /// In id, this message translates to:
+  /// **'Total pengeluaran lebih besar dari pemasukan. Cek apakah semua pemasukan sudah dicatat.'**
+  String get moneyNegativeBalance;
 
   /// No description provided for @moneyBalanceEndOf.
   ///
   /// In id, this message translates to:
-  /// **'Sisa uang akhir {month}'**
+  /// **'Sisa Uang Akhir {month}'**
   String moneyBalanceEndOf(String month);
 
   /// No description provided for @moneyIncome.
   ///
   /// In id, this message translates to:
-  /// **'Uang masuk'**
+  /// **'Uang Masuk'**
   String get moneyIncome;
 
   /// No description provided for @moneyExpense.
   ///
   /// In id, this message translates to:
-  /// **'Uang keluar'**
+  /// **'Uang Keluar'**
   String get moneyExpense;
 
   /// No description provided for @moneyKindIn.
@@ -1958,19 +2402,19 @@ abstract class AppLocalizations {
   /// No description provided for @moneyEntryTitle.
   ///
   /// In id, this message translates to:
-  /// **'Catat uang'**
+  /// **'Catat Uang'**
   String get moneyEntryTitle;
 
   /// No description provided for @moneyEntryEditTitle.
   ///
   /// In id, this message translates to:
-  /// **'Ubah catatan'**
+  /// **'Ubah Catatan'**
   String get moneyEntryEditTitle;
 
   /// No description provided for @moneyToday.
   ///
   /// In id, this message translates to:
-  /// **'Hari ini'**
+  /// **'Hari Ini'**
   String get moneyToday;
 
   /// No description provided for @moneyYesterday.
@@ -1988,7 +2432,7 @@ abstract class AppLocalizations {
   /// No description provided for @moneyDateOther.
   ///
   /// In id, this message translates to:
-  /// **'Pilih tanggal lain'**
+  /// **'Pilih Tanggal Lain'**
   String get moneyDateOther;
 
   /// No description provided for @moneyEmptyTitle.
@@ -2006,13 +2450,13 @@ abstract class AppLocalizations {
   /// No description provided for @moneyRecapOutTitle.
   ///
   /// In id, this message translates to:
-  /// **'Uang habis ke mana'**
+  /// **'Uang Habis ke Mana'**
   String get moneyRecapOutTitle;
 
   /// No description provided for @moneyRecapInTitle.
   ///
   /// In id, this message translates to:
-  /// **'Uang datang dari mana'**
+  /// **'Uang Datang dari Mana'**
   String get moneyRecapInTitle;
 
   /// No description provided for @moneyRecapTotal.
@@ -2036,13 +2480,13 @@ abstract class AppLocalizations {
   /// No description provided for @moneySixMonths.
   ///
   /// In id, this message translates to:
-  /// **'Enam bulan terakhir'**
+  /// **'Enam Bulan Terakhir'**
   String get moneySixMonths;
 
   /// No description provided for @moneySixMonthsUntil.
   ///
   /// In id, this message translates to:
-  /// **'Enam bulan sampai {month}'**
+  /// **'Enam Bulan sampai {month}'**
   String moneySixMonthsUntil(String month);
 
   /// No description provided for @moneyMonthSummary.
@@ -2054,14 +2498,26 @@ abstract class AppLocalizations {
   /// No description provided for @moneyPickCategory.
   ///
   /// In id, this message translates to:
-  /// **'Pilih kategori'**
+  /// **'Pilih Kategori'**
   String get moneyPickCategory;
 
   /// No description provided for @moneyFillAmount.
   ///
   /// In id, this message translates to:
-  /// **'Isi nominal'**
+  /// **'Isi Nominal'**
   String get moneyFillAmount;
+
+  /// No description provided for @moneyAmountMaximum.
+  ///
+  /// In id, this message translates to:
+  /// **'Maksimal: {amount}'**
+  String moneyAmountMaximum(String amount);
+
+  /// No description provided for @moneyPercentNote.
+  ///
+  /// In id, this message translates to:
+  /// **'Persentase dibulatkan, jadi jumlahnya bisa berbeda dari 100%.'**
+  String get moneyPercentNote;
 
   /// No description provided for @moneySave.
   ///
@@ -2126,19 +2582,19 @@ abstract class AppLocalizations {
   /// No description provided for @moneyCategoryOwnTitle.
   ///
   /// In id, this message translates to:
-  /// **'Kategori buatanmu'**
+  /// **'Kategori Uang Buatanmu'**
   String get moneyCategoryOwnTitle;
 
   /// No description provided for @moneyCategoryNew.
   ///
   /// In id, this message translates to:
-  /// **'Kategori baru'**
+  /// **'Kategori Uang Baru'**
   String get moneyCategoryNew;
 
   /// No description provided for @moneyCategoryEdit.
   ///
   /// In id, this message translates to:
-  /// **'Ubah kategori'**
+  /// **'Ubah Kategori Uang'**
   String get moneyCategoryEdit;
 
   /// No description provided for @moneyCategoryIcon.
@@ -2156,7 +2612,7 @@ abstract class AppLocalizations {
   /// No description provided for @moneyCategoryDeleteTitle.
   ///
   /// In id, this message translates to:
-  /// **'Hapus kategori ini?'**
+  /// **'Hapus Kategori Ini?'**
   String get moneyCategoryDeleteTitle;
 
   /// No description provided for @moneyCategoryDeleteBody.
@@ -2318,13 +2774,13 @@ abstract class AppLocalizations {
   /// No description provided for @taskSwipeReopen.
   ///
   /// In id, this message translates to:
-  /// **'Buka lagi'**
+  /// **'Buka Lagi'**
   String get taskSwipeReopen;
 
   /// No description provided for @checklistItemDeleted.
   ///
   /// In id, this message translates to:
-  /// **'Item dihapus'**
+  /// **'Subtugas dihapus'**
   String get checklistItemDeleted;
 
   /// No description provided for @taskDeleted.
@@ -2336,7 +2792,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupReminderMessage.
   ///
   /// In id, this message translates to:
-  /// **'Sudah 30 hari lebih datamu belum dicadangkan. Kalau HP hilang atau rusak, datanya ikut hilang.'**
+  /// **'Data belum dicadangkan selama 30 hari.'**
   String get backupReminderMessage;
 
   /// No description provided for @backupReminderAction.
@@ -2372,13 +2828,13 @@ abstract class AppLocalizations {
   /// No description provided for @habitsByDay.
   ///
   /// In id, this message translates to:
-  /// **'Per hari'**
+  /// **'Per Hari'**
   String get habitsByDay;
 
   /// No description provided for @habitsAll.
   ///
   /// In id, this message translates to:
-  /// **'Semua habit'**
+  /// **'Semua Habit'**
   String get habitsAll;
 
   /// No description provided for @habitsSearchHint.
@@ -2396,7 +2852,7 @@ abstract class AppLocalizations {
   /// No description provided for @partAfternoon.
   ///
   /// In id, this message translates to:
-  /// **'Siang dan sore'**
+  /// **'Siang dan Sore'**
   String get partAfternoon;
 
   /// No description provided for @partEvening.
@@ -2408,7 +2864,7 @@ abstract class AppLocalizations {
   /// No description provided for @partAnytime.
   ///
   /// In id, this message translates to:
-  /// **'Kapan saja'**
+  /// **'Kapan Saja'**
   String get partAnytime;
 
   /// No description provided for @habitsNext.
@@ -2474,25 +2930,25 @@ abstract class AppLocalizations {
   /// No description provided for @habitGroupDaily.
   ///
   /// In id, this message translates to:
-  /// **'Tiap hari'**
+  /// **'Tiap Hari'**
   String get habitGroupDaily;
 
   /// No description provided for @habitGroupWeekdays.
   ///
   /// In id, this message translates to:
-  /// **'Hari tertentu'**
+  /// **'Hari Tertentu'**
   String get habitGroupWeekdays;
 
   /// No description provided for @habitGroupInterval.
   ///
   /// In id, this message translates to:
-  /// **'Tiap beberapa hari'**
+  /// **'Tiap Beberapa Hari'**
   String get habitGroupInterval;
 
   /// No description provided for @habitGroupMonthly.
   ///
   /// In id, this message translates to:
-  /// **'Tiap bulan'**
+  /// **'Tiap Bulan'**
   String get habitGroupMonthly;
 
   /// No description provided for @habitsCount.
@@ -2642,7 +3098,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitUpcoming.
   ///
   /// In id, this message translates to:
-  /// **'Jadwal berikutnya'**
+  /// **'Jadwal Berikutnya'**
   String get habitUpcoming;
 
   /// No description provided for @habitNoUpcoming.
@@ -2660,13 +3116,13 @@ abstract class AppLocalizations {
   /// No description provided for @habitEveryLabel.
   ///
   /// In id, this message translates to:
-  /// **'Tiap berapa hari'**
+  /// **'Tiap Berapa Hari'**
   String get habitEveryLabel;
 
   /// No description provided for @habitMonthDateLabel.
   ///
   /// In id, this message translates to:
-  /// **'Tanggal berapa'**
+  /// **'Tanggal Berapa'**
   String get habitMonthDateLabel;
 
   /// No description provided for @habitStartLabel.
@@ -2696,7 +3152,7 @@ abstract class AppLocalizations {
   /// No description provided for @habitPickTime.
   ///
   /// In id, this message translates to:
-  /// **'Pilih jam'**
+  /// **'Pilih Jam'**
   String get habitPickTime;
 
   /// No description provided for @habitSavedFrom.
@@ -2708,7 +3164,7 @@ abstract class AppLocalizations {
   /// No description provided for @discardTitle.
   ///
   /// In id, this message translates to:
-  /// **'Buang perubahan?'**
+  /// **'Buang Perubahan?'**
   String get discardTitle;
 
   /// No description provided for @discardBody.
@@ -2720,7 +3176,7 @@ abstract class AppLocalizations {
   /// No description provided for @discardKeep.
   ///
   /// In id, this message translates to:
-  /// **'Lanjut mengisi'**
+  /// **'Lanjut Mengisi'**
   String get discardKeep;
 
   /// No description provided for @discardLeave.
@@ -2768,7 +3224,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasksToday.
   ///
   /// In id, this message translates to:
-  /// **'Hari ini'**
+  /// **'Hari Ini'**
   String get tasksToday;
 
   /// No description provided for @tasksTomorrow.
@@ -2840,8 +3296,32 @@ abstract class AppLocalizations {
   /// No description provided for @calendarMoveHint.
   ///
   /// In id, this message translates to:
-  /// **'Tekan lama tugas untuk memindahkannya ke tanggal lain.'**
+  /// **'Seret tugas ke tanggal lain atau ketuk ikon kalender di samping tugas.'**
   String get calendarMoveHint;
+
+  /// No description provided for @calendarMoveAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Pindahkan Tugas'**
+  String get calendarMoveAction;
+
+  /// No description provided for @calendarOutside.
+  ///
+  /// In id, this message translates to:
+  /// **'di luar bulan ini'**
+  String get calendarOutside;
+
+  /// No description provided for @calendarOpen.
+  ///
+  /// In id, this message translates to:
+  /// **'masih ada aktivitas yang belum selesai'**
+  String get calendarOpen;
+
+  /// No description provided for @calendarList.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftar Tanggal'**
+  String get calendarList;
 
   /// No description provided for @calendarLeftOn.
   ///
@@ -2870,7 +3350,7 @@ abstract class AppLocalizations {
   /// No description provided for @focusBackToSession.
   ///
   /// In id, this message translates to:
-  /// **'Kembali ke sesi fokus'**
+  /// **'Kembali ke Sesi Fokus'**
   String get focusBackToSession;
 
   /// No description provided for @focusStopped.
@@ -2882,7 +3362,7 @@ abstract class AppLocalizations {
   /// No description provided for @focusStop.
   ///
   /// In id, this message translates to:
-  /// **'Hentikan sesi'**
+  /// **'Hentikan Sesi'**
   String get focusStop;
 
   /// No description provided for @focusNoHabits.
@@ -2914,6 +3394,12 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'dilindungi freeze'**
   String get streakHistoryFrozen;
+
+  /// No description provided for @statsHeatmapSemantics.
+  ///
+  /// In id, this message translates to:
+  /// **'Rentang tetap, termasuk minggu ini: {range}. Filter di atas tidak mengubahnya.'**
+  String statsHeatmapSemantics(Object range);
 
   /// No description provided for @widgetNothingPlanned.
   ///

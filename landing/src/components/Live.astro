@@ -16,46 +16,42 @@ const id = lang === "id";
 const C =
   time === "terang"
     ? {
-        canvas: "#f4f1e9", card: "#fbfaf3", primary: "#4b5945", on: "#fbfaf3", soft: "#dde3d6", honey: "#d79b3d",
-        ink: "#26251f", muted: "#6a6659", tint: "#dce3d5", cell: "#ece8dc",
+        canvas: "#f4f1ea", card: "#fbf9f4", primary: "#4a5a44", on: "#fbf9f4", honey: "#d69a3c",
+        ink: "#26251f", muted: "#6a6659", tint: "#dde3d6", cell: "#ede7da",
       }
     : {
-        canvas: "#101a14", card: "#152219", primary: "#8ee0a9", on: "#0f1a14", soft: "#20362a", honey: "#f2c665",
-        ink: "#e8f0e7", muted: "#9daf9f", tint: "#20372b", cell: "#1d2c20",
+        canvas: "#0f1a14", card: "#152219", primary: "#8fe0a9", on: "#0f1a14", honey: "#f2c765",
+        ink: "#e8f0e7", muted: "#9daf9f", tint: "#20362a", cell: "#1c2c21",
       };
 
 // Middle of the box that gets ticked, and the title next to it.
 const ticks = {
-  home: { y: 584.3, title: id ? 569.4 : 448.7, line: 557.7 },
-  habits: { y: 1067.4, title: id ? 282.4 : 330.6, line: 1052 },
+  home: { y: 401.5, title: id ? 569.4 : 395.7, line: 374 },
+  habits: { y: 1070.8, title: id ? 282 : 306.6, line: 1054 },
 };
 const row = ticks[screen as keyof typeof ticks];
 const c = id ? "." : ",";
-// The Indonesian summary cards are one line taller, so everything below them sits lower.
-const drop = id ? 31.4 : 0;
-const tops = [711.9, 645, 673.6, 625.8, 702.3, 654.5, 683.2];
+const tops = [777, 804, 786, 786, 786, 759, 741];
+const remaining = id ? "Tersisa 2 tugas" : "2 tasks left";
 ---
 
 <svg class="live" data-live viewBox="0 0 720 1558" aria-hidden="true">
   {
     screen === "home" && (
       <>
-        <rect data-k="xp" x="440" y="321.2" width="37.5" height="14.8" fill={C.honey} />
-        <rect x="62" y="350" width="330" height="33" fill={C.primary} />
-        <text data-k="points" data-rest={` / 400 XP · ${id ? "Petarung" : "Fighter"}`} x="66.5" y="375.3" font-size="22.15" letter-spacing=".74" fill={C.soft}>{`265 / 400 XP · ${id ? "Petarung" : "Fighter"}`}</text>
-        <rect x="600" y="462" width="86" height="40" fill={C.canvas} />
-        <text data-k="left" data-rest={id ? " sisa" : " left"} x="683.1" y="493.6" font-size="27.7" letter-spacing=".46" fill={C.muted} text-anchor="end">{id ? "2 sisa" : "2 left"}</text>
+        <rect x="462" y="274" width="225" height="50" fill={C.canvas} />
+        <text data-k="left" data-start={remaining} data-end={id ? "Tersisa 1 tugas" : "1 task left"} x="683.1" y="309" font-size="27.7" letter-spacing=".46" fill={C.muted} text-anchor="end">{remaining}</text>
       </>
     )
   }
   {
     screen === "habits" && (
       <>
-        <circle data-k="ring" class="arc" cx="120" cy="574.2" r="46.15" stroke={C.primary} stroke-width="11.1" pathLength="1" stroke-dashoffset=".5" transform="rotate(-90 120 574.2)" />
-        <rect x="92" y="556" width="56" height="37" fill={C.tint} />
-        <text class="tf" data-k="count" x="120" y="583.9" font-size="27.7" fill={C.primary} text-anchor="middle">2/4</text>
-        <rect x={id ? 449 : 404} y="1073.6" width="150" height="31" fill={C.card} />
-        <text class="t6" data-k="minutes" data-rest={id ? " / 30 mnt" : " / 30 min"} x={id ? 451.9 : 407} y="1097.9" font-size="22.15" letter-spacing=".74" fill={C.primary}>{id ? "0 / 30 mnt" : "0 / 30 min"}</text>
+        <circle data-k="ring" class="arc" cx="120" cy="578" r="46.15" stroke={C.primary} stroke-width="11.1" pathLength="1" stroke-dashoffset=".5" transform="rotate(-90 120 578)" />
+        <rect x="92" y="559" width="56" height="37" fill={C.tint} />
+        <text class="tf" data-k="count" x="120" y="587.5" font-size="27.7" fill={C.primary} text-anchor="middle">2/4</text>
+        <rect x={id ? 440 : 393} y="1076" width="150" height="32" fill={C.card} />
+        <text class="t6" data-k="minutes" data-rest={id ? " / 30 mnt" : " / 30 min"} x={id ? 442.6 : 395.4} y="1100" font-size="22.15" letter-spacing=".74" fill={C.primary}>{id ? "0 / 30 mnt" : "0 / 30 min"}</text>
       </>
     )
   }
@@ -74,12 +70,12 @@ const tops = [711.9, 645, 673.6, 625.8, 702.3, 654.5, 683.2];
   {
     screen === "fokus" && (
       <>
-        <circle cx="360" cy="678.5" r="193.85" fill={C.card} stroke={C.card} stroke-width="18" />
-        <circle data-k="arc" class="arc" cx="360" cy="678.5" r="193.85" stroke={C.honey} stroke-width="14.8" pathLength="1" transform="rotate(-90 360 678.5)" />
+        <circle cx="360" cy="682" r="193.85" fill={C.card} stroke={C.card} stroke-width="20" />
+        <circle data-k="arc" class="arc" cx="360" cy="682" r="193.85" stroke={C.honey} stroke-width="14.8" pathLength="1" transform="rotate(-90 360 682)" />
         {[281.5, 327.9, 360, 392.1, 438.5].map((x, i) => (
-          <text class="tf" data-k={`t${i}`} x={x} y="689.4" font-size="81.2" fill={C.ink} text-anchor="middle">{"18:18"[i]}</text>
+          <text class="tf" data-k={`t${i}`} x={x} y="693" font-size="81.2" fill={C.ink} text-anchor="middle">{"18:18"[i]}</text>
         ))}
-        <text x="360" y="735.3" font-size="22.15" letter-spacing=".74" fill={C.muted} text-anchor="middle">{id ? "Fokus berjalan" : "Focus running"}</text>
+        <text x="360" y="739" font-size="22.15" letter-spacing=".74" fill={C.muted} text-anchor="middle">{id ? "Fokus berjalan" : "Focus running"}</text>
       </>
     )
   }
@@ -88,27 +84,27 @@ const tops = [711.9, 645, 673.6, 625.8, 702.3, 654.5, 683.2];
       <>
         <rect x="62" y="425" width="400" height="72" fill={C.primary} />
         <text class="tf" data-k="left" x="66.5" y="483.9" font-size="62.8" letter-spacing=".92" fill={C.on}>{`Rp989${c}000`}</text>
-        <rect x="434" y="585" width="170" height="37" fill={C.primary} />
-        <text class="tf" data-k="out" x="437.5" y="613" font-size="27.7" letter-spacing=".18" fill={C.on}>{`Rp1${c}111${c}000`}</text>
-        <rect x="540" y="818" width="146" height="34" fill={C.canvas} />
-        <text class="tf tf--5" data-k="day" x="683.1" y="844.4" font-size="24" letter-spacing=".74" fill={C.muted} text-anchor="end">{`−Rp30${c}000`}</text>
-        <rect data-k="food" x="30" y="866" width="660" height="126" fill={C.canvas} />
-        <rect data-k="food" x="36" y="990" width="20" height="51" fill={C.canvas} />
+        <rect x="434" y="668" width="170" height="39" fill={C.primary} />
+        <text class="tf" data-k="out" x="437.5" y="697" font-size="27.7" letter-spacing=".18" fill={C.on}>{`Rp1${c}111${c}000`}</text>
+        <rect x="540" y="901" width="146" height="39" fill={C.canvas} />
+        <text class="tf tf--5" data-k="day" x="683.1" y="929" font-size="24" letter-spacing=".74" fill={C.muted} text-anchor="end">{`−Rp30${c}000`}</text>
+        <rect data-k="food" x="30" y="949" width="660" height="126" fill={C.canvas} />
+        <rect data-k="food" x="36" y="1074" width="20" height="51" fill={C.canvas} />
       </>
     )
   }
   {
     screen === "statistik" && (
       <>
-        <rect x="64" y="381" width="190" height="60" fill={C.card} />
-        <text class="tf" data-k="percent" x="68.3" y="430.7" font-size="55.4" letter-spacing="-.46" fill={C.ink}>76%</text>
-        <rect x="64" y={622 + drop} width="592" height="169" fill={C.card} />
+        <rect x="64" y="463" width="190" height="60" fill={C.card} />
+        <text class="tf" data-k="percent" x="68.3" y="514" font-size="55.4" letter-spacing="-.46" fill={C.ink}>76%</text>
+        <rect x="64" y="736" width="592" height="169" fill={C.card} />
         {tops.map((top, i) => (
-          <rect data-k={`b${i}`} data-top={top + drop} data-bottom={788.3 + drop} x={68.3 + i * 85.98} y={top + drop} width="67.5" height={788.3 - top} rx="12.9" fill={i === 6 ? C.honey : C.tint} />
+          <rect data-k={`b${i}`} data-top={top} data-bottom="902.5" x={68.3 + i * 85.98} y={top} width="67.5" height={902.5 - top} rx="12.9" fill={i === 6 ? C.honey : C.tint} />
         ))}
         {[9, 10, 11, 12].flatMap((week, i) =>
           [0, 1, 2, 3, 4, 5, 6].map((day) => (
-            <rect data-k={`c${i * 7 + day}`} x={67.8 + week * 45.3} y={981.6 + drop + day * 27.56} width="40.8" height="23" rx="6" fill={C.cell} />
+            <rect data-k={`c${i * 7 + day}`} x={67.8 + week * 45.3} y={1158.6 + day * 27.56} width="40.8" height="23" rx="6" fill={C.cell} />
           )),
         )}
       </>

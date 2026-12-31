@@ -48,7 +48,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveButton => 'Save';
 
   @override
-  String get habitTotalDoneLabel => 'Total done';
+  String get habitTotalDoneLabel => 'Total Done';
 
   @override
   String get habitConsistencyLabel => 'Consistency';
@@ -65,7 +65,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get habitHistoryWindowTitle => '4-week history';
+  String get habitHistoryWindowTitle => '4-Week History';
+
+  @override
+  String get habitHistoryDates => 'View Dates';
 
   @override
   String get habitLegendMissed => 'missed';
@@ -95,11 +98,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteButton => 'Delete';
 
   @override
-  String get deleteTaskTitle => 'Delete this task?';
+  String get deleteTaskTitle => 'Delete This Task?';
 
   @override
   String get deleteTaskBody =>
-      'This task will be permanently deleted. This can\'t be undone.';
+      'This will delete the task and all its subtasks. You can choose Undo briefly after deletion.';
 
   @override
   String get startButton => 'Start';
@@ -108,28 +111,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingWelcome => 'Hi, I\'m Tazk';
 
   @override
-  String get onboardingAskName =>
-      'I help you finish the small things every day. What\'s your name?';
+  String get onboardingAskName => 'Plan tasks, build habits, and stay focused.';
 
   @override
-  String get onboardingNameLabel => 'Your name';
+  String get onboardingNameLabel => 'Your Name';
 
   @override
   String get onboardingNameHelper => 'You can change it anytime in Profile';
 
   @override
-  String get onboardingPickTheme => 'Pick a theme';
+  String get onboardingPickTheme => 'Pick a Theme';
 
   @override
-  String get onboardingPickThemeHint =>
-      'Light or dark, your call. You can change it anytime in Settings.';
+  String get onboardingPickThemeHint => 'Tap a preview to try a theme.';
 
   @override
-  String get onboardingPickLanguage => 'Pick a language';
+  String get onboardingPickLanguage => 'Pick a Language';
 
   @override
   String get onboardingPickLanguageHint =>
-      'Choose the language you\'re most comfortable with. You can change it anytime.';
+      'You can change the language and theme in Settings.';
 
   @override
   String get onboardingNext => 'Next';
@@ -163,15 +164,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNoActiveHabits => 'No active habits yet';
 
   @override
-  String get homeStartPomodoroButton => 'Start focus session';
+  String get homeStartPomodoroButton => 'Start Focus Session';
+
+  @override
+  String get homeAddTask => 'Add Task';
+
+  @override
+  String get homeViewStats => 'View Stats';
+
+  @override
+  String get homeAddHabit => 'Add Habit';
+
+  @override
+  String get homeBackupDetails => 'Why Back Up?';
+
+  @override
+  String get homeBackupReason =>
+      'If your phone is lost or damaged, you can restore your data from a backup saved elsewhere.';
 
   @override
   String homeTasksRemaining(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count left',
-      one: '1 left',
+      other: '$count tasks left',
+      one: '1 task left',
+      zero: 'All done',
     );
     return '$_temp0';
   }
@@ -238,7 +256,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldDateLabel => 'Date';
 
   @override
-  String get fieldTimeOptionalLabel => 'Time (optional)';
+  String get fieldTimeOptionalLabel => 'Time (Optional)';
 
   @override
   String get fieldPriorityLabel => 'Priority';
@@ -253,17 +271,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get priorityHigh => 'High';
 
   @override
-  String get fieldLocationOptionalLabel => 'Location (optional)';
+  String get fieldLocationOptionalLabel => 'Location (Optional)';
 
   @override
-  String get checklistOptionalLabel => 'Checklist/Subtasks (optional)';
+  String get checklistOptionalLabel => 'Subtasks (Optional)';
 
   @override
-  String get addItemHint => 'Add item';
+  String get addItemHint => 'Add Subtask';
 
   @override
   String get autoCompleteSubtasksLabel =>
       'Complete the task when every subtask is done';
+
+  @override
+  String get taskClearTime => 'Clear Time';
+
+  @override
+  String taskRemoveSubtask(String title) {
+    return 'Remove subtask $title';
+  }
+
+  @override
+  String get taskSubtasksLoading => 'Loading subtasks…';
+
+  @override
+  String get taskSubtasksError => 'Couldn’t load subtasks.';
+
+  @override
+  String get taskChecklistSaveError =>
+      'Couldn’t save the task and its subtasks. Try again.';
+
+  @override
+  String get taskSwipeHint =>
+      'Swipe right to check or uncheck a task, or left to delete it.';
 
   @override
   String get openInMapsTooltip => 'Open in Maps';
@@ -274,7 +314,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String subtaskProgress(int done, int total) {
-    return '$done/$total subtask';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'subtasks',
+      one: 'subtask',
+    );
+    return '$done/$total $_temp0';
   }
 
   @override
@@ -317,16 +363,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customDayOfMonthInvalidError => 'Enter a valid day (1-31)';
 
   @override
-  String get fieldScheduledTimeOptionalLabel => 'Time (optional)';
+  String get fieldScheduledTimeOptionalLabel => 'Time (Optional)';
 
   @override
-  String get hasProgressLabel => 'Gradual progress?';
+  String get hasProgressLabel => 'Set a Time Goal';
 
   @override
-  String get targetMinutesLabel => 'Target duration (minutes)';
+  String get habitCheckHint =>
+      'Check off this habit when done. Set a time goal to track focus minutes.';
 
   @override
-  String get targetMinutesInvalidError => 'Enter a valid target duration';
+  String get habitFocusHint =>
+      'Each focus session you finish for this habit adds minutes toward your daily goal.';
+
+  @override
+  String get habitFreeHint =>
+      'Check off this habit when done. Free focus only counts toward your focus history.';
+
+  @override
+  String get habitUnavailableHint =>
+      'This habit has no time left to track today. You can start a free focus session.';
+
+  @override
+  String get targetMinutesLabel => 'Goal (Minutes)';
+
+  @override
+  String get targetMinutesInvalidError =>
+      'Enter a goal between 1 and 1,440 minutes.';
 
   @override
   String taskMovedMessage(String title, String date) {
@@ -334,16 +397,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noTasksHabitsThisDate => 'No tasks/habits on this date';
+  String get noTasksHabitsThisDate => 'No tasks or habits on this date.';
 
   @override
   String get pomodoroScreenTitle => 'Pomodoro';
 
   @override
-  String get modeHabitLinked => 'Habit-linked';
+  String get modeHabitLinked => 'With Habit';
 
   @override
-  String get modeFreeStanding => 'Free Standing';
+  String get modeFreeStanding => 'Free Focus';
 
   @override
   String get selectHabitLabel => 'Select Habit';
@@ -355,7 +418,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumeButton => 'Resume';
 
   @override
-  String get sessionCompleteTitle => 'Session complete!';
+  String get sessionCompleteTitle => 'Session Complete';
+
+  @override
+  String get focusRest => 'Take a Break';
+
+  @override
+  String get focusNext => 'Start Another Session';
+
+  @override
+  String get focusNextFree => 'Start Free Focus';
+
+  @override
+  String get focusStopHint =>
+      'If you stop now, this session won’t count toward your focus history.';
+
+  @override
+  String get focusStopHabitHint =>
+      'If you stop now, this session won’t count toward your focus history or habit progress.';
+
+  @override
+  String get focusLinkHint =>
+      'Choose a habit with a time goal. Your focus minutes count when the session ends.';
+
+  @override
+  String get focusFreeHint =>
+      'This session counts toward your focus history without changing habit progress.';
+
+  @override
+  String get focusEditPresets => 'Edit Presets';
 
   @override
   String get profileScreenTitle => 'Profile';
@@ -373,7 +464,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileStreakDaysLabel => 'day streak';
 
   @override
-  String get profileTasksDoneTodayLabel => 'tasks done';
+  String get profileTasksDoneTodayLabel => 'Tasks Completed Today';
+
+  @override
+  String get profileBadgeSingle => 'Badge';
+
+  @override
+  String profileBadgeProgress(int current, int goal) {
+    String _temp0 = intl.Intl.pluralLogic(
+      goal,
+      locale: localeName,
+      other: '$goal days',
+      one: '1 day',
+    );
+    return 'Current streak: $current of $_temp0.';
+  }
+
+  @override
+  String profileBadgeNext(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Complete a task or habit each day for $days more days.',
+      one: 'Complete a task or habit on 1 more day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileBadgeGoal(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Required streak: $_temp0.';
+  }
+
+  @override
+  String get profileFreezeHelp =>
+      'A freeze protects your streak when you miss a day. Tazk automatically uses one freeze per missed day while you have any left.';
 
   @override
   String get profileBadgesLabel => 'badges';
@@ -449,40 +580,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
-  String get settingsAbout => 'About App';
+  String get settingsAbout => 'About Tazk';
+
+  @override
+  String get settingsWriteFailed => 'Changes weren’t saved. Try again.';
+
+  @override
+  String get settingsScheduleFailed =>
+      'Preference saved. The reminder schedule couldn’t be updated. Reopen Tazk to try again.';
+
+  @override
+  String get settingsUnknown => 'Status unknown';
+
+  @override
+  String get settingsReminders => 'Reminder Types';
+
+  @override
+  String settingsReminderCount(int count) {
+    return '$count of 5 enabled in Tazk';
+  }
+
+  @override
+  String get settingsAndroidBlocked =>
+      'Reminders are on in Tazk, but Android is blocking notifications.';
 
   @override
   String get notificationsScreenTitle => 'Notifications';
 
   @override
-  String get notifTaskLabel => 'Task';
+  String get notifTaskLabel => 'Tasks';
 
   @override
-  String get notifHabitLabel => 'Habit';
+  String get notifHabitLabel => 'Habits';
 
   @override
-  String get notifStreakWarningLabel => 'Streak Warning';
+  String get habitTypeLabel => 'Habit';
+
+  @override
+  String get notifStreakWarningLabel => 'Streak Reminder';
 
   @override
   String get notifFreezeLabel => 'Freeze';
 
   @override
-  String get notifFocusSessionLabel => 'Focus session';
+  String get notifFocusSessionLabel => 'Focus Session';
 
   @override
-  String get notifTaskSubtitle => 'When the task time arrives';
+  String get notifTaskSubtitle => 'When a task is due';
 
   @override
-  String get notifHabitSubtitle => 'When the habit time arrives';
+  String get notifHabitSubtitle => 'At the scheduled time';
 
   @override
-  String get notifStreakWarningSubtitle => 'If nothing is done yet';
+  String get notifStreakWarningSubtitle =>
+      'At 9 PM if you haven’t finished a task or habit today';
 
   @override
   String get notifFreezeSubtitle => 'When a freeze is used automatically';
 
   @override
-  String get notifFocusSessionSubtitle => 'When the Pomodoro timer ends';
+  String get notifFocusSessionSubtitle => 'When a focus session ends';
 
   @override
   String get permissionBannerMessage =>
@@ -492,7 +649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permissionBannerAction => 'Turn On';
 
   @override
-  String get notifStatusLabel => 'Notification status';
+  String get notifStatusLabel => 'Android Notification Permission';
 
   @override
   String get notifStatusEnabled => 'On';
@@ -505,10 +662,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Local data got corrupted, so Tazk safely started fresh.';
 
   @override
-  String get widgetStreakActiveLabel => 'Active streak';
+  String get widgetStreakActiveLabel => 'Active Streak';
 
   @override
-  String get widgetStreakDaysSuffix => 'days';
+  String widgetMore(int shown, int total) {
+    return '$shown/$total · Open Tazk';
+  }
 
   @override
   String get widgetTasksEmpty => 'No tasks yet';
@@ -524,7 +683,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exactAlarmBannerAction => 'Turn On';
 
   @override
-  String get exactAlarmSettingsTitle => 'Exact alarm';
+  String get exactAlarmSettingsTitle => 'Exact Alarms';
 
   @override
   String get exactAlarmActive => 'On';
@@ -542,7 +701,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutDescription =>
-      'Tasks, habits, and focus in one place. All your data stays on your phone.';
+      'Manage tasks, build habits, run focus sessions, and track your money in one app.';
 
   @override
   String notifTaskReminderTitle(String title) {
@@ -560,14 +719,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifHabitReminderBody =>
-      'This habit is scheduled now. Keep your streak alive!';
+      'It’s time for this habit. One small step can keep your streak going.';
 
   @override
-  String get notifStreakWarningTitle => 'Don\'t break your streak!';
+  String get notifStreakWarningTitle =>
+      'There’s still time to keep your streak going';
 
   @override
   String get notifStreakWarningBody =>
-      'No task/habit completed yet today. Finish one before midnight!';
+      'Finish one task or habit before midnight to keep your streak going today.';
 
   @override
   String get notifFreezeUsedTitle => 'Freeze used!';
@@ -580,20 +740,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stateEmptyTasksTitle => 'No tasks yet';
 
   @override
-  String get stateEmptyTasksSubtitle => 'Tasks you add show up here.';
+  String get stateEmptyTasksSubtitle =>
+      'Add your first task to start planning your day.';
 
   @override
-  String get stateEmptyTasksAction => 'Add task';
+  String get stateEmptyTasksAction => 'Add Task';
 
   @override
   String get stateErrorTitle => 'Failed to load data';
 
   @override
   String get stateErrorMessage =>
-      'Try again in a moment. Your local data is still safe.';
+      'Something went wrong. Try again in a moment.';
 
   @override
-  String get stateRetryAction => 'Try again';
+  String get stateRetryAction => 'Try Again';
 
   @override
   String get navStats => 'Statistics';
@@ -602,16 +763,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsPeriodWeek => 'Week';
 
   @override
-  String get statsPeriodMonth => 'Month';
+  String get statsPeriodMonth => '30 Days';
+
+  @override
+  String statsCompared(Object range) {
+    return 'Compared with $range';
+  }
+
+  @override
+  String statsPoints(int points) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '$points point',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsHoursLong(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsMinutesLong(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsHabitTitle => 'Most Consistent Habit';
+
+  @override
+  String get statsDetails => 'Daily Details';
+
+  @override
+  String get statsNone => 'None completed';
+
+  @override
+  String get statsFew => 'Less than half completed';
+
+  @override
+  String get statsMost => 'At least half completed';
+
+  @override
+  String get statsAll => 'All completed';
+
+  @override
+  String get statsFuture => 'Upcoming';
 
   @override
   String get statsPeriodYear => 'Year';
 
   @override
-  String get statsTasksDone => 'tasks done';
+  String get statsTasksDone => 'Tasks Completed';
 
   @override
-  String get statsFocusTime => 'focus time';
+  String get statsFocusTime => 'Focus Time';
 
   @override
   String statsDurationHoursMinutes(int hours, int minutes) {
@@ -630,17 +850,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsXpWeek => 'Weekly XP';
 
   @override
-  String get statsXpMonth => 'Monthly XP';
+  String get statsXpMonth => 'XP in the Last 30 Days';
 
   @override
   String get statsXpYear => 'Yearly XP';
 
   @override
-  String get statsHabitConsistency => 'Habit consistency';
+  String get statsHabitConsistency => 'Habit Consistency · 91 Days';
 
   @override
   String statsDaysCount(int days) {
-    return '$days days';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -653,7 +879,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsVsLastWeek => 'vs last week';
 
   @override
-  String get statsVsLastMonth => 'vs last month';
+  String get statsVsLastMonth => 'vs the previous 30 days';
 
   @override
   String get statsVsLastYear => 'vs last year';
@@ -662,7 +888,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsEmptyWeek => 'No data for this week yet';
 
   @override
-  String get statsEmptyMonth => 'No data for this month yet';
+  String get statsEmptyMonth => 'No data in the last 30 days';
 
   @override
   String get statsEmptyYear => 'No data for this year yet';
@@ -716,14 +942,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get daySunday => 'Sunday';
 
   @override
-  String get aboutPrivacyTitle => 'Privacy policy';
+  String get aboutPrivacyTitle => 'Privacy Policy';
 
   @override
   String get aboutPrivacyBody =>
-      'Tazk runs entirely on your phone. There is no account, no server of ours, and your data never leaves your phone. The app never asks for camera, microphone, location, or storage permission. Every task, habit, and focus session lives in the device\'s local database. You can back up anytime by exporting a JSON file to a place you choose yourself. Uninstalling the app removes all local data.';
+      'No account is required. Tazk stores tasks, habits, focus sessions, and money records on your phone without automatically uploading them. When you check for updates, Tazk contacts the Tazk website for the latest version.\n\nTazk doesn’t access GPS, your camera, or your microphone. Location text you enter is saved with the task and included in backups. When you open a location in Maps, the map service receives that text.\n\nYou choose where to save or share your JSON backup. Anyone with access to the file can read your personal and financial records. To restore a backup, you select a file using the Android file picker without giving Tazk access to all your files. Uninstalling Tazk removes its local data.\n\nNotification permission lets Tazk show reminders. Exact alarm access helps reminders arrive on time. A battery optimization exemption helps Tazk work in the background. You can add widgets to display records on your home screen.';
 
   @override
-  String get aboutLicensesTitle => 'Open source licenses';
+  String get aboutLicensesTitle => 'Open Source Licenses';
 
   @override
   String get aboutFooter => 'Built with Flutter. Free, no ads, no account.';
@@ -741,7 +967,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pomodoroDurationHint => 'Tap the time to change the length';
 
   @override
-  String get customDurationTitle => 'Set duration';
+  String get customDurationTitle => 'Set Duration';
 
   @override
   String get customDurationFieldLabel => 'Minutes';
@@ -753,34 +979,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customDurationInvalid => 'Enter 1 to 180 minutes';
 
   @override
-  String get presetEditTitle => 'Edit this length';
+  String get presetEditTitle => 'Edit Preset';
 
   @override
   String get presetEditHint => 'Press and hold a number to change it.';
 
   @override
-  String get fieldCategoryOptionalLabel => 'Category (optional)';
+  String get fieldCategoryOptionalLabel => 'Category (Optional)';
 
   @override
-  String get categoryNoneLabel => 'No category';
+  String get categoryNoneLabel => 'No Category';
 
   @override
   String get settingsCategories => 'Categories';
 
   @override
-  String get manageCategoriesLabel => 'Manage categories';
+  String get manageCategoriesLabel => 'Task and Habit Categories';
 
   @override
-  String get categoriesScreenTitle => 'Manage categories';
+  String get categoriesScreenTitle => 'Task and Habit Categories';
 
   @override
-  String get addCategoryTitle => 'New category';
+  String get addCategoryTitle => 'New Category';
 
   @override
-  String get editCategoryTitle => 'Edit category';
+  String get editCategoryTitle => 'Edit Category';
 
   @override
-  String get categoryNameLabel => 'Category name';
+  String get categoryNameLabel => 'Category Name';
 
   @override
   String get categoryNameHint => 'e.g. Work, Shopping';
@@ -789,10 +1015,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryColorLabel => 'Color';
 
   @override
-  String get saveCategoryLabel => 'Save category';
+  String get saveCategoryLabel => 'Save Category';
 
   @override
-  String get deleteCategoryTitle => 'Delete category?';
+  String get deleteCategoryTitle => 'Delete Category?';
 
   @override
   String get deleteCategoryBody =>
@@ -809,13 +1035,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create a category to group your tasks and habits.';
 
   @override
-  String get categoryEmptyAction => 'Create category';
+  String get categoryEmptyAction => 'Create Category';
 
   @override
   String get categoryNameDuplicateError => 'That category name is already used';
 
   @override
   String get categorySaveFailedMessage => 'Category was not saved. Try again.';
+
+  @override
+  String get categoryDeleteFailedMessage =>
+      'The category couldn’t be deleted. Try again.';
 
   @override
   String get categoryColorSage => 'Sage';
@@ -839,78 +1069,170 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsData => 'Data';
 
   @override
-  String get settingsBackupLabel => 'Back up & restore';
+  String get settingsBackupLabel => 'Back Up & Restore';
 
   @override
-  String get settingsBackupSubtitle => 'Export or import a JSON file';
+  String get settingsBackupSubtitle =>
+      'Export or restore data with a JSON file';
 
   @override
-  String get backupScreenTitle => 'Back up & restore';
+  String get backupScreenTitle => 'Back Up & Restore';
 
   @override
   String get backupLocalNote =>
-      'Files stay on your device. No account, no server.';
+      'Anyone with access to this JSON file can read your name, tasks, locations, habits, financial records, and activity history. Keep it somewhere safe.';
 
   @override
-  String get backupExportAction => 'Export data';
+  String get backupExportAction => 'Export Data';
 
   @override
-  String get backupImportAction => 'Restore data';
+  String get backupImportAction => 'Restore Data';
 
   @override
   String get backupDriveDeferred =>
-      'No automatic cloud backup; the JSON file you export is your backup.';
+      'Tazk doesn’t keep backups on a server. You choose where to save or share the file.';
 
   @override
-  String get backupExportDone => 'Backup file shared.';
+  String get backupExportDone =>
+      'File shared. Check that the receiving app saved it before you uninstall Tazk.';
+
+  @override
+  String get backupReadFailed =>
+      'Couldn’t read the file. Check your access and try again.';
+
+  @override
+  String get backupExportFailed =>
+      'Couldn’t create the backup. Check available storage and try again.';
+
+  @override
+  String get backupShareFailed => 'Couldn’t share the file. Try again.';
+
+  @override
+  String get backupReminderFailed =>
+      'File shared, but the backup reminder couldn’t be updated. Check that the file was saved.';
+
+  @override
+  String get backupPreparing => 'Preparing backup…';
+
+  @override
+  String get backupChecking => 'Checking backup…';
+
+  @override
+  String get backupRestoring => 'Restoring data…';
+
+  @override
+  String get backupRefreshing => 'Refreshing reminders and widgets…';
+
+  @override
+  String backupCreated(String date) {
+    return 'Created: $date';
+  }
+
+  @override
+  String get backupNoDate => 'Creation date unavailable.';
+
+  @override
+  String get backupExportTooLarge =>
+      'Backup exceeds 10 MiB. No file was shared. Keep Tazk installed until your data is safe.';
 
   @override
   String get backupImportDone => 'Data restored.';
 
   @override
-  String get backupImportInvalid => 'Invalid or corrupted backup file.';
+  String get backupImportInvalid =>
+      'This backup is damaged or incomplete. Choose another file.';
 
   @override
-  String get backupConfirmTitle => 'Overwrite local data?';
+  String get backupConfirmTitle => 'Overwrite Local Data?';
+
+  @override
+  String get backupFocusActive =>
+      'Finish or stop your focus session before restoring data.';
+
+  @override
+  String get backupShareUnknown =>
+      'Tazk couldn’t confirm that the file was shared. Check whether the receiving app saved your backup.';
 
   @override
   String get backupConfirmBody =>
-      'Your current local data will be replaced by this backup. This can\'t be undone.';
+      'This backup will replace all Tazk data, including your profile, settings, and financial records. This can’t be undone.';
 
   @override
-  String get backupConfirmAction => 'Yes, overwrite';
+  String get backupConfirmAction => 'Yes, Overwrite';
+
+  @override
+  String backupSummary(Object tasks, Object habits, Object money) {
+    return 'Tasks: $tasks\nHabits: $habits\nMoney entries: $money';
+  }
+
+  @override
+  String backupVersion(int version) {
+    return 'Version: $version';
+  }
+
+  @override
+  String get backupWrongVersion =>
+      'This backup version isn’t supported. Check for an app update.';
+
+  @override
+  String get backupWrongFormat => 'Choose a Tazk backup in JSON format.';
+
+  @override
+  String get backupStorageFailed =>
+      'Restore failed. Your previous data is intact. Check available storage and try again.';
+
+  @override
+  String get backupRefreshFailed =>
+      'Data was restored, but some reminders or widgets have not refreshed.';
+
+  @override
+  String get backupRefreshRecovered => 'Reminders and widgets refreshed.';
+
+  @override
+  String get backupRetry => 'Try Again';
+
+  @override
+  String get backupTooLarge => 'This backup exceeds the 10 MiB limit.';
 
   @override
   String get searchNoResultsTitle => 'No results';
 
   @override
-  String get batteryTitle => 'Keep Tazk running';
+  String get batteryTitle => 'Keep Tazk Running';
 
   @override
   String get batteryBody =>
-      'Android defers work for apps that sit idle, which can hold back widget taps. Allow a battery optimisation exemption so widgets and reminders stay on time.';
+      'Android may delay reminders if you haven’t opened Tazk in a while. Allow Tazk to run in the background to help reminders arrive on time.';
 
   @override
   String get batteryAllow => 'Allow';
 
   @override
-  String get batteryLater => 'Not now';
+  String get batteryLater => 'Not Now';
 
   @override
-  String get batterySettingsTitle => 'Don\'t optimise battery';
+  String get batterySettingsTitle => 'Background Activity';
 
   @override
-  String get batterySettingsOn => 'Widgets and reminders stay in sync';
+  String get batterySettingsOn => 'Tazk is exempt from battery optimization.';
 
   @override
   String get batterySettingsOff =>
-      'Reminders can be late while the phone saves battery';
+      'Battery optimization may delay reminders and widget updates.';
 
   @override
-  String get updateCheckLabel => 'Update check';
+  String get updateCheckLabel => 'Check for Updates';
 
   @override
-  String get updateCheckSubtitle => 'Manually check for the latest version';
+  String get updateCheckSubtitle => 'Look for the latest version of Tazk.';
+
+  @override
+  String get updateChecking => 'Checking for updates…';
+
+  @override
+  String updateCheckedAt(String date, String time) {
+    return 'Checked $date at $time';
+  }
 
   @override
   String updateBannerTitle(String version) {
@@ -931,7 +1253,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String profileJoinedMonths(int months) {
-    return 'Joined $months months ago';
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: 'Joined $months months ago',
+      one: 'Joined 1 month ago',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -945,7 +1273,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'A day was missed, so your streak restarted. Finish one thing today to start again.';
 
   @override
-  String get streakHistoryTitle => 'Last 7 days';
+  String get streakHistoryTitle => 'Last 7 Days';
 
   @override
   String get streakHistoryActive => 'active';
@@ -955,12 +1283,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String freezeAvailableLabel(int count) {
-    return '$count freezes available';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count freezes available',
+      one: '1 freeze available',
+    );
+    return '$_temp0';
   }
 
   @override
   String freezeProgressLabel(int days) {
-    return '$days days until the next freeze';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days until the next freeze',
+      one: '1 day until the next freeze',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -975,10 +1315,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetTodayTitle => 'Today';
 
   @override
-  String get widgetTasksTitle => 'Today\'s tasks';
+  String get widgetTasksTitle => 'Today\'s Tasks';
 
   @override
-  String get widgetHabitsTitle => 'Today\'s habits';
+  String get widgetHabitsTitle => 'Today\'s Habits';
 
   @override
   String get widgetMarkDone => 'Mark done';
@@ -996,18 +1336,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMoney => 'Money';
 
   @override
-  String get moneyBalanceNow => 'Money left';
+  String get moneyBalanceNow => 'Money Left';
+
+  @override
+  String get moneyBalancePeriod =>
+      'The balance includes previous months. Money in and out cover only the selected month.';
+
+  @override
+  String get moneyNegativeBalance =>
+      'Total expenses exceed recorded income. Check that you’ve added all your income.';
 
   @override
   String moneyBalanceEndOf(String month) {
-    return 'Left at the end of $month';
+    return 'Left at the End of $month';
   }
 
   @override
-  String get moneyIncome => 'Money in';
+  String get moneyIncome => 'Money In';
 
   @override
-  String get moneyExpense => 'Money out';
+  String get moneyExpense => 'Money Out';
 
   @override
   String get moneyKindIn => 'In';
@@ -1036,10 +1384,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moneyEntryTitle => 'Add money entry';
+  String get moneyEntryTitle => 'Add Money Entry';
 
   @override
-  String get moneyEntryEditTitle => 'Edit entry';
+  String get moneyEntryEditTitle => 'Edit Entry';
 
   @override
   String get moneyToday => 'Today';
@@ -1051,7 +1399,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyDateTitle => 'Date';
 
   @override
-  String get moneyDateOther => 'Pick another date';
+  String get moneyDateOther => 'Pick Another Date';
 
   @override
   String moneyEmptyTitle(String month) {
@@ -1060,17 +1408,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moneyEmptyBody =>
-      'Add the money you have now or the last thing you bought. A category and an amount is enough.';
+      'Record your current balance or your last purchase. All you need is a category and an amount.';
 
   @override
-  String get moneyRecapOutTitle => 'Where your money goes';
+  String get moneyRecapOutTitle => 'Where Your Money Goes';
 
   @override
-  String get moneyRecapInTitle => 'Where your money comes from';
+  String get moneyRecapInTitle => 'Where Your Money Comes From';
 
   @override
   String moneyRecapTotal(String month) {
-    return '$month total';
+    return '$month Total';
   }
 
   @override
@@ -1084,11 +1432,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moneySixMonths => 'Last six months';
+  String get moneySixMonths => 'Last Six Months';
 
   @override
   String moneySixMonthsUntil(String month) {
-    return 'Six months to $month';
+    return 'Six Months to $month';
   }
 
   @override
@@ -1097,10 +1445,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get moneyPickCategory => 'Pick a category';
+  String get moneyPickCategory => 'Pick a Category';
 
   @override
-  String get moneyFillAmount => 'Enter an amount';
+  String get moneyFillAmount => 'Enter an Amount';
+
+  @override
+  String moneyAmountMaximum(String amount) {
+    return 'Maximum: $amount';
+  }
+
+  @override
+  String get moneyPercentNote =>
+      'Percentages are rounded and may not add up to 100%.';
 
   @override
   String get moneySave => 'Save';
@@ -1135,13 +1492,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyCategoryAddTile => 'Add';
 
   @override
-  String get moneyCategoryOwnTitle => 'Your categories';
+  String get moneyCategoryOwnTitle => 'Your Money Categories';
 
   @override
-  String get moneyCategoryNew => 'New category';
+  String get moneyCategoryNew => 'New Money Category';
 
   @override
-  String get moneyCategoryEdit => 'Edit category';
+  String get moneyCategoryEdit => 'Edit Money Category';
 
   @override
   String get moneyCategoryIcon => 'Icon';
@@ -1150,7 +1507,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyCategoryNameHint => 'For example Bike repair';
 
   @override
-  String get moneyCategoryDeleteTitle => 'Delete this category?';
+  String get moneyCategoryDeleteTitle => 'Delete This Category?';
 
   @override
   String get moneyCategoryDeleteBody =>
@@ -1236,17 +1593,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskSwipeReopen => 'Reopen';
 
   @override
-  String get checklistItemDeleted => 'Item deleted';
+  String get checklistItemDeleted => 'Subtask removed';
 
   @override
   String get taskDeleted => 'Task deleted';
 
   @override
-  String get backupReminderMessage =>
-      'You haven\'t backed up your data for over 30 days. If your phone is lost or broken, the data goes with it.';
+  String get backupReminderMessage => 'No backup in the last 30 days.';
 
   @override
-  String get backupReminderAction => 'Back up';
+  String get backupReminderAction => 'Back Up';
 
   @override
   String get backupReminderLater => 'Later';
@@ -1267,10 +1623,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get habitsByDay => 'By day';
+  String get habitsByDay => 'By Day';
 
   @override
-  String get habitsAll => 'All habits';
+  String get habitsAll => 'All Habits';
 
   @override
   String get habitsSearchHint => 'Search habits';
@@ -1285,10 +1641,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get partEvening => 'Evening';
 
   @override
-  String get partAnytime => 'Any time';
+  String get partAnytime => 'Any Time';
 
   @override
-  String get habitsNext => 'Coming up';
+  String get habitsNext => 'Coming Up';
 
   @override
   String get habitsNoneTitle => 'Nothing scheduled';
@@ -1328,16 +1684,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get habitGroupDaily => 'Every day';
+  String get habitGroupDaily => 'Every Day';
 
   @override
-  String get habitGroupWeekdays => 'Certain days';
+  String get habitGroupWeekdays => 'Certain Days';
 
   @override
-  String get habitGroupInterval => 'Every few days';
+  String get habitGroupInterval => 'Every Few Days';
 
   @override
-  String get habitGroupMonthly => 'Every month';
+  String get habitGroupMonthly => 'Every Month';
 
   @override
   String habitsCount(int count) {
@@ -1450,7 +1806,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get habitUpcoming => 'Next days';
+  String get habitUpcoming => 'Upcoming Dates';
 
   @override
   String get habitNoUpcoming => 'No more days.';
@@ -1459,10 +1815,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get habitDaysLabel => 'Days';
 
   @override
-  String get habitEveryLabel => 'Every how many days';
+  String get habitEveryLabel => 'Every How Many Days';
 
   @override
-  String get habitMonthDateLabel => 'Which day of the month';
+  String get habitMonthDateLabel => 'Which Day of the Month';
 
   @override
   String get habitStartLabel => 'Starts';
@@ -1483,7 +1839,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get habitPickTime => 'Pick a time';
+  String get habitPickTime => 'Pick a Time';
 
   @override
   String habitSavedFrom(String day) {
@@ -1491,13 +1847,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get discardTitle => 'Discard changes?';
+  String get discardTitle => 'Discard Changes?';
 
   @override
   String get discardBody => 'What you typed and did not save will be lost.';
 
   @override
-  String get discardKeep => 'Keep editing';
+  String get discardKeep => 'Keep Editing';
 
   @override
   String get discardLeave => 'Discard';
@@ -1508,7 +1864,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get habitGoOn => 'Keep going';
+  String get habitGoOn => 'Keep Going';
 
   @override
   String habitProgressLabel(int current, int target) {
@@ -1572,7 +1928,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarMoveHint =>
-      'Press and hold a task to move it to another date.';
+      'Drag a task to another date or tap the calendar icon next to it.';
+
+  @override
+  String get calendarMoveAction => 'Move Task';
+
+  @override
+  String get calendarOutside => 'outside this month';
+
+  @override
+  String get calendarOpen => 'something left to do';
+
+  @override
+  String get calendarList => 'Date List';
 
   @override
   String calendarLeftOn(String day) {
@@ -1619,13 +1987,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get focusBackToSession => 'Back to your focus session';
+  String get focusBackToSession => 'Back to Your Focus Session';
 
   @override
   String get focusStopped => 'Session stopped. Its time is not recorded.';
 
   @override
-  String get focusStop => 'Stop session';
+  String get focusStop => 'Stop Session';
 
   @override
   String get focusNoHabits => 'No habits with a minutes goal left for today.';
@@ -1650,6 +2018,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get streakHistoryFrozen => 'covered by a freeze';
+
+  @override
+  String statsHeatmapSemantics(Object range) {
+    return 'Fixed range including this week: $range. The filter above does not affect it.';
+  }
 
   @override
   String get widgetNothingPlanned => 'Nothing planned';

@@ -49,9 +49,8 @@ Future<AppDatabase> _pumpScreen(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(disableAnimations: disableAnimations),
+          data: MediaQuery.of(context)
+              .copyWith(disableAnimations: disableAnimations),
           child: child!,
         ),
         home: const OnboardingScreen(),
@@ -74,36 +73,40 @@ final Finder _dots = find.byType(AnimatedContainer);
 
 void main() {
   group('OnboardingScreen — maskot board 09', () {
-    testWidgets('maskot otter-waving dipotong ClipOval Ø168, bukan gambar kotak', (
-      tester,
-    ) async {
-      await _pumpScreen(tester);
+    testWidgets(
+      'maskot otter-waving dipotong ClipOval Ø168, bukan gambar kotak',
+      (tester) async {
+        await _pumpScreen(tester);
 
-      expect(_mascot, findsOneWidget);
-      expect(tester.getSize(_mascot), const Size(168, 168));
+        expect(_mascot, findsOneWidget);
+        expect(tester.getSize(_mascot), const Size(168, 168));
 
-      final clip = find.descendant(of: _mascot, matching: find.byType(ClipOval));
-      expect(clip, findsOneWidget, reason: 'maskot wajib dipotong ClipOval');
+        final clip = find.descendant(
+          of: _mascot,
+          matching: find.byType(ClipOval),
+        );
+        expect(clip, findsOneWidget, reason: 'maskot wajib dipotong ClipOval');
 
-      final image = tester.widget<Image>(
-        find.descendant(of: _mascot, matching: find.byType(Image)),
-      );
-      expect(
-        (image.image as AssetImage).assetName,
-        'assets/mascot/otter-waving.png',
-      );
+        final image = tester.widget<Image>(
+          find.descendant(of: _mascot, matching: find.byType(Image)),
+        );
+        expect(
+          (image.image as AssetImage).assetName,
+          'assets/mascot/otter-waving.png',
+        );
 
-      // Isi lingkaran = board `#F4EDE1` (honey-container 22% di atas canvas).
-      final tint = tester.widget<ColoredBox>(
-        find.descendant(of: _mascot, matching: find.byType(ColoredBox)),
-      );
-      expect(
-        tint.color,
-        AppColors.light.honeyContainer.withValues(alpha: 0.22),
-      );
+        // Isi lingkaran = board `#F4EDE1` (honey-container 22% di atas canvas).
+        final tint = tester.widget<ColoredBox>(
+          find.descendant(of: _mascot, matching: find.byType(ColoredBox)),
+        );
+        expect(
+          tint.color,
+          AppColors.light.honeyContainer.withValues(alpha: 0.22),
+        );
 
-      await _disposeScreen(tester);
-    });
+        await _disposeScreen(tester);
+      },
+    );
   });
 
   group('OnboardingScreen — urutan & ukuran mengikuti board 09', () {
@@ -114,17 +117,16 @@ void main() {
       final order = <String, double>{
         'maskot': tester.getRect(_mascot).top,
         'judul': tester.getRect(find.text('Halo! Aku Tazk')).top,
-        'sub-judul': tester.getRect(
-          find.text(
-            'Aku akan bantu kamu menyelesaikan hal kecil setiap hari. '
-            'Siapa namamu?',
-          ),
-        ).top,
-        'label': tester.getRect(find.text('Nama kamu')).top,
+        'sub-judul': tester
+            .getRect(
+              find.text('Atur tugas, jaga kebiasaan, dan fokus setiap hari.'),
+            )
+            .top,
+        'label': tester.getRect(find.text('Nama Kamu')).top,
         'field': tester.getRect(find.byType(TextFormField)).top,
-        'helper': tester.getRect(
-          find.text('Bisa diubah kapan saja di Profil'),
-        ).top,
+        'helper': tester
+            .getRect(find.text('Bisa diubah kapan saja di Profil'))
+            .top,
         'CTA': tester.getRect(find.byType(AppButton)).top,
         'dots': tester.getRect(_dots.first).top,
       };
@@ -146,10 +148,7 @@ void main() {
       final title = tester.widget<Text>(find.text('Halo! Aku Tazk'));
       expect(title.style?.fontSize, 26);
       final subtitle = tester.widget<Text>(
-        find.text(
-          'Aku akan bantu kamu menyelesaikan hal kecil setiap hari. '
-          'Siapa namamu?',
-        ),
+        find.text('Atur tugas, jaga kebiasaan, dan fokus setiap hari.'),
       );
       expect(subtitle.style?.fontSize, 13);
       expect(subtitle.style?.color, AppColors.light.inkMuted);
@@ -200,7 +199,7 @@ void main() {
       await tester.tap(find.widgetWithText(AppButton, 'Mulai'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Pilih tema'), findsOneWidget);
+      expect(find.text('Pilih Tema'), findsOneWidget);
       expect(find.text('Halo! Aku Tazk'), findsNothing);
 
       await _disposeScreen(tester);
@@ -216,7 +215,7 @@ void main() {
       await tester.tap(find.widgetWithText(AppButton, 'Mulai'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Pilih tema'), findsOneWidget);
+      expect(find.text('Pilih Tema'), findsOneWidget);
       expect(tester.testTextInput.isVisible, isFalse);
 
       await _disposeScreen(tester);
@@ -233,7 +232,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(AppButton, 'Lanjut'));
       await tester.pumpAndSettle();
-      expect(find.text('Pilih bahasa'), findsOneWidget);
+      expect(find.text('Pilih Bahasa'), findsOneWidget);
 
       await tester.tap(find.widgetWithText(AppButton, 'Selesai'));
       await tester.pumpAndSettle();

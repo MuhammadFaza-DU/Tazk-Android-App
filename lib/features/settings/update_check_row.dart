@@ -24,10 +24,30 @@ class UpdateCheckRow extends ConsumerWidget {
     final async = ref.watch(updateControllerProvider);
 
     void retry() => ref.read(updateControllerProvider.notifier).checkNow();
+    final status = KeyedSubtree(
+      key: ValueKey((async.isLoading, async.valueOrNull)),
+      child: async.when(
+        loading: () => context.reduceMotion
+            ? _Subtitle(l10n.updateChecking)
+            : _Loading(subtitle: l10n.updateChecking),
+        error: (_, _) => _MessageWithAction(
+          message: l10n.updateCheckFailed,
+          actionLabel: l10n.stateRetryAction,
+          onAction: retry,
+        ),
+        data: (result) => _DataStatus(
+          l10n: l10n,
+          result: result,
+          onRetry: retry,
+          onDownload: (url) => _openDownload(context, url),
+          onDismiss: ref.read(updateControllerProvider.notifier).dismiss,
+        ),
+      ),
+    );
 
     return TouchSurface(
       child: InkWell(
-        onTap: retry,
+        onTap: async.isLoading ? null : retry,
         child: Container(
           constraints: const BoxConstraints(minHeight: 48), // tap target
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -44,51 +64,32 @@ class UpdateCheckRow extends ConsumerWidget {
                     Text(
                       l10n.updateCheckLabel,
                       style: theme.textTheme.bodyLarge,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    AnimatedSize(
-                      duration: context.motion(AppMotion.base),
-                      curve: AppMotion.easeStandard,
-                      alignment: Alignment.topLeft,
-                      child: AnimatedSwitcher(
+                    if (context.reduceMotion)
+                      status
+                    else
+                      AnimatedSize(
                         duration: context.motion(AppMotion.base),
-                        layoutBuilder: (current, previous) => Stack(
-                          children: [
-                            for (final child in previous)
-                              Positioned(
-                                top: 0,
-                                left: 0,
-                                right: 0,
-                                child: child,
-                              ),
-                            ?current,
-                          ],
-                        ),
-                        child: KeyedSubtree(
-                          key: ValueKey((async.isLoading, async.valueOrNull)),
-                          child: async.when(
-                            loading: () =>
-                                _Loading(subtitle: l10n.updateCheckSubtitle),
-                            error: (_, _) => _MessageWithAction(
-                              message: l10n.updateCheckFailed,
-                              actionLabel: l10n.stateRetryAction,
-                              onAction: retry,
-                            ),
-                            data: (result) => _DataStatus(
-                              l10n: l10n,
-                              result: result,
-                              onRetry: retry,
-                              onDownload: (url) => _openDownload(context, url),
-                              onDismiss: ref
-                                  .read(updateControllerProvider.notifier)
-                                  .dismiss,
-                            ),
+                        curve: AppMotion.easeStandard,
+                        alignment: Alignment.topLeft,
+                        child: AnimatedSwitcher(
+                          duration: context.motion(AppMotion.base),
+                          layoutBuilder: (current, previous) => Stack(
+                            children: [
+                              for (final child in previous)
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: child,
+                                ),
+                              ?current,
+                            ],
                           ),
+                          child: status,
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -146,18 +147,39 @@ class _DataStatus extends StatelessWidget {
       );
     }
 
-    if (result!.hasUpdate && manifest != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
+    final checked = result!.checkedAt?.toLocal();
+    final local = MaterialLocalizations.of(context);
+    final available = result!.hasUpdate && manifest != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (available)
           Text(
             l10n.updateBannerTitle(manifest.version),
             style: Theme.of(context).textTheme.bodySmall,
+          )
+        else
+          Text(
+            l10n.updateCheckUpToDate,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.success),
           ),
+        if (checked != null)
+          _Subtitle(
+            l10n.updateCheckedAt(
+              local.formatMediumDate(checked),
+              local.formatTimeOfDay(
+                TimeOfDay.fromDateTime(checked),
+                alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                  context,
+                ),
+              ),
+            ),
+          ),
+        if (available) ...[
           const SizedBox(height: 4),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
             children: [
               AppButton.ghost(
                 onPressed: () => onDownload(manifest.downloadUrl),
@@ -170,14 +192,7 @@ class _DataStatus extends StatelessWidget {
             ],
           ),
         ],
-      );
-    }
-
-    return Text(
-      l10n.updateCheckUpToDate,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: context.colors.success,
-      ),
+      ],
     );
   }
 }
@@ -223,9 +238,8 @@ class _MessageWithAction extends StatelessWidget {
       children: [
         Text(
           message,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: context.colors.danger,
-          ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: context.colors.danger),
         ),
         const SizedBox(height: 4),
         AppButton.ghost(onPressed: onAction, label: actionLabel),
@@ -243,11 +257,8 @@ class _Subtitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: context.colors.inkMuted),
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: context.colors.inkMuted),
     );
   }
 }

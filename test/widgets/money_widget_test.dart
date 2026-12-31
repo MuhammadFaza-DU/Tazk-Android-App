@@ -57,18 +57,21 @@ void main() {
       final shell = find.byType(AppShell, skipOffstage: false);
       ProviderScope.containerOf(tester.element(shell))
           .read(moneyWidgetRequestProvider.notifier)
-          .state = MoneyWidgetRequest(categoryKey: category);
+          .state = MoneyWidgetRequest(
+        categoryKey: category,
+      );
     }
 
-    testWidgets('membuka layar mencatat sekali dengan kategori terpilih',
-        (tester) async {
+    testWidgets('membuka layar mencatat sekali dengan kategori terpilih', (
+      tester,
+    ) async {
       final h = await MoneyHarness.pump(tester);
       await h.tap(find.byKey(shellTabItemKey(0)));
       tapWidget(tester, 'jajan');
       await h.settle();
 
       expect(find.byType(MoneyEntryScreen), findsOneWidget);
-      expect(find.text('Isi nominal'), findsOneWidget);
+      expect(find.text('Isi Nominal'), findsOneWidget);
       await tester.tap(find.byKey(moneyPadKeyKey(MoneyPadKey.five)));
       await tester.pump();
       await h.tap(find.byKey(moneySaveKey));
@@ -79,8 +82,9 @@ void main() {
       await h.dispose();
     });
 
-    testWidgets('layar mencatat yang masih terbuka diganti, bukan ditumpuk',
-        (tester) async {
+    testWidgets('layar mencatat yang masih terbuka diganti, bukan ditumpuk', (
+      tester,
+    ) async {
       final h = await MoneyHarness.pump(tester);
       await h.tap(find.byKey(moneyAddButtonKey));
       await tester.tap(find.byKey(moneyPadKeyKey(MoneyPadKey.nine)));
@@ -105,8 +109,9 @@ void main() {
       await h.dispose();
     });
 
-    testWidgets('kategori yang sudah dihapus tidak ikut terpilih',
-        (tester) async {
+    testWidgets('kategori yang sudah dihapus tidak ikut terpilih', (
+      tester,
+    ) async {
       final h = await MoneyHarness.pump(tester);
       final category = await h.repo.createCategory(
         kind: MoneyKind.expense,
@@ -118,62 +123,68 @@ void main() {
       tapWidget(tester, category.key);
       await h.settle();
       expect(find.byKey(moneyCategoryTileKey(category.key)), findsNothing);
-      expect(find.text('Pilih kategori'), findsOneWidget);
+      expect(find.text('Pilih Kategori'), findsOneWidget);
       await h.dispose();
     });
   });
 
-  testWidgets('app mati: ketukan menunggu splash, lalu membuka form satu kali',
-      (tester) async {
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    // The splash waits for these; without an answer it never moves on.
-    final answers = <String, Object? Function(MethodCall)>{
-      'home_widget': (call) => call.method == 'initiallyLaunchedFromHomeWidget'
-          ? 'tazk://money/new?category=transport'
-          : true,
-      'flutter_timezone': (_) => 'UTC',
-      'dexterous.com/flutter/local_notifications': (_) => null,
-      'com.tazk.tazk/app_settings': (call) =>
-          call.method == 'getMountedWidgets' ? <String>[] : null,
-    };
-    for (final MapEntry(:key, :value) in answers.entries) {
-      final channel = MethodChannel(key);
-      messenger.setMockMethodCallHandler(channel, (call) async => value(call));
-      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    }
+  testWidgets(
+    'app mati: ketukan menunggu splash, lalu membuka form satu kali',
+    (tester) async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      // The splash waits for these; without an answer it never moves on.
+      final answers = <String, Object? Function(MethodCall)>{
+        'home_widget': (call) =>
+            call.method == 'initiallyLaunchedFromHomeWidget'
+            ? 'tazk://money/new?category=transport'
+            : true,
+        'flutter_timezone': (_) => 'UTC',
+        'dexterous.com/flutter/local_notifications': (_) => null,
+        'com.tazk.tazk/app_settings': (call) =>
+            call.method == 'getMountedWidgets' ? <String>[] : null,
+      };
+      for (final MapEntry(:key, :value) in answers.entries) {
+        final channel = MethodChannel(key);
+        messenger.setMockMethodCallHandler(
+          channel,
+          (call) async => value(call),
+        );
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      }
 
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(db.close);
-    await db
-        .into(db.userProfile)
-        .insert(const UserProfileCompanion(name: Value('Budi')));
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db
+          .into(db.userProfile)
+          .insert(const UserProfileCompanion(name: Value('Budi')));
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: const TazkApp(),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(MoneyEntryScreen), findsNothing);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [appDatabaseProvider.overrideWithValue(db)],
+          child: const TazkApp(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(MoneyEntryScreen), findsNothing);
 
-    for (var i = 0; i < 60; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.byType(MoneyEntryScreen), findsOneWidget);
-    expect(find.text('Isi nominal'), findsOneWidget);
+      for (var i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(MoneyEntryScreen), findsOneWidget);
+      expect(find.text('Isi Nominal'), findsOneWidget);
 
-    await tester.binding.handlePopRoute();
-    for (var i = 0; i < 25; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.byType(MoneyEntryScreen), findsNothing);
-    expect(find.byType(MoneyScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      for (var i = 0; i < 25; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(MoneyEntryScreen), findsNothing);
+      expect(find.byType(MoneyScreen), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 10));
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 10));
+    },
+  );
 
   group('data widget', () {
     const channel = MethodChannel('home_widget');
@@ -187,12 +198,12 @@ void main() {
       pushed = [];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
-        if (call.method == 'saveWidgetData' &&
-            call.arguments['id'] == HomeWidgetService.moneyDataKey) {
-          pushed.add(jsonDecode(call.arguments['data'] as String));
-        }
-        return true;
-      });
+            if (call.method == 'saveWidgetData' &&
+                call.arguments['id'] == HomeWidgetService.moneyDataKey) {
+              pushed.add(jsonDecode(call.arguments['data'] as String));
+            }
+            return true;
+          });
     });
 
     tearDown(() async {
@@ -201,31 +212,34 @@ void main() {
       await db.close();
     });
 
-    List<Object?> names() =>
-        [for (final c in pushed.last['categories']) c['name']];
+    List<Object?> names() => [
+      for (final c in pushed.last['categories']) c['name'],
+    ];
 
-    test('tiga kategori tersering, lalu bawaan, mengikuti bahasa dan tema',
-        () async {
-      final service = HomeWidgetService(db, settings);
-      await service.refreshMoneyWidget();
-      expect(names(), ['Makan', 'Jajan', 'Transport']);
-      expect(pushed.last['title'], 'Catat uang');
-      final light = pushed.last['categories'][0]['tint'];
+    test(
+      'tiga kategori tersering, lalu bawaan, mengikuti bahasa dan tema',
+      () async {
+        final service = HomeWidgetService(db, settings);
+        await service.refreshMoneyWidget();
+        expect(names(), ['Makan', 'Jajan', 'Transport']);
+        expect(pushed.last['title'], 'Catat Uang');
+        final light = pushed.last['categories'][0]['tint'];
 
-      final repo = MoneyRepository(db);
-      final kos =
-          kBuiltInMoneyCategories.firstWhere((c) => c.key == 'kos');
-      await repo.addEntry(category: kos, amount: 5, day: DateTime.now());
-      await settings.updateLanguage(AppLanguage.english);
-      expect(names().first, isNot('Kos'));
-      expect(pushed.last['categories'][0]['key'], 'kos');
-      expect(names(), hasLength(3));
+        final repo = MoneyRepository(db);
+        final kos = kBuiltInMoneyCategories.firstWhere((c) => c.key == 'kos');
+        await repo.addEntry(category: kos, amount: 5, day: DateTime.now());
+        await settings.updateLanguage(AppLanguage.english);
+        expect(names().first, isNot('Kos'));
+        expect(pushed.last['categories'][0]['key'], 'kos');
+        expect(names(), hasLength(3));
 
-      await settings.updateThemeMode(AppThemeMode.dark);
-      final makan = (pushed.last['categories'] as List)
-          .firstWhere((c) => c['key'] == 'makan');
-      expect(makan['tint'], isNot(light));
-    });
+        await settings.updateThemeMode(AppThemeMode.dark);
+        final makan = (pushed.last['categories'] as List).firstWhere(
+          (c) => c['key'] == 'makan',
+        );
+        expect(makan['tint'], isNot(light));
+      },
+    );
 
     test('tidak ada kiriman jika widget uang tidak terpasang', () async {
       final service = HomeWidgetService(db, settings, gate: _Gate({'streak'}));
@@ -273,9 +287,9 @@ void main() {
     test('gagal mengirim ke widget tidak melempar kesalahan', () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
-        channel,
-        (_) async => throw PlatformException(code: 'gagal'),
-      );
+            channel,
+            (_) async => throw PlatformException(code: 'gagal'),
+          );
       await HomeWidgetService(db, settings).refreshMoneyWidget();
     });
   });
@@ -301,16 +315,19 @@ void main() {
     });
 
     test('isi bawaan sama dengan sisi Dart', () {
-      final keys = RegExp(r'category\("(\w+)", R\.string\.\w+, R\.color\.(\w+)\)')
-          .allMatches(provider)
-          .toList();
+      final keys = RegExp(
+        r'category\("(\w+)", R\.string\.\w+, R\.color\.(\w+)\)',
+      ).allMatches(provider).toList();
       expect([for (final m in keys) m.group(1)], kMoneyWidgetDefaults);
-      for (final (folder, dark) in [('values', false), ('values-night', true)]) {
-        final colors =
-            File('$main/res/$folder/colors.xml').readAsStringSync();
+      for (final (folder, dark) in [
+        ('values', false),
+        ('values-night', true),
+      ]) {
+        final colors = File('$main/res/$folder/colors.xml').readAsStringSync();
         for (final m in keys) {
-          final category =
-              kBuiltInMoneyCategories.firstWhere((c) => c.key == m.group(1));
+          final category = kBuiltInMoneyCategories.firstWhere(
+            (c) => c.key == m.group(1),
+          );
           final hex = MoneyPalette.forTheme(dark: dark)
               .tint(category.color)
               .toARGB32()

@@ -46,7 +46,8 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const int _stepCount = 3;
 
-  final _formKey = GlobalKey<FormState>();
+  final _fieldKey = GlobalKey();
+  bool _invalid = false;
   final _nameController = TextEditingController();
   final _pageController = PageController();
 
@@ -60,8 +61,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  /// The first step already checked the name. Its form is gone by now: the page
-  /// view drops steps that are two pages away.
+  Future<void> _saveChoice(Future<void> Function() save) async {
+    try {
+      await save();
+    } catch (error) {
+      debugPrint('onboarding: saving choice failed: $error');
+      if (mounted) {
+        showAppSnackbar(context, AppLocalizations.of(context)!.saveFailed);
+      }
+    }
+  }
+
   Future<void> _submit() async {
     if (_finishing) return;
     _finishing = true;
@@ -86,7 +96,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   /// menyimpan profil lalu masuk app shell.
   void _onCta() {
     if (_page == 0) {
-      if (!_formKey.currentState!.validate()) return;
+      if (_nameController.text.trim().isEmpty) {
+        setState(() => _invalid = true);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final field = _fieldKey.currentContext;
+          if (field != null) Scrollable.ensureVisible(field, alignment: 1);
+        });
+        return;
+      }
       _goTo(1);
       return;
     }
@@ -99,6 +116,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _goTo(int page) {
     FocusScope.of(context).unfocus();
+    if (context.reduceMotion) {
+      _pageController.jumpToPage(page);
+      return;
+    }
     _pageController.animateToPage(
       page,
       duration: context.motion(AppMotion.base),
@@ -114,6 +135,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final repo = ref.read(settingsRepositoryProvider);
     final themeMode = settings?.themeMode ?? AppThemeMode.light;
     final language = settings?.language ?? AppLanguage.indonesian;
+    final languages = PillSegmented<AppLanguage>(
+      strong: true,
+      segments: [
+        (AppLanguage.indonesian, l10n.languageIndonesian),
+        (AppLanguage.english, l10n.languageEnglish),
+      ],
+      value: language,
+      onChanged: (value) => _saveChoice(() => repo.updateLanguage(value)),
+    );
+    void chooseTheme(AppThemeMode mode) =>
+        _saveChoice(() => repo.updateThemeMode(mode));
 
     final ctaLabel = switch (_page) {
       0 => l10n.startButton,
@@ -149,10 +181,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     onPageChanged: (page) => setState(() => _page = page),
                     children: [
                       _Step(
+                        leading: languages,
                         title: l10n.onboardingWelcome,
                         subtitle: l10n.onboardingAskName,
                         content: _NameStep(
-                          formKey: _formKey,
+                          fieldKey: _fieldKey,
+                          invalid: _invalid,
+                          onChanged: (name) {
+                            if (_invalid && name.trim().isNotEmpty) {
+                              setState(() => _invalid = false);
+                            }
+                          },
                           controller: _nameController,
                           label: l10n.onboardingNameLabel,
                           helper: l10n.onboardingNameHelper,
@@ -162,34 +201,46 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       _Step(
                         title: l10n.onboardingPickTheme,
                         subtitle: l10n.onboardingPickThemeHint,
-                        content: PillSegmented<AppThemeMode>(
-                          strong: true,
-                          segments: [
-                            (AppThemeMode.light, l10n.themeLight),
-                            (AppThemeMode.dark, l10n.themeDark),
+                        content: Column(
+                          children: [
+                            Row(
+                              children: [
+                                for (final mode in [
+                                  AppThemeMode.light,
+                                  AppThemeMode.dark,
+                                ])
+                                  Expanded(
+                                    child: _ThemePreview(
+                                      mode: mode,
+                                      selected: themeMode == mode,
+                                      onTap: () => chooseTheme(mode),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            PillSegmented<AppThemeMode>(
+                              strong: true,
+                              segments: [
+                                (AppThemeMode.light, l10n.themeLight),
+                                (AppThemeMode.dark, l10n.themeDark),
+                              ],
+                              value: themeMode,
+                              onChanged: chooseTheme,
+                            ),
                           ],
-                          value: themeMode,
-                          onChanged: repo.updateThemeMode,
                         ),
                       ),
                       _Step(
                         title: l10n.onboardingPickLanguage,
                         subtitle: l10n.onboardingPickLanguageHint,
-                        content: PillSegmented<AppLanguage>(
-                          strong: true,
-                          segments: [
-                            (AppLanguage.indonesian, l10n.languageIndonesian),
-                            (AppLanguage.english, l10n.languageEnglish),
-                          ],
-                          value: language,
-                          onChanged: repo.updateLanguage,
-                        ),
+                        content: languages,
                       ),
                     ],
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                   child: Column(
                     children: [
                       AppButton.primary(
@@ -197,7 +248,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         onPressed: _onCta,
                         expanded: true,
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 6),
                       _PageDots(
                         count: _stepCount,
                         index: _page,
@@ -218,20 +269,99 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-/// Satu langkah onboarding: maskot → judul → sub-judul → isi.
-///
-/// Dua `Spacer` menjaga ritme board: jarak sub-judul→isi (153,5dp) dan
-/// isi→CTA (151,5dp) di board hampir sama besar, jadi keduanya fleksibel.
-/// CTA + page dots tinggal di luar `PageView` supaya tidak ikut bergeser saat
-/// pindah langkah (board menaruhnya di posisi tetap, 10,5dp di atas dots).
+class _ThemePreview extends StatelessWidget {
+  const _ThemePreview({
+    required this.mode,
+    required this.selected,
+    required this.onTap,
+  });
+  final AppThemeMode mode;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final light = mode == AppThemeMode.light;
+    final colors = light ? AppColors.light : AppColors.dark;
+    final l10n = AppLocalizations.of(context)!;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: light ? l10n.themeLight : l10n.themeDark,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Container(
+        key: Key('theme_preview_${mode.name}'),
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: colors.canvas,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            width: 2,
+            color: selected ? context.colors.primary : context.colors.border,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(10),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      light
+                          ? Icons.light_mode_outlined
+                          : Icons.dark_mode_outlined,
+                      color: colors.ink,
+                    ),
+                    const Spacer(),
+                    if (selected)
+                      Icon(Icons.check_circle, color: colors.primary),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: .65,
+                  color: colors.honey,
+                  backgroundColor: colors.primary,
+                ),
+                const SizedBox(height: 8),
+                for (final done in [true, false])
+                  Row(
+                    children: [
+                      Icon(
+                        done
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        size: 18,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Divider(color: colors.inkMuted, thickness: 3),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Step extends StatelessWidget {
   const _Step({
+    this.leading,
     required this.title,
     required this.subtitle,
     required this.content,
   });
 
   final String title;
+  final Widget? leading;
   final String subtitle;
   final Widget content;
 
@@ -240,28 +370,32 @@ class _Step extends StatelessWidget {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
 
-    // Keyboard terbuka memakan tinggi (di 390×844 tersisa ~544dp): isi tetap
-    // bisa di-scroll, sementara dua `Spacer` menjaga ritme board selama ruang
-    // cukup — karena itu `minHeight` + `IntrinsicHeight`, bukan `Expanded`.
+    final compact =
+        MediaQuery.sizeOf(context).height < 740 ||
+        MediaQuery.textScalerOf(context).scale(14) > 19;
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: IntrinsicHeight(
-            child: Column(
-              children: [
-                // Board: lingkaran mulai 85dp dari atas; frame board punya
-                // status bar 47dp, jadi jarak dari SafeArea = 38dp.
-                const SizedBox(height: 38),
-                const _MascotCircle(),
-                const SizedBox(height: 22),
+          child: Column(
+            children: [
+              if (!typing) ...[
+                ?leading,
+                SizedBox(height: compact ? 6 : 18),
+                if (!compact) ...[
+                  const _MascotCircle(),
+                  const SizedBox(height: 22),
+                ],
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: textTheme.headlineMedium?.copyWith(fontSize: 26),
+                  style: textTheme.headlineMedium?.copyWith(
+                    fontSize: compact ? 18 : 26,
+                  ),
                 ),
-                const SizedBox(height: 18),
+                SizedBox(height: compact ? 6 : 18),
                 ConstrainedBox(
                   // Board: baris terpanjang sub-judul 273,5dp → blok dibatasi
                   // 300dp supaya pemenggalan dua barisnya sama dengan board.
@@ -276,11 +410,11 @@ class _Step extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Spacer(),
-                content,
-                const Spacer(),
               ],
-            ),
+              SizedBox(height: compact || typing ? 8 : 24),
+              content,
+              const SizedBox(height: 8),
+            ],
           ),
         ),
       ),
@@ -353,14 +487,18 @@ class _MascotCircle extends StatelessWidget {
 /// floating label) + helper `caption` di bawahnya.
 class _NameStep extends StatelessWidget {
   const _NameStep({
-    required this.formKey,
+    required this.fieldKey,
+    required this.invalid,
+    required this.onChanged,
     required this.controller,
     required this.label,
     required this.helper,
     required this.emptyError,
   });
 
-  final GlobalKey<FormState> formKey;
+  final GlobalKey fieldKey;
+  final bool invalid;
+  final ValueChanged<String> onChanged;
   final TextEditingController controller;
   final String label;
   final String helper;
@@ -371,28 +509,43 @@ class _NameStep extends StatelessWidget {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
 
-    return Form(
-      key: formKey,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: Padding(
             padding: const EdgeInsets.only(left: 4),
             child: Text(
               label,
               style: textTheme.labelLarge?.copyWith(color: colors.inkMuted),
             ),
           ),
-          const SizedBox(height: 8),
-          AppTextField(
-            controller: controller,
-            textInputAction: TextInputAction.done,
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) return emptyError;
-              return null;
-            },
-          ),
-          const SizedBox(height: 6),
+        ),
+        const SizedBox(height: 8),
+        Column(
+          key: fieldKey,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              label: label,
+              child: AppTextField(
+                controller: controller,
+                onChanged: onChanged,
+                textInputAction: TextInputAction.done,
+              ),
+            ),
+            const SizedBox(height: 6),
+            if (invalid)
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  emptyError,
+                  style: textTheme.bodySmall?.copyWith(color: colors.danger),
+                ),
+              ),
+          ],
+        ),
+        if (!invalid)
           Padding(
             padding: const EdgeInsets.only(left: 4),
             child: Text(
@@ -400,8 +553,7 @@ class _NameStep extends StatelessWidget {
               style: textTheme.bodySmall?.copyWith(color: colors.inkMuted),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -427,10 +579,14 @@ class _PageDots extends StatelessWidget {
     final colors = context.colors;
 
     return Semantics(
-      label: label,
+      liveRegion: true,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          Flexible(
+            child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+          ),
+          const SizedBox(width: 10),
           for (var i = 0; i < count; i++) ...[
             if (i > 0) const SizedBox(width: _gap),
             AnimatedContainer(

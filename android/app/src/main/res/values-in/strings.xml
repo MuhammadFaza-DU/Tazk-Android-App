@@ -12,18 +12,20 @@
     <string name="widget_calendar_tasks_habits_description">Satu minggu beserta tugas dan habitnya</string>
     <string name="widget_money_name">Catat Uang</string>
     <string name="widget_money_description">Catat uang masuk atau keluar sekali ketuk</string>
-    <string name="widget_today_title">Hari ini</string>
-    <string name="widget_tasks_title">Tasks hari ini</string>
-    <string name="widget_habits_title">Habits hari ini</string>
+    <string name="widget_today_title">Hari Ini</string>
+    <string name="widget_tasks_title">Tugas Hari Ini</string>
+    <string name="widget_habits_title">Habits Hari Ini</string>
     <string name="widget_loading">Memuat…</string>
     <string name="widget_open_app">Buka aplikasi</string>
     <string name="widget_previous_week">Pekan sebelumnya</string>
     <string name="widget_next_week">Pekan berikutnya</string>
-    <string name="widget_streak_active">Streak aktif</string>
-    <string name="widget_streak_days">%d hari</string>
+    <string name="widget_streak_active">Streak Aktif</string>
+    <plurals name="widget_streak_days">
+        <item quantity="other">%d hari</item>
+    </plurals>
     <string name="widget_mark_done">Tandai selesai</string>
     <string name="widget_mark_undone">Tandai belum selesai</string>
-    <string name="widget_money_title">Catat uang</string>
+    <string name="widget_money_title">Catat Uang</string>
     <string name="widget_money_add">Catat</string>
     <string name="widget_money_add_to">Catat %s</string>
     <string name="widget_money_food">Makan</string>

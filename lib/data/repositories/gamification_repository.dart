@@ -39,22 +39,27 @@ class GamificationRepository {
   static const habitXp = 15;
 
   static int taskXpFor(TaskPriority priority) => switch (priority) {
-        TaskPriority.high => 15,
-        TaskPriority.medium => 10,
-        TaskPriority.low => 5,
-      };
+    TaskPriority.high => 15,
+    TaskPriority.medium => 10,
+    TaskPriority.low => 5,
+  };
 
   Future<UserProfileData> ensureProfile() async {
     final existing = await _db.select(_db.userProfile).getSingleOrNull();
     if (existing != null) return existing;
-    final id =
-        await _db.into(_db.userProfile).insert(const UserProfileCompanion());
-    return (_db.select(_db.userProfile)..where((u) => u.id.equals(id)))
-        .getSingle();
+    final id = await _db
+        .into(_db.userProfile)
+        .insert(const UserProfileCompanion());
+    return (_db.select(
+      _db.userProfile,
+    )..where((u) => u.id.equals(id))).getSingle();
   }
 
   Stream<UserProfileData> watchProfile() {
-    return _db.select(_db.userProfile).watchSingleOrNull().map(
+    return _db
+        .select(_db.userProfile)
+        .watchSingleOrNull()
+        .map(
           (profile) =>
               profile ??
               UserProfileData(
@@ -71,14 +76,19 @@ class GamificationRepository {
   Future<StreakStateData> ensureStreakState() async {
     final existing = await _db.select(_db.streakState).getSingleOrNull();
     if (existing != null) return existing;
-    final id =
-        await _db.into(_db.streakState).insert(const StreakStateCompanion());
-    return (_db.select(_db.streakState)..where((s) => s.id.equals(id)))
-        .getSingle();
+    final id = await _db
+        .into(_db.streakState)
+        .insert(const StreakStateCompanion());
+    return (_db.select(
+      _db.streakState,
+    )..where((s) => s.id.equals(id))).getSingle();
   }
 
   Stream<StreakStateData> watchStreakState() {
-    return _db.select(_db.streakState).watchSingleOrNull().map(
+    return _db
+        .select(_db.streakState)
+        .watchSingleOrNull()
+        .map(
           (state) =>
               state ??
               const StreakStateData(
@@ -103,7 +113,8 @@ class GamificationRepository {
         .write(UserProfileCompanion(avatarId: Value(avatarId)));
   }
 
-  Stream<List<BadgeUnlock>> watchBadges() => _db.select(_db.badgeUnlocks).watch();
+  Stream<List<BadgeUnlock>> watchBadges() =>
+      _db.select(_db.badgeUnlocks).watch();
 
   Stream<List<CosmeticUnlock>> watchCosmetics() =>
       _db.select(_db.cosmeticUnlocks).watch();
@@ -157,16 +168,18 @@ class GamificationRepository {
       level += 1;
       needed = 100 * level;
       if (level % 10 == 0) {
-        await _db.into(_db.cosmeticUnlocks).insertOnConflictUpdate(
+        await _db
+            .into(_db.cosmeticUnlocks)
+            .insertOnConflictUpdate(
               CosmeticUnlocksCompanion.insert(levelMilestone: level),
             );
       }
     }
     await (_db.update(_db.userProfile)..where((u) => u.id.equals(profile.id)))
         .write(UserProfileCompanion(xp: Value(xp), level: Value(level)));
-    await _db.into(_db.xpEvents).insert(
-          XpEventsCompanion.insert(amount: amount, source: source),
-        );
+    await _db
+        .into(_db.xpEvents)
+        .insert(XpEventsCompanion.insert(amount: amount, source: source));
   }
 
   Future<void> _deductXp(int amount, XpSource source) async {
@@ -181,11 +194,13 @@ class GamificationRepository {
     if (xp < 0) xp = 0;
     await (_db.update(_db.userProfile)..where((u) => u.id.equals(profile.id)))
         .write(UserProfileCompanion(xp: Value(xp), level: Value(level)));
-    await _db.into(_db.xpEvents).insert(
-          XpEventsCompanion.insert(amount: -amount, source: source),
-        );
+    await _db
+        .into(_db.xpEvents)
+        .insert(XpEventsCompanion.insert(amount: -amount, source: source));
   }
 
+  // This runs inside the caller's transaction. TaskRepository and
+  // HabitRepository refresh the streak alarm only after the commit succeeds.
   Future<void> _registerActiveDay() async {
     final today = _dateOnly(_now());
     final state = await ensureStreakState();
@@ -195,20 +210,21 @@ class GamificationRepository {
     }
 
     final yesterday = today.subtract(const Duration(days: 1));
-    final continuesStreak = state.lastActiveDate != null &&
+    final continuesStreak =
+        state.lastActiveDate != null &&
         _dateOnly(state.lastActiveDate!) == yesterday;
 
     final newStreak = continuesStreak ? state.currentStreak + 1 : 1;
-    var freezeProgressDays =
-        continuesStreak ? state.freezeProgressDays + 1 : 0;
+    var freezeProgressDays = continuesStreak ? state.freezeProgressDays + 1 : 0;
     var freezeCount = state.freezeCount;
     if (freezeProgressDays >= freezeEveryDays) {
       freezeCount += 1;
       freezeProgressDays = 0;
     }
 
-    await (_db.update(_db.streakState)..where((s) => s.id.equals(state.id)))
-        .write(
+    await (_db.update(
+      _db.streakState,
+    )..where((s) => s.id.equals(state.id))).write(
       StreakStateCompanion(
         currentStreak: Value(newStreak),
         longestStreak: Value(
@@ -219,10 +235,6 @@ class GamificationRepository {
         lastActiveDate: Value(today),
       ),
     );
-
-    // Today now has an activity, so tonight's "you haven't done anything
-    // yet" warning is no longer applicable.
-    await _notifications.cancelStreakWarning();
 
     await _unlockBadgeIfNeeded(newStreak);
   }
@@ -240,7 +252,8 @@ class GamificationRepository {
     final state = await ensureStreakState();
     final today = _dateOnly(_now());
     final alreadyActiveToday =
-        state.lastActiveDate != null && _dateOnly(state.lastActiveDate!) == today;
+        state.lastActiveDate != null &&
+        _dateOnly(state.lastActiveDate!) == today;
 
     if (alreadyActiveToday) {
       await _notifications.cancelStreakWarning();
@@ -256,7 +269,9 @@ class GamificationRepository {
 
   Future<void> _unlockBadgeIfNeeded(int streakDays) async {
     final rank = streakRankForDays(streakDays);
-    await _db.into(_db.badgeUnlocks).insert(
+    await _db
+        .into(_db.badgeUnlocks)
+        .insert(
           BadgeUnlocksCompanion.insert(rank: rank),
           onConflict: DoNothing(target: [_db.badgeUnlocks.rank]),
         );
@@ -274,7 +289,9 @@ class GamificationRepository {
     if (daysSinceActive <= 1) return;
 
     final missedDays = daysSinceActive - 1;
-    final freezesToUse = missedDays < state.freezeCount ? missedDays : state.freezeCount;
+    final freezesToUse = missedDays < state.freezeCount
+        ? missedDays
+        : state.freezeCount;
     final remainingMissed = missedDays - freezesToUse;
     final newFreezeCount = state.freezeCount - freezesToUse;
 
@@ -286,8 +303,9 @@ class GamificationRepository {
       // stays > 1 day forever, so this branch runs on every later rollover; the
       // `wasActive` guard keeps the notification to the single transition.
       final wasActive = state.currentStreak > 0;
-      await (_db.update(_db.streakState)..where((s) => s.id.equals(state.id)))
-          .write(
+      await (_db.update(
+        _db.streakState,
+      )..where((s) => s.id.equals(state.id))).write(
         StreakStateCompanion(
           currentStreak: const Value(0),
           freezeProgressDays: const Value(0),
@@ -308,8 +326,9 @@ class GamificationRepository {
       }
     } else {
       // All missed days covered by freezes — streak survives.
-      await (_db.update(_db.streakState)..where((s) => s.id.equals(state.id)))
-          .write(
+      await (_db.update(
+        _db.streakState,
+      )..where((s) => s.id.equals(state.id))).write(
         StreakStateCompanion(
           freezeCount: Value(newFreezeCount),
           lastActiveDate: Value(_addDays(today, -1)),
@@ -350,9 +369,9 @@ class GamificationRepository {
   /// instead of leaving the day marked active forever.
   Future<List<DateTime>> activeDays({int lookbackDays = 60}) async {
     final start = _addDays(_dateOnly(_now()), -lookbackDays);
-    final rows = await (_db.select(_db.xpEvents)
-          ..where((e) => e.createdAt.isBiggerOrEqualValue(start)))
-        .get();
+    final rows = await (_db.select(
+      _db.xpEvents,
+    )..where((e) => e.createdAt.isBiggerOrEqualValue(start))).get();
     return _netActiveDays(rows);
   }
 
@@ -372,11 +391,12 @@ class GamificationRepository {
       final day = _dateOnly(event.createdAt);
       net[day] = (net[day] ?? 0) + event.amount;
     }
-    final days = net.entries
-        .where((entry) => entry.value > 0)
-        .map((entry) => entry.key)
-        .toList()
-      ..sort();
+    final days =
+        net.entries
+            .where((entry) => entry.value > 0)
+            .map((entry) => entry.key)
+            .toList()
+          ..sort();
     return days;
   }
 
@@ -406,17 +426,21 @@ class GamificationRepository {
 
     final active = (await activeDays(lookbackDays: lookbackDays)).toSet();
     final today = _dateOnly(_now());
-    final computedLastActive = active.contains(today) ? today : _addDays(today, -1);
+    final computedLastActive = active.contains(today)
+        ? today
+        : _addDays(today, -1);
 
     // Read-modify-write inside one transaction: the midnight isolate and a live
     // UI can both reach this, and a stale write would roll `lastActiveDate`
     // back and desynchronise the freeze counters.
     final changed = await _db.transaction(() async {
       final state = await ensureStreakState();
-      final newCurrent =
-          computed > state.currentStreak ? computed : state.currentStreak;
-      final newLongest =
-          computed > state.longestStreak ? computed : state.longestStreak;
+      final newCurrent = computed > state.currentStreak
+          ? computed
+          : state.currentStreak;
+      final newLongest = computed > state.longestStreak
+          ? computed
+          : state.longestStreak;
       if (newCurrent == state.currentStreak &&
           newLongest == state.longestStreak) {
         return false;
@@ -432,8 +456,9 @@ class GamificationRepository {
           ? stored
           : computedLastActive;
 
-      await (_db.update(_db.streakState)..where((s) => s.id.equals(state.id)))
-          .write(
+      await (_db.update(
+        _db.streakState,
+      )..where((s) => s.id.equals(state.id))).write(
         StreakStateCompanion(
           currentStreak: Value(newCurrent),
           longestStreak: Value(newLongest),

@@ -1,6 +1,12 @@
 {
-  "version": "2.7.1",
+  "version": "2.8.0",
+  "releasedAt": "2026-12-31",
+  "changes": {
+    "id": "Perubahan subtugas kini disimpan bersama tugasnya. Sebelum memulihkan cadangan, kamu bisa memeriksa jumlah tugas, habit, dan catatan uang. Tampilan juga lebih mudah dibaca saat teks diperbesar.",
+    "en": "Subtask edits now save together with the task. You can check the number of tasks, habits, and money entries before restoring a backup. Screens are easier to read with larger text."
+  },
+  "sizeBytes": 59228914,
   "downloadUrl": "https://tazk-manager-mfdu.vercel.app/#pindah",
-  "notes": "Tazk 2.7.1: perpindahan Masuk dan Keluar di rekap uang lebih mulus, total di lingkaran tidak lagi dibulatkan, dan semua uang diatur lewat tombol Catat. Uang awal yang pernah diisi otomatis menjadi catatan uang masuk. Dari 2.5.1 atau lebih baru, langsung pasang tanpa menghapus Tazk. Dari 2.0.1, ikuti panduan pindah di halaman unduhan.",
-  "sha256": "5d5a99474a31357bf1e9bec7aa7fd728e8774d518fa9e7f5359c8127c40f50b7"
+  "notes": "Tazk 2.8.0: onboarding, Home, habit, fokus, uang, kalender, statistik, profil, pengaturan, backup, dan widget diperbaiki untuk teks besar, aksesibilitas, kegagalan pemulihan, serta tema terang dan gelap. Dari 2.5.1 atau lebih baru, langsung pasang tanpa menghapus Tazk. Dari 2.0.1, ikuti panduan pindah di halaman unduhan.",
+  "sha256": "25aee03fa9a57fcc08a09aea8edc7d0bc0dc8032d7dda38e56fb41ecbf6eb09c"
 }

@@ -158,7 +158,9 @@ for (const type of ["pointerup", "pointercancel", "keyup", "blur", "dragstart"])
 for (const link of document.querySelectorAll("[data-setlang]")) {
   link.addEventListener("click", () => {
     save("tazk-lang", link.dataset.setlang);
-    link.hash = location.hash;
+    const guide = document.querySelector("#pindah")?.closest("details");
+    const readingGuide = guide?.open && !guide.classList.contains("is-closing");
+    link.hash = readingGuide ? "#pindah" : location.hash === "#pindah" ? "" : location.hash;
   });
 }
 

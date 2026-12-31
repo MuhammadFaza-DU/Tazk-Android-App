@@ -1,5 +1,5 @@
 {
-  "base": "http://localhost:4322",
+  "base": "http://127.0.0.1:4322",
   "contrast": {
     "light": [
       {
@@ -268,11 +268,11 @@
   },
   "weight": {
     "count": 35,
-    "encodedKB": 845.1,
+    "encodedKB": 859.5,
     "byInitiatorKB": {
-      "link": 81.5,
-      "img": 743.1,
-      "script": 8.2,
+      "link": 111,
+      "img": 714,
+      "script": 22.1,
       "css": 9.6,
       "other": 2.8
     }
@@ -282,6 +282,18 @@
     "nightLayer": "1",
     "color": "rgb(232, 240, 231)",
     "switchOn": "true"
+  },
+  "controls": {
+    "light": {
+      "xp": 4.8,
+      "input": 6.65,
+      "focus": 6.56
+    },
+    "dark": {
+      "xp": 9.17,
+      "input": 7.73,
+      "focus": 11.38
+    }
   },
   "download": {
     "/": {

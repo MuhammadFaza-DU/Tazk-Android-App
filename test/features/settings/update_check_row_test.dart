@@ -49,8 +49,8 @@ void main() {
     await tester.pumpWidget(_wrap(fetch: fetch));
     await tester.pump();
 
-    expect(find.text('Pemeriksaan pembaruan'), findsOneWidget);
-    expect(find.text('Periksa versi terbaru secara manual'), findsOneWidget);
+    expect(find.text('Periksa Pembaruan'), findsOneWidget);
+    expect(find.text('Cari versi terbaru Tazk.'), findsOneWidget);
     expect(calls, 0);
   });
 
@@ -61,15 +61,16 @@ void main() {
     await tester.pumpWidget(_wrap(fetch: (_) => completer.future));
     await tester.pump();
 
-    await tester.tap(find.text('Pemeriksaan pembaruan'));
+    await tester.tap(find.text('Periksa Pembaruan'));
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     completer.complete(_manifest(version: '2.1.0'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Kamu pakai versi terbaru'), findsOneWidget);
+    expect(find.text('Tazk sudah menggunakan versi terbaru.'), findsOneWidget);
+    expect(find.textContaining('Diperiksa '), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
@@ -81,7 +82,7 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Pemeriksaan pembaruan'));
+    await tester.tap(find.text('Periksa Pembaruan'));
     await tester.pump();
 
     expect(find.text('Versi 2.5.0 tersedia'), findsOneWidget);
@@ -95,11 +96,11 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('Pemeriksaan pembaruan'));
+    await tester.tap(find.text('Periksa Pembaruan'));
     await tester.pump();
 
     expect(find.text('Gagal memeriksa pembaruan'), findsOneWidget);
-    expect(find.text('Coba lagi'), findsOneWidget);
+    expect(find.text('Coba Lagi'), findsOneWidget);
   });
 
   testWidgets('Nanti menyembunyikan versi baru sampai diperiksa lagi', (
@@ -109,7 +110,7 @@ void main() {
       _wrap(fetch: (_) async => _manifest(version: '2.5.0')),
     );
     await tester.pump();
-    await tester.tap(find.text('Pemeriksaan pembaruan'));
+    await tester.tap(find.text('Periksa Pembaruan'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     await tester.tap(find.text('Nanti'));
@@ -117,7 +118,8 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
 
     expect(find.text('Versi 2.5.0 tersedia'), findsNothing);
-    expect(find.text('Periksa versi terbaru secara manual'), findsOneWidget);
+    expect(find.text('Cari versi terbaru Tazk.'), findsOneWidget);
+    expect(find.textContaining('Diperiksa '), findsNothing);
   });
 
   testWidgets('unduhan yang tidak bisa dibuka diberi tahu', (tester) async {
@@ -129,7 +131,7 @@ void main() {
       _wrap(fetch: (_) async => _manifest(version: '2.5.0')),
     );
     await tester.pump();
-    await tester.tap(find.text('Pemeriksaan pembaruan'));
+    await tester.tap(find.text('Periksa Pembaruan'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 3));
     await tester.tap(find.text('Unduh'));

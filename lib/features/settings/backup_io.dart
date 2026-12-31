@@ -1,26 +1,19 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/models/backup_file.dart';
 
-/// Batas ukuran file backup yang boleh diimpor.
-///
-/// Impor membaca seluruh file ke memori sebelum validasi apa pun
-/// (`readAsString` → `jsonDecode` → satu INSERT per baris), jadi file raksasa
-/// membuat app kehabisan memori atau ANR. Backup sungguhan jauh di bawah ini.
-const int kMaxBackupBytes = 10 * 1024 * 1024;
+export '../../data/models/backup_file.dart'
+    show kMaxBackupBytes, ensureBackupSizeWithinLimit;
 
-/// Melempar [BackupException] bila [bytes] melebihi [kMaxBackupBytes].
-///
-/// Dipanggil sebelum isi file dibaca, sehingga batas ini berlaku juga untuk
-/// file yang bukan JSON.
-void ensureBackupSizeWithinLimit(int bytes) {
-  if (bytes > kMaxBackupBytes) {
-    throw const BackupException('That backup file is too large to import.');
-  }
+String ensureExportSizeWithinLimit(String json) {
+  backupUtf8Length(json);
+  return json;
 }
 
 /// Platform edge of the backup screen, kept behind an interface so the widget
@@ -28,9 +21,8 @@ void ensureBackupSizeWithinLimit(int bytes) {
 abstract class BackupIo {
   /// Writes [json] to a temp `.json` file and opens the OS share sheet.
   ///
-  /// Returns true only when the user picked an app. What that app did with the
-  /// file stays unknown.
-  Future<bool> shareJson(String json, String fileName);
+  /// A successful handoff does not tell us whether the file was saved.
+  Future<ShareResultStatus> shareJson(String json, String fileName);
 
   /// Picks a `.json` file and returns its text, or null if cancelled.
   Future<String?> pickJson();
@@ -40,17 +32,28 @@ class PlatformBackupIo implements BackupIo {
   const PlatformBackupIo();
 
   @override
-  Future<bool> shareJson(String json, String fileName) async {
+  Future<ShareResultStatus> shareJson(String json, String fileName) async {
+    ensureExportSizeWithinLimit(json);
     final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/$fileName');
-    await file.writeAsString(json, flush: true);
-    final result = await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(file.path, mimeType: 'application/json')],
-        fileNameOverrides: [fileName],
-      ),
-    );
-    return result.status == ShareResultStatus.success;
+    final folder = await dir.createTemp('tazk-');
+    try {
+      final file = File('${folder.path}/$fileName');
+      await file.writeAsString(json, flush: true);
+      final result = await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/json')],
+          fileNameOverrides: [fileName],
+        ),
+      );
+      return result.status;
+    } finally {
+      // Android shares a separate copy managed by share_plus.
+      try {
+        await folder.delete(recursive: true);
+      } on FileSystemException catch (error) {
+        debugPrint('Backup cleanup failed: ${error.osError?.errorCode}');
+      }
+    }
   }
 
   @override
@@ -64,6 +67,15 @@ class PlatformBackupIo implements BackupIo {
     final file = await openFile(acceptedTypeGroups: [typeGroup]);
     if (file == null) return null;
     ensureBackupSizeWithinLimit(await file.length());
-    return file.readAsString();
+    var bytes = 0;
+    return utf8.decoder
+        .bind(
+          file.openRead().map((chunk) {
+            bytes += chunk.length;
+            ensureBackupSizeWithinLimit(bytes);
+            return chunk;
+          }),
+        )
+        .join();
   }
 }

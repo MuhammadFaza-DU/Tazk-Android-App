@@ -45,6 +45,8 @@ void main() {
   const phones = [
     (size: Size(320, 640), scale: 1.0, language: 'id', dark: false),
     (size: Size(360, 740), scale: 1.6, language: 'en', dark: true),
+    (size: Size(320, 640), scale: 2.0, language: 'id', dark: true),
+    (size: Size(320, 640), scale: 2.0, language: 'en', dark: false),
   ];
 
   Future<void> scrollDown(AppHarness app) async {
@@ -60,7 +62,8 @@ void main() {
   }
 
   for (final phone in phones) {
-    final name = '${phone.size.width.toInt()} wide, text ${phone.scale}';
+    final name =
+        '${phone.size.width.toInt()} wide, text ${phone.scale}, ${phone.language}';
     Future<AppHarness> pump(WidgetTester tester, Widget screen) =>
         AppHarness.pump(
           tester,
@@ -69,6 +72,7 @@ void main() {
           textScale: phone.scale,
           language: phone.language,
           dark: phone.dark,
+          reduceMotion: phone.scale == 2,
           seed: (db) async {
             await seedWorstData(db);
             habit = await (db.select(db.habits)..limit(1)).getSingle();
@@ -102,6 +106,7 @@ void main() {
         textScale: phone.scale,
         language: phone.language,
         dark: phone.dark,
+        reduceMotion: phone.scale == 2,
       );
       for (var tab = 0; tab < 4; tab++) {
         await app.tap(find.byKey(shellTabItemKey(tab)));

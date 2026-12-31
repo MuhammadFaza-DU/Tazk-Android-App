@@ -15,50 +15,44 @@ import Footer from "../components/Footer.astro";
     <time datetime="2026-12">Terakhir diperbarui: Desember 2026</time>
 
     <p>
-      Tazk dibuat agar datamu tetap di perangkatmu. Halaman ini menjelaskan apa
-      yang disimpan, apa yang tidak, dan kapan aplikasi menyentuh jaringan.
+      Tazk menyimpan catatanmu di perangkat. Kamu memilih kapan membagikan
+      cadangan atau membuka lokasi di aplikasi peta.
     </p>
 
-    <h2>Data yang disimpan</h2>
+    <h2>Data yang Disimpan</h2>
     <p>
-      Tugas, habit, subtask, riwayat sesi fokus, catatan uang, XP, dan lencana
-      disimpan di basis data lokal di perangkatmu. Tidak ada akun, dan tidak ada salinan di
-      server kami.
+      Profil, tugas, subtugas, habit, riwayat sesi fokus, catatan uang, XP, dan badge
+      tersimpan di perangkatmu. Tazk tidak memerlukan akun dan tidak mengunggah
+      catatanmu secara otomatis.
     </p>
 
     <h2>Jaringan</h2>
     <p>
-      Pemakaian harian berjalan tanpa internet. Satu-satunya koneksi keluar
-      adalah <strong>Pemeriksaan pembaruan</strong> di Pengaturan: saat kamu
-      menekannya, aplikasi mengambil satu berkas JSON dari halaman ini untuk
-      membandingkan versi. Kamu yang memicu, dan tidak ada data pribadimu yang
-      dikirim.
+      Kamu bisa memakai Tazk tanpa internet. Saat kamu memilih
+      <strong>Periksa Pembaruan</strong> di Pengaturan, Tazk mengambil file JSON
+      dari situs ini untuk membandingkan versi. Catatanmu tidak ikut dikirim.
     </p>
 
-    <h2>Izin yang mungkin diminta</h2>
+    <h2>Izin dan Pengaturan Android</h2>
     <ul>
       <li>
         <strong>Notifikasi</strong>, untuk pengingat tugas, habit, dan sesi
         fokus yang kamu jadwalkan sendiri.
       </li>
       <li>
-        <strong>Alarm &amp; pengingat</strong> (opsional), supaya pengingat
+        <strong>Alarm dan Pengingat</strong> (opsional), supaya pengingat
         muncul tepat waktu. Tanpa izin ini, Android bisa menunda pengingat.
       </li>
       <li>
-        <strong>Widget layar utama</strong>, agar kamu bisa mencentang tanpa
-        membuka aplikasi.
-      </li>
-      <li>
-        <strong>Pengecualian batas baterai</strong> (opsional), bila Android
-        membatasi aplikasi di latar belakang sehingga widget berhenti
-        memperbarui. Kamu boleh menolaknya.
-      </li>
-      <li>
-        <strong>Pemilih file</strong> untuk membuka cadangan JSON dan menu
-        berbagi untuk mengekspornya. Tazk tidak meminta akses ke seluruh penyimpanan.
+        <strong>Aktivitas Latar Belakang</strong> (opsional), agar Android
+        tidak menunda pengingat saat Tazk lama tidak dibuka.
       </li>
     </ul>
+    <p>
+      Kamu bisa menambahkan widget di layar utama untuk mencentang tugas dan
+      habit. Saat memulihkan cadangan, kamu memilih file JSON lewat pemilih
+      file Android. Tazk tidak meminta akses ke seluruh penyimpanan.
+    </p>
 
     <h2>Lokasi</h2>
     <p>
@@ -68,16 +62,16 @@ import Footer from "../components/Footer.astro";
       teks itu diteruskan ke aplikasi peta.
     </p>
 
-    <h2>Tanpa iklan dan tanpa analitik</h2>
+    <h2>Tanpa Iklan dan tanpa Analitik</h2>
     <p>
       Tidak ada iklan, tidak ada pelacak, dan tidak ada analitik pihak ketiga
       di dalam aplikasi.
     </p>
 
-    <h2>Cadangan dan pemulihan</h2>
+    <h2>Cadangan dan Pemulihan</h2>
     <p>
-      Kamu bisa mengekspor seluruh data ke berkas JSON kapan saja, dan
-      mengimpornya kembali di perangkat lain. Berkas itu berisi catatan pribadi
+      Kamu bisa mengekspor data ke file JSON dan memulihkannya di perangkat
+      lain. Ukuran maksimal cadangan 10 MiB. File itu berisi catatan pribadi
       dan keuanganmu, jadi simpan di tempat yang aman. Tazk tidak menyimpan
       salinan cadangan di server. Aplikasi tujuan bisa mengunggah file sesuai
       pengaturannya. Setelah berbagi, periksa apakah file sudah tersimpan di sana.

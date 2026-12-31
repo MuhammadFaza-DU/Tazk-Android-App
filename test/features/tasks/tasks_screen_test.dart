@@ -59,7 +59,7 @@ void main() {
     final order = [
       'Terlambat',
       'Revisi',
-      'Hari ini',
+      'Hari Ini',
       'Laporan',
       'Belanja',
       'Besok',
@@ -138,7 +138,7 @@ void main() {
         }
       },
     );
-    expect(find.text('1/2 subtask'), findsOneWidget);
+    expect(find.text('1/2 subtugas'), findsOneWidget);
     await app.close();
   });
 
@@ -191,12 +191,16 @@ void main() {
   testWidgets('without tasks there is a way to add one', (tester) async {
     final app = await AppHarness.pump(tester, const TasksScreen());
     expect(find.text('Belum ada tugas'), findsOneWidget);
+    expect(
+      find.text('Tambahkan tugas pertamamu untuk mulai mengatur hari ini.'),
+      findsOneWidget,
+    );
     // In the middle, like the empty Habits tab.
     expect(
       tester.getCenter(find.byType(EmptyState)).dy,
       moreOrLessEquals(tester.getCenter(find.byType(ListView)).dy, epsilon: 1),
     );
-    await app.tap(find.text('Tambah tugas'));
+    await app.tap(find.text('Tambah Tugas'));
     expect(find.byType(TaskFormScreen), findsOneWidget);
     await app.close();
   });

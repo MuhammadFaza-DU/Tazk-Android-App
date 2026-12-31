@@ -209,6 +209,21 @@ class _Shares extends ConsumerWidget {
                           ),
                         ),
                       ),
+                      if (total >= 1000000)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: ExcludeSemantics(
+                            // Already announced in full by the donut.
+                            child: Text(
+                              '${l10n.moneyRecapTotal(monthName)}: ${formatMoney(total, l10n.localeName)}',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.money,
+                            ),
+                          ),
+                        ),
                       const SizedBox(height: 2),
                       GlideItems(
                         builder: (context, children) => Column(
@@ -232,6 +247,15 @@ class _Shares extends ConsumerWidget {
                             ),
                         ],
                       ),
+                      if (shares.length > 1)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: Text(
+                            l10n.moneyPercentNote,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: context.colors.inkMuted),
+                          ),
+                        ),
                     ],
                   ),
           ),
@@ -593,11 +617,19 @@ class _SixMonths extends StatelessWidget {
             child: Text(title, style: textTheme.headlineSmall),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              for (final total in totals)
-                Expanded(child: _month(context, l10n, total, peak)),
-            ],
+          LayoutBuilder(
+            builder: (context, box) => SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: math.max(box.maxWidth, totals.length * 48.0),
+                child: Row(
+                  children: [
+                    for (final total in totals)
+                      Expanded(child: _month(context, l10n, total, peak)),
+                  ],
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           LayoutBuilder(

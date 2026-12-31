@@ -67,11 +67,10 @@ void main() {
   });
 
   group('ProfileScreen — label bergabung & freeze', () {
-    Future<void> insertProfile(
-      AppDatabase db, {
-      DateTime? createdAt,
-    }) async {
-      await db.into(db.userProfile).insert(
+    Future<void> insertProfile(AppDatabase db, {DateTime? createdAt}) async {
+      await db
+          .into(db.userProfile)
+          .insert(
             UserProfileCompanion(
               name: const Value('Faza'),
               createdAt: Value(createdAt ?? DateTime(2026, 1, 1)),
@@ -84,7 +83,9 @@ void main() {
       int freezeCount = 0,
       int freezeProgressDays = 0,
     }) async {
-      await db.into(db.streakState).insert(
+      await db
+          .into(db.streakState)
+          .insert(
             StreakStateCompanion(
               freezeCount: Value(freezeCount),
               freezeProgressDays: Value(freezeProgressDays),
@@ -101,8 +102,7 @@ void main() {
         ProviderScope(
           overrides: [
             appDatabaseProvider.overrideWithValue(db),
-            currentDateProvider
-                .overrideWith(() => _FixedDateNotifier(now)),
+            currentDateProvider.overrideWith(() => _FixedDateNotifier(now)),
           ],
           child: MaterialApp(
             locale: const Locale('id'),
@@ -146,7 +146,7 @@ void main() {
       await pumpScreen(tester, db, now: DateTime(2026, 3, 1));
 
       expect(find.text('2 freeze tersedia'), findsOneWidget);
-      expect(find.text('2 hari menuju freeze berikutnya'), findsOneWidget);
+      expect(find.text('2 hari lagi menuju freeze berikutnya'), findsOneWidget);
 
       await disposeScreen(tester);
     });

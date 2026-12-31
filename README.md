@@ -16,7 +16,7 @@
 <p align="center">
   <a href="https://tazk-manager-mfdu.vercel.app/en/"><img alt="Download APK" src="https://img.shields.io/badge/Download-APK-4A5A44?style=flat-square&logo=android&logoColor=white"></a>
   <a href="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/MuhammadFaza-DU/Tazk-Android-App/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.1-4A5A44?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.0-4A5A44?style=flat-square">
   <img alt="Min SDK" src="https://img.shields.io/badge/Android-10%2B-4A5A44?style=flat-square&logo=android&logoColor=white">
   <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.50-02569B?style=flat-square&logo=flutter&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-C97B5A?style=flat-square">
@@ -33,15 +33,15 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/screens/home.webp" alt="Home: level card, today's tasks and habits" width="156">
-  <img src="docs/assets/screens/habits.webp" alt="Habits: the week, progress for the day, and a list to check off" width="156">
-  <img src="docs/assets/screens/pomodoro.webp" alt="Pomodoro: focus timer linked to a habit" width="156">
-  <img src="docs/assets/screens/money.webp" alt="Money: what is left, income, expenses, and entries by day" width="156">
-  <img src="docs/assets/screens/stats.webp" alt="Statistics: completion rate, focus time, XP, and habit heatmap" width="156">
+  <img src="landing/public/img/layar/en/home-terang-280.webp" alt="Home: today's tasks and habits" width="156">
+  <img src="landing/public/img/layar/en/habits-terang-280.webp" alt="Habits: the week, progress for the day, and a list to check off" width="156">
+  <img src="landing/public/img/layar/en/fokus-terang-280.webp" alt="Pomodoro: focus timer linked to a habit" width="156">
+  <img src="landing/public/img/layar/en/uang-terang-280.webp" alt="Money: what is left, income, expenses, and entries by day" width="156">
+  <img src="landing/public/img/layar/en/statistik-terang-280.webp" alt="Statistics: completion rate, focus time, XP, and habit heatmap" width="156">
 </p>
 
 <p align="center">
-  <sub>Version 2.7.1 with sample data. Light theme, English.</sub>
+  <sub>Version 2.8.0 with sample data. Light theme, English.</sub>
 </p>
 
 ---
@@ -63,7 +63,7 @@ Money widget to log the cost of your meal without opening the full app.
 | **Gamification** | XP, levels, streaks, freezes, badges, cosmetic unlocks |
 | **Reminders** | Tasks, habits, streak warnings, and finished focus sessions |
 | **Widgets** | Five home screen variants with scrollable lists, plus a quick-add button for money. All follow the app theme |
-| **Backup** | JSON export and import with a SHA-256 checksum, and a reminder on Home after 30 days without one |
+| **Backup** | JSON export and import up to 10 MiB, SHA-256 checksum, a preview before restoring, and a reminder after 30 days |
 | **Languages** | Indonesian and English, chosen during onboarding |
 | **Update check** | Manual, from Settings. No background polling |
 
@@ -76,15 +76,15 @@ The app is distributed as a signed APK, not through the Play Store.
 | APK details | Production build |
 |---|---|
 | Package | `com.tazk.tazk` |
-| Version | `2.7.1` |
+| Version | `2.8.0` (2080) |
 | Min SDK | `29` (Android 10) |
 | Target SDK | `36` |
-| Size | 56 MB (arm + arm64, single APK) |
+| Size | 59.3 MB (59,228,914 bytes, ARM and ARM64 in one APK) |
 | Signing | release keystore, per-ABI split builds also available |
 
-> **Upgrading from 2.0.1 or earlier?** Export a backup from Settings and keep
+> **Upgrading from 2.0.1?** Export a backup from Settings and keep
 > it somewhere safe **before uninstalling**. Uninstalling deletes your local
-> data. These versions used a different signing key, so you need to remove
+> data. That version used a different signing key, so you need to remove
 > the old app, install the new APK, and restore your backup.
 > [Follow the migration guide](https://tazk-manager-mfdu.vercel.app/en/#pindah).
 
@@ -107,6 +107,11 @@ Tazk stores tasks, habits, focus sessions, and financial records in SQLite on yo
 
 There are no accounts, ads, analytics, or telemetry. Tazk does not request
 camera, microphone, location, or storage permissions.
+
+If you open a task location in Maps, the map service receives the text you
+entered. A JSON backup can contain that text, personal details, and financial
+records. Anyone with the file can read it. Check that the receiving app saved
+your backup before removing Tazk or switching phones.
 
 **Checking for updates** is optional. When you tap the update check in
 Settings, Tazk requests `version.json` from its download site. It does not
@@ -179,8 +184,9 @@ To refresh the README artwork after changing the source images:
 
 ```bash
 python tool/readme_assets.py     # banner + mascot animation
-uv run --with pillow python tool/readme_screens.py    # app screens from the landing page
 ```
+
+The screenshots above use the English WebP files in `landing/public/img/layar/en/`.
 
 ---
 
@@ -200,14 +206,14 @@ These results describe the documented release checks. Device coverage varies by 
 | Check | Result |
 |---|---|
 | `dart analyze` | 0 issues |
-| `flutter test` | 872 tests, all green |
+| `flutter test` | 1,013 tests passed |
 | CI (GitHub Actions) | passing on `main` |
 | Landing gates | contrast AA light and dark, 0 horizontal overflow 320 to 1440, reduced motion honored, page under budget |
-| 2.7.1 | Automated tests only. The upgrade from 2.7.0 and the database migration still need a physical device check. |
+| 2.8.0 | Automated tests and Flutter renders. A physical phone is still needed to verify installation over 2.7.x, widgets after reboot, alarm delivery, and file sharing and restore. |
 | 2.7.0 (Tazk Dev) | Forms, tabs, both themes, all six widgets, and habit reminders on a Galaxy A52 running Android 14. Reboot behavior and a focus session with the app closed still need device checks for this build. |
 | Earlier device checks | On the same phone, v2.0 covered manual updates, profile, level-ups, widget taps, and the XP refund after deleting a task. A later Flutter 3.50.4 development build covered five widgets, reminders, and a reboot. |
 | APK integrity | published SHA-256 matches the uploaded artifact |
-| Security review | Strix pentest, findings closed: non-exported widget receiver, 10 MB backup import cap, download host allowlist |
+| Earlier security review | Non-exported widget receiver, backup import size cap, and download host allowlist |
 
 ---
 

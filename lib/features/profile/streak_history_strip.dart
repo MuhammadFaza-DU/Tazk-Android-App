@@ -45,20 +45,23 @@ class StreakHistoryDay extends StatelessWidget {
       // Status tidak boleh hanya dibedakan warna (DESIGN.md): sel aktif memakai
       // centang, sel kosong memakai cincin, dan semantik menyebut statusnya.
       label:
-          '$weekday, '
+          '${DateFormat.yMMMMEEEEd(Localizations.localeOf(context).languageCode).format(date)}, '
           '${isActive ? activeLabel : frozenLabel ?? missedLabel}',
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            weekday,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: isToday ? colors.ink : colors.inkMuted,
-              fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              weekday,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: isToday ? colors.ink : colors.inkMuted,
+                fontWeight: isToday ? FontWeight.w700 : FontWeight.w400,
+              ),
             ),
           ),
           const SizedBox(height: 4),
@@ -134,7 +137,7 @@ class StreakHistoryStrip extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          l10n.streakHistoryTitle.toUpperCase(),
+          l10n.streakHistoryTitle,
           style: theme.textTheme.labelLarge?.copyWith(
             color: colors.inkMuted,
             letterSpacing: 0.4,

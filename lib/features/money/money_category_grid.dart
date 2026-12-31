@@ -66,11 +66,13 @@ class MoneyCategoryGrid extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final columns = math.max(2, (box.maxWidth + _gap) ~/ (minTile + _gap));
+        final columns = math.max(1, (box.maxWidth + _gap) ~/ (minTile + _gap));
+        final custom = categories.indexWhere((c) => c.customId != null);
+        final compactCount = custom < 0 ? tiles.length : custom;
         return Column(
           spacing: _gap,
           children: [
-            for (var start = 0; start < tiles.length; start += columns)
+            for (var start = 0; start < compactCount; start += columns)
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,11 +80,13 @@ class MoneyCategoryGrid extends StatelessWidget {
                   children: [
                     for (var i = start; i < start + columns; i++)
                       Expanded(
-                        child: i < tiles.length ? tiles[i] : const SizedBox(),
+                        child: i < compactCount ? tiles[i] : const SizedBox(),
                       ),
                   ],
                 ),
               ),
+            for (final tile in tiles.skip(compactCount))
+              SizedBox(width: double.infinity, child: tile),
           ],
         );
       },

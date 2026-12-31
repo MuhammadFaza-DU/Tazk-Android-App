@@ -91,8 +91,22 @@ Future<void> completeTaskFrom(
     overlay,
     l10n.taskFinished(task.title),
     actionLabel: l10n.moneyUndo,
-    onAction: () => repo.uncompleteTask(task.id),
+    onAction: () => _taskAction(overlay, () => repo.uncompleteTask(task.id)),
   );
+}
+
+Future<void> _taskAction(
+  BuildContext context,
+  Future<void> Function() run,
+) async {
+  final message = AppLocalizations.of(context)!.saveFailed;
+  final overlay = Navigator.of(context).context;
+  try {
+    await run();
+  } catch (error) {
+    debugPrint('Task action failed: ${error.runtimeType}');
+    if (overlay.mounted) showAppSnackbar(overlay, message);
+  }
 }
 
 /// A task with its tick box, priority, and time. A tap opens the form.
@@ -117,9 +131,8 @@ class TaskCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final meta = theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted);
     final time = task.time;
-    // The form writes to the same rows, so its ticks show up here at once.
-    final subtasks =
-        ref.watch(taskSubtasksProvider(task.id)).valueOrNull ?? const [];
+    final checklist = ref.watch(taskSubtasksProvider(task.id));
+    final subtasks = checklist.valueOrNull ?? const [];
 
     return AppCard(
       padding: EdgeInsets.fromLTRB(6, 8, canDuplicate ? 4 : 14, 8),
@@ -129,9 +142,14 @@ class TaskCard extends ConsumerWidget {
           CompletionCheckbox(
             label: task.title,
             value: task.isCompleted,
-            onComplete: () => completeTaskFrom(context, ref, task),
-            onUncomplete: () =>
-                ref.read(taskRepositoryProvider).uncompleteTask(task.id),
+            onComplete: () => _taskAction(
+              context,
+              () => completeTaskFrom(context, ref, task),
+            ),
+            onUncomplete: () => _taskAction(
+              context,
+              () => ref.read(taskRepositoryProvider).uncompleteTask(task.id),
+            ),
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -153,14 +171,30 @@ class TaskCard extends ConsumerWidget {
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    AppChip.priority(
-                      task.priority,
-                      label: l10n.taskPriority(task.priority),
+                    Semantics(
+                      excludeSemantics: true,
+                      label: switch (task.priority) {
+                        TaskPriority.low => l10n.priorityLow,
+                        TaskPriority.medium => l10n.priorityMedium,
+                        TaskPriority.high => l10n.priorityHigh,
+                      },
+                      child: AppChip.priority(
+                        task.priority,
+                        label: l10n.taskPriority(task.priority),
+                      ),
                     ),
                     if (showDate) Text(l10n.shortDay(task.date), style: meta),
                     if (time != null)
                       Text(clockLabel(context, time), style: meta),
-                    if (subtasks.isNotEmpty)
+                    if (checklist.hasError)
+                      AppIconButton(
+                        icon: const Icon(Icons.refresh_rounded),
+                        tooltip:
+                            '${l10n.taskSubtasksError} ${l10n.stateRetryAction}',
+                        onPressed: () =>
+                            ref.invalidate(taskSubtasksProvider(task.id)),
+                      )
+                    else if (subtasks.isNotEmpty)
                       SwapText(
                         l10n.subtaskProgress(
                           subtasks.where((s) => s.isCompleted).length,
@@ -179,8 +213,9 @@ class TaskCard extends ConsumerWidget {
               iconSize: 18,
               color: colors.inkMuted,
               tooltip: l10n.taskDuplicateTooltip,
-              onPressed: () =>
-                  ref.read(taskRepositoryProvider).duplicateTask(task),
+              onPressed: () => _taskAction(context, () async {
+                await ref.read(taskRepositoryProvider).duplicateTask(task);
+              }),
             ),
         ],
       ),

@@ -35,42 +35,167 @@ Future<int> _habit(AppDatabase db, String name) => db
     );
 
 void main() {
-  testWidgets('a long press moves a task with its time, and undo puts it back', (
-    tester,
-  ) async {
-    late int id;
+  testWidgets('an English calendar card identifies one Habit', (tester) async {
     final app = await AppHarness.pump(
       tester,
       const CalendarScreen(),
-      seed: (db) async => id = await _task(db, 'Laporan', 28, hour: 13),
+      language: 'en',
+      seed: (db) async {
+        await _habit(db, 'Read');
+      },
     );
-    Future<Task> stored() => app.db.select(app.db.tasks).getSingle();
-
-    final finger = await tester.startGesture(
-      tester.getCenter(find.text('Laporan')),
-    );
-    await tester.pump(const Duration(milliseconds: 700));
-    await finger.moveTo(
-      tester.getCenter(find.byKey(calendarDayKey(DateTime(2026, 12, 16)))),
-    );
-    await tester.pump();
-    await finger.up();
-    await app.settle();
-
-    expect((await stored()).date, DateTime(2026, 12, 16));
-    expect((await stored()).time, DateTime(2026, 12, 16, 13, 30));
-    expect(find.byKey(taskCardKey(id)), findsNothing);
-    expect(find.text('"Laporan" dipindah ke Rabu, 16 Des'), findsOneWidget);
     expect(
-      find.byKey(calendarMarkerKey(DateTime(2026, 12, 16))),
+      find.descendant(of: find.byType(HabitCard), matching: find.text('Habit')),
       findsOneWidget,
     );
-
-    await app.tap(find.text('Urungkan'));
-    expect((await stored()).time, DateTime(2026, 12, 28, 13, 30));
-    expect(find.byKey(taskCardKey(id)), findsOneWidget);
     await app.close();
   });
+
+  for (final id in [true, false]) {
+    testWidgets('localized calendar semantics, selection and activity: $id', (
+      tester,
+    ) async {
+      final app = await AppHarness.pump(
+        tester,
+        const CalendarScreen(),
+        size: const Size(320, 640),
+        textScale: 2,
+        reduceMotion: true,
+        language: id ? 'id' : 'en',
+        dark: !id,
+        seed: (db) async {
+          await _task(db, 'Laporan', 28);
+          await _task(db, 'Outside', 32);
+        },
+      );
+      final current = find.byKey(calendarDayKey(testToday));
+      final date = id ? 'Senin, 28 Desember 2026' : 'Monday, December 28, 2026';
+      final node = tester.getSemantics(current);
+      expect(node.label, startsWith(date));
+      expect(node.label, contains(id ? 'hari ini' : 'today'));
+      expect(node.label, contains(id ? 'belum selesai' : 'left to do'));
+      expect(
+        node,
+        matchesSemantics(
+          label: node.label,
+          isButton: true,
+          hasSelectedState: true,
+          isSelected: true,
+          hasTapAction: true,
+          hasLongPressAction: true,
+        ),
+      );
+      expect(
+        find.byKey(calendarMarkerKey(DateTime(2027, 1, 1))),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .getSemantics(find.byKey(calendarDayKey(DateTime(2027, 1, 1))))
+            .label,
+        contains(id ? 'di luar bulan ini' : 'outside this month'),
+      );
+      expect(
+        tester.getSize(find.byKey(calendarMarkerKey(testToday))),
+        const Size(8, 8),
+      );
+      await app.tap(find.byKey(calendarDayKey(DateTime(2026, 12, 29))));
+      expect(tester.getSemantics(current).label, contains(date));
+      expect(
+        tester.getSemantics(current).flagsCollection.isSelected.name,
+        'isFalse',
+      );
+      expect(
+        tester.widget<SwapText>(find.byKey(calendarMonthLabelKey)).maxLines,
+        isNull,
+      );
+      await app.tap(find.byTooltip(id ? 'Daftar Tanggal' : 'Date List'));
+      final first = find.byType(ListTile).first;
+      expect(tester.getSize(first).height, greaterThanOrEqualTo(48));
+      await app.tap(first);
+      expect(
+        tester
+            .getSemantics(find.byKey(calendarDayKey(DateTime(2026, 12, 1))))
+            .flagsCollection
+            .isSelected
+            .name,
+        'isTrue',
+      );
+      expect(tester.takeException(), isNull);
+      await app.close();
+    });
+  }
+
+  testWidgets('move without dragging preserves the time and supports undo', (
+    tester,
+  ) async {
+    final app = await AppHarness.pump(
+      tester,
+      const CalendarScreen(),
+      seed: (db) async => _task(db, 'Laporan', 28, hour: 13),
+    );
+    final move = find.byTooltip('Pindahkan Tugas');
+    expect(tester.getSize(move), const Size(48, 48));
+    await app.tap(move);
+    await app.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('16'),
+      ),
+    );
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(DatePickerDialog),
+            matching: find.byType(TextButton),
+          )
+          .last,
+    );
+    await app.settle();
+    Future<Task> stored() => app.db.select(app.db.tasks).getSingle();
+    expect((await stored()).time, DateTime(2026, 12, 16, 13, 30));
+    await app.tap(find.text('Urungkan'));
+    expect((await stored()).time, DateTime(2026, 12, 28, 13, 30));
+    await app.close();
+  });
+
+  testWidgets(
+    'a long press moves a task with its time, and undo puts it back',
+    (tester) async {
+      late int id;
+      final app = await AppHarness.pump(
+        tester,
+        const CalendarScreen(),
+        seed: (db) async => id = await _task(db, 'Laporan', 28, hour: 13),
+      );
+      Future<Task> stored() => app.db.select(app.db.tasks).getSingle();
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.text('Laporan')),
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      await finger.moveTo(
+        tester.getCenter(find.byKey(calendarDayKey(DateTime(2026, 12, 16)))),
+      );
+      await tester.pump();
+      await finger.up();
+      await app.settle();
+
+      expect((await stored()).date, DateTime(2026, 12, 16));
+      expect((await stored()).time, DateTime(2026, 12, 16, 13, 30));
+      expect(find.byKey(taskCardKey(id)), findsNothing);
+      expect(find.text('"Laporan" dipindah ke Rabu, 16 Des'), findsOneWidget);
+      expect(
+        find.byKey(calendarMarkerKey(DateTime(2026, 12, 16))),
+        findsOneWidget,
+      );
+
+      await app.tap(find.text('Urungkan'));
+      expect((await stored()).time, DateTime(2026, 12, 28, 13, 30));
+      expect(find.byKey(taskCardKey(id)), findsOneWidget);
+      await app.close();
+    },
+  );
 
   testWidgets('dragging without holding scrolls instead', (tester) async {
     final app = await AppHarness.pump(
@@ -164,7 +289,9 @@ void main() {
     });
   }
 
-  testWidgets('a day keeps its dot only while something is left', (tester) async {
+  testWidgets('a day keeps its dot only while something is left', (
+    tester,
+  ) async {
     final app = await AppHarness.pump(
       tester,
       const CalendarScreen(),

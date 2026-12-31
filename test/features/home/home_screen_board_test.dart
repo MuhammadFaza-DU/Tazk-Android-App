@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/native.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,8 @@ import 'package:tazk/data/database/database.dart';
 import 'package:tazk/data/models/enums.dart';
 import 'package:tazk/features/home/home_screen.dart';
 import 'package:tazk/l10n/app_localizations.dart';
+import 'package:tazk/providers/backup_reminder_provider.dart';
+import 'package:tazk/providers/database_provider.dart';
 import 'package:tazk/providers/gamification_providers.dart';
 import 'package:tazk/providers/habit_providers.dart';
 import 'package:tazk/providers/task_providers.dart';
@@ -139,9 +142,15 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          // Keep asynchronous reads on the same fixture as today's tasks.
+          openTasksProvider.overrideWith((ref) => Stream.value(tasks)),
+          backupReminderDueProvider.overrideWithValue(false),
           userProfileProvider.overrideWith((ref) => Stream.value(profile)),
           streakStateProvider.overrideWith((ref) => Stream.value(streakState)),
           todayTasksProvider.overrideWith((ref) => Stream.value(tasks)),
@@ -169,6 +178,25 @@ void main() {
     ('light', AppTheme.light),
     ('dark', AppTheme.dark),
   ]) {
+    testWidgets('changing Home numbers use tabular digits ($name)', (
+      tester,
+    ) async {
+      await pumpHome(tester, theme: theme);
+      for (final value in [
+        '15 hari',
+        '620 / 1200 XP · Petarung',
+        'Tersisa 2 tugas',
+        '1 dari 2',
+      ]) {
+        final text = tester.widget<Text>(find.text(value));
+        expect(
+          text.style?.fontFeatures,
+          contains(const FontFeature.tabularFigures()),
+          reason: value,
+        );
+      }
+    });
+
     testWidgets('streak pill stays readable in the $name theme', (
       tester,
     ) async {
@@ -251,7 +279,7 @@ void main() {
       find.byType(LinearProgressIndicator),
     );
     expect(bar.minHeight, 8);
-    expect(bar.backgroundColor, AppColors.light.primarySoft);
+    expect(bar.backgroundColor, AppColors.light.xpTrack);
     expect(bar.valueColor?.value, AppColors.light.honey);
   });
 
@@ -259,9 +287,13 @@ void main() {
     await pumpHome(tester);
 
     expect(find.text('Tugas Hari Ini'), findsOneWidget);
-    expect(find.text('2 sisa'), findsOneWidget);
+    expect(find.text('Tersisa 2 tugas'), findsOneWidget);
     expect(find.text('Habits Hari Ini'), findsOneWidget);
     expect(find.text('1 dari 2'), findsOneWidget);
+    double top(String key) => tester.getTopLeft(find.byKey(Key(key))).dy;
+    expect(top('home_task_card_2'), lessThan(top('home_task_card_1')));
+    expect(top('home_habit_card_2'), lessThan(top('home_habit_card_1')));
+    expect(top('home_habit_card_1'), lessThan(top('home_level_card')));
   });
 
   testWidgets('item task = kartu per item dengan chip prioritas + jam', (
@@ -296,12 +328,12 @@ void main() {
     expect(find.text('15 / 30 mnt'), findsOneWidget);
   });
 
-  testWidgets('CTA "Mulai sesi fokus" selebar isinya dan rata kiri', (
+  testWidgets('CTA "Mulai Sesi Fokus" selebar isinya dan rata kiri', (
     tester,
   ) async {
     await pumpHome(tester);
 
-    final cta = find.widgetWithText(AppButton, 'Mulai sesi fokus');
+    final cta = find.widgetWithText(AppButton, 'Mulai Sesi Fokus');
     expect(cta, findsOneWidget);
 
     final size = tester.getSize(cta);
@@ -313,12 +345,12 @@ void main() {
     expect(tester.getTopLeft(cta).dx, 20); // padding halaman board
   });
 
-  testWidgets('CTA "Mulai sesi fokus" tinggi 59 dan lebar ~144 di 390dp', (
+  testWidgets('CTA "Mulai Sesi Fokus" tinggi 59 dan lebar ~144 di 390dp', (
     tester,
   ) async {
     await pumpHome(tester);
 
-    final cta = find.widgetWithText(AppButton, 'Mulai sesi fokus');
+    final cta = find.widgetWithText(AppButton, 'Mulai Sesi Fokus');
     expect(cta, findsOneWidget);
 
     final size = tester.getSize(cta);

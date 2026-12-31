@@ -13,10 +13,7 @@ class ExactAlarmState {
   final ExactAlarmStatus status;
   final bool dismissed;
 
-  ExactAlarmState copyWith({
-    ExactAlarmStatus? status,
-    bool? dismissed,
-  }) {
+  ExactAlarmState copyWith({ExactAlarmStatus? status, bool? dismissed}) {
     return ExactAlarmState(
       status: status ?? this.status,
       dismissed: dismissed ?? this.dismissed,
@@ -29,10 +26,15 @@ class ExactAlarmController extends Notifier<ExactAlarmState> {
   ExactAlarmState build() => const ExactAlarmState();
 
   Future<void> check() async {
-    final allowed =
-        await ref.read(notificationServiceProvider).canScheduleExactAlarms();
+    final allowed = await ref
+        .read(notificationServiceProvider)
+        .exactAlarmPermission();
     state = state.copyWith(
-      status: allowed ? ExactAlarmStatus.allowed : ExactAlarmStatus.denied,
+      status: switch (allowed) {
+        true => ExactAlarmStatus.allowed,
+        false => ExactAlarmStatus.denied,
+        null => ExactAlarmStatus.unknown,
+      },
     );
   }
 
@@ -41,5 +43,5 @@ class ExactAlarmController extends Notifier<ExactAlarmState> {
 
 final exactAlarmProvider =
     NotifierProvider<ExactAlarmController, ExactAlarmState>(
-  ExactAlarmController.new,
-);
+      ExactAlarmController.new,
+    );

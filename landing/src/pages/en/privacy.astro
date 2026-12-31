@@ -15,49 +15,44 @@ import Footer from "../../components/Footer.astro";
     <time datetime="2026-12">Last updated: December 2026</time>
 
     <p>
-      Tazk is built so your data stays on your device. This page explains what
-      is stored, what is not, and when the app touches the network.
+      Tazk stores your records on your device. You choose when to share a
+      backup or open a place in a map app.
     </p>
 
-    <h2>What is stored</h2>
+    <h2>What Tazk Stores</h2>
     <p>
-      Tasks, habits, subtasks, focus session history, money entries, XP, and
-      badges live in a local database on your device. There is no account, and there is no copy
-      on our servers.
+      Tazk stores your profile, tasks, subtasks, habits, focus session history,
+      money entries, XP, and badges on your device. Tazk requires no account
+      and never uploads your records automatically.
     </p>
 
     <h2>Network</h2>
     <p>
-      Daily use works without internet. The only outgoing connection is
-      <strong>Update check</strong> in Settings: when you press
-      it, the app fetches a single JSON file from this page to compare versions.
-      You trigger it, and none of your personal data is sent.
+      You can use Tazk offline. When you select <strong>Check for Updates</strong>
+      in Settings, Tazk fetches a JSON file from this site to compare versions.
+      Your records stay on your device during the check.
     </p>
 
-    <h2>Permissions it may ask for</h2>
+    <h2>Android Permissions and Settings</h2>
     <ul>
       <li>
         <strong>Notifications</strong>, for task, habit, and focus reminders you
         schedule yourself.
       </li>
       <li>
-        <strong>Alarms &amp; reminders</strong> (optional), so reminders arrive
+        <strong>Alarms and Reminders</strong> (optional), so reminders arrive
         on time. Without it, Android may delay reminders.
       </li>
       <li>
-        <strong>Home-screen widget</strong>, so you can check items without
-        opening the app.
-      </li>
-      <li>
-        <strong>Battery optimization exemption</strong> (optional), when Android
-        restricts background apps and the widget stops updating. You may
-        decline it.
-      </li>
-      <li>
-        <strong>File picker</strong> to open a JSON backup and the share menu to
-        export one. Tazk doesn’t need access to your entire storage.
+        <strong>Background Activity</strong> (optional), to help reminders
+        arrive on time when you haven’t opened Tazk in a while.
       </li>
     </ul>
+    <p>
+      You can add widgets to your home screen to check off tasks and habits.
+      To restore a backup, you select a JSON file with the Android file picker.
+      Tazk doesn’t need access to your entire storage.
+    </p>
 
     <h2>Location</h2>
     <p>
@@ -67,16 +62,16 @@ import Footer from "../../components/Footer.astro";
       the map app.
     </p>
 
-    <h2>No ads and no analytics</h2>
+    <h2>No Ads and No Analytics</h2>
     <p>
       There are no ads, no trackers, and no third-party analytics inside the
       app.
     </p>
 
-    <h2>Backup and restore</h2>
+    <h2>Backup and Restore</h2>
     <p>
-      You can export all data to a JSON file at any time and import it back on
-      another device. It contains personal and money records, so keep it
+      You can export your data to a JSON file and restore it on another device.
+      The maximum backup size is 10 MiB. It contains personal and financial records, so keep it
       somewhere safe. Tazk does not keep a copy on its servers. The app you
       share it with may upload it. Check that the file was saved there.
     </p>

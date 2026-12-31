@@ -16,9 +16,8 @@ Widget _app(Widget child, {bool disableAnimations = false}) {
     theme: AppTheme.light,
     home: Builder(
       builder: (context) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(disableAnimations: disableAnimations),
+        data: MediaQuery.of(context)
+            .copyWith(disableAnimations: disableAnimations),
         child: Scaffold(body: Center(child: child)),
       ),
     ),
@@ -48,7 +47,9 @@ void main() {
       expect(find.text('Aksi'), findsOneWidget);
     });
 
-    testWidgets('title null tetap kompatibel: maskot + message', (tester) async {
+    testWidgets('title null tetap kompatibel: maskot + message', (
+      tester,
+    ) async {
       await tester.pumpWidget(_app(const EmptyState(message: 'Pesan lama')));
       await tester.pump(AppMotion.base);
 
@@ -102,7 +103,7 @@ void main() {
       expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
       expect(find.byIcon(Icons.refresh_rounded), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(AppButton, 'Coba lagi'));
+      await tester.tap(find.widgetWithText(AppButton, 'Coba Lagi'));
       await tester.pump();
 
       expect(retried, 1);

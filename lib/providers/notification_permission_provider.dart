@@ -30,33 +30,32 @@ class NotificationPermissionState {
 class NotificationPermissionController
     extends Notifier<NotificationPermissionState> {
   @override
-  NotificationPermissionState build() =>
-      const NotificationPermissionState();
+  NotificationPermissionState build() => const NotificationPermissionState();
 
   /// Re-queries the OS. Called after the splash request, on resume, and when
   /// the user returns from the system settings page.
   Future<void> check() async {
-    final enabled =
-        await ref.read(notificationServiceProvider).areNotificationsEnabled();
-    state = state.copyWith(
-      status: enabled
-          ? NotificationPermissionStatus.granted
-          : NotificationPermissionStatus.denied,
-    );
+    final enabled = await ref
+        .read(notificationServiceProvider)
+        .areNotificationsEnabled();
+    applyRequestResult(enabled);
   }
 
-  void applyRequestResult(bool granted) {
+  void applyRequestResult(bool? granted) {
     state = state.copyWith(
-      status: granted
-          ? NotificationPermissionStatus.granted
-          : NotificationPermissionStatus.denied,
+      status: switch (granted) {
+        true => NotificationPermissionStatus.granted,
+        false => NotificationPermissionStatus.denied,
+        null => NotificationPermissionStatus.unknown,
+      },
     );
   }
 
   void dismiss() => state = state.copyWith(dismissed: true);
 }
 
-final notificationPermissionProvider = NotifierProvider<
-    NotificationPermissionController, NotificationPermissionState>(
-  NotificationPermissionController.new,
-);
+final notificationPermissionProvider =
+    NotifierProvider<
+      NotificationPermissionController,
+      NotificationPermissionState
+    >(NotificationPermissionController.new);

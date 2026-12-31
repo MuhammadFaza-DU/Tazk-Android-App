@@ -1,7 +1,7 @@
 ---
 import type { Lang } from "../i18n";
 import { dict } from "../i18n";
-import { apkHref, apkReady, version } from "../release";
+import { apkHref, apkReady, changes, releasedAt, repoHref, version, sizeMB } from "../release";
 import Bed from "./Bed.astro";
 import Button from "./Button.astro";
 import Scene from "./Scene.astro";
@@ -10,6 +10,7 @@ interface Props {
   lang: Lang;
 }
 const t = dict[Astro.props.lang];
+const date = new Intl.DateTimeFormat(Astro.props.lang, {dateStyle: "long", timeZone: "UTC"});
 ---
 
 <section class="end" id="unduh" aria-labelledby="unduh-judul">
@@ -19,12 +20,21 @@ const t = dict[Astro.props.lang];
       apkReady ? (
         <>
           <p class="end__lead" data-in="up" style="--i:1">
-            {t.end.lead.replace("{version}", version)}
+            {t.end.lead.replace("{version}", version).replace("{size}", sizeMB.toLocaleString(Astro.props.lang))}
           </p>
           <div data-in="pop" style="--i:2">
             <Button href={apkHref} download>
               {t.downloadAndroid}
             </Button>
+            <div class="end__links">
+              <a href="#pindah">{t.end.guide}</a>
+              <a href={`${repoHref}/releases`}>{t.end.history}</a>
+            </div>
+            <div class="end__changes" data-changes>
+              <h3>{t.end.whatsNew.replace("{version}", version)}</h3>
+              <time datetime={releasedAt}>{date.format(new Date(releasedAt))}</time>
+              <p>{changes[Astro.props.lang]}</p>
+            </div>
           </div>
         </>
       ) : (

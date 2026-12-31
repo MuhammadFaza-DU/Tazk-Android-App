@@ -11,8 +11,8 @@ import 'package:tazk/providers/database_provider.dart';
 import 'package:tazk/providers/repository_providers.dart';
 
 void main() {
-  final messenger = TestWidgetsFlutterBinding.ensureInitialized()
-      .defaultBinaryMessenger;
+  final messenger =
+      TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   const widgets = MethodChannel('home_widget');
   late AppDatabase db;
   late ProviderContainer container;
@@ -56,9 +56,7 @@ void main() {
 
   test('a stored session comes back as it was', () async {
     final end = DateTime(2026, 12, 28, 9, 25);
-    await focus.save(
-      session(25, habit: await habitOf(db), endsAt: end),
-    );
+    await focus.save(session(25, habit: await habitOf(db), endsAt: end));
     final back = (await focus.load())!;
     expect((back.minutes, back.endsAt, back.habit!.id), (25, end, habitId));
     await focus.save(null);
@@ -71,10 +69,7 @@ void main() {
         .update(db.appSettings)
         .write(const AppSettingsCompanion(focusSession: Value('{oops')));
     expect(await focus.load(), isNull);
-    expect(
-      (await db.select(db.appSettings).getSingle()).focusSession,
-      isNull,
-    );
+    expect((await db.select(db.appSettings).getSingle()).focusSession, isNull);
   });
 
   test('a habit is done once its minutes add up to the target', () async {
@@ -107,20 +102,75 @@ void main() {
     expect(stored.first.startedAt, end.subtract(const Duration(minutes: 20)));
   });
 
+  test(
+    'concurrent completions and a retry award the habit only once',
+    () async {
+      await SettingsRepository(db).ensureSettings();
+      final habit = await habitOf(db);
+      final now = DateTime.now();
+      final habits = container.read(habitRepositoryProvider);
+      final awards = await Future.wait([
+        habits.completeHabitOnDateWithXp(habit.id, now),
+        habits.completeHabitOnDateWithXp(habit.id, now),
+      ]);
+      expect(awards, unorderedEquals([15, 0]));
+      final retry = await focus.finishWithXp(session(30, habit: habit), now);
+      expect(retry.habitXp, 0);
+      expect((await db.select(db.habitLogs).getSingle()).isCompleted, isTrue);
+      expect((await db.select(db.xpEvents).getSingle()).amount, 15);
+      expect((await db.select(db.userProfile).getSingle()).xp, 15);
+    },
+  );
+
+  for (final table in ['habit_logs', 'xp_events']) {
+    test('failed $table insert keeps the session retryable', () async {
+      final end = DateTime.now();
+      final active = session(30, habit: await habitOf(db), endsAt: end);
+      await focus.save(active);
+      await db.customStatement('''
+        CREATE TRIGGER reject_write BEFORE INSERT ON $table
+        BEGIN SELECT RAISE(ABORT, 'write denied'); END
+      ''');
+      await expectLater(
+        focus.finishWithXp(active, end),
+        throwsA(predicate((e) => e.toString().contains('write denied'))),
+      );
+      expect(await db.select(db.focusSessions).get(), isEmpty);
+      expect(await db.select(db.habitLogs).get(), isEmpty);
+      expect(await db.select(db.xpEvents).get(), isEmpty);
+      final pending = (await focus.load())!;
+      expect(pending.habit?.id, habitId);
+      await db.customStatement('DROP TRIGGER reject_write');
+      final result = await focus.finishWithXp(pending, pending.endsAt!);
+      expect(result.habitXp, 15);
+      expect(await focus.load(), isNull);
+      expect((await db.select(db.focusSessions).getSingle()).minutes, 30);
+      final log = await db.select(db.habitLogs).getSingle();
+      expect((log.progressMinutes, log.isCompleted), (30, true));
+      expect((await db.select(db.xpEvents).getSingle()).amount, 15);
+    });
+  }
+
   test('one that ended yesterday counts for yesterday', () async {
-    await focus.finish(
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    final receipt = await focus.finishWithXp(
       session(30, habit: await habitOf(db)),
-      DateTime(2026, 12, 27, 23, 40),
+      yesterday,
     );
+    expect(receipt.habitXp, 0);
+    expect(await db.select(db.xpEvents).get(), isEmpty);
     final log = await db.select(db.habitLogs).getSingle();
-    expect(log.date, DateTime(2026, 12, 27));
+    expect(log.date, DateTime(yesterday.year, yesterday.month, yesterday.day));
     expect(log.isCompleted, isTrue);
   });
 
   test('the minutes survive the habit being gone', () async {
     final habit = await habitOf(db);
     await db.delete(db.habits).go();
-    final finished = await focus.finish(session(25, habit: habit), DateTime(2026, 12, 28, 9));
+    final finished = await focus.finish(
+      session(25, habit: habit),
+      DateTime(2026, 12, 28, 9),
+    );
     expect(finished.habitName, isNull);
     final stored = await db.select(db.focusSessions).getSingle();
     expect((stored.minutes, stored.habitId), (25, null));

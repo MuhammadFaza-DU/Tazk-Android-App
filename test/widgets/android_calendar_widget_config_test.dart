@@ -4,7 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('launcher taps reach our own receiver, not a JobScheduler service', () {
-    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
 
     // Widget taps must be handled by a BroadcastReceiver. The home_widget
     // plugin routes them through a JobIntentService, and JobScheduler holds
@@ -36,23 +37,38 @@ void main() {
     expect(
       manifest,
       isNot(contains('HomeWidgetBackgroundReceiver')),
-      reason: 'the plugin receiver defers taps to JobScheduler and must stay out',
+      reason:
+          'the plugin receiver defers taps to JobScheduler and must stay out',
     );
     expect(
       manifest,
       isNot(contains('HomeWidgetBackgroundService')),
-      reason: 'the plugin service defers taps to JobScheduler and must stay out',
+      reason:
+          'the plugin service defers taps to JobScheduler and must stay out',
     );
   });
 
-  test('WorkManager auto initializer is disabled for classic RemoteViews widgets', () {
-    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+  test(
+    'WorkManager auto initializer is disabled for classic RemoteViews widgets',
+    () {
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
 
-    expect(manifest, contains('xmlns:tools="http://schemas.android.com/tools"'));
-    expect(manifest, contains('android:name="androidx.startup.InitializationProvider"'));
-    expect(manifest, contains('android:name="androidx.work.WorkManagerInitializer"'));
-    expect(manifest, contains('tools:node="remove"'));
-  });
+      expect(
+        manifest,
+        contains('xmlns:tools="http://schemas.android.com/tools"'),
+      );
+      expect(
+        manifest,
+        contains('android:name="androidx.startup.InitializationProvider"'),
+      );
+      expect(
+        manifest,
+        contains('android:name="androidx.work.WorkManagerInitializer"'),
+      );
+      expect(manifest, contains('tools:node="remove"'));
+    },
+  );
 
   test('calendar widget asks launcher for a compact footprint', () {
     final info = File(
@@ -109,8 +125,10 @@ void main() {
     final padding =
         dp(r'android:paddingTop="(\d+)dp"') +
         dp(r'android:paddingBottom="(\d+)dp"');
-    // Two rows of 40dp have to fit in a 4 x 2 widget, about 180dp tall.
-    expect(header + strip + padding, lessThanOrEqualTo(92));
+    expect(header, greaterThanOrEqualTo(48));
+    expect(strip, greaterThanOrEqualTo(48));
+    // Leave two compact rows in 180dp, including the outer padding.
+    expect(header + strip + padding, lessThanOrEqualTo(100));
   });
 
   test('the date in the calendar widget opens the app', () {
@@ -119,18 +137,22 @@ void main() {
     ).readAsStringSync();
     expect(
       provider,
-      contains('setOnClickPendingIntent(R.id.calendar_header, openApp(context))'),
+      contains(
+        'setOnClickPendingIntent(R.id.calendar_header, openApp(context))',
+      ),
     );
   });
 
   test('home widget background callback registers plugins in its isolate', () {
-    final callback = File('lib/widgets/home_widget_callback.dart').readAsStringSync();
+    final callback = File('lib/widgets/home_widget_callback.dart')
+        .readAsStringSync();
 
     expect(callback, contains('DartPluginRegistrant.ensureInitialized();'));
   });
 
   test('the callback knows every address the widgets send', () {
-    final callback = File('lib/widgets/home_widget_callback.dart').readAsStringSync();
+    final callback = File('lib/widgets/home_widget_callback.dart')
+        .readAsStringSync();
     for (final host in ['refresh', 'calendar', 'task', 'habit']) {
       expect(callback, contains("case '$host'"));
     }

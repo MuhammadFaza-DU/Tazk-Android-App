@@ -6,6 +6,7 @@ import '../../core/theme/app_motion.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_page_route.dart';
+import '../../core/widgets/app_snackbar.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/backup_reminder_provider.dart';
@@ -20,11 +21,14 @@ class BackupReminderCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final due = ref.watch(backupReminderDueProvider);
+    final child = due ? const _Card() : const SizedBox(width: double.infinity);
+    // A zero-duration AnimatedSize can mutate layout during a stream update.
+    if (context.reduceMotion) return child;
     return AnimatedSize(
       duration: context.motion(AppMotion.base),
       curve: AppMotion.easeStandard,
       alignment: Alignment.topCenter,
-      child: due ? const _Card() : const SizedBox(width: double.infinity),
+      child: child,
     );
   }
 }
@@ -42,22 +46,49 @@ class _Card extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Text(
-                l10n.backupReminderMessage,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: context.colors.ink),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.backupReminderMessage,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: context.colors.ink),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.homeBackupDetails,
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      scrollable: true,
+                      title: Text(l10n.homeBackupDetails),
+                      content: Text(l10n.homeBackupReason),
+                      actions: [
+                        CloseButton(onPressed: () => Navigator.pop(context)),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
             Wrap(
               alignment: WrapAlignment.end,
               children: [
                 AppButton.ghost(
                   label: l10n.backupReminderLater,
-                  onPressed: () => ref
-                      .read(settingsRepositoryProvider)
-                      .remindBackupIn(backupReminderSnooze),
+                  onPressed: () async {
+                    try {
+                      await ref
+                          .read(settingsRepositoryProvider)
+                          .remindBackupIn(backupReminderSnooze);
+                    } catch (error) {
+                      debugPrint('backup reminder: $error');
+                      if (context.mounted) {
+                        showAppSnackbar(context, l10n.saveFailed);
+                      }
+                    }
+                  },
                 ),
                 AppButton.ghost(
                   label: l10n.backupReminderAction,

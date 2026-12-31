@@ -46,7 +46,7 @@ const Key categoryEditorSheetKey = ValueKey('category-editor');
 const Key categoryNameFieldKey = ValueKey('category-name-field');
 const Key categorySaveButtonKey = ValueKey('category-save');
 
-/// Layar "Kelola kategori": daftar kategori + tambah/ubah/hapus.
+/// Daftar kategori tugas dan habit, beserta aksi tambah, ubah, dan hapus.
 ///
 /// Tidak ada board untuk layar ini (deviasi tercatat di laporan T7.3). Bentuknya
 /// mengikuti konvensi yang sudah ada: `AppScaffold` + gutter 20, satu `AppCard`
@@ -124,11 +124,7 @@ class CategoriesScreen extends ConsumerWidget {
     );
   }
 
-  Widget _list(
-    BuildContext context,
-    WidgetRef ref,
-    List<Category> categories,
-  ) {
+  Widget _list(BuildContext context, WidgetRef ref, List<Category> categories) {
     return ListView(
       padding: const EdgeInsets.all(gutter),
       children: [
@@ -170,13 +166,11 @@ class CategoriesScreen extends ConsumerWidget {
             await repo.createCategory(name, color);
             return;
           }
-          // Dua jalur tulis terpisah di repository, jadi keduanya dipanggil di
-          // sini: nama selalu, warna hanya kalau benar-benar diganti (supaya
-          // rename tidak menulis ulang warna yang sama).
-          await repo.renameCategory(category.id, name);
-          if (color != category.color) {
-            await repo.updateCategoryColor(category.id, color);
-          }
+          await repo.updateCategory(
+            category.id,
+            name,
+            color: color == category.color ? null : color,
+          );
         },
       ),
     );
@@ -213,7 +207,7 @@ class CategoriesScreen extends ConsumerWidget {
       if (!context.mounted) return;
       showAppSnackbar(
         context,
-        AppLocalizations.of(context)!.categorySaveFailedMessage,
+        AppLocalizations.of(context)!.categoryDeleteFailedMessage,
       );
     }
   }
@@ -221,8 +215,7 @@ class CategoriesScreen extends ConsumerWidget {
 
 /// Baris kategori: titik warna + nama, dengan aksi ubah dan hapus di kanan.
 ///
-/// Barisnya sendiri tidak punya `onTap`: dua tombol eksplisit lebih jujur
-/// daripada baris yang membuka salah satu aksi tanpa bisa ditebak. Kedua
+/// Ketuk baris untuk mengubah kategori. Kedua
 /// `IconButton` memakai area 48×48 (`DESIGN.md` Layout), bukan ikon 20-nya.
 class _CategoryRow extends StatelessWidget {
   const _CategoryRow({
@@ -285,9 +278,7 @@ class _CategoryRow extends StatelessWidget {
 /// Sheet tambah/ubah kategori: nama + pilihan warna.
 ///
 /// Warna bisa dipilih di kedua mode. Saat mengubah, warna yang sekarang sudah
-/// terpilih dan hanya ditulis ke database kalau pengguna memilih yang lain
-/// (`updateCategoryColor`), jadi membuka sheet lalu menyimpan tanpa menyentuh
-/// warna tidak menulis apa pun.
+/// terpilih dan hanya ditulis ke database kalau pengguna memilih yang lain.
 ///
 /// Galat repository tampil sebaris di bawah field dan sheet tetap terbuka, supaya
 /// pengguna bisa membetulkan tanpa kehilangan ketikan. Tombol simpan selalu
@@ -312,8 +303,7 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
 
   bool get _isEditing => widget.category != null;
 
-  bool get _canSave =>
-      !_saving && _nameController.text.trim().isNotEmpty;
+  bool get _canSave => !_saving && _nameController.text.trim().isNotEmpty;
 
   @override
   void initState() {
@@ -361,7 +351,9 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
       // Catch-all, bukan hanya `ArgumentError`: galat DB apa pun tetap harus
       // menghasilkan pesan, bukan tombol simpan yang mati selamanya.
       if (!mounted) return;
-      setState(() => _error = _messageFor(AppLocalizations.of(context)!, error));
+      setState(
+        () => _error = _messageFor(AppLocalizations.of(context)!, error),
+      );
     } finally {
       // Satu-satunya tempat `_saving` kembali false: sukses (sheet ditutup),
       // gagal (pesan tampil, tombol hidup lagi), maupun galat tak terduga.
@@ -382,67 +374,69 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
           _color != (widget.category?.color ?? CategoryColor.sage),
       fields: [_nameController],
       child: SingleChildScrollView(
-      // Sheet sudah mengangkat diri setinggi keyboard (`showAppSheet`), jadi di
-      // sini cukup padding konten.
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      child: Column(
-        key: categoryEditorSheetKey,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            _isEditing ? l10n.editCategoryTitle : l10n.addCategoryTitle,
-            style: theme.textTheme.headlineSmall?.copyWith(color: colors.ink),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l10n.categoryNameLabel,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: colors.inkMuted,
+        // Sheet sudah mengangkat diri setinggi keyboard (`showAppSheet`), jadi di
+        // sini cukup padding konten.
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          key: categoryEditorSheetKey,
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              _isEditing ? l10n.editCategoryTitle : l10n.addCategoryTitle,
+              style: theme.textTheme.headlineSmall?.copyWith(color: colors.ink),
             ),
-          ),
-          const SizedBox(height: 8),
-          AppTextField(
-            key: categoryNameFieldKey,
-            controller: _nameController,
-            hintText: l10n.categoryNameHint,
-            autofocus: true,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _submit(),
-            // Mengetik harus menghidupkan/mematikan tombol simpan.
-            onChanged: (_) => setState(() {}),
-          ),
-          if (error != null) ...[
-            const SizedBox(height: 8),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error,
-                style: theme.textTheme.bodySmall?.copyWith(color: colors.danger),
+            const SizedBox(height: 16),
+            Text(
+              l10n.categoryNameLabel,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.inkMuted,
               ),
             ),
-          ],
-          const SizedBox(height: 20),
-          Text(
-            l10n.categoryColorLabel,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: colors.inkMuted,
+            const SizedBox(height: 8),
+            AppTextField(
+              key: categoryNameFieldKey,
+              controller: _nameController,
+              hintText: l10n.categoryNameHint,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(),
+              // Mengetik harus menghidupkan/mematikan tombol simpan.
+              onChanged: (_) => setState(() {}),
             ),
-          ),
-          const SizedBox(height: 8),
-          CategoryColorOptions(
-            value: _color,
-            onChanged: (color) => setState(() => _color = color),
-          ),
-          const SizedBox(height: 20),
-          AppButton.primary(
-            key: categorySaveButtonKey,
-            label: l10n.saveCategoryLabel,
-            expanded: true,
-            onPressed: _canSave ? _submit : null,
-          ),
-        ],
-      ),
+            if (error != null) ...[
+              const SizedBox(height: 8),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  error,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.danger,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
+            Text(
+              l10n.categoryColorLabel,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.inkMuted,
+              ),
+            ),
+            const SizedBox(height: 8),
+            CategoryColorOptions(
+              value: _color,
+              onChanged: (color) => setState(() => _color = color),
+            ),
+            const SizedBox(height: 20),
+            AppButton.primary(
+              key: categorySaveButtonKey,
+              label: l10n.saveCategoryLabel,
+              expanded: true,
+              onPressed: _canSave ? _submit : null,
+            ),
+          ],
+        ),
       ),
     );
   }

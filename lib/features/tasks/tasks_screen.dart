@@ -21,6 +21,10 @@ import 'task_card.dart';
 
 /// Key of the add button in the header.
 const Key tasksAddButtonKey = ValueKey('tasks-add');
+const Key tasksDismissSwipeHintKey = ValueKey('tasks-dismiss-swipe-hint');
+
+// Kept across tab changes, without writing tutorial state to user backups.
+final _swipeHintDismissed = StateProvider<bool>((ref) => false);
 
 /// The tasks tab: what is late, today, tomorrow, and later.
 class TasksScreen extends ConsumerStatefulWidget {
@@ -160,6 +164,32 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       ];
     }
     return [
+      if (!ref.watch(_swipeHintDismissed))
+        GlideItem(
+          const ValueKey('task-swipe-hint'),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.taskSwipeHint,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.inkMuted),
+                ),
+              ),
+              AppIconButton(
+                key: tasksDismissSwipeHintKey,
+                icon: const Icon(Icons.close_rounded, size: 18),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                constraints: const BoxConstraints.tightFor(
+                  width: 48,
+                  height: 48,
+                ),
+                onPressed: () =>
+                    ref.read(_swipeHintDismissed.notifier).state = true,
+              ),
+            ],
+          ),
+        ),
       for (final (title, group) in [
         (l10n.tasksLate, late),
         (l10n.tasksToday, now),

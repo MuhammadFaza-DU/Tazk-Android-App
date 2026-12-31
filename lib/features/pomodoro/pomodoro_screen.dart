@@ -155,17 +155,43 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     unawaited(SystemSound.play(SystemSoundType.alert));
     final finished = _controller.lastFinished;
     if (finished == null) return showAppSnackbar(context, l10n.saveFailed);
-    await showAppDialog<void>(
+    final xp = _controller.lastHabitXp;
+    final again = await showAppDialog<bool>(
       context,
-      title: l10n.sessionCompleteTitle,
-      content: Text(focusMessage(l10n, finished)),
-      actions: [
-        AppButton.primary(
-          label: l10n.okButton,
-          onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                l10n.sessionCompleteTitle,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            Text(focusMessage(l10n, finished)),
+            if (xp > 0) Text('+$xp XP'),
+            AppButton.ghost(
+              label: l10n.focusRest,
+              onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
+            ),
+            AppButton.primary(
+              label: _controller.isHabitMode
+                  ? l10n.focusNextFree
+                  : l10n.focusNext,
+              onPressed: () =>
+                  Navigator.of(context, rootNavigator: true).pop(true),
+            ),
+          ],
         ),
-      ],
+      ),
     );
+    if (again == true && mounted && _controller.isEditable) {
+      _controller.setHabitMode(false);
+      await _controller.start();
+    }
   }
 
   void _stop() {
@@ -271,6 +297,36 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
     }
   }
 
+  Future<void> _openPresetPicker(List<int> presets) async {
+    if (!_controller.isEditable) return;
+    final l10n = AppLocalizations.of(context)!;
+    final picked = await showAppSheet<int>(
+      context,
+      child: ListView(
+        shrinkWrap: true,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Text(
+              l10n.focusEditPresets,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
+          for (var index = 0; index < presets.length; index++)
+            ListRow(
+              key: Key('pomodoro_edit_preset_option_$index'),
+              title: l10n.habitMinutes(presets[index]),
+              onTap: () => Navigator.of(context).pop(index),
+            ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    );
+    if (picked != null && mounted && _controller.isEditable) {
+      await _editPreset(presets, picked);
+    }
+  }
+
   /// Sheet editor angka (1..180) yang mengembalikan nilai terkonfirmasi, atau
   /// `null` bila dibatalkan.
   Future<int?> _showDurationEditor({
@@ -321,6 +377,14 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
               isHabitMode: controller.isHabitMode,
               onChanged: isEditable ? controller.setHabitMode : null,
             ),
+            if (isEditable)
+              Text(
+                controller.isHabitMode
+                    ? l10n.focusLinkHint
+                    : l10n.focusFreeHint,
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
             GlideItems(
               builder: (context, children) => Column(children: children),
               items: [
@@ -365,10 +429,34 @@ class _PomodoroScreenState extends ConsumerState<PomodoroScreen> {
                 if (isEditable)
                   GlideItem(
                     const ValueKey('hint'),
+                    Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            l10n.presetEditHint,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: context.colors.inkMuted),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        AppButton.ghost(
+                          label: l10n.focusEditPresets,
+                          onPressed: () => _openPresetPicker(presets),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (!isEditable)
+                  GlideItem(
+                    const ValueKey('stop-hint'),
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        l10n.presetEditHint,
+                        selected == null
+                            ? l10n.focusStopHint
+                            : l10n.focusStopHabitHint,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: context.colors.inkMuted),
@@ -780,7 +868,10 @@ class _FocusTimer extends StatelessWidget {
                       container: true,
                       button: onTap != null,
                       enabled: onTap != null,
-                      label: l10n.pomodoroDurationHint,
+                      // Once a session starts the duration is locked. Keep
+                      // the live clock announced without suggesting that it
+                      // can still be edited.
+                      label: isIdle ? l10n.pomodoroDurationHint : statusCaption,
                       child: digits,
                     );
 
@@ -806,6 +897,9 @@ class _FocusTimer extends StatelessWidget {
                             running:
                                 controller.status ==
                                 PomodoroSessionStatus.running,
+                            paused:
+                                controller.status ==
+                                PomodoroSessionStatus.paused,
                             minutes: controller.durationMinutes,
                           ),
                         ),
@@ -933,11 +1027,13 @@ class _Ring extends StatelessWidget {
   const _Ring({
     required this.progress,
     required this.running,
+    required this.paused,
     required this.minutes,
   });
 
   final double progress;
   final bool running;
+  final bool paused;
   final int minutes;
 
   @override
@@ -959,7 +1055,7 @@ class _Ring extends StatelessWidget {
         painter: PomodoroRingPainter(
           progress: value,
           color: context.colors.honey,
-          strokeWidth: _Board.ringStroke,
+          strokeWidth: paused ? _Board.ringStroke - 2 : _Board.ringStroke,
         ),
       ),
     ),

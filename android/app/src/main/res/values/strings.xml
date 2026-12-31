@@ -15,17 +15,20 @@
     <string name="widget_money_description">Add income or expenses in one tap</string>
     <!-- Widget text until the app pushes its own language. -->
     <string name="widget_today_title">Today</string>
-    <string name="widget_tasks_title">Today\'s tasks</string>
-    <string name="widget_habits_title">Today\'s habits</string>
+    <string name="widget_tasks_title">Today\'s Tasks</string>
+    <string name="widget_habits_title">Today\'s Habits</string>
     <string name="widget_loading">Loading…</string>
     <string name="widget_open_app">Open app</string>
     <string name="widget_previous_week">Previous week</string>
     <string name="widget_next_week">Next week</string>
-    <string name="widget_streak_active">Active streak</string>
-    <string name="widget_streak_days">%d days</string>
+    <string name="widget_streak_active">Active Streak</string>
+    <plurals name="widget_streak_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
     <string name="widget_mark_done">Mark done</string>
     <string name="widget_mark_undone">Mark not done</string>
-    <string name="widget_money_title">Add money entry</string>
+    <string name="widget_money_title">Add Money Entry</string>
     <string name="widget_money_add">Add</string>
     <string name="widget_money_add_to">Add %s</string>
     <string name="widget_money_food">Food</string>

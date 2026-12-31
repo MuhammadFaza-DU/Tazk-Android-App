@@ -13,11 +13,10 @@ class CategoryRepository {
   final AppDatabase _db;
 
   Stream<List<Category>> watchCategories() {
-    return (_db.select(_db.categories)
-          ..orderBy([
-            (c) => OrderingTerm(expression: c.name.collate(Collate.noCase)),
-            (c) => OrderingTerm(expression: c.id),
-          ]))
+    return (_db.select(_db.categories)..orderBy([
+          (c) => OrderingTerm(expression: c.name.collate(Collate.noCase)),
+          (c) => OrderingTerm(expression: c.id),
+        ]))
         .watch();
   }
 
@@ -27,26 +26,46 @@ class CategoryRepository {
       if (await _nameTaken(trimmed)) {
         throw ArgumentError.value(name, 'name', 'Category name already exists');
       }
-      return _db.into(_db.categories).insert(
-            CategoriesCompanion.insert(name: trimmed, color: color),
-          );
+      return _db
+          .into(_db.categories)
+          .insert(CategoriesCompanion.insert(name: trimmed, color: color));
     });
   }
 
-  Future<void> renameCategory(int id, String name) async {
+  Future<void> renameCategory(int id, String name) => updateCategory(id, name);
+
+  Future<void> updateCategory(
+    int id,
+    String name, {
+    CategoryColor? color,
+  }) async {
     final trimmed = _validName(name);
     return _db.transaction(() async {
-      final current = await (_db.select(_db.categories)
-            ..where((c) => c.id.equals(id)))
-          .getSingleOrNull();
-      if (current == null || current.name == trimmed) {
+      final current = await (_db.select(
+        _db.categories,
+      )..where((c) => c.id.equals(id))).getSingleOrNull();
+      if (current == null) {
+        if (color != null) {
+          throw ArgumentError.value(
+            id,
+            'categoryId',
+            'Category does not exist',
+          );
+        }
         return;
       }
-      if (await _nameTaken(trimmed, excludingId: id)) {
+      final rename = current.name != trimmed;
+      final repaint = color != null && current.color != color;
+      if (!rename && !repaint) return;
+      if (rename && await _nameTaken(trimmed, excludingId: id)) {
         throw ArgumentError.value(name, 'name', 'Category name already exists');
       }
-      await (_db.update(_db.categories)..where((c) => c.id.equals(id)))
-          .write(CategoriesCompanion(name: Value(trimmed)));
+      await (_db.update(_db.categories)..where((c) => c.id.equals(id))).write(
+        CategoriesCompanion(
+          name: rename ? Value(trimmed) : const Value.absent(),
+          color: repaint ? Value(color) : const Value.absent(),
+        ),
+      );
     });
   }
 
@@ -66,31 +85,38 @@ class CategoryRepository {
   Future<void> updateCategoryColor(int id, CategoryColor color) async {
     await _db.transaction(() async {
       await _requireCategory(id);
-      await (_db.update(_db.categories)..where((c) => c.id.equals(id)))
-          .write(CategoriesCompanion(color: Value(color)));
+      await (_db.update(_db.categories)..where((c) => c.id.equals(id))).write(
+        CategoriesCompanion(color: Value(color)),
+      );
     });
   }
 
   Future<void> setTaskCategory(int taskId, int? categoryId) async {
     await _db.transaction(() async {
       await _requireCategory(categoryId);
-      await (_db.update(_db.tasks)..where((t) => t.id.equals(taskId)))
-          .write(TasksCompanion(categoryId: Value(categoryId)));
+      await (_db.update(_db.tasks)..where((t) => t.id.equals(taskId))).write(
+        TasksCompanion(categoryId: Value(categoryId)),
+      );
     });
   }
 
   Future<void> setHabitCategory(int habitId, int? categoryId) async {
     await _db.transaction(() async {
       await _requireCategory(categoryId);
-      await (_db.update(_db.habits)..where((h) => h.id.equals(habitId)))
-          .write(HabitsCompanion(categoryId: Value(categoryId)));
+      await (_db.update(_db.habits)..where((h) => h.id.equals(habitId))).write(
+        HabitsCompanion(categoryId: Value(categoryId)),
+      );
     });
   }
 
   String _validName(String name) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'Category name must not be empty');
+      throw ArgumentError.value(
+        name,
+        'name',
+        'Category name must not be empty',
+      );
     }
     return trimmed;
   }
@@ -99,9 +125,9 @@ class CategoryRepository {
     if (categoryId == null) {
       return;
     }
-    final row = await (_db.select(_db.categories)
-          ..where((c) => c.id.equals(categoryId)))
-        .getSingleOrNull();
+    final row = await (_db.select(
+      _db.categories,
+    )..where((c) => c.id.equals(categoryId))).getSingleOrNull();
     if (row == null) {
       throw ArgumentError.value(
         categoryId,

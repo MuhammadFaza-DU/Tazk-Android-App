@@ -48,7 +48,9 @@ Future<Task> _insertTask(
   DateTime? time,
   bool isCompleted = false,
 }) async {
-  final id = await db.into(db.tasks).insert(
+  final id = await db
+      .into(db.tasks)
+      .insert(
         TasksCompanion.insert(
           title: title,
           date: date,
@@ -68,7 +70,9 @@ Future<Habit> _insertHabit(
   bool hasProgress = false,
   int? targetMinutes,
 }) async {
-  final id = await db.into(db.habits).insert(
+  final id = await db
+      .into(db.habits)
+      .insert(
         HabitsCompanion.insert(
           name: name,
           frequency: frequency,
@@ -144,8 +148,9 @@ final _clockPattern = RegExp(r'^\d{1,2}[:.]\d{2}$');
 
 void main() {
   group('CalendarScreen — grid board 04 Kalender', () {
-    testWidgets('hari terpilih memakai pill primary + teks on-primary 44×40',
-        (tester) async {
+    testWidgets('hari terpilih memakai pill primary + teks on-primary 44×40', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -168,8 +173,9 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('hari ini ditandai border honey saat tanggal lain dipilih',
-        (tester) async {
+    testWidgets('hari ini ditandai border honey saat tanggal lain dipilih', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -255,8 +261,9 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('titik hilang begitu semua tugas dan habit hari itu selesai',
-        (tester) async {
+    testWidgets('titik hilang begitu semua tugas dan habit hari itu selesai', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -273,7 +280,9 @@ void main() {
       // Habit masih terbuka.
       expect(find.byKey(calendarMarkerKey(today)), findsOneWidget);
 
-      await db.into(db.habitLogs).insert(
+      await db
+          .into(db.habitLogs)
+          .insert(
             HabitLogsCompanion.insert(
               habitId: habit.id,
               date: today,
@@ -293,7 +302,9 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('kartu grid memakai surface + border radius 24', (tester) async {
+    testWidgets('kartu grid memakai surface + border radius 24', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -314,8 +325,10 @@ void main() {
       await _pumpScreen(tester, db);
 
       final today = _today();
-      final expectedMonth =
-          DateFormat('MMMM yyyy', 'id').format(DateTime(today.year, today.month));
+      final expectedMonth = DateFormat(
+        'MMMM yyyy',
+        'id',
+      ).format(DateTime(today.year, today.month));
       expect(
         tester.widget<SwapText>(find.byKey(calendarMonthLabelKey)).text,
         expectedMonth,
@@ -330,8 +343,9 @@ void main() {
   });
 
   group('CalendarScreen — panel harian board 04 Kalender', () {
-    testWidgets('satu AppCard per item + judul tanggal dan jumlah item',
-        (tester) async {
+    testWidgets('satu AppCard per item + judul tanggal dan jumlah item', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -373,7 +387,9 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('kartu task: checkbox, chip prioritas, dan jam', (tester) async {
+    testWidgets('kartu task: checkbox, chip prioritas, dan jam', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -402,8 +418,9 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('kartu habit: chip "Habit" primary-container + jam jadwal',
-        (tester) async {
+    testWidgets('kartu habit: chip "Habit" primary-container + jam jadwal', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -425,8 +442,9 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('habit tanpa jadwal memakai frekuensi sebagai sub-judul',
-        (tester) async {
+    testWidgets('habit tanpa jadwal memakai frekuensi sebagai sub-judul', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -435,7 +453,7 @@ void main() {
       await _pumpScreen(tester, db);
 
       // Habit custom tidak boleh diberi label "daily".
-      expect(find.text('Tiap hari'), findsOneWidget);
+      expect(find.text('Tiap Hari'), findsOneWidget);
       expect(find.textContaining('daily'), findsNothing);
 
       await _disposeScreen(tester);
@@ -456,7 +474,9 @@ void main() {
       await _disposeScreen(tester);
     });
 
-    testWidgets('error memakai ErrorState dengan aksi coba lagi', (tester) async {
+    testWidgets('error memakai ErrorState dengan aksi coba lagi', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -472,7 +492,7 @@ void main() {
 
       expect(find.byType(ErrorState), findsOneWidget);
       expect(find.text('Gagal memuat data'), findsOneWidget);
-      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.text('Coba Lagi'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
 
       await _disposeScreen(tester);
@@ -485,7 +505,10 @@ void main() {
       await _pumpScreen(tester, db);
 
       expect(find.byType(EmptyState), findsOneWidget);
-      expect(find.text('Tidak ada task/habit di tanggal ini'), findsOneWidget);
+      expect(
+        find.text('Tidak ada tugas atau habit pada tanggal ini.'),
+        findsOneWidget,
+      );
       expect(find.byType(AppCard), findsOneWidget); // kartu EmptyState
       expect(find.byType(SkeletonList), findsNothing);
 
@@ -494,15 +517,17 @@ void main() {
   });
 
   group('CalendarScreen — tahan data ekstrem (break-ui)', () {
-    testWidgets('judul sangat panjang, emoji, dan banyak item tidak overflow',
-        (tester) async {
+    testWidgets('judul sangat panjang, emoji, dan banyak item tidak overflow', (
+      tester,
+    ) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
       final today = _today();
       await _insertTask(
         db,
-        title: 'Rapat koordinasi divisi riset dan pengembangan bersama seluruh '
+        title:
+            'Rapat koordinasi divisi riset dan pengembangan bersama seluruh '
             'kepala unit serta perwakilan mahasiswa tingkat akhir 🗓️',
         date: today,
         priority: TaskPriority.low,
@@ -518,7 +543,9 @@ void main() {
       expect(find.byKey(calendarDayPanelKey), findsOneWidget);
       expect(find.text('8 item'), findsOneWidget);
       // Judul panjang dipotong, bukan meluber keluar kartu.
-      final title = tester.widget<Text>(find.textContaining('Rapat koordinasi'));
+      final title = tester.widget<Text>(
+        find.textContaining('Rapat koordinasi'),
+      );
       expect(title.maxLines, 2);
       expect(title.overflow, TextOverflow.ellipsis);
 

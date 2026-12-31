@@ -114,16 +114,15 @@ void main() {
     testWidgets('label grup dan urutan baris mengikuti board', (tester) async {
       await _pumpScreen(tester);
 
-      // Enam grup, label huruf besar sesuai board (Pemberitahuan di board
-      // memakai string "Notifikasi" di app — tidak ada key l10n lain). Grup
-      // KATEGORI (T7.3) dan DATA (T10.2) adalah tambahan, board 08 belum punya.
+      // Enam grup dengan label yang mengikuti bahasa aplikasi. Grup Kategori
+      // dan Data adalah tambahan yang disepakati setelah board awal.
       final labels = [
-        'NOTIFIKASI',
-        'TAMPILAN',
-        'BAHASA',
-        'KATEGORI',
-        'DATA',
-        'LAINNYA',
+        'Notifikasi',
+        'Tampilan',
+        'Bahasa',
+        'Kategori',
+        'Data',
+        'Lainnya',
       ];
       for (final label in labels) {
         expect(find.text(label), findsOneWidget, reason: 'label $label hilang');
@@ -139,15 +138,13 @@ void main() {
 
       // Urutan baris grup Pemberitahuan + baris grup Data + baris Lainnya.
       final rows = [
-        'Task',
-        'Habit',
-        'Streak Warning',
-        'Status notifikasi',
-        'Alarm presisi',
-        'Jangan optimalkan baterai',
-        'Kelola kategori',
-        'Cadangkan & pulihkan',
-        'Tentang App',
+        'Jenis Pengingat',
+        'Izin Notifikasi Android',
+        'Alarm Presisi',
+        'Aktivitas Latar Belakang',
+        'Kategori Tugas dan Habit',
+        'Cadangkan & Pulihkan',
+        'Tentang Tazk',
       ];
       final rowTops = [
         for (final row in rows) tester.getRect(find.text(row)).top,
@@ -168,13 +165,10 @@ void main() {
     ) async {
       await _pumpScreen(tester);
 
-      // 7 baris grup Pemberitahuan (Task/Habit/Streak/Focus/Status/Alarm presisi/
-      // pengecualian baterai) + 1 Kelola kategori + 1 Cadangkan & pulihkan + 1
-      // Cek pembaruan + 1 Tentang App = 11 petak ikon. Baris "Cek pembaruan"
-      // (T11.2) adalah baris aksi (hasil tampil sebaris), bukan navigasi, jadi
-      // tanpa chevron — begitu pula baris baterai yang memakai `Switch`.
-      expect(_iconTiles, findsNWidgets(11));
-      expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(9));
+      // Ringkasan pengingat menggantikan lima baris channel di layar utama.
+      // Cek pembaruan dan pengecualian baterai tetap berupa aksi khusus.
+      expect(_iconTiles, findsNWidgets(7));
+      expect(find.byIcon(Icons.chevron_right_rounded), findsNWidgets(6));
 
       final tile = tester.widget<Container>(_iconTiles.first);
       final decoration = tile.decoration! as BoxDecoration;
@@ -189,14 +183,10 @@ void main() {
       // Ikon board: bell, panah siklus, api, timer, info. Label = grup kategori
       // T7.3, dan `save_alt` = baris cadangkan/pulihkan T10.2.
       expect(find.byIcon(Icons.notifications_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.repeat_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.local_fire_department_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.timer_rounded), findsOneWidget);
       expect(find.byIcon(Icons.label_outline_rounded), findsOneWidget);
       expect(find.byIcon(Icons.save_alt_rounded), findsOneWidget);
       expect(find.byIcon(Icons.info_outline_rounded), findsOneWidget);
       expect(find.byIcon(Icons.system_update_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.battery_saver_rounded), findsOneWidget);
 
       await _disposeScreen(tester);
     });
@@ -214,7 +204,7 @@ void main() {
       expect(first.width, 390 - 40);
 
       // Label grup rata tepi kartu (tanpa inset kiri).
-      final label = tester.getRect(find.text('TAMPILAN'));
+      final label = tester.getRect(find.text('Tampilan'));
       expect(label.left, 20);
 
       // Kartu grup berikutnya: 24 (spacing.xl) + tinggi label + 16 (spacing.lg).
@@ -237,11 +227,38 @@ void main() {
 
       expect(find.byIcon(Icons.notifications_off_rounded), findsOneWidget);
       expect(find.byIcon(Icons.alarm_off_rounded), findsOneWidget);
-      // Baris pengingat (Task/Habit/Streak Warning/Sesi fokus) tetap "Aktif";
-      // status notifikasi "Mati" dan alarm presisi memakai kalimat penjelasnya.
-      expect(find.text('Aktif'), findsNWidgets(4));
-      expect(find.text('Mati'), findsOneWidget);
-      expect(find.text('Mati, pengingat bisa telat'), findsOneWidget);
+      expect(find.text('5 dari 5 aktif di Tazk'), findsOneWidget);
+      expect(
+        find.text(
+          'Pengingat aktif di Tazk, tetapi Android memblokir notifikasi.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Nonaktif. Pengingat bisa terlambat.'), findsOneWidget);
+
+      await _disposeScreen(tester);
+    });
+
+    testWidgets('status izin unknown tidak dianggap aktif', (tester) async {
+      await _pumpScreen(
+        tester,
+        permission: const NotificationPermissionState(),
+        exactAlarm: const ExactAlarmState(),
+      );
+
+      expect(find.byIcon(Icons.help_outline_rounded), findsNWidgets(2));
+      expect(find.text('Status belum diketahui'), findsNWidgets(3));
+
+      await _disposeScreen(tester);
+    });
+
+    testWidgets('ringkasan pengingat menghitung lima preferensi aktif', (
+      tester,
+    ) async {
+      await _pumpScreen(tester);
+
+      expect(find.text('Jenis Pengingat'), findsOneWidget);
+      expect(find.text('5 dari 5 aktif di Tazk'), findsOneWidget);
 
       await _disposeScreen(tester);
     });
@@ -256,7 +273,7 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(AppCard), findsNWidgets(6));
-      expect(find.text('Streak Warning'), findsOneWidget);
+      expect(find.text('Jenis Pengingat'), findsOneWidget);
 
       await _disposeScreen(tester);
     });
@@ -310,7 +327,7 @@ void main() {
     testWidgets('baris pengingat membuka layar Notifikasi', (tester) async {
       await _pumpScreen(tester);
 
-      await tester.tap(find.text('Task'));
+      await tester.tap(find.text('Jenis Pengingat'));
       await tester.pumpAndSettle();
 
       expect(find.byType(NotificationSettingsScreen), findsOneWidget);
@@ -321,7 +338,7 @@ void main() {
     testWidgets('baris Kelola kategori membuka layar Kategori', (tester) async {
       await _pumpScreen(tester);
 
-      await tester.tap(find.text('Kelola kategori'));
+      await tester.tap(find.text('Kategori Tugas dan Habit'));
       await tester.pumpAndSettle();
 
       expect(find.byType(CategoriesScreen), findsOneWidget);
@@ -334,11 +351,11 @@ void main() {
     ) async {
       await _pumpScreen(tester);
 
-      await tester.tap(find.text('Cadangkan & pulihkan'));
+      await tester.tap(find.text('Cadangkan & Pulihkan'));
       await tester.pumpAndSettle();
 
       expect(find.byType(BackupScreen), findsOneWidget);
-      expect(find.text('Ekspor data'), findsOneWidget);
+      expect(find.text('Ekspor Data'), findsOneWidget);
 
       await _disposeScreen(tester);
     });
@@ -349,8 +366,10 @@ void main() {
         await _pumpScreen(tester);
 
         final rows = tester.widgetList<ListRow>(find.byType(ListRow)).toList();
-        expect(rows, hasLength(10));
-        for (final row in rows) {
+        expect(rows, hasLength(7));
+        for (final row in rows.where(
+          (row) => row.title != 'Aktivitas Latar Belakang',
+        )) {
           expect(
             row.onTap,
             isNotNull,
@@ -358,19 +377,11 @@ void main() {
           );
         }
 
-        // Toggle notifikasi tetap tinggal di layar Notifikasi (file itu tidak
-        // disentuh). Satu-satunya `Switch` di sini adalah pengecualian optimasi
-        // baterai, yang memang harus bisa diubah kapan saja.
+        // Toggle notifikasi tetap tinggal di layar Notifikasi. Platform Android
+        // tidak tersedia di harness ini, jadi status baterai tetap unknown dan
+        // belum merender switch.
         final switches = find.byType(AppSwitch);
-        expect(switches, findsOneWidget);
-        final batteryRow = find.ancestor(
-          of: switches,
-          matching: find.byType(ListRow),
-        );
-        expect(
-          tester.widget<ListRow>(batteryRow).title,
-          'Jangan optimalkan baterai',
-        );
+        expect(switches, findsNothing);
 
         await _disposeScreen(tester);
       },

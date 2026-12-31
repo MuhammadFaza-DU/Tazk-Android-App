@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../database/database.dart';
 import 'habit_repository.dart';
@@ -35,6 +36,8 @@ typedef FinishedFocus = ({
   int minutesLeft,
 });
 
+typedef FocusReceipt = ({FinishedFocus finished, int habitXp});
+
 /// Keeps the session in progress, so it survives the app being closed, and
 /// records it once it is over.
 class FocusRepository {
@@ -45,10 +48,9 @@ class FocusRepository {
   final HabitRepository _habits;
 
   /// Null once it has been deleted, which keeps the row but turns it off.
-  Future<Habit?> _habit(int id) =>
-      (_db.select(_db.habits)
-            ..where((h) => h.id.equals(id) & h.isActive.equals(true)))
-          .getSingleOrNull();
+  Future<Habit?> _habit(int id) => (_db.select(
+    _db.habits,
+  )..where((h) => h.id.equals(id) & h.isActive.equals(true))).getSingleOrNull();
 
   Future<ActiveFocus?> load() async {
     final stored = (await _settings.ensureSettings()).focusSession;
@@ -94,11 +96,17 @@ class FocusRepository {
 
   /// Records [session] and clears it in one go, so it is never counted twice.
   /// Its habit is only done once the minutes of that day reach the target.
-  Future<FinishedFocus> finish(ActiveFocus session, DateTime endedAt) async {
+  Future<FinishedFocus> finish(ActiveFocus session, DateTime endedAt) async =>
+      (await finishWithXp(session, endedAt)).finished;
+
+  Future<FocusReceipt> finishWithXp(
+    ActiveFocus session,
+    DateTime endedAt,
+  ) async {
     // It may have been removed while the session ran.
     final id = session.habit?.id;
-    final habit = id == null ? null : await _habit(id);
-    await _db.transaction(() async {
+    final receipt = await _db.transaction<FocusReceipt>(() async {
+      final habit = id == null ? null : await _habit(id);
       await save(null);
       await _db
           .into(_db.focusSessions)
@@ -109,21 +117,42 @@ class FocusRepository {
               habitId: Value(habit?.id),
             ),
           );
+      if (habit == null) {
+        return (
+          finished: (minutes: session.minutes, habitName: null, minutesLeft: 0),
+          habitXp: 0,
+        );
+      }
+      final total = await _habits.addMinutesInTransaction(
+        habit.id,
+        session.minutes,
+        endedAt,
+      );
+      final left = (habit.targetMinutes ?? 0) - total;
+      final xp = left <= 0
+          ? await _habits.completeInTransaction(habit.id, endedAt)
+          : 0;
+      return (
+        finished: (
+          minutes: session.minutes,
+          habitName: habit.name,
+          minutesLeft: left < 0 ? 0 : left,
+        ),
+        habitXp: xp,
+      );
     });
-    if (habit == null) {
-      return (minutes: session.minutes, habitName: null, minutesLeft: 0);
+    if (id != null && receipt.finished.habitName != null) {
+      try {
+        await _habits.refreshAfterProgress(
+          id,
+          endedAt,
+          completed: receipt.finished.minutesLeft == 0,
+        );
+      } catch (error) {
+        // The session is already committed. Retrying it would duplicate minutes.
+        debugPrint('FocusRepository: refresh failed: ${error.runtimeType}');
+      }
     }
-    final total = await _habits.logProgress(
-      habit.id,
-      session.minutes,
-      on: endedAt,
-    );
-    final left = (habit.targetMinutes ?? 0) - total;
-    if (left <= 0) await _habits.completeHabitOnDate(habit.id, endedAt);
-    return (
-      minutes: session.minutes,
-      habitName: habit.name,
-      minutesLeft: left < 0 ? 0 : left,
-    );
+    return receipt;
   }
 }

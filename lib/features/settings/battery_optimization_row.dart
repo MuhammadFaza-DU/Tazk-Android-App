@@ -2,10 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/app_switch.dart';
-import '../../core/widgets/list_row.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/battery_optimization_provider.dart';
+import 'settings_row.dart';
 
 /// Baris Pengaturan untuk pengecualian optimasi baterai.
 ///
@@ -65,9 +64,17 @@ class _BatteryOptimizationRowState extends ConsumerState<BatteryOptimizationRow>
   Widget build(BuildContext context) {
     final colors = context.colors;
     final l10n = AppLocalizations.of(context)!;
-    final exempt = ref.watch(batteryExemptionProvider).isExempt;
+    final battery = ref.watch(batteryExemptionProvider);
+    final exempt = battery.isExempt;
+    if (battery.status == BatteryExemptionStatus.unknown) {
+      return SettingsRow(
+        title: l10n.batterySettingsTitle,
+        subtitle: l10n.settingsUnknown,
+        showDivider: widget.showDivider,
+      );
+    }
 
-    return ListRow(
+    return SettingsSwitch(
       leading: _IconTile(
         Icons.battery_saver_rounded,
         tint: exempt ? null : colors.danger,
@@ -75,11 +82,8 @@ class _BatteryOptimizationRowState extends ConsumerState<BatteryOptimizationRow>
       title: l10n.batterySettingsTitle,
       subtitle: exempt ? l10n.batterySettingsOn : l10n.batterySettingsOff,
       showDivider: widget.showDivider,
-      trailing: AppSwitch(
-        value: exempt,
-        onChanged: _toggle,
-      ),
-      onTap: () => _toggle(!exempt),
+      value: exempt,
+      onChanged: _toggle,
     );
   }
 }

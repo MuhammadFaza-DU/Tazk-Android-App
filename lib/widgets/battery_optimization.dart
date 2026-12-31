@@ -18,13 +18,14 @@ const _channel = MethodChannel('com.tazk.tazk/app_settings');
 class BatteryOptimization {
   const BatteryOptimization._();
 
-  static Future<bool> isIgnoring() async {
+  static Future<bool?> isIgnoring() async {
     try {
-      return await _channel.invokeMethod<bool>('isIgnoringBatteryOptimizations') ??
-          true;
-    } catch (_) {
-      // Unknown platform: treat as fine rather than nagging the user.
-      return true;
+      return await _channel.invokeMethod<bool>(
+        'isIgnoringBatteryOptimizations',
+      );
+    } catch (error) {
+      debugPrint('Battery status unavailable: ${error.runtimeType}');
+      return null;
     }
   }
 
@@ -80,7 +81,7 @@ Future<void> _arrival(Animation<double>? opening) {
 
 /// Asks once, and only when Android is actually restricting this app.
 Future<void> maybePromptBatteryOptimization(BuildContext context) async {
-  if (await BatteryOptimization.isIgnoring()) return;
+  if (await BatteryOptimization.isIgnoring() != false) return;
   if (await BatteryOptimization.promptShown()) return;
   if (!context.mounted) return;
   await _arrival(ModalRoute.of(context)?.animation);

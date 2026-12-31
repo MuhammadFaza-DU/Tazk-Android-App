@@ -98,9 +98,9 @@ void main() {
       'Judul',
       'Tanggal',
       'Prioritas',
-      'Kategori (opsional)',
-      'Lokasi (opsional)',
-      'Checklist/Subtask (opsional)',
+      'Kategori (Opsional)',
+      'Lokasi (Opsional)',
+      'Subtugas (Opsional)',
     ];
 
     final ys = [
@@ -124,7 +124,9 @@ void main() {
     await _disposeScreen(tester);
   });
 
-  testWidgets('tanggal dan jam tampil sebagai dua kotak sejajar', (tester) async {
+  testWidgets('tanggal dan jam tampil sebagai dua kotak sejajar', (
+    tester,
+  ) async {
     await _pumpForm(tester);
 
     final dateBox = find.byKey(taskFormDateBoxKey);
@@ -140,7 +142,10 @@ void main() {
     // Kedua kotak berbagi lebar isi (358 - 8 gap) / 2 = 175.
     final dateSize = tester.getSize(dateBox);
     final timeSize = tester.getSize(timeBox);
-    expect(dateSize.width, moreOrLessEquals((_screenWidth - 2 * _gutter - 8) / 2));
+    expect(
+      dateSize.width,
+      moreOrLessEquals((_screenWidth - 2 * _gutter - 8) / 2),
+    );
     expect(dateSize.width, moreOrLessEquals(timeSize.width));
     // Target sentuh terkecil.
     expect(dateSize.height, greaterThanOrEqualTo(48));
@@ -175,7 +180,10 @@ void main() {
     ];
     expect(sizes, hasLength(3));
     for (final size in sizes) {
-      expect(size.width, moreOrLessEquals((_screenWidth - 2 * _gutter - 16) / 3));
+      expect(
+        size.width,
+        moreOrLessEquals((_screenWidth - 2 * _gutter - 16) / 3),
+      );
       expect(size.height, moreOrLessEquals(48)); // target sentuh
     }
 
@@ -215,19 +223,10 @@ void main() {
     await tester.pump(AppMotion.base);
 
     const colors = AppColors.light;
-    expect(
-      _segmentFill(tester, TaskPriority.high),
-      colors.honeyContainer,
-    );
-    expect(
-      _segmentTextColor(tester, TaskPriority.high),
-      colors.warningStrong,
-    );
+    expect(_segmentFill(tester, TaskPriority.high), colors.honeyContainer);
+    expect(_segmentTextColor(tester, TaskPriority.high), colors.warningStrong);
     expect(_segmentFill(tester, TaskPriority.medium), colors.surface);
-    expect(
-      _segmentTextColor(tester, TaskPriority.medium),
-      colors.inkMuted,
-    );
+    expect(_segmentTextColor(tester, TaskPriority.medium), colors.inkMuted);
 
     await _disposeScreen(tester);
   });
@@ -256,9 +255,7 @@ void main() {
     // Di bawah baris "Tambah item".
     expect(
       tester.getTopLeft(save).dy,
-      greaterThan(
-        tester.getTopLeft(find.byKey(taskFormAddItemFieldKey)).dy,
-      ),
+      greaterThan(tester.getTopLeft(find.byKey(taskFormAddItemFieldKey)).dy),
     );
 
     await _disposeScreen(tester);
@@ -269,7 +266,10 @@ void main() {
   ) async {
     await _pumpForm(tester);
 
-    await tester.enterText(find.byKey(taskFormAddItemFieldKey), 'Siapkan materi');
+    await tester.enterText(
+      find.byKey(taskFormAddItemFieldKey),
+      'Siapkan materi',
+    );
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
 
@@ -286,10 +286,7 @@ void main() {
     await _pumpForm(tester, dark: true);
 
     const colors = AppColors.dark;
-    expect(
-      _segmentFill(tester, TaskPriority.medium),
-      colors.honeyContainer,
-    );
+    expect(_segmentFill(tester, TaskPriority.medium), colors.honeyContainer);
     expect(_segmentBorder(tester, TaskPriority.medium).color, colors.honey);
     expect(
       _segmentTextColor(tester, TaskPriority.medium),

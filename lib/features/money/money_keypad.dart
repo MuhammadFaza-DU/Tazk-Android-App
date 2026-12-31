@@ -129,14 +129,17 @@ class _PadButton extends StatelessWidget {
             child: Center(
               child: isBackspace
                   ? Icon(Icons.backspace_outlined, size: 22, color: colors.ink)
-                  : Text(
-                      padKey.label,
-                      style: Theme.of(context).textTheme.bodyLarge?.money
-                          .copyWith(
-                            fontSize: 22,
-                            height: 1.2,
-                            fontWeight: FontWeight.w600,
-                          ),
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        padKey.label,
+                        style: Theme.of(context).textTheme.bodyLarge?.money
+                            .copyWith(
+                              fontSize: 22,
+                              height: 1.2,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
                     ),
             ),
           ),
@@ -181,14 +184,17 @@ class _SaveButton extends StatelessWidget {
                       Icon(Icons.check_rounded, color: ink),
                       const SizedBox(height: 6),
                     ],
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      // The key is narrow: larger text would split the words.
-                      textScaler: MediaQuery.textScalerOf(context)
-                          .clamp(maxScaleFactor: 1.2),
-                      style: Theme.of(context).textTheme.labelLarge
-                          ?.copyWith(color: ink),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        // The key is narrow: larger text would split the words.
+                        textScaler: MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 1.2),
+                        style: Theme.of(context).textTheme.labelLarge
+                            ?.copyWith(color: ink),
+                      ),
                     ),
                   ],
                 ),

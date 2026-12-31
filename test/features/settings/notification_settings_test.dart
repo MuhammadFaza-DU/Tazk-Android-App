@@ -66,9 +66,9 @@ void main() {
   }
 
   Finder focusSwitch() => find.descendant(
-        of: find.widgetWithText(ListRow, 'Sesi fokus'),
-        matching: find.byType(AppSwitch),
-      );
+    of: find.widgetWithText(ListRow, 'Sesi Fokus'),
+    matching: find.byType(AppSwitch),
+  );
 
   testWidgets('lima baris channel tampil berurutan sesuai board 21', (
     tester,
@@ -76,11 +76,11 @@ void main() {
     await pumpScreen(tester);
 
     const titles = [
-      'Task',
+      'Tugas',
       'Habit',
-      'Streak Warning',
+      'Pengingat Streak',
       'Freeze',
-      'Sesi fokus',
+      'Sesi Fokus',
     ];
     for (final title in titles) {
       expect(
@@ -109,11 +109,11 @@ void main() {
     await pumpScreen(tester);
 
     const subtitles = [
-      'Saat jam task tiba',
-      'Saat waktu habit tiba',
-      'Kalau belum ada yang selesai',
+      'Saat waktunya mengerjakan tugas',
+      'Sesuai jadwal habit',
+      'Pukul 21.00 jika belum ada tugas atau habit yang selesai',
       'Saat freeze otomatis dipakai',
-      'Saat timer Pomodoro habis',
+      'Saat sesi fokus selesai',
     ];
     for (final subtitle in subtitles) {
       expect(
@@ -124,10 +124,14 @@ void main() {
     }
 
     // Sub-judul lebih kecil dari judul (skim-able, tidak bersaing).
-    final titleSize =
-        tester.widget<Text>(find.text('Streak Warning')).style!.fontSize!;
-    final subtitleSize =
-        tester.widget<Text>(find.text('Saat jam task tiba')).style!.fontSize!;
+    final titleSize = tester
+        .widget<Text>(find.text('Pengingat Streak'))
+        .style!
+        .fontSize!;
+    final subtitleSize = tester
+        .widget<Text>(find.text('Saat waktunya mengerjakan tugas'))
+        .style!
+        .fontSize!;
     expect(subtitleSize, lessThan(titleSize));
 
     await disposeScreen(tester);
@@ -146,7 +150,7 @@ void main() {
   ) async {
     await pumpScreen(tester);
 
-    await tester.tap(find.text('Sesi fokus'));
+    await tester.tap(find.text('Sesi Fokus'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -168,10 +172,10 @@ void main() {
   ) async {
     await pumpScreen(tester);
 
-    await tester.tap(find.text('Sesi fokus'));
+    await tester.tap(find.text('Sesi Fokus'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Sesi fokus'));
+    await tester.tap(find.text('Sesi Fokus'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -185,7 +189,7 @@ void main() {
   testWidgets('baris toggle tetap ramah sentuh (tinggi ≥48dp)', (tester) async {
     await pumpScreen(tester);
 
-    for (final title in ['Task', 'Sesi fokus']) {
+    for (final title in ['Tugas', 'Sesi Fokus']) {
       final size = tester.getSize(find.widgetWithText(ListRow, title));
       expect(size.height, greaterThanOrEqualTo(48));
     }
@@ -193,26 +197,33 @@ void main() {
     await disposeScreen(tester);
   });
 
-  testWidgets('mematikan sesi fokus membatalkan notifikasi selesai yang dijadwalkan',
-      (tester) async {
-    var cancelled = 0;
-    await pumpScreen(tester, extraOverrides: [
-      pomodoroControllerProvider.overrideWith((ref) => PomodoroController(
-            loadSession: () async => null,
-            saveSession: (_) async {},
-            finishSession: (session, _) async =>
-                (minutes: session.minutes, habitName: null, minutesLeft: 0),
-            scheduleCompletionNotification: (_) async {},
-            cancelCompletionNotification: () async => cancelled++,
-          )),
-    ]);
+  testWidgets(
+    'mematikan sesi fokus membatalkan notifikasi selesai yang dijadwalkan',
+    (tester) async {
+      var cancelled = 0;
+      await pumpScreen(
+        tester,
+        extraOverrides: [
+          pomodoroControllerProvider.overrideWith(
+            (ref) => PomodoroController(
+              loadSession: () async => null,
+              saveSession: (_) async {},
+              finishSession: (session, _) async =>
+                  (minutes: session.minutes, habitName: null, minutesLeft: 0),
+              scheduleCompletionNotification: (_) async {},
+              cancelCompletionNotification: () async => cancelled++,
+            ),
+          ),
+        ],
+      );
 
-    await tester.tap(find.text('Sesi fokus'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Sesi Fokus'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
-    expect(cancelled, 1);
+      expect(cancelled, 1);
 
-    await disposeScreen(tester);
-  });
+      await disposeScreen(tester);
+    },
+  );
 }

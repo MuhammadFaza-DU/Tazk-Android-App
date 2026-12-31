@@ -102,7 +102,7 @@ class HabitCard extends ConsumerWidget {
                   children: [
                     if (showKind)
                       AppChip(
-                        label: l10n.notifHabitLabel,
+                        label: l10n.habitTypeLabel,
                         backgroundColor: context.colors.primaryContainer,
                         foregroundColor: context.colors.primary,
                       ),

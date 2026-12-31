@@ -52,6 +52,7 @@ final pomodoroControllerProvider = ChangeNotifierProvider<PomodoroController>((
     loadSession: focus.load,
     saveSession: focus.save,
     finishSession: focus.finish,
+    finishSessionWithXp: focus.finishWithXp,
     scheduleCompletionNotification: (session) {
       final english =
           ref.read(appSettingsProvider).valueOrNull?.language ==
@@ -95,6 +96,8 @@ class PomodoroController extends ChangeNotifier {
     DateTime Function()? now,
     this.isFocusSessionNotificationEnabled,
     this.isInForeground,
+    this.canEarnHabitXp,
+    this.finishSessionWithXp,
   }) : _now = now ?? DateTime.now;
 
   final Future<ActiveFocus?> Function() loadSession;
@@ -110,6 +113,11 @@ class PomodoroController extends ChangeNotifier {
   /// The "Sesi fokus" setting. Null counts as on.
   final bool Function()? isFocusSessionNotificationEnabled;
   final bool Function()? isInForeground;
+
+  /// Retained for source compatibility; a preview cannot prove an award.
+  final Future<bool> Function(int, DateTime)? canEarnHabitXp;
+  final Future<FocusReceipt> Function(ActiveFocus, DateTime)?
+  finishSessionWithXp;
   final DateTime Function() _now;
 
   bool _isHabitMode = false;
@@ -122,7 +130,39 @@ class PomodoroController extends ChangeNotifier {
   bool _disposed = false;
   int _completionSerial = 0;
   FinishedFocus? _lastFinished;
+  int _lastHabitXp = 0;
+  int get lastHabitXp => _lastHabitXp;
   late Future<void> _writes = Future.value();
+  int _pendingFocusOperations = 0;
+  int _dataGeneration = 0;
+  bool _overwriting = false;
+
+  // The timer is already idle while the final progress and XP are written.
+  bool get blocksBackupRestore =>
+      _disposed || _overwriting || !isEditable || _pendingFocusOperations != 0;
+
+  Future<bool> runBackupRestore(Future<void> Function() overwrite) async {
+    if (blocksBackupRestore) return false;
+    _overwriting = true;
+    try {
+      await overwrite();
+      // IDs in the replacement database can refer to different habits.
+      _dataGeneration++;
+      _selectedHabit = null;
+      return true;
+    } finally {
+      _overwriting = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<void> _enqueueWrite(Future<void> Function() write) {
+    _pendingFocusOperations++;
+    return _writes = _writes.then((_) => write()).whenComplete(() {
+      _pendingFocusOperations--;
+    });
+  }
+
   final ValueNotifier<Duration> remainingNotifier = ValueNotifier(
     const Duration(minutes: 25),
   );
@@ -138,7 +178,8 @@ class PomodoroController extends ChangeNotifier {
   Duration get sessionDuration => Duration(minutes: _durationMinutes);
   Duration get remaining => _remaining;
   bool get isEditable => _status == PomodoroSessionStatus.idle;
-  bool get canStart => !_isHabitMode || _selectedHabit != null;
+  bool get canStart =>
+      !_overwriting && (!_isHabitMode || _selectedHabit != null);
 
   /// Goes up with every finished session.
   int get completionSerial => _completionSerial;
@@ -158,6 +199,8 @@ class PomodoroController extends ChangeNotifier {
   /// Picks up the session that was in progress when the app was closed. One
   /// that ended in the meantime is recorded now.
   Future<void> restore() async {
+    if (_overwriting || _disposed) return;
+    _pendingFocusOperations++;
     try {
       final session = await loadSession();
       if (session == null || !isEditable || _disposed) return;
@@ -165,6 +208,8 @@ class PomodoroController extends ChangeNotifier {
       await catchUp();
     } catch (error) {
       debugPrint('PomodoroController: restore failed: $error');
+    } finally {
+      _pendingFocusOperations--;
     }
   }
 
@@ -195,7 +240,7 @@ class PomodoroController extends ChangeNotifier {
 
   /// Sets the timer to what is left of the habit's target after [progress].
   void selectHabit(Habit? habit, {int progress = 0}) {
-    if (!isEditable) return;
+    if (!isEditable || _overwriting) return;
     _selectedHabit = habit;
     if (habit?.targetMinutes case final target?) {
       setDurationMinutes(
@@ -222,7 +267,7 @@ class PomodoroController extends ChangeNotifier {
   }
 
   Future<void> start() async {
-    if (!isEditable || !canStart) return;
+    if (_disposed || !isEditable || !canStart) return;
     _run(sessionDuration);
     await _sync();
   }
@@ -261,11 +306,17 @@ class PomodoroController extends ChangeNotifier {
     final left = running ? _endTime!.difference(_now()) : _remaining;
     final minutes = _durationMinutes;
     final habit = _selectedHabit;
+    final generation = _dataGeneration;
+    unawaited(_sync());
     _end();
     notifyListeners();
-    unawaited(_sync());
     return () async {
-      if (!isEditable || _disposed) return;
+      if (!isEditable ||
+          _disposed ||
+          _overwriting ||
+          generation != _dataGeneration) {
+        return;
+      }
       _adopt(
         ActiveFocus(
           minutes: minutes,
@@ -292,7 +343,8 @@ class PomodoroController extends ChangeNotifier {
 
   /// Stores the session and sets its notification to match, one change after
   /// the other, so a quick start and stop cannot leave a notification behind.
-  Future<void> _sync({bool? notify}) => _writes = _writes.then((_) async {
+  Future<void> _sync({bool? notify}) => _enqueueWrite(() async {
+    if (_overwriting) return;
     final session = _session;
     try {
       await saveSession(session);
@@ -320,10 +372,11 @@ class PomodoroController extends ChangeNotifier {
     if (left > Duration.zero) return _setRemaining(left);
 
     final session = _session!;
+    final recording = _enqueueWrite(() => _record(session, endTime));
     _end();
     _selectedHabit = null;
     notifyListeners();
-    await (_writes = _writes.then((_) => _record(session, endTime)));
+    await recording;
     if (_disposed) return;
     _completionSerial += 1;
     notifyListeners();
@@ -338,8 +391,16 @@ class PomodoroController extends ChangeNotifier {
         debugPrint('PomodoroController: notification failed: $error');
       }
     }
+    _lastHabitXp = 0;
     try {
-      _lastFinished = await finishSession(session, endedAt);
+      final record = finishSessionWithXp;
+      if (record == null) {
+        _lastFinished = await finishSession(session, endedAt);
+      } else {
+        final receipt = await record(session, endedAt);
+        _lastFinished = receipt.finished;
+        _lastHabitXp = receipt.habitXp;
+      }
     } catch (error) {
       debugPrint('PomodoroController: recording failed: $error');
       _lastFinished = null;

@@ -31,9 +31,10 @@ npm run check:i18n     # pastikan kamus id/en identik strukturnya
 
 - `img/lembah/`: langit, bukit jauh, dan tepi sungai untuk tiga waktu, versi lebar dan tegak, serta matahari dan bulan.
 - `img/maskot/`: pose maskot, benih, tanah, tunas, papan, dan tanaman. Semuanya transparan.
-- `img/layar/{id,en}/`: layar app asli dengan data contoh, dirender dari kode Flutter. Ambil ulang saat tampilan app berubah, lalu cocokkan letak angka di `Live.astro`. Akhiran `-271` pada nama file adalah versi app yang digambar.
+- `img/layar/{id,en}/`: layar app asli dengan data contoh, dirender dari kode Flutter. Ambil ulang saat tampilan app berubah, lalu cocokkan letak angka di `Live.astro`. Akhiran `-280` menandai versi 2.8.0.
 
 Browser menyimpan isi `/img/` selama setahun. Jika gambar yang sudah tayang diganti, beri nama file baru.
+
 ## Deploy
 
 Setiap push ke `main` memperbarui web lewat Vercel. Root Directory proyek `tazk-manager` harus `landing`. Deploy manual dijalankan dari akar repo dengan `vercel deploy --prod`.
@@ -45,14 +46,14 @@ APK disimpan di GitHub Releases. `vercel.json` mengalihkan `/downloads/tazk.apk`
 Rilis APK memerlukan izin Bos.
 
 1. Bangun APK: `flutter build apk --release --flavor prod --target-platform android-arm,android-arm64`.
-2. Unggah sebagai `tazk.apk` ke GitHub Release pada tag versi tersebut.
-3. Ganti tag pada `redirects` di `vercel.json`.
-4. Isi `version`, `notes`, dan `sha256` di `public/version.json`.
-5. Jalankan `npm run check:i18n`, `npm run build`, dan `npm run check:gates`.
-6. Uji alamat pratinjau, lalu gabungkan ke `main`.
+2. Periksa nama paket, kenaikan kode versi, sertifikat, izin, ABI, ukuran, dan SHA-256 APK.
+3. Tentukan tag baru untuk `redirects` di `vercel.json`. Isi `version`, `releasedAt` (YYYY-MM-DD), `changes` (ID dan EN), `sizeBytes`, `notes`, dan `sha256` di `public/version.json`.
+4. Jalankan `npm run check:i18n`, `npm run build`, lalu layani `dist` di port 4322 untuk `npm run check:gates`. Tunggu sampai tes selesai sebelum membangun ulang.
+5. Setelah pemeriksaan lulus, buat tag pada commit yang diuji dan unggah APK sebagai `tazk.apk` ke GitHub Release untuk tag tersebut.
+6. Uji pratinjau dan hash unduhannya, lalu perbarui `main`.
 7. Unduh APK dari web live dan cocokkan SHA-256-nya dengan `version.json`.
 
-**Rilis terkini: v2.7.1 (versionCode 2071)**, tayang 2026-12-28 di `https://tazk-manager-mfdu.vercel.app`.
+**Rilis terkini: v2.8.0 (versionCode 2080)**, disiapkan 2026-12-31 di `https://tazk-manager-mfdu.vercel.app`.
 
 ## Gate
 

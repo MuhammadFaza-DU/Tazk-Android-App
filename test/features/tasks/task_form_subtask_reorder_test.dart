@@ -20,6 +20,7 @@ import 'package:tazk/features/tasks/task_form_screen.dart';
 import 'package:tazk/l10n/app_localizations.dart';
 import 'package:tazk/notifications/notification_service.dart';
 import 'package:tazk/providers/repository_providers.dart';
+import 'package:tazk/providers/category_providers.dart';
 import 'package:tazk/providers/task_providers.dart';
 import 'package:tazk/widgets/home_widget_service.dart';
 
@@ -83,12 +84,23 @@ Future<_Fixture> _createFixture({
   final notifications = NotificationService.instance;
   final settings = SettingsRepository(db);
   final widgets = HomeWidgetService(db, settings);
-  final gamification =
-      GamificationRepository(db, notifications, settings, widgets);
-  final repo =
-      TaskRepository(db, gamification, notifications, settings, widgets);
+  final gamification = GamificationRepository(
+    db,
+    notifications,
+    settings,
+    widgets,
+  );
+  final repo = TaskRepository(
+    db,
+    gamification,
+    notifications,
+    settings,
+    widgets,
+  );
 
-  final taskId = await db.into(db.tasks).insert(
+  final taskId = await db
+      .into(db.tasks)
+      .insert(
         TasksCompanion.insert(
           title: title,
           date: DateTime(2026, 11, 1),
@@ -101,12 +113,16 @@ Future<_Fixture> _createFixture({
     await repo.addSubtask(taskId, subtitle);
   }
 
-  final controller = StreamController<List<Subtask>>.broadcast();
+  final controller = StreamController<List<Subtask>>.broadcast(sync: true);
   final fixture = _Fixture._(db, repo, taskId, controller);
   // `onListen` runs on the first subscriber, so the widget gets the current
   // snapshot without the test having to time an emit.
-  controller.onListen = () async => controller.add(await fixture.storedSubtasks());
-  addTearDown(controller.close);
+  controller.onListen = () async =>
+      controller.add(await fixture.storedSubtasks());
+  addTearDown(() {
+    expect(controller.hasListener, isFalse);
+    unawaited(controller.close());
+  });
   return fixture;
 }
 
@@ -123,9 +139,7 @@ class _FormHost extends StatelessWidget {
       body: Center(
         child: TextButton(
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => TaskFormScreen(task: task),
-            ),
+            MaterialPageRoute<void>(builder: (_) => TaskFormScreen(task: task)),
           ),
           child: const Text('buka form'),
         ),
@@ -147,6 +161,7 @@ Future<void> _openForm(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        categoriesProvider.overrideWith((ref) => Stream.value(const [])),
         taskRepositoryProvider.overrideWithValue(fixture.repo),
         taskSubtasksProvider.overrideWith(
           (ref, taskId) => fixture.subtaskStream,
@@ -172,59 +187,68 @@ Future<void> _openForm(
 /// fake time can still be advanced.
 Future<void> _closeForm(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox.shrink());
-  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 1));
 }
 
-AppSwitch _switch(WidgetTester tester) => tester.widget<AppSwitch>(find.byType(AppSwitch));
+AppSwitch _switch(WidgetTester tester) =>
+    tester.widget<AppSwitch>(find.byType(AppSwitch));
 
 /// Kotak kartu baris checklist yang benar-benar digambar (Container bergaris),
 /// bukan pita sentuh 48dp di sekelilingnya.
 Finder _paintedRowOf(int subtaskId) => find.descendant(
-      of: find.byKey(ValueKey<int>(subtaskId)),
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is Container &&
-            widget.decoration is BoxDecoration &&
-            (widget.decoration! as BoxDecoration).border != null,
-      ),
-    );
+  of: find.byKey(ValueKey<int>(subtaskId)),
+  matching: find.byWidgetPredicate(
+    (widget) =>
+        widget is Container &&
+        widget.decoration is BoxDecoration &&
+        (widget.decoration! as BoxDecoration).border != null,
+  ),
+);
 
 IconButton _mapsButton(WidgetTester tester) =>
     tester.widget<IconButton>(find.byKey(taskFormOpenMapsKey));
 
 void main() {
-  testWidgets('checklist tersimpan dirender sebagai ReorderableListView ber-key id',
-      (tester) async {
-    final fixture = await _createFixture();
-    await _openForm(tester, fixture, task: await fixture.storedTask());
+  testWidgets(
+    'checklist tersimpan dirender sebagai ReorderableListView ber-key id',
+    (tester) async {
+      final fixture = await _createFixture();
+      await _openForm(tester, fixture, task: await fixture.storedTask());
 
-    expect(find.byType(ReorderableListView), findsOneWidget);
-    final list = tester
-        .widget<ReorderableListView>(find.byType(ReorderableListView));
-    // Bertumpuk di dalam ListView form: tidak boleh punya scroll sendiri.
-    expect(list.shrinkWrap, isTrue);
-    expect(list.physics, isA<NeverScrollableScrollPhysics>());
-    expect(list.buildDefaultDragHandles, isFalse,
-        reason: 'seluruh baris adalah permukaan tekan-lama');
+      expect(find.byType(ReorderableListView), findsOneWidget);
+      final list = tester.widget<ReorderableListView>(
+        find.byType(ReorderableListView),
+      );
+      // Bertumpuk di dalam ListView form: tidak boleh punya scroll sendiri.
+      expect(list.shrinkWrap, isTrue);
+      expect(list.physics, isA<NeverScrollableScrollPhysics>());
+      expect(
+        list.buildDefaultDragHandles,
+        isFalse,
+        reason: 'seluruh baris adalah permukaan tekan-lama',
+      );
 
-    final subtasks = await fixture.storedSubtasks();
-    expect(subtasks, hasLength(3));
-    for (final subtask in subtasks) {
-      expect(find.byKey(ValueKey<int>(subtask.id)), findsOneWidget);
-      expect(find.text(subtask.title), findsOneWidget);
-    }
+      final subtasks = await fixture.storedSubtasks();
+      expect(subtasks, hasLength(3));
+      for (final subtask in subtasks) {
+        expect(find.byKey(ValueKey<int>(subtask.id)), findsOneWidget);
+        expect(find.text(subtask.title), findsOneWidget);
+      }
 
-    await _closeForm(tester);
-  });
+      await _closeForm(tester);
+    },
+  );
 
-  testWidgets('menggeser baris menulis urutan baru lewat reorderSubtasks',
-      (tester) async {
+  testWidgets('menggeser baris menulis urutan baru lewat reorderSubtasks', (
+    tester,
+  ) async {
     final fixture = await _createFixture();
     await _openForm(tester, fixture, task: await fixture.storedTask());
     final before = await fixture.storedSubtasks();
 
-    final list = tester
-        .widget<ReorderableListView>(find.byType(ReorderableListView));
+    final list = tester.widget<ReorderableListView>(
+      find.byType(ReorderableListView),
+    );
     // Pindahkan baris pertama ke posisi terakhir (indeks sudah dinormalkan
     // oleh `onReorderItem`).
     list.onReorderItem!(0, before.length - 1);
@@ -232,25 +256,33 @@ void main() {
     await fixture.refreshSubtasks();
     await tester.pump();
 
-    final after = await fixture.storedSubtasks();
-    expect(
-      after.map((s) => s.title),
-      [before[1].title, before[2].title, before[0].title],
-    );
-    expect(after.map((s) => s.position), [1, 2, 3],
-        reason: 'posisi 1-based berurutan setelah geser');
+    expect(await fixture.storedSubtasks(), before);
     await tester.pumpAndSettle();
-    // Tampilan ikut urutan baru, bukan state lokal: baris pertama turun.
     expect(
       tester.getTopLeft(find.text(before[0].title)).dy,
       greaterThan(tester.getTopLeft(find.text(before[1].title)).dy),
     );
+    await tester.tap(find.byKey(taskFormSaveButtonKey));
+    await tester.pumpAndSettle();
+    final after = await fixture.storedSubtasks();
+    expect(after.map((s) => s.title), [
+      before[1].title,
+      before[2].title,
+      before[0].title,
+    ]);
+    expect(after.map((s) => s.position), [
+      1,
+      2,
+      3,
+    ], reason: 'posisi 1-based berurutan setelah geser');
+    await tester.pumpAndSettle();
 
     await _closeForm(tester);
   });
 
-  testWidgets('pita 48dp benar-benar bisa ditekan: tekan-lama di 4dp atas',
-      (tester) async {
+  testWidgets('pita 48dp benar-benar bisa ditekan: tekan-lama di 4dp atas', (
+    tester,
+  ) async {
     final fixture = await _createFixture();
     await _openForm(tester, fixture, task: await fixture.storedTask());
     final before = await fixture.storedSubtasks();
@@ -290,33 +322,43 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
 
+    expect(await fixture.storedSubtasks(), before);
+    await tester.tap(find.byKey(taskFormSaveButtonKey));
+    await tester.pumpAndSettle();
     final after = await fixture.storedSubtasks();
     expect(
       after.map((s) => s.title),
       [before[1].title, before[0].title, before[2].title],
-      reason: 'tekan-lama di pita 4dp atas harus menukar baris dengan baris kedua',
+      reason:
+          'tekan-lama di pita 4dp atas harus menukar baris dengan baris kedua',
     );
     expect(after.map((s) => s.position), [1, 2, 3]);
 
     await _closeForm(tester);
   });
 
-  testWidgets('geser naik ke tengah memakai indeks yang sudah dinormalkan',
-      (tester) async {
+  testWidgets('geser naik ke tengah memakai indeks yang sudah dinormalkan', (
+    tester,
+  ) async {
     final fixture = await _createFixture(
       subtitles: const ['Satu', 'Dua', 'Tiga', 'Empat'],
     );
     await _openForm(tester, fixture, task: await fixture.storedTask());
 
-    final list = tester
-        .widget<ReorderableListView>(find.byType(ReorderableListView));
+    final list = tester.widget<ReorderableListView>(
+      find.byType(ReorderableListView),
+    );
     // Baris terakhir (3) naik ke posisi 1: jalur `newIndex < oldIndex`, tanpa
     // koreksi `-1` yang hanya berlaku untuk geser ke bawah.
+    final before = await fixture.storedSubtasks();
     list.onReorderItem!(3, 1);
     await tester.pump();
     await fixture.refreshSubtasks();
     await tester.pump();
 
+    expect(await fixture.storedSubtasks(), before);
+    await tester.tap(find.byKey(taskFormSaveButtonKey));
+    await tester.pumpAndSettle();
     final after = await fixture.storedSubtasks();
     expect(after.map((s) => s.title), ['Satu', 'Empat', 'Dua', 'Tiga']);
     expect(after.map((s) => s.position), [1, 2, 3, 4]);
@@ -324,8 +366,9 @@ void main() {
     await _closeForm(tester);
   });
 
-  testWidgets('ReorderableListView sendiri menyediakan aksi pindah baris',
-      (tester) async {
+  testWidgets('ReorderableListView sendiri menyediakan aksi pindah baris', (
+    tester,
+  ) async {
     final fixture = await _createFixture(
       subtitles: const ['Satu', 'Dua', 'Tiga'],
     );
@@ -375,61 +418,72 @@ void main() {
         .firstWhere((entry) => entry.key.label == widgetsL10n.reorderItemUp)
         .value();
     await tester.pump();
-    expect(
-      (await fixture.storedSubtasks()).map((s) => s.title),
-      ['Dua', 'Satu', 'Tiga'],
-    );
-
-    await _closeForm(tester);
-  });
-
-  testWidgets('mencentang subtask memanggil toggleSubtask (task ikut selesai)',
-      (tester) async {
-    final fixture = await _createFixture(subtitles: const ['Satu-satunya']);
-    await _openForm(tester, fixture, task: await fixture.storedTask());
-    final only = (await fixture.storedSubtasks()).single;
-
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(ValueKey<int>(only.id)),
-        matching: find.byType(CompletionCheckbox),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect((await fixture.storedSubtasks()).single.isCompleted, isTrue);
-    // `toggleSubtask`, bukan `setSubtaskCompleted`: task ikut selesai + XP.
-    expect((await fixture.storedTask()).isCompleted, isTrue);
-    expect(await fixture.db.select(fixture.db.xpEvents).get(), hasLength(1));
-
-    await _closeForm(tester);
-  });
-
-  testWidgets('sakelar auto-complete memuat nilai task dan tersimpan saat simpan',
-      (tester) async {
-    final fixture = await _createFixture(autoCompleteSubtasks: false);
-    await _openForm(tester, fixture, task: await fixture.storedTask());
-
-    expect(_switch(tester).value, isFalse);
-    // Target sentuh baris sakelar ≥48dp.
-    expect(
-      tester.getSize(find.byKey(taskFormAutoCompleteSwitchKey)).height,
-      greaterThanOrEqualTo(48),
-    );
-
-    await tester.tap(find.byType(AppSwitch));
-    await tester.pump();
-    expect(_switch(tester).value, isTrue);
-
+    expect(await fixture.storedSubtasks(), rows);
     await tester.tap(find.byKey(taskFormSaveButtonKey));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect((await fixture.storedTask()).autoCompleteSubtasks, isTrue);
+    await tester.pumpAndSettle();
+    expect((await fixture.storedSubtasks()).map((s) => s.title), [
+      'Dua',
+      'Satu',
+      'Tiga',
+    ]);
 
     await _closeForm(tester);
   });
+
+  testWidgets(
+    'mencentang subtask memanggil toggleSubtask (task ikut selesai)',
+    (tester) async {
+      final fixture = await _createFixture(subtitles: const ['Satu-satunya']);
+      await _openForm(tester, fixture, task: await fixture.storedTask());
+      final only = (await fixture.storedSubtasks()).single;
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey<int>(only.id)),
+          matching: find.byType(CompletionCheckbox),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect((await fixture.storedSubtasks()).single.isCompleted, isFalse);
+      expect(await fixture.db.select(fixture.db.xpEvents).get(), isEmpty);
+      await tester.tap(find.byKey(taskFormSaveButtonKey));
+      await tester.pumpAndSettle();
+      expect((await fixture.storedSubtasks()).single.isCompleted, isTrue);
+      expect((await fixture.storedTask()).isCompleted, isTrue);
+      expect(await fixture.db.select(fixture.db.xpEvents).get(), hasLength(1));
+
+      await _closeForm(tester);
+    },
+  );
+
+  testWidgets(
+    'sakelar auto-complete memuat nilai task dan tersimpan saat simpan',
+    (tester) async {
+      final fixture = await _createFixture(autoCompleteSubtasks: false);
+      await _openForm(tester, fixture, task: await fixture.storedTask());
+
+      expect(_switch(tester).value, isFalse);
+      // Target sentuh baris sakelar ≥48dp.
+      expect(
+        tester.getSize(find.byKey(taskFormAutoCompleteSwitchKey)).height,
+        greaterThanOrEqualTo(48),
+      );
+
+      await tester.tap(find.byType(AppSwitch));
+      await tester.pump();
+      expect(_switch(tester).value, isTrue);
+
+      await tester.tap(find.byKey(taskFormSaveButtonKey));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect((await fixture.storedTask()).autoCompleteSubtasks, isTrue);
+
+      await _closeForm(tester);
+    },
+  );
 
   testWidgets('membuat task baru: auto-complete default aktif', (tester) async {
     final fixture = await _createFixture();
@@ -441,8 +495,9 @@ void main() {
     await _closeForm(tester);
   });
 
-  testWidgets('tombol Maps mati saat lokasi kosong, hidup setelah diisi',
-      (tester) async {
+  testWidgets('tombol Maps mati saat lokasi kosong, hidup setelah diisi', (
+    tester,
+  ) async {
     final fixture = await _createFixture();
     await _openForm(tester, fixture, task: await fixture.storedTask());
 
@@ -452,7 +507,11 @@ void main() {
 
     await tester.enterText(find.byKey(taskFormLocationFieldKey), '   ');
     await tester.pump();
-    expect(_mapsButton(tester).onPressed, isNull, reason: 'spasi saja = kosong');
+    expect(
+      _mapsButton(tester).onPressed,
+      isNull,
+      reason: 'spasi saja = kosong',
+    );
 
     await tester.enterText(
       find.byKey(taskFormLocationFieldKey),

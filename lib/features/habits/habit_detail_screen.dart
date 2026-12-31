@@ -9,6 +9,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_icon_button.dart';
 import '../../core/widgets/app_page_route.dart';
 import '../../core/widgets/app_scaffold.dart';
+import '../../core/widgets/app_sheet.dart';
 import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/error_state.dart';
 import '../../core/widgets/fit_line.dart';
@@ -230,6 +231,23 @@ class _HabitDetailBody extends StatelessWidget {
         _HistoryGrid(days: days),
         const SizedBox(height: HabitDetailScreen.gridTopGap),
         const _HistoryLegend(),
+        AppButton.ghost(
+          label: AppLocalizations.of(context)!.habitHistoryDates,
+          onPressed: () => showAppSheet<void>(
+            context,
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (final day in days.reversed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(_datedStatus(context, day)),
+                  ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -453,27 +471,50 @@ class _SummaryRow extends StatelessWidget {
     final colors = context.colors;
     final theme = Theme.of(context);
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-          child: Text(
-            label,
-            style: theme.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w400,
-              color: colors.inkMuted,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow =
+            constraints.maxWidth <
+            22 * MediaQuery.textScalerOf(context).scale(14);
+        return Flex(
+          direction: narrow ? Axis.vertical : Axis.horizontal,
+          crossAxisAlignment: narrow
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          mainAxisAlignment: narrow
+              ? MainAxisAlignment.start
+              : MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              softWrap: true,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w400,
+                color: colors.inkMuted,
+              ),
             ),
-          ),
-        ),
-        const SizedBox(width: 12), // spacing.md
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: theme.textTheme.labelLarge?.copyWith(color: colors.ink),
-          ),
-        ),
-      ],
+            SizedBox(width: narrow ? 0 : 12, height: narrow ? 2 : 0),
+            if (narrow)
+              Text(
+                value,
+                textAlign: TextAlign.start,
+                softWrap: true,
+                style: theme.textTheme.labelLarge?.copyWith(color: colors.ink),
+              )
+            else
+              Flexible(
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  softWrap: true,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.ink,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -551,6 +592,18 @@ class _HistoryGrid extends StatelessWidget {
   }
 }
 
+String _datedStatus(BuildContext context, HabitHistoryDay day) {
+  final l = AppLocalizations.of(context)!;
+  final status = switch (day.state) {
+    HabitDayState.completed => l.habitDayDoneSemantics,
+    HabitDayState.partial => l.habitDayPartialSemantics,
+    HabitDayState.notYet => l.habitDayNotDoneSemantics,
+    HabitDayState.missed => l.habitDayMissedSemantics,
+    HabitDayState.notDue => l.habitDayNotDueSemantics,
+  };
+  return '${MaterialLocalizations.of(context).formatFullDate(day.date)}: $status';
+}
+
 class _HistoryCell extends StatelessWidget {
   const _HistoryCell({required this.day, required this.index});
 
@@ -560,51 +613,28 @@ class _HistoryCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final material = MaterialLocalizations.of(context);
-    final l10n = AppLocalizations.of(context)!;
 
     // Warna mengikuti empat langkah board; bentuk/ikon membawa informasi
     // "selesai" (DESIGN: status selesai tidak boleh dibedakan warna saja).
-    final (
-      Color? fill,
-      Color? border,
-      IconData? glyph,
-      String stateLabel,
-    ) = switch (day.state) {
-      HabitDayState.completed => (
-        colors.primary,
-        null,
-        Icons.check_rounded,
-        l10n.habitDayDoneSemantics,
-      ),
+    final (Color? fill, Color? border, IconData? glyph) = switch (day.state) {
+      HabitDayState.completed => (colors.primary, null, Icons.check_rounded),
       HabitDayState.partial => (
         colors.primarySoft,
         null,
-        null,
-        l10n.habitDayPartialSemantics,
+        Icons.timelapse_rounded,
       ),
       HabitDayState.notYet => (
         colors.primaryContainer,
         null,
-        null,
-        l10n.habitDayNotDoneSemantics,
+        Icons.radio_button_unchecked_rounded,
       ),
-      HabitDayState.missed => (
-        colors.surfaceAlt,
-        null,
-        null,
-        l10n.habitDayMissedSemantics,
-      ),
-      HabitDayState.notDue => (
-        null,
-        colors.border,
-        null,
-        l10n.habitDayNotDueSemantics,
-      ),
+      HabitDayState.missed => (colors.surfaceAlt, null, Icons.remove_rounded),
+      HabitDayState.notDue => (null, colors.border, null),
     };
 
     return Semantics(
-      label: '${material.formatMediumDate(day.date)}: $stateLabel',
+      container: true,
+      label: _datedStatus(context, day),
       child: Container(
         key: habitHistoryCellKey(index),
         height: HabitDetailScreen.cellHeight,
@@ -615,7 +645,13 @@ class _HistoryCell extends StatelessWidget {
         ),
         child: glyph == null
             ? null
-            : Icon(glyph, size: 14, color: colors.onPrimary),
+            : Icon(
+                glyph,
+                size: 16,
+                color: day.state == HabitDayState.completed
+                    ? colors.onPrimary
+                    : colors.ink,
+              ),
       ),
     );
   }
@@ -632,37 +668,29 @@ class _HistoryLegend extends StatelessWidget {
     final style = theme.textTheme.labelSmall?.copyWith(color: colors.inkMuted);
     final l10n = AppLocalizations.of(context)!;
 
+    Widget entry(IconData icon, String label) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: colors.ink),
+        const SizedBox(width: 4),
+        Flexible(child: Text(label, style: style)),
+      ],
+    );
     return Wrap(
       key: habitDetailLegendKey,
       alignment: WrapAlignment.end,
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 6,
       children: [
-        Text(l10n.habitLegendMissed, style: style),
-        _LegendSwatch(color: colors.surfaceAlt),
-        _LegendSwatch(color: colors.primaryContainer),
-        _LegendSwatch(color: colors.primarySoft),
-        _LegendSwatch(color: colors.primary),
-        Text(l10n.habitLegendDone, style: style),
+        entry(Icons.remove_rounded, l10n.habitDayMissedSemantics),
+        entry(
+          Icons.radio_button_unchecked_rounded,
+          l10n.habitDayNotDoneSemantics,
+        ),
+        entry(Icons.timelapse_rounded, l10n.habitDayPartialSemantics),
+        entry(Icons.check_rounded, l10n.habitDayDoneSemantics),
+        entry(Icons.crop_square_rounded, l10n.habitDayNotDueSemantics),
       ],
-    );
-  }
-}
-
-class _LegendSwatch extends StatelessWidget {
-  const _LegendSwatch({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(3),
-      ),
     );
   }
 }

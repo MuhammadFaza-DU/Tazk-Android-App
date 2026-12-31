@@ -69,6 +69,31 @@ mkdirSync(ART, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
 
+const controls = await browser.newPage({ locale: "id-ID", reducedMotion: "reduce" });
+await controls.goto(BASE + "/");
+await controls.addStyleTag({ content: "* { transition: none !important; }" });
+result.controls = {};
+for (const theme of ["light", "dark"]) {
+  const pairs = await controls.evaluate(theme => {
+    document.documentElement.dataset.theme = theme;
+    const style = selector => getComputedStyle(document.querySelector(selector));
+    const hex = color => color.match(/\d+/g).slice(0, 3).map(n => Number(n).toString(16).padStart(2, "0")).join("");
+    const field = style(".plant__field");
+    return {
+      xp: [style(".xp__bar i").backgroundColor, style(".xp__bar").backgroundColor].map(hex),
+      input: [field.borderTopColor, field.backgroundColor].map(hex),
+      focus: ["--focus", "--canvas"].map(token => hex(style("html").getPropertyValue(token))),
+    };
+  }, theme);
+  result.controls[theme] = {};
+  for (const [name, [fg, bg]] of Object.entries(pairs)) {
+    const contrast = ratio(fg, bg);
+    result.controls[theme][name] = contrast;
+    if (!Number.isFinite(contrast) || contrast < 3) failures.push(`${theme} ${name} contrast: ${contrast}`);
+  }
+}
+await controls.close();
+
 // 1. Contrast (static token math)
 for (const theme of ["light", "dark"]) {
   result.contrast[theme] = PAIRS.map(([a, b]) => {
@@ -164,13 +189,14 @@ for (const theme of ["light", "dark"]) {
   // Plain text, because titles are split into words for the entrance.
   const text = (await page.locator("body").textContent()).replace(/\u00ad/g, "").replace(/\s+/g, " ");
   const jsOff = {
-    containsHeadline: text.includes("Selesai lebih tenang"),
+    containsHeadline: text.includes("Selesai Lebih Tenang.") &&
+      text.includes("Atur Tugas, Habit, Sesi Fokus, dan Catatan Uang di Android. Gratis, tanpa Akun, dan tanpa Iklan."),
     containsAllSectionTitles: [
-      "Satu hari bersama Tazk",
-      "Centang tanpa membuka app",
-      "Tanpa akun.",
-      "Tanya jawab",
-      "Mulai dari satu tugas dulu.",
+      "Satu Hari bersama Tazk",
+      "Centang tanpa Membuka Aplikasi",
+      "Tanpa Akun.",
+      "Tanya Jawab",
+      "Mulai dari Satu Tugas Dulu.",
     ].every((t) => text.includes(t)),
     // Captions share one spot when scripted, so they must be listed apart without JS.
     captionsApart: await page.locator("[data-caption]").evaluateAll((all) => {

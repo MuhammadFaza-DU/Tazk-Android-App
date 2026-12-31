@@ -5,6 +5,9 @@ import path from "node:path";
 const release = JSON.parse(readFileSync(path.join(process.cwd(), "public", "version.json"), "utf8"));
 
 export const version: string = release.version ?? "";
+export const releasedAt: string = release.releasedAt;
+export const changes: Record<"id" | "en", string> = release.changes;
+export const sizeMB = Math.ceil(release.sizeBytes / 100000) / 10;
 export const sha256: string = release.sha256 ?? "";
 export const apkReady = /^[0-9a-f]{64}$/.test(sha256);
 export const apkHref = "/downloads/tazk.apk";

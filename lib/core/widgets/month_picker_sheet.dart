@@ -84,20 +84,33 @@ class _MonthPickerState extends State<_MonthPicker> {
             ClipRect(
               child: SlideSwitcher(
                 order: _year,
-                child: Column(
-                  spacing: 8,
-                  children: [
-                    for (var row = 0; row < 4; row++)
-                      Row(
-                        spacing: 8,
-                        children: [
-                          for (var i = 1; i <= 3; i++)
-                            Expanded(
-                              child: _month(context, l10n, row * 3 + i),
-                            ),
-                        ],
-                      ),
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final width = MediaQuery.textScalerOf(context).scale(84);
+                    final columns = ((box.maxWidth + 8) ~/ (width + 8)).clamp(
+                      1,
+                      3,
+                    );
+                    return Column(
+                      spacing: 8,
+                      children: [
+                        for (var row = 0; row < 12 ~/ columns; row++)
+                          Row(
+                            spacing: 8,
+                            children: [
+                              for (var i = 1; i <= columns; i++)
+                                Expanded(
+                                  child: _month(
+                                    context,
+                                    l10n,
+                                    row * columns + i,
+                                  ),
+                                ),
+                            ],
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -124,18 +137,16 @@ class _MonthPickerState extends State<_MonthPicker> {
             key: monthPickerMonthKey(number),
             onTap: open ? () => Navigator.of(context).pop(month) : null,
             child: Container(
-              height: 52,
+              constraints: const BoxConstraints(minHeight: 52),
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  DateFormat('MMMM', l10n.localeName).format(month),
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: chosen
-                        ? colors.onPrimary
-                        : colors.ink.withValues(alpha: open ? 1 : .45),
-                  ),
+              child: Text(
+                DateFormat('MMMM', l10n.localeName).format(month),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: chosen
+                      ? colors.onPrimary
+                      : colors.ink.withValues(alpha: open ? 1 : .45),
                 ),
               ),
             ),

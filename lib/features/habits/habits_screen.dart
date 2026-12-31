@@ -310,123 +310,139 @@ class _WeekStrip extends ConsumerWidget {
     return SizedBox(
       height:
           66 * MediaQuery.textScalerOf(context).scale(10).clamp(10, 15) / 10,
-      child: Stack(
-        children: [
-          SlidingPill(
-            index: daysBetween(monday, selected).clamp(0, 6),
-            count: 7,
-            color: colors.primary,
-            radius: 16,
-          ),
-          Row(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          width: math.max(MediaQuery.sizeOf(context).width - 40, 48 * 7),
+          child: Stack(
             children: [
-              for (var i = 0; i < 7; i++)
-                Expanded(
-                  child: Builder(
-                    builder: (context) {
-                      final day = DateTime(
-                        monday.year,
-                        monday.month,
-                        monday.day + i,
-                      );
-                      final chosen = day == selected;
-                      final left = habits.any(
-                        (habit) =>
-                            isHabitDueOnDate(habit, day) &&
-                            !(records[habit.id]?[day]?.done ?? false),
-                      );
-                      return Semantics(
-                        button: true,
-                        selected: chosen,
-                        label: left
-                            ? l10n.habitsLeftOn(l10n.longDay(day))
-                            : l10n.longDay(day),
-                        excludeSemantics: true,
-                        onTap: () => onSelect(day),
-                        child: TouchSurface(
-                          radius: 16,
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: InkWell(
-                              key: habitsDayKey(day),
-                              onTap: () => onSelect(day),
-                              borderRadius: BorderRadius.circular(16),
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 3,
-                                  vertical: 3,
-                                ),
-                                decoration: day == today
-                                    ? BoxDecoration(
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: colors.primary,
-                                          width: 1.5,
-                                        ),
-                                      )
-                                    : null,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Column(
-                                    children: [
-                                      GlideColor(
-                                        chosen
-                                            ? colors.onPrimary
-                                            : colors.inkMuted,
-                                        builder: (context, color) => Text(
-                                          l10n.weekdayShort(i + 1),
-                                          style: theme.textTheme.labelSmall
-                                              ?.copyWith(color: color),
-                                        ),
+              SlidingPill(
+                index: daysBetween(monday, selected).clamp(0, 6),
+                count: 7,
+                color: colors.primary,
+                radius: 16,
+              ),
+              Row(
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    SizedBox(
+                      width: math.max(
+                        48,
+                        (MediaQuery.sizeOf(context).width - 40) / 7,
+                      ),
+                      child: Builder(
+                        builder: (context) {
+                          final day = DateTime(
+                            monday.year,
+                            monday.month,
+                            monday.day + i,
+                          );
+                          final chosen = day == selected;
+                          final left = habits.any(
+                            (habit) =>
+                                isHabitDueOnDate(habit, day) &&
+                                !(records[habit.id]?[day]?.done ?? false),
+                          );
+                          return Semantics(
+                            button: true,
+                            selected: chosen,
+                            label: left
+                                ? l10n.habitsLeftOn(l10n.longDay(day))
+                                : l10n.longDay(day),
+                            excludeSemantics: true,
+                            onTap: () => onSelect(day),
+                            child: TouchSurface(
+                              radius: 16,
+                              child: Material(
+                                type: MaterialType.transparency,
+                                child: InkWell(
+                                  key: habitsDayKey(day),
+                                  onTap: () => onSelect(day),
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: Container(
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 3,
+                                      vertical: 3,
+                                    ),
+                                    decoration: day == today
+                                        ? BoxDecoration(
+                                            borderRadius: BorderRadius.circular(
+                                              14,
+                                            ),
+                                            border: Border.all(
+                                              color: colors.primary,
+                                              width: 1.5,
+                                            ),
+                                          )
+                                        : null,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Column(
+                                        children: [
+                                          GlideColor(
+                                            chosen
+                                                ? colors.onPrimary
+                                                : colors.inkMuted,
+                                            builder: (context, color) => Text(
+                                              l10n.weekdayShort(i + 1),
+                                              style: theme.textTheme.labelSmall
+                                                  ?.copyWith(color: color),
+                                            ),
+                                          ),
+                                          GlideColor(
+                                            chosen
+                                                ? colors.onPrimary
+                                                : colors.ink,
+                                            builder: (context, color) => Text(
+                                              '${day.day}',
+                                              style: theme
+                                                  .textTheme
+                                                  .headlineSmall
+                                                  ?.copyWith(
+                                                    fontSize: 17,
+                                                    height: 1.2,
+                                                    color: color,
+                                                  ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          AnimatedScale(
+                                            scale: left ? 1 : 0,
+                                            duration: context.motion(
+                                              AppMotion.quick,
+                                            ),
+                                            curve: AppMotion.easeStandard,
+                                            child: GlideColor(
+                                              chosen
+                                                  ? colors.onPrimary
+                                                  : colors.clay,
+                                              builder: (context, color) =>
+                                                  Container(
+                                                    width: 6,
+                                                    height: 6,
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: color,
+                                                    ),
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      GlideColor(
-                                        chosen ? colors.onPrimary : colors.ink,
-                                        builder: (context, color) => Text(
-                                          '${day.day}',
-                                          style: theme.textTheme.headlineSmall
-                                              ?.copyWith(
-                                                fontSize: 17,
-                                                height: 1.2,
-                                                color: color,
-                                              ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 2),
-                                      AnimatedScale(
-                                        scale: left ? 1 : 0,
-                                        duration: context.motion(
-                                          AppMotion.quick,
-                                        ),
-                                        curve: AppMotion.easeStandard,
-                                        child: GlideColor(
-                                          chosen
-                                              ? colors.onPrimary
-                                              : colors.clay,
-                                          builder: (context, color) =>
-                                              Container(
-                                                width: 6,
-                                                height: 6,
-                                                decoration: BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: color,
-                                                ),
-                                              ),
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

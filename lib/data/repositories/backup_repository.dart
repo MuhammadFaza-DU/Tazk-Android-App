@@ -26,82 +26,97 @@ class BackupRepository {
 
   /// Whether there is anything worth backing up.
   Stream<bool> watchHasUserData() {
-    return _db.customSelect(
-      'SELECT EXISTS(SELECT 1 FROM tasks) OR EXISTS(SELECT 1 FROM habits) '
-      'OR EXISTS(SELECT 1 FROM money_entries) AS has_data',
-      readsFrom: {_db.tasks, _db.habits, _db.moneyEntries},
-    ).watchSingle().map((row) => row.read<bool>('has_data'));
+    return _db
+        .customSelect(
+          'SELECT EXISTS(SELECT 1 FROM tasks) OR EXISTS(SELECT 1 FROM habits) '
+          'OR EXISTS(SELECT 1 FROM money_entries) AS has_data',
+          readsFrom: {_db.tasks, _db.habits, _db.moneyEntries},
+        )
+        .watchSingle()
+        .map((row) => row.read<bool>('has_data'));
   }
 
-  Future<String> exportBackupJson() async {
-    final data = <String, dynamic>{
-      'categories': [
-        for (final row in await _db.select(_db.categories).get())
-          _categoryJson(row),
-      ],
-      'tasks': [
-        for (final row in await _db.select(_db.tasks).get()) _taskJson(row),
-      ],
-      'subtasks': [
-        for (final row in await _db.select(_db.subtasks).get())
-          _subtaskJson(row),
-      ],
-      'habits': [
-        for (final row in await _db.select(_db.habits).get()) _habitJson(row),
-      ],
-      'habitLogs': [
-        for (final row in await _db.select(_db.habitLogs).get())
-          _habitLogJson(row),
-      ],
-      'streakState': [
-        for (final row in await _db.select(_db.streakState).get())
-          _streakStateJson(row),
-      ],
-      'badgeUnlocks': [
-        for (final row in await _db.select(_db.badgeUnlocks).get())
-          _badgeUnlockJson(row),
-      ],
-      'userProfile': [
-        for (final row in await _db.select(_db.userProfile).get())
-          _userProfileJson(row),
-      ],
-      'cosmeticUnlocks': [
-        for (final row in await _db.select(_db.cosmeticUnlocks).get())
-          _cosmeticUnlockJson(row),
-      ],
-      'appSettings': [
-        for (final row in await _db.select(_db.appSettings).get())
-          _appSettingJson(row),
-      ],
-      'focusSessions': [
-        for (final row in await _db.select(_db.focusSessions).get())
-          _focusSessionJson(row),
-      ],
-      'xpEvents': [
-        for (final row in await _db.select(_db.xpEvents).get())
-          _xpEventJson(row),
-      ],
-      'moneyCategories': [
-        for (final row in await _db.select(_db.moneyCategories).get())
-          _moneyCategoryJson(row),
-      ],
-      'moneyEntries': [
-        for (final row in await _db.select(_db.moneyEntries).get())
-          _moneyEntryJson(row),
-      ],
-      'moneySettings': [
-        for (final row in await _db.select(_db.moneySettings).get())
-          _moneySettingJson(row),
-      ],
-    };
+  static const _singletons = {
+    'appSettings',
+    'userProfile',
+    'streakState',
+    'moneySettings',
+  };
 
-    return jsonEncode({
-      'version': kBackupVersion,
-      'exportedAt': DateTime.now().toUtc().toIso8601String(),
-      'checksum': checksumOf(data),
-      'data': data,
-    });
-  }
+  Future<String> exportBackupJson() => _db.transaction(() async {
+    final stamp = DateTime.fromMillisecondsSinceEpoch(
+      DateTime.now().millisecondsSinceEpoch,
+      isUtc: true,
+    );
+    final header =
+        '{"version":$kBackupVersion,"exportedAt":"${stamp.toIso8601String()}","checksum":"';
+    const middle = '","data":';
+    var bytes = header.length + 64 + middle.length + 1;
+    final body = StringBuffer();
+    void write(String part) {
+      bytes += backupUtf8Length(part);
+      ensureBackupSizeWithinLimit(bytes);
+      body.write(part);
+    }
+
+    // Stream one page at a time in canonical key order. Stop before loading
+    // the rest of an oversized database or allocating a second object tree.
+    Future<void> table<T extends Table, D extends DataClass>(
+      String name,
+      TableInfo<T, D> source,
+      Map<String, dynamic> Function(D) encode,
+    ) async {
+      if (body.length > 1) write(',');
+      write('"$name":[');
+      var count = 0;
+      const pageSize = 128;
+      final id = source.columnsByName['id']!;
+      while (true) {
+        final page =
+            await (_db.select(source)
+                  ..orderBy([(_) => OrderingTerm.asc(id)])
+                  ..limit(pageSize, offset: count))
+                .get();
+        for (final item in page) {
+          if (count > 0) {
+            if (_singletons.contains(name)) {
+              throw BackupException('Duplicate $name.');
+            }
+            write(',');
+          }
+          final row = encode(item);
+          for (final field in row.values.whereType<String>()) {
+            ensureBackupSizeWithinLimit(bytes + field.length);
+          }
+          write(jsonEncode(_canonicalize(row)));
+          count++;
+        }
+        if (page.length < pageSize) break;
+      }
+      write(']');
+    }
+
+    write('{');
+    await table('appSettings', _db.appSettings, _appSettingJson);
+    await table('badgeUnlocks', _db.badgeUnlocks, _badgeUnlockJson);
+    await table('categories', _db.categories, _categoryJson);
+    await table('cosmeticUnlocks', _db.cosmeticUnlocks, _cosmeticUnlockJson);
+    await table('focusSessions', _db.focusSessions, _focusSessionJson);
+    await table('habitLogs', _db.habitLogs, _habitLogJson);
+    await table('habits', _db.habits, _habitJson);
+    await table('moneyCategories', _db.moneyCategories, _moneyCategoryJson);
+    await table('moneyEntries', _db.moneyEntries, _moneyEntryJson);
+    await table('moneySettings', _db.moneySettings, _moneySettingJson);
+    await table('streakState', _db.streakState, _streakStateJson);
+    await table('subtasks', _db.subtasks, _subtaskJson);
+    await table('tasks', _db.tasks, _taskJson);
+    await table('userProfile', _db.userProfile, _userProfileJson);
+    await table('xpEvents', _db.xpEvents, _xpEventJson);
+    write('}');
+    final data = body.toString();
+    final checksum = sha256.convert(utf8.encode(data));
+    return '$header$checksum$middle$data}';
+  });
 
   /// Replaces the entire local database with [json].
   ///
@@ -110,10 +125,22 @@ class BackupRepository {
   /// touched — and on any failure mid-restore, in which case the previous data
   /// is left intact.
   Future<void> importBackupJson(String json) async {
-    final data = _verifiedData(json);
+    await prepareImport(json).restore();
+  }
 
+  Future<bool> hasStoredFocus() async {
+    final row =
+        await (_db.select(_db.appSettings)
+              ..where((s) => s.focusSession.isNotNull())
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+
+  Future<void> _commit(Map<String, dynamic> data) async {
     try {
       await _db.transaction(() async {
+        if (await hasStoredFocus()) throw const ActiveFocusDuringRestore();
         await _deleteAllRows();
         await _restore(data);
       });
@@ -122,7 +149,82 @@ class BackupRepository {
     } catch (error) {
       // The transaction already rolled back; surface one failure type so the
       // caller does not have to know which row type went bad.
-      throw BackupException('Restore failed: $error');
+      throw const BackupException(
+        'Restore rolled back.',
+        BackupFailure.storage,
+      );
+    }
+  }
+
+  /// Validates an import without changing the database and returns a summary.
+  BackupInspection inspectBackupJson(String json) =>
+      prepareImport(json).inspection;
+
+  PreparedBackup prepareImport(String json) {
+    final (data, exportedAt) = _verifiedData(json);
+    try {
+      _validateRows(data);
+    } on RangeError {
+      throw const BackupException('Invalid field value.');
+    }
+    int count(String key) => data[key] is List ? (data[key] as List).length : 0;
+    return PreparedBackup._(
+      BackupInspection(
+        exportedAt: exportedAt,
+        legacyMoney: !data.containsKey('moneyEntries'),
+        taskCount: count('tasks'),
+        habitCount: count('habits'),
+        moneyCount: count('moneyEntries'),
+      ),
+      () => _commit(data),
+    );
+  }
+
+  void _validateRows(Map<String, dynamic> data) {
+    for (final row in _rows(data, 'categories')) {
+      _categoryFrom(row);
+    }
+    for (final row in _rows(data, 'tasks')) {
+      _taskFrom(row);
+    }
+    for (final row in _rows(data, 'subtasks')) {
+      _subtaskFrom(row);
+    }
+    for (final row in _rows(data, 'habits')) {
+      _habitFrom(row);
+    }
+    for (final row in _rows(data, 'habitLogs')) {
+      _habitLogFrom(row);
+    }
+    for (final row in _rows(data, 'streakState')) {
+      _streakStateFrom(row);
+    }
+    for (final row in _rows(data, 'badgeUnlocks')) {
+      _badgeUnlockFrom(row);
+    }
+    for (final row in _rows(data, 'userProfile')) {
+      _userProfileFrom(row);
+    }
+    for (final row in _rows(data, 'cosmeticUnlocks')) {
+      _cosmeticUnlockFrom(row);
+    }
+    for (final row in _rows(data, 'appSettings')) {
+      _appSettingFrom(row);
+    }
+    for (final row in _rows(data, 'focusSessions')) {
+      _focusSessionFrom(row);
+    }
+    for (final row in _rows(data, 'xpEvents')) {
+      _xpEventFrom(row);
+    }
+    for (final row in _rows(data, 'moneyCategories')) {
+      _moneyCategoryFrom(row);
+    }
+    for (final row in _rows(data, 'moneyEntries')) {
+      _moneyEntryFrom(row);
+    }
+    for (final row in _rows(data, 'moneySettings')) {
+      _moneySettingFrom(row);
     }
   }
 
@@ -132,13 +234,15 @@ class BackupRepository {
   /// empties them without the file saying so. An unreadable file answers false:
   /// [importBackupJson] rejects it before touching anything.
   Future<bool> importWouldDropMoney(String json) async {
-    final Map<String, dynamic> data;
     try {
-      data = _verifiedData(json);
+      return await wouldDropMoney(inspectBackupJson(json));
     } on BackupException {
       return false;
     }
-    if (data.containsKey('moneyEntries')) return false;
+  }
+
+  Future<bool> wouldDropMoney(BackupInspection inspection) async {
+    if (!inspection.legacyMoney) return false;
     final row = await _db
         .customSelect(
           'SELECT EXISTS(SELECT 1 FROM money_entries) '
@@ -172,21 +276,24 @@ class BackupRepository {
     return value;
   }
 
-  Map<String, dynamic> _verifiedData(String json) {
+  (Map<String, dynamic>, DateTime?) _verifiedData(String json) {
+    backupUtf8Length(json);
     final Object? decoded;
     try {
-      decoded = jsonDecode(json);
+      decoded = jsonDecode(
+        json.startsWith('\uFEFF') ? json.substring(1) : json,
+      );
     } on FormatException {
-      throw const BackupException('That file is not valid JSON.');
+      throw const BackupException('Invalid JSON.', BackupFailure.format);
     }
-    if (decoded is! Map<String, dynamic>) {
-      throw const BackupException('A backup must be a JSON object.');
+    if (decoded is! Map<String, dynamic> || decoded['version'] is! int) {
+      throw const BackupException('Invalid envelope.', BackupFailure.format);
     }
     final version = decoded['version'];
     if (version != kBackupVersion) {
-      throw BackupException(
-        'Unsupported backup version: $version '
-        '(this app reads version $kBackupVersion).',
+      throw const BackupException(
+        'Unsupported version.',
+        BackupFailure.version,
       );
     }
     final checksum = decoded['checksum'];
@@ -194,8 +301,25 @@ class BackupRepository {
       throw const BackupException('The backup has no checksum.');
     }
     final data = decoded['data'];
-    if (data is! Map<String, dynamic>) {
+    if (data is! Map<String, dynamic> || data['tasks'] is! List) {
       throw const BackupException('The backup has no data.');
+    }
+    final stamp = decoded['exportedAt'];
+    final date = stamp is String ? DateTime.tryParse(stamp) : null;
+    if (stamp != null && date == null) {
+      throw const BackupException('Invalid date.');
+    }
+    for (final rows in data.values) {
+      if (rows is! List ||
+          rows.any(
+            (row) =>
+                row is! Map<String, dynamic> ||
+                row.values.any(
+                  (v) => v is List || v is Map || (v is double && !v.isFinite),
+                ),
+          )) {
+        throw const BackupException('Invalid table.');
+      }
     }
     if (checksumOf(data) != checksum.trim().toLowerCase()) {
       throw const BackupException(
@@ -203,19 +327,14 @@ class BackupRepository {
       );
     }
     _requireSingleRowTables(data);
-    return data;
+    return (data, date);
   }
 
   /// Settings, profile and streak live in single-row tables: consumers read
   /// them with `getSingleOrNull()`, so a second row would import cleanly and
   /// then make those reads throw `StateError`.
   void _requireSingleRowTables(Map<String, dynamic> data) {
-    for (final table in const [
-      'appSettings',
-      'userProfile',
-      'streakState',
-      'moneySettings',
-    ]) {
+    for (final table in _singletons) {
       final rows = data[table];
       if (rows is List && rows.length > 1) {
         throw BackupException(
@@ -247,72 +366,60 @@ class BackupRepository {
   }
 
   Future<void> _restore(Map<String, dynamic> data) async {
-    // Parents before children so a truncated file fails late rather than
-    // leaving orphan rows behind.
-    await _insertAll(_db.categories, [
-      for (final row in _rows(data, 'categories')) _categoryFrom(row),
-    ]);
-    await _insertAll(_db.tasks, [
-      for (final row in _rows(data, 'tasks')) _taskFrom(row),
-    ]);
-    await _insertAll(_db.habits, [
-      for (final row in _rows(data, 'habits')) _habitFrom(row),
-    ]);
-    await _insertAll(_db.subtasks, [
-      for (final row in _rows(data, 'subtasks')) _subtaskFrom(row),
-    ]);
-    await _insertAll(_db.habitLogs, [
-      for (final row in _rows(data, 'habitLogs')) _habitLogFrom(row),
-    ]);
-    await _insertAll(_db.focusSessions, [
-      for (final row in _rows(data, 'focusSessions')) _focusSessionFrom(row),
-    ]);
-    await _insertAll(_db.badgeUnlocks, [
-      for (final row in _rows(data, 'badgeUnlocks')) _badgeUnlockFrom(row),
-    ]);
-    await _insertAll(_db.cosmeticUnlocks, [
-      for (final row in _rows(data, 'cosmeticUnlocks')) _cosmeticUnlockFrom(row),
-    ]);
-    await _insertAll(_db.userProfile, [
-      for (final row in _rows(data, 'userProfile')) _userProfileFrom(row),
-    ]);
-    await _insertAll(_db.appSettings, [
-      for (final row in _rows(data, 'appSettings')) _appSettingFrom(row),
-    ]);
-    await _insertAll(_db.streakState, [
-      for (final row in _rows(data, 'streakState')) _streakStateFrom(row),
-    ]);
-    await _insertAll(_db.xpEvents, [
-      for (final row in _rows(data, 'xpEvents')) _xpEventFrom(row),
-    ]);
-    await _insertAll(_db.moneyCategories, [
-      for (final row in _rows(data, 'moneyCategories')) _moneyCategoryFrom(row),
-    ]);
-    await _insertAll(_db.moneyEntries, [
-      for (final row in _rows(data, 'moneyEntries')) _moneyEntryFrom(row),
-    ]);
-    await _insertAll(_db.moneySettings, [
-      for (final row in _rows(data, 'moneySettings')) _moneySettingFrom(row),
-    ]);
+    // Convert lazily so restoring a large table does not keep another full
+    // collection of Drift companions alongside the validated JSON.
+    Future<void> insert<D extends DataClass>(
+      TableInfo<Table, D> table,
+      String key,
+      Insertable<D> Function(_Row) convert,
+    ) async {
+      for (final row in _rows(data, key)) {
+        await _db.into(table).insert(convert(row));
+      }
+    }
+
+    await insert(_db.categories, 'categories', _categoryFrom);
+    await insert(_db.tasks, 'tasks', _taskFrom);
+    await insert(_db.habits, 'habits', _habitFrom);
+    await insert(_db.subtasks, 'subtasks', _subtaskFrom);
+    await insert(_db.habitLogs, 'habitLogs', _habitLogFrom);
+    await insert(_db.focusSessions, 'focusSessions', _focusSessionFrom);
+    await insert(_db.badgeUnlocks, 'badgeUnlocks', _badgeUnlockFrom);
+    await insert(_db.cosmeticUnlocks, 'cosmeticUnlocks', _cosmeticUnlockFrom);
+    await insert(_db.userProfile, 'userProfile', _userProfileFrom);
+    await insert(_db.appSettings, 'appSettings', _appSettingFrom);
+    await insert(_db.streakState, 'streakState', _streakStateFrom);
+    await insert(_db.xpEvents, 'xpEvents', _xpEventFrom);
+    await insert(_db.moneyCategories, 'moneyCategories', _moneyCategoryFrom);
+    await insert(_db.moneyEntries, 'moneyEntries', _moneyEntryFrom);
+    await insert(_db.moneySettings, 'moneySettings', _moneySettingFrom);
     await _db.startingMoneyToEntry();
   }
 
-  Future<void> _insertAll<D extends DataClass>(
-    TableInfo<Table, D> table,
-    List<Insertable<D>> rows,
-  ) async {
-    for (final row in rows) {
-      await _db.into(table).insert(row);
-    }
-  }
-
-  List<_Row> _rows(Map<String, dynamic> data, String table) {
+  Iterable<_Row> _rows(Map<String, dynamic> data, String table) sync* {
     final value = data[table];
-    if (value == null) return const [];
+    if (value == null) return;
     if (value is! List) {
       throw BackupException('"$table" is not a list.');
     }
-    return [for (final row in value) _row(row, table)];
+    final ids = <int>{};
+    final unique = <Object>{};
+    for (final raw in value) {
+      final row = _row(raw, table);
+      final key = switch (table) {
+        'habitLogs' => (
+          row.intValue('habitId'),
+          row.date('date').millisecondsSinceEpoch ~/ 1000,
+        ),
+        'badgeUnlocks' => row.intValue('rank'),
+        'cosmeticUnlocks' => row.intValue('levelMilestone'),
+        _ => null,
+      };
+      if (!ids.add(row.intValue('id')) || (key != null && !unique.add(key))) {
+        throw BackupException('Duplicate row in $table.');
+      }
+      yield row;
+    }
   }
 
   _Row _row(Object? value, String table) {
@@ -321,223 +428,223 @@ class BackupRepository {
   }
 
   Map<String, dynamic> _categoryJson(Category row) => {
-        'id': row.id,
-        'name': row.name,
-        'color': row.color.index,
-      };
+    'id': row.id,
+    'name': row.name,
+    'color': row.color.index,
+  };
 
   Map<String, dynamic> _taskJson(Task row) => {
-        'id': row.id,
-        'title': row.title,
-        'date': row.date.toIso8601String(),
-        'time': row.time?.toIso8601String(),
-        'priority': row.priority.index,
-        'isCompleted': row.isCompleted,
-        'location': row.location,
-        'autoCompleteSubtasks': row.autoCompleteSubtasks,
-        'categoryId': row.categoryId,
-        'createdAt': row.createdAt.toIso8601String(),
-      };
+    'id': row.id,
+    'title': row.title,
+    'date': row.date.toIso8601String(),
+    'time': row.time?.toIso8601String(),
+    'priority': row.priority.index,
+    'isCompleted': row.isCompleted,
+    'location': row.location,
+    'autoCompleteSubtasks': row.autoCompleteSubtasks,
+    'categoryId': row.categoryId,
+    'createdAt': row.createdAt.toIso8601String(),
+  };
 
   Map<String, dynamic> _subtaskJson(Subtask row) => {
-        'id': row.id,
-        'taskId': row.taskId,
-        'title': row.title,
-        'isCompleted': row.isCompleted,
-        'position': row.position,
-      };
+    'id': row.id,
+    'taskId': row.taskId,
+    'title': row.title,
+    'isCompleted': row.isCompleted,
+    'position': row.position,
+  };
 
   Map<String, dynamic> _habitJson(Habit row) => {
-        'id': row.id,
-        'name': row.name,
-        'frequency': row.frequency.index,
-        'scheduledTime': row.scheduledTime?.toIso8601String(),
-        'hasProgress': row.hasProgress,
-        'targetMinutes': row.targetMinutes,
-        'isActive': row.isActive,
-        'categoryId': row.categoryId,
-        'createdAt': row.createdAt.toIso8601String(),
-        'customDaysOfWeek': row.customDaysOfWeek,
-        'customInterval': row.customInterval,
-        'customDayOfMonth': row.customDayOfMonth,
-        'customFrequencyType': row.customFrequencyType,
-        'startDate': row.startDate?.toIso8601String(),
-        'endDate': row.endDate?.toIso8601String(),
-        'skippedDates': row.skippedDates,
-        'pastSchedules': row.pastSchedules,
-      };
+    'id': row.id,
+    'name': row.name,
+    'frequency': row.frequency.index,
+    'scheduledTime': row.scheduledTime?.toIso8601String(),
+    'hasProgress': row.hasProgress,
+    'targetMinutes': row.targetMinutes,
+    'isActive': row.isActive,
+    'categoryId': row.categoryId,
+    'createdAt': row.createdAt.toIso8601String(),
+    'customDaysOfWeek': row.customDaysOfWeek,
+    'customInterval': row.customInterval,
+    'customDayOfMonth': row.customDayOfMonth,
+    'customFrequencyType': row.customFrequencyType,
+    'startDate': row.startDate?.toIso8601String(),
+    'endDate': row.endDate?.toIso8601String(),
+    'skippedDates': row.skippedDates,
+    'pastSchedules': row.pastSchedules,
+  };
 
   Map<String, dynamic> _habitLogJson(HabitLog row) => {
-        'id': row.id,
-        'habitId': row.habitId,
-        'date': row.date.toIso8601String(),
-        'isCompleted': row.isCompleted,
-        'progressMinutes': row.progressMinutes,
-      };
+    'id': row.id,
+    'habitId': row.habitId,
+    'date': row.date.toIso8601String(),
+    'isCompleted': row.isCompleted,
+    'progressMinutes': row.progressMinutes,
+  };
 
   Map<String, dynamic> _streakStateJson(StreakStateData row) => {
-        'id': row.id,
-        'currentStreak': row.currentStreak,
-        'longestStreak': row.longestStreak,
-        'freezeCount': row.freezeCount,
-        'freezeProgressDays': row.freezeProgressDays,
-        'lastActiveDate': row.lastActiveDate?.toIso8601String(),
-      };
+    'id': row.id,
+    'currentStreak': row.currentStreak,
+    'longestStreak': row.longestStreak,
+    'freezeCount': row.freezeCount,
+    'freezeProgressDays': row.freezeProgressDays,
+    'lastActiveDate': row.lastActiveDate?.toIso8601String(),
+  };
 
   Map<String, dynamic> _badgeUnlockJson(BadgeUnlock row) => {
-        'id': row.id,
-        'rank': row.rank.index,
-        'unlockedAt': row.unlockedAt.toIso8601String(),
-      };
+    'id': row.id,
+    'rank': row.rank.index,
+    'unlockedAt': row.unlockedAt.toIso8601String(),
+  };
 
   Map<String, dynamic> _userProfileJson(UserProfileData row) => {
-        'id': row.id,
-        'name': row.name,
-        'avatarId': row.avatarId,
-        'xp': row.xp,
-        'level': row.level,
-        'createdAt': row.createdAt.toIso8601String(),
-      };
+    'id': row.id,
+    'name': row.name,
+    'avatarId': row.avatarId,
+    'xp': row.xp,
+    'level': row.level,
+    'createdAt': row.createdAt.toIso8601String(),
+  };
 
   Map<String, dynamic> _cosmeticUnlockJson(CosmeticUnlock row) => {
-        'id': row.id,
-        'levelMilestone': row.levelMilestone,
-        'unlockedAt': row.unlockedAt.toIso8601String(),
-      };
+    'id': row.id,
+    'levelMilestone': row.levelMilestone,
+    'unlockedAt': row.unlockedAt.toIso8601String(),
+  };
 
   Map<String, dynamic> _appSettingJson(AppSetting row) => {
-        'id': row.id,
-        'themeMode': row.themeMode.index,
-        'language': row.language.index,
-        'notifyTasks': row.notifyTasks,
-        'notifyHabits': row.notifyHabits,
-        'notifyStreakWarning': row.notifyStreakWarning,
-        'notifyFreezeUsed': row.notifyFreezeUsed,
-        'notifyFocusSession': row.notifyFocusSession,
-        'checkUpdates': row.checkUpdates,
-        'skippedUpdateVersion': row.skippedUpdateVersion,
-        'focusPresets': row.focusPresets,
-      };
+    'id': row.id,
+    'themeMode': row.themeMode.index,
+    'language': row.language.index,
+    'notifyTasks': row.notifyTasks,
+    'notifyHabits': row.notifyHabits,
+    'notifyStreakWarning': row.notifyStreakWarning,
+    'notifyFreezeUsed': row.notifyFreezeUsed,
+    'notifyFocusSession': row.notifyFocusSession,
+    'checkUpdates': row.checkUpdates,
+    'skippedUpdateVersion': row.skippedUpdateVersion,
+    'focusPresets': row.focusPresets,
+  };
 
   Map<String, dynamic> _focusSessionJson(FocusSession row) => {
-        'id': row.id,
-        'startedAt': row.startedAt.toIso8601String(),
-        'minutes': row.minutes,
-        'habitId': row.habitId,
-        'completed': row.completed,
-      };
+    'id': row.id,
+    'startedAt': row.startedAt.toIso8601String(),
+    'minutes': row.minutes,
+    'habitId': row.habitId,
+    'completed': row.completed,
+  };
 
   Map<String, dynamic> _xpEventJson(XpEvent row) => {
-        'id': row.id,
-        'createdAt': row.createdAt.toIso8601String(),
-        'amount': row.amount,
-        'source': row.source.index,
-      };
+    'id': row.id,
+    'createdAt': row.createdAt.toIso8601String(),
+    'amount': row.amount,
+    'source': row.source.index,
+  };
 
   Map<String, dynamic> _moneyCategoryJson(MoneyCategory row) => {
-        'id': row.id,
-        'kind': row.kind.index,
-        'name': row.name,
-        'icon': row.icon,
-        'color': row.color.index,
-        'isArchived': row.isArchived,
-      };
+    'id': row.id,
+    'kind': row.kind.index,
+    'name': row.name,
+    'icon': row.icon,
+    'color': row.color.index,
+    'isArchived': row.isArchived,
+  };
 
   Map<String, dynamic> _moneyEntryJson(MoneyEntry row) => {
-        'id': row.id,
-        'category': row.category,
-        'isIncome': row.isIncome,
-        'amount': row.amount,
-        'occurredAt': row.occurredAt.toIso8601String(),
-        'note': row.note,
-        'createdAt': row.createdAt.toIso8601String(),
-      };
+    'id': row.id,
+    'category': row.category,
+    'isIncome': row.isIncome,
+    'amount': row.amount,
+    'occurredAt': row.occurredAt.toIso8601String(),
+    'note': row.note,
+    'createdAt': row.createdAt.toIso8601String(),
+  };
 
   Map<String, dynamic> _moneySettingJson(MoneySetting row) => {
-        'id': row.id,
-        'startingBalance': row.startingBalance,
-      };
+    'id': row.id,
+    'startingBalance': row.startingBalance,
+  };
 
   // Fallbacks below mirror the column defaults in `tables.dart`, so a backup
   // written before a column existed restores the same value a fresh row gets.
   CategoriesCompanion _categoryFrom(_Row row) => CategoriesCompanion(
-        id: Value(row.intValue('id')),
-        name: Value(row.string('name')),
-        color: Value(CategoryColor.values[row.intValue('color')]),
-      );
+    id: Value(row.intValue('id')),
+    name: Value(row.string('name')),
+    color: Value(CategoryColor.values[row.intValue('color')]),
+  );
 
   TasksCompanion _taskFrom(_Row row) => TasksCompanion(
-        id: Value(row.intValue('id')),
-        title: Value(row.string('title')),
-        date: Value(row.date('date')),
-        time: Value(row.dateOrNull('time')),
-        priority: Value(TaskPriority.values[row.intValue('priority')]),
-        isCompleted: Value(row.boolOr('isCompleted', false)),
-        location: Value(row.stringOrNull('location')),
-        autoCompleteSubtasks: Value(row.boolOr('autoCompleteSubtasks', true)),
-        categoryId: Value(row.intOrNull('categoryId')),
-        createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
-      );
+    id: Value(row.intValue('id')),
+    title: Value(row.string('title')),
+    date: Value(row.date('date')),
+    time: Value(row.dateOrNull('time')),
+    priority: Value(TaskPriority.values[row.intValue('priority')]),
+    isCompleted: Value(row.boolOr('isCompleted', false)),
+    location: Value(row.stringOrNull('location')),
+    autoCompleteSubtasks: Value(row.boolOr('autoCompleteSubtasks', true)),
+    categoryId: Value(row.intOrNull('categoryId')),
+    createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
+  );
 
   SubtasksCompanion _subtaskFrom(_Row row) => SubtasksCompanion(
-        id: Value(row.intValue('id')),
-        taskId: Value(row.intValue('taskId')),
-        title: Value(row.string('title')),
-        isCompleted: Value(row.boolOr('isCompleted', false)),
-        position: Value(row.intOr('position', 0)),
-      );
+    id: Value(row.intValue('id')),
+    taskId: Value(row.intValue('taskId')),
+    title: Value(row.string('title')),
+    isCompleted: Value(row.boolOr('isCompleted', false)),
+    position: Value(row.intOr('position', 0)),
+  );
 
   HabitsCompanion _habitFrom(_Row row) => HabitsCompanion(
-        id: Value(row.intValue('id')),
-        name: Value(row.string('name')),
-        frequency: Value(HabitFrequency.values[row.intValue('frequency')]),
-        scheduledTime: Value(row.dateOrNull('scheduledTime')),
-        hasProgress: Value(row.boolOr('hasProgress', false)),
-        targetMinutes: Value(row.intOrNull('targetMinutes')),
-        isActive: Value(row.boolOr('isActive', true)),
-        categoryId: Value(row.intOrNull('categoryId')),
-        createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
-        customDaysOfWeek: Value(row.intOrNull('customDaysOfWeek')),
-        customInterval: Value(row.intOrNull('customInterval')),
-        customDayOfMonth: Value(row.intOrNull('customDayOfMonth')),
-        customFrequencyType: Value(row.intOrNull('customFrequencyType')),
-        startDate: Value(row.dateOrNull('startDate')),
-        endDate: Value(row.dateOrNull('endDate')),
-        skippedDates: Value(row.stringOrNull('skippedDates')),
-        pastSchedules: Value(row.stringOrNull('pastSchedules')),
-      );
+    id: Value(row.intValue('id')),
+    name: Value(row.string('name')),
+    frequency: Value(HabitFrequency.values[row.intValue('frequency')]),
+    scheduledTime: Value(row.dateOrNull('scheduledTime')),
+    hasProgress: Value(row.boolOr('hasProgress', false)),
+    targetMinutes: Value(row.intOrNull('targetMinutes')),
+    isActive: Value(row.boolOr('isActive', true)),
+    categoryId: Value(row.intOrNull('categoryId')),
+    createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
+    customDaysOfWeek: Value(row.intOrNull('customDaysOfWeek')),
+    customInterval: Value(row.intOrNull('customInterval')),
+    customDayOfMonth: Value(row.intOrNull('customDayOfMonth')),
+    customFrequencyType: Value(row.intOrNull('customFrequencyType')),
+    startDate: Value(row.dateOrNull('startDate')),
+    endDate: Value(row.dateOrNull('endDate')),
+    skippedDates: Value(row.stringOrNull('skippedDates')),
+    pastSchedules: Value(row.stringOrNull('pastSchedules')),
+  );
 
   HabitLogsCompanion _habitLogFrom(_Row row) => HabitLogsCompanion(
-        id: Value(row.intValue('id')),
-        habitId: Value(row.intValue('habitId')),
-        date: Value(row.date('date')),
-        isCompleted: Value(row.boolOr('isCompleted', false)),
-        progressMinutes: Value(row.intOr('progressMinutes', 0)),
-      );
+    id: Value(row.intValue('id')),
+    habitId: Value(row.intValue('habitId')),
+    date: Value(row.date('date')),
+    isCompleted: Value(row.boolOr('isCompleted', false)),
+    progressMinutes: Value(row.intOr('progressMinutes', 0)),
+  );
 
   StreakStateCompanion _streakStateFrom(_Row row) => StreakStateCompanion(
-        id: Value(row.intValue('id')),
-        currentStreak: Value(row.intOr('currentStreak', 0)),
-        longestStreak: Value(row.intOr('longestStreak', 0)),
-        freezeCount: Value(row.intOr('freezeCount', 0)),
-        freezeProgressDays: Value(row.intOr('freezeProgressDays', 0)),
-        lastActiveDate: Value(row.dateOrNull('lastActiveDate')),
-      );
+    id: Value(row.intValue('id')),
+    currentStreak: Value(row.intOr('currentStreak', 0)),
+    longestStreak: Value(row.intOr('longestStreak', 0)),
+    freezeCount: Value(row.intOr('freezeCount', 0)),
+    freezeProgressDays: Value(row.intOr('freezeProgressDays', 0)),
+    lastActiveDate: Value(row.dateOrNull('lastActiveDate')),
+  );
 
   BadgeUnlocksCompanion _badgeUnlockFrom(_Row row) => BadgeUnlocksCompanion(
-        id: Value(row.intValue('id')),
-        rank: Value(StreakRank.values[row.intValue('rank')]),
-        unlockedAt: Value(row.dateOrNull('unlockedAt') ?? DateTime.now()),
-      );
+    id: Value(row.intValue('id')),
+    rank: Value(StreakRank.values[row.intValue('rank')]),
+    unlockedAt: Value(row.dateOrNull('unlockedAt') ?? DateTime.now()),
+  );
 
   UserProfileCompanion _userProfileFrom(_Row row) => UserProfileCompanion(
-        id: Value(row.intValue('id')),
-        name: Value(row.stringOrNull('name') ?? ''),
-        avatarId: Value(row.stringOrNull('avatarId') ?? 'default'),
-        xp: Value(row.intOr('xp', 0)),
-        level: Value(row.intOr('level', 1)),
-        createdAt: Value(_joinedAt(row.dateOrNull('createdAt'))),
-      );
+    id: Value(row.intValue('id')),
+    name: Value(row.stringOrNull('name') ?? ''),
+    avatarId: Value(row.stringOrNull('avatarId') ?? 'default'),
+    xp: Value(row.intOr('xp', 0)),
+    level: Value(row.intOr('level', 1)),
+    createdAt: Value(_joinedAt(row.dateOrNull('createdAt'))),
+  );
 
   /// Backups made while the join date was stored in milliseconds carry a year
   /// in the 58000s; undo the same factor of 1000 that migration v9 does.
@@ -557,35 +664,37 @@ class BackupRepository {
       );
 
   AppSettingsCompanion _appSettingFrom(_Row row) => AppSettingsCompanion(
-        id: Value(row.intValue('id')),
-        themeMode: Value(AppThemeMode.values[row.intOr('themeMode', 0)]),
-        language: Value(AppLanguage.values[row.intOr('language', 0)]),
-        notifyTasks: Value(row.boolOr('notifyTasks', true)),
-        notifyHabits: Value(row.boolOr('notifyHabits', true)),
-        notifyStreakWarning: Value(row.boolOr('notifyStreakWarning', true)),
-        notifyFreezeUsed: Value(row.boolOr('notifyFreezeUsed', true)),
-        notifyFocusSession: Value(row.boolOr('notifyFocusSession', true)),
-        checkUpdates: Value(row.boolOr('checkUpdates', true)),
-        skippedUpdateVersion: Value(row.stringOrNull('skippedUpdateVersion')),
-        focusPresets: Value(row.stringOrNull('focusPresets')),
-        // Not in the file: whoever restores one clearly has a backup.
-        backupRemindAt: Value(DateTime.now().add(backupReminderInterval)),
-      );
+    // Never resume the source phone's timer against a reused habit ID.
+    focusSession: const Value(null),
+    id: Value(row.intValue('id')),
+    themeMode: Value(AppThemeMode.values[row.intOr('themeMode', 0)]),
+    language: Value(AppLanguage.values[row.intOr('language', 0)]),
+    notifyTasks: Value(row.boolOr('notifyTasks', true)),
+    notifyHabits: Value(row.boolOr('notifyHabits', true)),
+    notifyStreakWarning: Value(row.boolOr('notifyStreakWarning', true)),
+    notifyFreezeUsed: Value(row.boolOr('notifyFreezeUsed', true)),
+    notifyFocusSession: Value(row.boolOr('notifyFocusSession', true)),
+    checkUpdates: Value(row.boolOr('checkUpdates', true)),
+    skippedUpdateVersion: Value(row.stringOrNull('skippedUpdateVersion')),
+    focusPresets: Value(row.stringOrNull('focusPresets')),
+    // Not in the file: whoever restores one clearly has a backup.
+    backupRemindAt: Value(DateTime.now().add(backupReminderInterval)),
+  );
 
   FocusSessionsCompanion _focusSessionFrom(_Row row) => FocusSessionsCompanion(
-        id: Value(row.intValue('id')),
-        startedAt: Value(row.date('startedAt')),
-        minutes: Value(row.intValue('minutes')),
-        habitId: Value(row.intOrNull('habitId')),
-        completed: Value(row.boolOr('completed', true)),
-      );
+    id: Value(row.intValue('id')),
+    startedAt: Value(row.date('startedAt')),
+    minutes: Value(row.intValue('minutes')),
+    habitId: Value(row.intOrNull('habitId')),
+    completed: Value(row.boolOr('completed', true)),
+  );
 
   XpEventsCompanion _xpEventFrom(_Row row) => XpEventsCompanion(
-        id: Value(row.intValue('id')),
-        createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
-        amount: Value(row.intValue('amount')),
-        source: Value(XpSource.values[row.intValue('source')]),
-      );
+    id: Value(row.intValue('id')),
+    createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
+    amount: Value(row.intValue('amount')),
+    source: Value(XpSource.values[row.intValue('source')]),
+  );
 
   MoneyCategoriesCompanion _moneyCategoryFrom(_Row row) =>
       MoneyCategoriesCompanion(
@@ -598,19 +707,29 @@ class BackupRepository {
       );
 
   MoneyEntriesCompanion _moneyEntryFrom(_Row row) => MoneyEntriesCompanion(
-        id: Value(row.intValue('id')),
-        category: Value(row.string('category')),
-        isIncome: Value(row.boolOr('isIncome', false)),
-        amount: Value(row.intValue('amount')),
-        occurredAt: Value(row.date('occurredAt')),
-        note: Value(row.stringOrNull('note')),
-        createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
-      );
+    id: Value(row.intValue('id')),
+    category: Value(row.string('category')),
+    isIncome: Value(row.boolOr('isIncome', false)),
+    amount: Value(row.intValue('amount')),
+    occurredAt: Value(row.date('occurredAt')),
+    note: Value(row.stringOrNull('note')),
+    createdAt: Value(row.dateOrNull('createdAt') ?? DateTime.now()),
+  );
 
   MoneySettingsCompanion _moneySettingFrom(_Row row) => MoneySettingsCompanion(
-        id: Value(row.intValue('id')),
-        startingBalance: Value(row.intOr('startingBalance', 0)),
-      );
+    id: Value(row.intValue('id')),
+    startingBalance: Value(row.intOr('startingBalance', 0)),
+  );
+}
+
+class ActiveFocusDuringRestore extends BackupException {
+  const ActiveFocusDuringRestore() : super('Active focus session.');
+}
+
+class PreparedBackup {
+  PreparedBackup._(this.inspection, this.restore);
+  final BackupInspection inspection;
+  final Future<void> Function() restore;
 }
 
 /// Typed accessors for one decoded row.

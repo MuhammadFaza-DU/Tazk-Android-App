@@ -36,6 +36,7 @@ class MoneyHarness {
     MoneyRepository Function(AppDatabase db)? repository,
     Size size = const Size(360, 800),
     double textScale = 1,
+    bool reduceMotion = false,
     String language = 'id',
   }) async {
     tester.view.devicePixelRatio = 1;
@@ -45,8 +46,8 @@ class MoneyHarness {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);
     await seed?.call(db);
-    final repo = repository?.call(db) ??
-        MoneyRepository(db, clock: () => moneyTestNow);
+    final repo =
+        repository?.call(db) ?? MoneyRepository(db, clock: () => moneyTestNow);
 
     await tester.pumpWidget(
       ProviderScope(
@@ -61,8 +62,10 @@ class MoneyHarness {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+              disableAnimations: reduceMotion,
+            ),
             child: child!,
           ),
           home: const AppShell(),
@@ -109,11 +112,14 @@ Future<int> seedEntry(
   DateTime at, {
   String? note,
 }) {
-  return db.into(db.moneyEntries).insert(
+  return db
+      .into(db.moneyEntries)
+      .insert(
         MoneyEntriesCompanion.insert(
           category: category,
-          isIncome: kBuiltInMoneyCategories
-              .any((c) => c.key == category && c.isIncome),
+          isIncome: kBuiltInMoneyCategories.any(
+            (c) => c.key == category && c.isIncome,
+          ),
           amount: amount,
           occurredAt: at,
           note: Value(note),

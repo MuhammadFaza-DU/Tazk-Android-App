@@ -4,19 +4,18 @@ class UpdateCheckResult {
   final bool hasUpdate;
   final UpdateManifest? manifest;
   final String? error;
+  final DateTime? checkedAt;
 
   const UpdateCheckResult({
     required this.hasUpdate,
     this.manifest,
     this.error,
+    this.checkedAt,
   });
 }
 
 class UpdateService {
-  UpdateService({
-    required this.fetch,
-    required this.currentVersion,
-  });
+  UpdateService({required this.fetch, required this.currentVersion});
 
   final Future<String> Function(Uri) fetch;
   final String currentVersion;
@@ -52,6 +51,7 @@ class UpdateService {
     return UpdateCheckResult(
       hasUpdate: compareVersions(manifest.version, currentVersion) > 0,
       manifest: manifest,
+      checkedAt: DateTime.now(),
     );
   }
 
@@ -60,7 +60,9 @@ class UpdateService {
   static int compareVersions(String a, String b) {
     final aParts = _segments(a);
     final bParts = _segments(b);
-    final length = aParts.length > bParts.length ? aParts.length : bParts.length;
+    final length = aParts.length > bParts.length
+        ? aParts.length
+        : bParts.length;
     for (var i = 0; i < length; i++) {
       final aValue = i < aParts.length ? aParts[i] : 0;
       final bValue = i < bParts.length ? bParts[i] : 0;

@@ -83,7 +83,9 @@ class TazkCalendarTasksHabitsWidgetProvider : HomeWidgetProvider() {
       val known: JSONObject? = cells.firstOrNull { it.optString("day") == day }
       val isSelected = day == selected
       if (isSelected && known != null) {
-        setTextViewText(R.id.calendar_header, known.optString("title"))
+        val more = content?.json?.optString("overflow").orEmpty()
+        val title = known.optString("title")
+        setTextViewText(R.id.calendar_header, if (more.isEmpty()) title else "$more · $title")
       }
       setTextViewText(cell.weekday, cells.getOrNull(index)?.optString("weekday") ?: "")
       setTextViewText(cell.number, day.takeLast(2).toInt().toString())

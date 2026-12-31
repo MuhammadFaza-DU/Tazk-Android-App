@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart' show ShareResultStatus;
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_button.dart';
@@ -8,10 +11,13 @@ import '../../core/widgets/app_dialog.dart';
 import '../../core/widgets/app_scaffold.dart';
 import '../../core/widgets/app_snackbar.dart';
 import '../../data/models/backup_file.dart';
+import '../../data/repositories/backup_repository.dart'
+    show ActiveFocusDuringRestore;
 import '../../data/repositories/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/home_widget_provider.dart';
 import '../../providers/repository_providers.dart';
+import '../pomodoro/pomodoro_controller.dart';
 import 'backup_io.dart';
 
 /// Key aksi ekspor, impor, dan konfirmasi timpa di dialog.
@@ -37,7 +43,8 @@ class BackupScreen extends ConsumerStatefulWidget {
 
 class _BackupScreenState extends ConsumerState<BackupScreen> {
   /// Mencegah dua aksi berjalan bersamaan (berbagi & impor sama-sama modal).
-  bool _busy = false;
+  String? _status;
+  bool get _busy => _status != null;
 
   /// Nama file memakai jam lokal, tanpa locale data: `tazk-backup-20261102-0930`.
   static String fileNameFor(DateTime now) {
@@ -50,71 +57,149 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
     final settings = ref.read(settingsRepositoryProvider);
-    setState(() => _busy = true);
+    setState(() => _status = l10n.backupPreparing);
+    var sharing = false;
     try {
-      final json = await ref.read(backupRepositoryProvider).exportBackupJson();
-      final shared =
-          await widget.io.shareJson(json, fileNameFor(DateTime.now()));
-      if (!shared) return;
-      await settings.remindBackupIn(backupReminderInterval);
+      final json = ensureExportSizeWithinLimit(
+        await ref.read(backupRepositoryProvider).exportBackupJson(),
+      );
+      if (!mounted) return;
+      sharing = true;
+      final shared = await widget.io.shareJson(
+        json,
+        fileNameFor(DateTime.now()),
+      );
+      switch (shared) {
+        case ShareResultStatus.unavailable:
+          if (mounted) showAppSnackbar(context, l10n.backupShareUnknown);
+          return;
+        case ShareResultStatus.dismissed:
+          return;
+        case ShareResultStatus.success:
+          break;
+      }
+      try {
+        await settings.remindBackupIn(backupReminderInterval);
+      } catch (error) {
+        debugPrint('Backup reminder failed: ${error.runtimeType}');
+        if (mounted) showAppSnackbar(context, l10n.backupReminderFailed);
+        return;
+      }
       if (!mounted) return;
       showAppSnackbar(context, l10n.backupExportDone);
-    } catch (error) {
-      debugPrint('BackupScreen: export failed: $error');
+    } on BackupException catch (error) {
+      debugPrint('BackupScreen: export rejected: ${error.message}');
       if (!mounted) return;
-      showAppSnackbar(context, l10n.stateErrorMessage);
+      showAppSnackbar(
+        context,
+        error.failure == BackupFailure.tooLarge
+            ? l10n.backupExportTooLarge
+            : l10n.backupExportFailed,
+      );
+    } catch (error) {
+      debugPrint('BackupScreen: export failed: ${error.runtimeType}');
+      if (!mounted) return;
+      showAppSnackbar(
+        context,
+        sharing && error is! FileSystemException
+            ? l10n.backupShareFailed
+            : l10n.backupExportFailed,
+      );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _status = null);
     }
   }
 
   Future<void> _import() async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
-    setState(() => _busy = true);
+    final focus = ref.read(pomodoroControllerProvider);
+    if (focus.blocksBackupRestore) {
+      showAppSnackbar(context, l10n.backupFocusActive);
+      return;
+    }
+    setState(() => _status = l10n.backupChecking);
+    var reading = true;
     try {
       final picked = await widget.io.pickJson();
       if (picked == null || !mounted) return;
-      // Penyunting teks atau sinkronisasi cloud bisa menyisipkan BOM UTF-8, dan
-      // `jsonDecode` menolaknya sebagai JSON tidak valid.
-      final text = picked.startsWith('\uFEFF') ? picked.substring(1) : picked;
+      reading = false;
       final backup = ref.read(backupRepositoryProvider);
-      final dropsMoney = await backup.importWouldDropMoney(text);
+      if (focus.blocksBackupRestore || await backup.hasStoredFocus()) {
+        throw const ActiveFocusDuringRestore();
+      }
       if (!mounted) return;
-      final confirmed = await _confirmOverwrite(dropsMoney: dropsMoney);
+      final prepared = backup.prepareImport(picked);
+      final inspection = prepared.inspection;
+      final dropsMoney = await backup.wouldDropMoney(inspection);
+      if (!mounted) return;
+      if (focus.blocksBackupRestore) throw const ActiveFocusDuringRestore();
+      final confirmed = await _confirmOverwrite(
+        dropsMoney: dropsMoney,
+        inspection: inspection,
+      );
       if (confirmed != true || !mounted) return;
 
-      await backup.importBackupJson(text);
-      await _refreshAfterRestore();
-      if (!mounted) return;
-      showAppSnackbar(context, l10n.backupImportDone);
+      final maintenance = ref.read(dailyMaintenanceServiceProvider);
+      final widgets = ref.read(homeWidgetServiceProvider);
+      setState(() => _status = l10n.backupRestoring);
+      if (!await focus.runBackupRestore(prepared.restore)) {
+        throw const ActiveFocusDuringRestore();
+      }
+      await _refreshAfterRestore({
+        'reminders': maintenance.rescheduleAfterRestore,
+        'widgets': widgets.refreshAfterRestore,
+      });
+    } on ActiveFocusDuringRestore {
+      if (mounted) showAppSnackbar(context, l10n.backupFocusActive);
     } on BackupException catch (error) {
       debugPrint('BackupScreen: rejected backup: ${error.message}');
       if (!mounted) return;
-      showAppSnackbar(context, l10n.backupImportInvalid);
+      showAppSnackbar(context, switch (error.failure) {
+        BackupFailure.tooLarge => l10n.backupTooLarge,
+        BackupFailure.version => l10n.backupWrongVersion,
+        BackupFailure.format => l10n.backupWrongFormat,
+        BackupFailure.storage => l10n.backupStorageFailed,
+        BackupFailure.corrupt => l10n.backupImportInvalid,
+      });
     } on FormatException catch (error) {
       // File yang bukan UTF-8 gagal saat dibaca, sebelum sempat divalidasi.
-      debugPrint('BackupScreen: unreadable backup: $error');
+      debugPrint('BackupScreen: unreadable backup: ${error.runtimeType}');
       if (!mounted) return;
-      showAppSnackbar(context, l10n.backupImportInvalid);
+      showAppSnackbar(context, l10n.backupWrongFormat);
     } catch (error) {
-      debugPrint('BackupScreen: import failed: $error');
+      debugPrint('BackupScreen: import failed: ${error.runtimeType}');
       if (!mounted) return;
-      showAppSnackbar(context, l10n.stateErrorMessage);
+      showAppSnackbar(
+        context,
+        reading ? l10n.backupReadFailed : l10n.backupStorageFailed,
+      );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => _status = null);
     }
   }
 
-  Future<bool?> _confirmOverwrite({required bool dropsMoney}) {
+  Future<bool?> _confirmOverwrite({
+    required bool dropsMoney,
+    required BackupInspection inspection,
+  }) {
     final l10n = AppLocalizations.of(context)!;
+    final date = inspection.exportedAt;
+    final created = date == null
+        ? l10n.backupNoDate
+        : l10n.backupCreated(
+            MaterialLocalizations.of(context).formatFullDate(date.toLocal()),
+          );
     return showAppDialog<bool>(
       context,
       title: l10n.backupConfirmTitle,
-      content: Text(
-        dropsMoney
-            ? '${l10n.backupConfirmBody}\n\n${l10n.backupConfirmDropsMoney}'
-            : l10n.backupConfirmBody,
+      content: SingleChildScrollView(
+        child: Text(
+          '${l10n.backupConfirmBody}\n\n'
+          '$created\n${l10n.backupVersion(kBackupVersion)}\n'
+          '${l10n.backupSummary(inspection.taskCount, inspection.habitCount, inspection.moneyCount)}'
+          '${dropsMoney ? '\n\n${l10n.backupConfirmDropsMoney}' : ''}',
+        ),
       ),
       actions: [
         AppButton.ghost(
@@ -130,29 +215,46 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     );
   }
 
-  /// Data sudah terpulihkan saat ini terjadi, jadi kegagalan menyegarkan
-  /// pengingat atau widget dicatat saja dan tidak membatalkan kabar sukses.
-  /// Dijaga terpisah supaya kegagalan yang pertama tidak melewati yang kedua.
-  Future<void> _refreshAfterRestore() async {
-    await _guardRefresh(
-      'reminders',
-      () => ref.read(dailyMaintenanceServiceProvider).rescheduleAllReminders(),
-    );
-    await _guardRefresh(
-      'widgets',
-      () => ref.read(homeWidgetServiceProvider).refreshAll(),
-    );
-  }
-
-  Future<void> _guardRefresh(
-    String target,
-    Future<void> Function() run,
-  ) async {
-    try {
-      await run();
-    } catch (error) {
-      debugPrint('BackupScreen: refresh $target after restore failed: $error');
+  /// Retry failed side effects only. The restore has already committed.
+  Future<void> _refreshAfterRestore(
+    Map<String, Future<void> Function()> pending, {
+    bool retry = false,
+  }) async {
+    if (mounted) {
+      setState(() => _status = AppLocalizations.of(context)!.backupRefreshing);
     }
+    final failed = <String, Future<void> Function()>{};
+    for (final entry in pending.entries) {
+      try {
+        await entry.value();
+      } catch (error) {
+        debugPrint(
+          'BackupScreen: refresh ${entry.key} failed: ${error.runtimeType}',
+        );
+        failed[entry.key] = entry.value;
+      }
+    }
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    showAppSnackbar(
+      context,
+      failed.isNotEmpty
+          ? l10n.backupRefreshFailed
+          : retry
+          ? l10n.backupRefreshRecovered
+          : l10n.backupImportDone,
+      actionLabel: failed.isEmpty ? null : l10n.backupRetry,
+      onAction: failed.isEmpty
+          ? null
+          : () async {
+              if (!mounted || _busy) return;
+              try {
+                await _refreshAfterRestore(failed, retry: true);
+              } finally {
+                if (mounted) setState(() => _status = null);
+              }
+            },
+    );
   }
 
   @override
@@ -187,8 +289,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 Expanded(
                   child: Text(
                     l10n.backupLocalNote,
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: colors.inkMuted),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colors.inkMuted,
+                    ),
                   ),
                 ),
               ],
@@ -212,6 +315,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           ),
 
           const SizedBox(height: 16),
+          if (_status case final status?)
+            Semantics(liveRegion: true, child: Text(status)),
           Text(
             l10n.backupDriveDeferred,
             style: theme.textTheme.bodySmall?.copyWith(color: colors.inkMuted),

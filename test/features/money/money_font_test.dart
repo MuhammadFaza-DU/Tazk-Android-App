@@ -27,8 +27,9 @@ void main() {
   }
 
   void expectAmountsInTitleFont(WidgetTester tester, {required int atLeast}) {
-    final amounts =
-        painted(tester).where((t) => t.$1.contains(RegExp(r'Rp\d'))).toList();
+    final amounts = painted(tester)
+        .where((t) => t.$1.contains(RegExp(r'Rp\d')))
+        .toList();
     expect(amounts.length, greaterThanOrEqualTo(atLeast));
     expect(amounts.where((t) => t.$2 != AppTypography.titleFont), isEmpty);
   }
@@ -42,7 +43,7 @@ void main() {
     final h = await MoneyHarness.pump(tester, seed: seed);
     // Kartu 3, judul hari 2, baris catatan 2.
     expectAmountsInTitleFont(tester, atLeast: 7);
-    for (final label in ['Sisa uang', 'Uang masuk', 'Uang keluar']) {
+    for (final label in ['Sisa Uang', 'Uang Masuk', 'Uang Keluar']) {
       expect(
         painted(tester).singleWhere((t) => t.$1 == label).$2,
         AppTypography.titleFont,
@@ -64,8 +65,9 @@ void main() {
     await h.dispose();
   });
 
-  testWidgets('nominal dan tombol angka saat mencatat memakai font judul',
-      (tester) async {
+  testWidgets('nominal dan tombol angka saat mencatat memakai font judul', (
+    tester,
+  ) async {
     final h = await MoneyHarness.pump(tester);
     await h.tap(find.byKey(moneyAddButtonKey));
     expectAmountsInTitleFont(tester, atLeast: 1);

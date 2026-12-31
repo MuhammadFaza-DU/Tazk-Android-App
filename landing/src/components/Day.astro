@@ -70,7 +70,7 @@ const clock = (m: number) =>
                   {["terang", "gelap"].map((time) => (
                     <div class={`shot shot--${time}`}>
                       <img
-                        src={`/img/layar/${lang}/${screen}-${time}-271.webp`}
+                        src={`/img/layar/${lang}/${screen}-${time}-280.webp`}
                         width="720"
                         height="1558"
                         alt=""
@@ -84,6 +84,7 @@ const clock = (m: number) =>
               ))
             }
           </div>
+          <span class="phone__error" data-shot-error hidden>{t.unavailable}</span>
           <span class="phone__cam" aria-hidden="true"></span>
           <span class="phone__glass" aria-hidden="true"></span>
           <img
@@ -95,7 +96,19 @@ const clock = (m: number) =>
             fetchpriority="low"
           />
         </div>
+        <button class="day__zoom" type="button" data-zoom aria-label={t.zoom} title={t.zoom} aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6M7 10h6m-3-3v6" />
+          </svg>
+        </button>
       </div>
     </div>
   </div>
+  <dialog class="preview" aria-labelledby="preview-title">
+    <form method="dialog">
+      <strong id="preview-title"></strong>
+      <button type="submit" autofocus>{t.close}</button>
+    </form>
+    <div class="preview__screen" role="img" aria-label={t.phone}></div>
+  </dialog>
 </section>
